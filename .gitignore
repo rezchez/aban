@@ -86,3 +86,9 @@ Thumbs.db
 *.iso
 *.apk
 *.aab
+
+# Rust & Desktop Launcher
+**/target/
+scripts/aban-control/
+scripts/aban_control_ui.py
+*.desktop

@@ -128,12 +128,6 @@ journalctl -u aban-backend.service -f
 systemctl status nginx.service
 ```
 
-### پنل کنترل دسکتاپ آبان
-برای بررسی وضعیت سرویس‌ها، سلامت دامنه `https://aban.zarfolio.ir`، تست کپچا و مشاهده لاگ‌ها می‌توانید از پنل گرافیکی GTK استفاده کنید:
-```bash
-python3 scripts/aban_control_ui.py
-```
-
 ---
 
 ## نکات امنیتی

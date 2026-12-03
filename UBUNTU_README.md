@@ -52,5 +52,5 @@ bash run_web.sh
 ### ۵. اجزای پروژه
 - **بک‌اند (API):** سرویس FastAPI + SQLAlchemy + Alembic + PostgreSQL (`aban-backend.service`).
 - **فرانت‌اند (UI):** اپلیکیشن Flutter برای وب (`/var/www/aban.zarfolio.ir`)، اندروید و دسکتاپ.
-- **اسکریپت‌های مدیریت (`scripts/`):** تنظیمات Nginx، بهینه‌سازی PostgreSQL، ابزارهای بروزرسانی و پنل مدیریت دسکتاپ آبان (`scripts/aban_control_ui.py`).
+- **اسکریپت‌های مدیریت (`scripts/`):** تنظیمات Nginx، بهینه‌سازی PostgreSQL و ابزارهای استقرار و بروزرسانی سرور.
 - **افزونه‌ها (`plugins/`):** افزونه‌های اتصال و یکپارچه‌سازی با سرویس‌های جانبی.
