@@ -1,10 +1,9 @@
-# Hesabix Accounting System - Ubuntu / Linux Edition
-## سیستم جامع مالی و حسابداری حسابیکس - مخصوص اوبونتو
+# Aban Accounting System — Ubuntu / Linux Edition
+## سیستم جامع مالی و حسابداری آبان — نسخه اوبونتو و لینوکس
 
-این پکیج به صورت اختصاصی برای سیستم‌عامل **Ubuntu (20.04 / 22.04 / 24.04)** و سایر توزیع‌های لینوکس بهینه‌سازی شده است:
-- تمام فایل‌های متنی و اسکریپت‌ها با انکودینگ **UTF-8** و پایان خطوط یونیکس (**LF**) ذخیره شده‌اند تا خطای `\r: command not found` پیش نیاید.
-- مجوزهای فایل‌های اجرایی (`chmod +x`) برای تمام اسکریپت‌های شل (`*.sh`) لحاظ شده است.
-- فایل‌های اضافه، کش‌های موقت ویندو و فایل‌های باینری مخصوص ویندوز حذف شده‌اند.
+این مجموعه برای اجرا و استقرار روی **Ubuntu (22.04 / 24.04)** و سایر توزیع‌های لینوکس بهینه‌سازی شده است:
+- تمام فایل‌های متنی و اسکریپت‌ها با انکودینگ **UTF-8** و پایان خطوط یونیکس (**LF**) ذخیره شده‌اند تا خطای `\r: command not found` رخ ندهد.
+- مجوزهای اجرایی (`chmod +x`) برای اسکریپت‌های شل (`*.sh`) تنظیم شده است.
 
 ---
 
@@ -17,9 +16,9 @@ sudo apt install -y curl git unzip docker.io docker-compose-v2
 ---
 
 ### ۲. نحوه اجرای سریع با داکر (Docker)
-پس از خارج کردن فایل از حالت فشرده (`unzip hesabix_ubuntu.zip`):
 ```bash
-cd hesabix
+git clone https://github.com/rezchez/aban.git
+cd aban
 docker compose up -d --build
 ```
 سرویس بک‌اند روی پورت `8000` و دیتابیس PostgreSQL روی پورت `5433` در دسترس خواهند بود:
@@ -28,8 +27,13 @@ docker compose up -d --build
 
 ---
 
-### ۳. اسکریپت استقرار سرور (Production Deployment)
-برای استقرار کامل روی سرور اختصاصی یا VPS با Nginx و گواهی SSL رایگان:
+### ۳. راه‌اندازی بومی (بدون داکر) و استقرار سرور
+برای نصب بومی در محیط توسعه:
+```bash
+sudo bash setup_native.sh
+```
+
+برای استقرار کامل روی سرور دامنه `aban.zarfolio.ir` همراه با Nginx و SSL:
 ```bash
 sudo bash deploy.sh
 ```
@@ -39,15 +43,14 @@ sudo bash deploy.sh
 ### ۴. ساخت و اجرای نسخه وب فرانت‌اند (Flutter Web)
 ```bash
 bash build_web.sh
-# یا
+# یا برای اجرای سریع وب
 bash run_web.sh
 ```
 
 ---
 
-### ۵. ساختار پوشه‌ها
-- `hesabixAPI/`: سورس‌کد بک‌اند پایتون (FastAPI + SQLAlchemy + Alembic).
-- `hesabixUI/`: سورس‌کد فرانت‌اند فلاتر (Flutter Web & Linux Desktop).
-- `scripts/`: اسکریپت‌های مدیریت، پیکربندی Nginx، فایروال و بهینه‌سازی اوبونتو.
-- `backup/`: فایل‌های پشتیبان و سید اولیه دیتابیس.
-- `plugins/`: افزونه‌های ووکامرس، وردپرس و وب‌سایت.
+### ۵. اجزای پروژه
+- **بک‌اند (API):** سرویس FastAPI + SQLAlchemy + Alembic + PostgreSQL (`aban-backend.service`).
+- **فرانت‌اند (UI):** اپلیکیشن Flutter برای وب (`/var/www/aban.zarfolio.ir`)، اندروید و دسکتاپ.
+- **اسکریپت‌های مدیریت (`scripts/`):** تنظیمات Nginx، بهینه‌سازی PostgreSQL، ابزارهای بروزرسانی و پنل مدیریت دسکتاپ آبان (`scripts/aban_control_ui.py`).
+- **افزونه‌ها (`plugins/`):** افزونه‌های اتصال و یکپارچه‌سازی با سرویس‌های جانبی.
