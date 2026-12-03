@@ -1,0 +1,794 @@
+import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import '../../services/quick_sales_service.dart';
+import '../../services/payment_gateway_service.dart';
+import '../../core/api_client.dart';
+import '../../core/auth_store.dart';
+import '../../utils/error_extractor.dart';
+import '../../utils/snackbar_helper.dart';
+import '../../widgets/invoice/customer_combobox_widget.dart';
+import '../../widgets/invoice/warehouse_combobox_widget.dart';
+import '../../widgets/invoice/cash_register_combobox_widget.dart';
+import '../../widgets/invoice/price_list_combobox_widget.dart';
+import '../../widgets/banking/currency_picker_widget.dart';
+import '../../models/customer_model.dart';
+import '../../widgets/business_subpage_back_leading.dart';
+import '../../constants/invoice_print_paper.dart';
+import '../../services/report_template_service.dart';
+
+class QuickSalesSettingsPage extends StatefulWidget {
+  final int businessId;
+  final AuthStore authStore;
+
+  const QuickSalesSettingsPage({
+    super.key,
+    required this.businessId,
+    required this.authStore,
+  });
+
+  @override
+  State<QuickSalesSettingsPage> createState() => _QuickSalesSettingsPageState();
+}
+
+class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
+  final QuickSalesService _service = QuickSalesService();
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+  Map<String, dynamic>? _settings;
+
+  // Controllers
+  final _anonymousCustomerNameController = TextEditingController();
+  Customer? _selectedAnonymousCustomer;
+  int? _selectedWarehouseId;
+  String? _selectedCashRegisterId;
+  int? _selectedCurrencyId;
+  int? _selectedPriceListId;
+
+  // Boolean settings
+  bool _autoCreateAnonymousCustomer = true;
+  bool _autoPrint = false;
+  String? _printPaperSize = '80mm';
+  int? _printTemplateId;
+  List<Map<String, dynamic>> _detailPrintTemplates = const [];
+  List<Map<String, dynamic>> _receiptPrintTemplates = const [];
+  bool _loadingPrintTemplates = false;
+  bool _enableWarehouseDocument = true;
+  String _warehouseDocumentType = 'posted'; // 'draft' or 'posted'
+  bool _autoPostWarehouse = true; // برای سازگاری با گذشته
+  bool _showInventory = true;
+  bool _autoCreatePaymentDocument = true;
+  bool _showPurchasePrice = false;
+
+  // پیش‌فرض اشتراک‌گذاری
+  bool _defaultShareOnlinePayment = true;
+  int? _defaultShareGatewayId;
+  int _defaultShareExpiryHours = 168;
+  bool _defaultShareChannelSms = true;
+  bool _defaultShareChannelEmail = false;
+  bool _defaultShareChannelNative = true;
+  List<Map<String, dynamic>> _shareGateways = const [];
+  bool _loadingShareGateways = false;
+
+  final _gatewayService = PaymentGatewayService(ApiClient());
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _anonymousCustomerNameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final settings = await _service.getSettings(businessId: widget.businessId);
+      setState(() {
+        _settings = settings;
+        _anonymousCustomerNameController.text = settings['anonymous_customer_name'] ?? 'مشتری ناشناس';
+        _autoCreateAnonymousCustomer = settings['auto_create_anonymous_customer'] ?? true;
+        _selectedWarehouseId = settings['default_warehouse_id'];
+        _selectedCashRegisterId = settings['default_cash_register_id']?.toString();
+        _selectedCurrencyId = settings['default_currency_id'];
+        _selectedPriceListId = settings['default_price_list_id'];
+        _autoPrint = settings['auto_print'] ?? false;
+        _printPaperSize = (settings['print_paper_size'] ?? '80mm')?.toString();
+        _printTemplateId = (settings['print_template_id'] as num?)?.toInt();
+        _enableWarehouseDocument = settings['enable_warehouse_document'] ?? true;
+        _warehouseDocumentType = settings['warehouse_document_type'] ?? 'posted';
+        _autoPostWarehouse = settings['auto_post_warehouse'] ?? true;
+        _showInventory = settings['show_inventory'] ?? true;
+        _autoCreatePaymentDocument = settings['auto_create_payment_document'] ?? true;
+        _showPurchasePrice = settings['show_purchase_price'] ?? false;
+        _defaultShareOnlinePayment = settings['default_share_online_payment'] ?? true;
+        _defaultShareGatewayId = (settings['default_share_gateway_id'] as num?)?.toInt();
+        _defaultShareExpiryHours = (settings['default_share_expiry_hours'] as num?)?.toInt() ?? 168;
+        final channels = settings['default_share_channels'];
+        if (channels is List) {
+          final set = channels.map((e) => e.toString()).toSet();
+          _defaultShareChannelSms = set.contains('sms');
+          _defaultShareChannelEmail = set.contains('email');
+          _defaultShareChannelNative = set.contains('native');
+        }
+      });
+
+      await _loadShareGateways();
+      await _loadPrintTemplates();
+      
+      // بارگذاری مشتری ناشناس اگر وجود دارد
+      if (settings['default_anonymous_customer_id'] != null) {
+        // TODO: بارگذاری اطلاعات مشتری
+      }
+    } catch (e) {
+      setState(() {
+        _error = ErrorExtractor.forContext(e, context);
+      });
+    } finally {
+      setState(() {
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _loadPrintTemplates() async {
+    setState(() => _loadingPrintTemplates = true);
+    try {
+      final service = ReportTemplateService(ApiClient());
+      final results = await Future.wait([
+        service.listTemplates(
+          businessId: widget.businessId,
+          moduleKey: 'invoices',
+          subtype: 'detail',
+          status: 'published',
+        ),
+        service.listTemplates(
+          businessId: widget.businessId,
+          moduleKey: 'invoices',
+          subtype: 'receipt',
+          status: 'published',
+        ),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _detailPrintTemplates = results[0];
+        _receiptPrintTemplates = results[1];
+        _loadingPrintTemplates = false;
+        _syncPrintTemplateWithPaper();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _detailPrintTemplates = const [];
+        _receiptPrintTemplates = const [];
+        _loadingPrintTemplates = false;
+      });
+    }
+  }
+
+  List<Map<String, dynamic>> get _printTemplatesForPaper =>
+      isInvoiceReceiptPaper(_printPaperSize) ? _receiptPrintTemplates : _detailPrintTemplates;
+
+  void _syncPrintTemplateWithPaper() {
+    final ids = _printTemplatesForPaper.map((t) => (t['id'] as num?)?.toInt()).whereType<int>().toSet();
+    if (_printTemplateId != null && !ids.contains(_printTemplateId)) {
+      _printTemplateId = null;
+    }
+  }
+
+  Future<void> _loadShareGateways() async {
+    setState(() => _loadingShareGateways = true);
+    try {
+      final list = await _gatewayService.listBusinessGateways(widget.businessId);
+      if (!mounted) return;
+      final gatewayIds = list.map((g) => (g['id'] as num?)?.toInt()).whereType<int>().toSet();
+      setState(() {
+        _shareGateways = list;
+        _loadingShareGateways = false;
+        if (_defaultShareGatewayId != null && !gatewayIds.contains(_defaultShareGatewayId)) {
+          _defaultShareGatewayId = null;
+        }
+        if (_defaultShareOnlinePayment &&
+            _defaultShareGatewayId == null &&
+            list.length == 1) {
+          _defaultShareGatewayId = (list.first['id'] as num?)?.toInt();
+        }
+        if (list.isEmpty) _defaultShareOnlinePayment = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _shareGateways = const [];
+          _loadingShareGateways = false;
+        });
+      }
+    }
+  }
+
+  List<String> _buildShareChannelsPayload() {
+    final channels = <String>[];
+    if (_defaultShareChannelSms) channels.add('sms');
+    if (_defaultShareChannelEmail) channels.add('email');
+    if (_defaultShareChannelNative) channels.add('native');
+    return channels.isEmpty ? ['native'] : channels;
+  }
+
+  Future<void> _save() async {
+    if (_settings == null) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final payload = <String, dynamic>{
+        'anonymous_customer_name': _anonymousCustomerNameController.text.trim().isEmpty 
+            ? null 
+            : _anonymousCustomerNameController.text.trim(),
+        'auto_create_anonymous_customer': _autoCreateAnonymousCustomer,
+        if (_selectedAnonymousCustomer != null)
+          'default_anonymous_customer_id': _selectedAnonymousCustomer!.id,
+        if (_selectedWarehouseId != null)
+          'default_warehouse_id': _selectedWarehouseId,
+        if (_selectedCashRegisterId != null)
+          'default_cash_register_id': int.tryParse(_selectedCashRegisterId!),
+        if (_selectedCurrencyId != null)
+          'default_currency_id': _selectedCurrencyId,
+        if (_selectedPriceListId != null)
+          'default_price_list_id': _selectedPriceListId,
+        'auto_print': _autoPrint,
+        'print_paper_size': _printPaperSize,
+        'print_template_id': _printTemplateId,
+        'enable_warehouse_document': _enableWarehouseDocument,
+        'warehouse_document_type': _warehouseDocumentType,
+        'auto_post_warehouse': _autoPostWarehouse,
+        'show_inventory': _showInventory,
+        'auto_create_payment_document': _autoCreatePaymentDocument,
+        'show_purchase_price': _showPurchasePrice,
+        'default_share_online_payment': _defaultShareOnlinePayment,
+        if (_defaultShareGatewayId != null) 'default_share_gateway_id': _defaultShareGatewayId,
+        'default_share_channels': _buildShareChannelsPayload(),
+        'default_share_expiry_hours': _defaultShareExpiryHours,
+      };
+      
+      final saved = await _service.updateSettings(
+        businessId: widget.businessId,
+        payload: payload,
+      );
+      setState(() {
+        _settings = saved;
+      });
+      if (!mounted) return;
+      final t = AppLocalizations.of(context);
+      SnackBarHelper.show(context, message: t.savedSuccessfully);
+    } catch (e) {
+      setState(() {
+        _error = ErrorExtractor.forContext(e, context);
+      });
+    } finally {
+      setState(() {
+        _saving = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('تنظیمات فروش سریع'),
+        leading: businessSubpageBackLeading(context, widget.businessId),
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text(_error!))
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 900),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // بخش مشتری ناشناس
+                          _buildSection(
+                            title: 'مشتری ناشناس',
+                            icon: Icons.person_outline,
+                            children: [
+                              CustomerComboboxWidget(
+                                selectedCustomer: _selectedAnonymousCustomer,
+                                onCustomerChanged: (customer) {
+                                  setState(() {
+                                    _selectedAnonymousCustomer = customer;
+                                  });
+                                },
+                                businessId: widget.businessId,
+                                authStore: widget.authStore,
+                                isRequired: false,
+                                label: 'مشتری پیش‌فرض',
+                                hintText: 'انتخاب مشتری برای فروش ناشناس',
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _anonymousCustomerNameController,
+                                decoration: const InputDecoration(
+                                  labelText: 'نام مشتری ناشناس',
+                                  border: OutlineInputBorder(),
+                                  helperText: 'نامی که برای مشتری ناشناس استفاده می‌شود',
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SwitchListTile(
+                                title: const Text('ایجاد خودکار مشتری ناشناس'),
+                                subtitle: const Text('در صورت عدم وجود مشتری ناشناس، به صورت خودکار ایجاد شود'),
+                                value: _autoCreateAnonymousCustomer,
+                                onChanged: (v) {
+                                  setState(() {
+                                    _autoCreateAnonymousCustomer = v;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          
+                          // بخش انبار و صندوق
+                          _buildSection(
+                            title: 'انبار و صندوق',
+                            icon: Icons.inventory_2_outlined,
+                            children: [
+                              WarehouseComboboxWidget(
+                                businessId: widget.businessId,
+                                selectedWarehouseId: _selectedWarehouseId,
+                                onChanged: (id) {
+                                  setState(() {
+                                    _selectedWarehouseId = id;
+                                  });
+                                },
+                                label: 'انبار پیش‌فرض',
+                                hintText: 'انتخاب انبار برای فروش سریع',
+                                selectDefaultWhenUnset: true,
+                              ),
+                              const SizedBox(height: 16),
+                              CashRegisterComboboxWidget(
+                                businessId: widget.businessId,
+                                selectedRegisterId: _selectedCashRegisterId,
+                                onChanged: (option) {
+                                  setState(() {
+                                    _selectedCashRegisterId = option?.id;
+                                  });
+                                },
+                                label: 'صندوق پیش‌فرض',
+                                hintText: 'انتخاب صندوق برای پرداخت نقدی',
+                              ),
+                              const SizedBox(height: 16),
+                              CurrencyPickerWidget(
+                                businessId: widget.businessId,
+                                selectedCurrencyId: _selectedCurrencyId,
+                                onChanged: (currencyId) {
+                                  setState(() {
+                                    _selectedCurrencyId = currencyId;
+                                  });
+                                },
+                                label: 'ارز پیش‌فرض',
+                                hintText: 'انتخاب ارز برای فاکتورهای فروش سریع',
+                              ),
+                              const SizedBox(height: 16),
+                              PriceListComboboxWidget(
+                                businessId: widget.businessId,
+                                selectedPriceListId: _selectedPriceListId,
+                                onChanged: (priceList) {
+                                  setState(() {
+                                    _selectedPriceListId = priceList?['id'] as int?;
+                                  });
+                                },
+                                label: 'لیست قیمت پیش‌فرض',
+                                hintText: 'انتخاب لیست قیمت برای فروش سریع',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          
+                          // بخش تنظیمات چاپ
+                          _buildSection(
+                            title: 'تنظیمات چاپ',
+                            icon: Icons.print_outlined,
+                            children: [
+                              SwitchListTile(
+                                title: const Text('چاپ خودکار پس از ثبت'),
+                                subtitle: const Text('فاکتور به صورت خودکار چاپ شود'),
+                                value: _autoPrint,
+                                onChanged: (v) {
+                                  setState(() {
+                                    _autoPrint = v;
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              DropdownButtonFormField<String>(
+                                value: kInvoicePrintPaperOptions.any((o) => o.value == _printPaperSize)
+                                    ? _printPaperSize
+                                    : '80mm',
+                                decoration: const InputDecoration(
+                                  labelText: 'سایز کاغذ',
+                                  border: OutlineInputBorder(),
+                                  helperText: 'برای فیش‌پرینتر ۶ / ۸ / ۱۰ سانتی‌متر را انتخاب کنید',
+                                ),
+                                items: [
+                                  ...kInvoicePrintPaperOptions.map(
+                                    (o) => DropdownMenuItem(value: o.value, child: Text(o.labelFa)),
+                                  ),
+                                ],
+                                onChanged: (v) {
+                                  setState(() {
+                                    _printPaperSize = v ?? '80mm';
+                                    _syncPrintTemplateWithPaper();
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 12),
+                              if (_loadingPrintTemplates)
+                                const Center(child: CircularProgressIndicator())
+                              else
+                                DropdownButtonFormField<int?>(
+                                  value: _printTemplateId,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    labelText: 'قالب چاپ',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: [
+                                    const DropdownMenuItem<int?>(
+                                      value: null,
+                                      child: Text('— بدون قالب سفارشی —'),
+                                    ),
+                                    ..._printTemplatesForPaper.map((tpl) {
+                                      final id = (tpl['id'] as num?)?.toInt();
+                                      return DropdownMenuItem<int?>(
+                                        value: id,
+                                        child: Text((tpl['name'] ?? 'Template').toString()),
+                                      );
+                                    }),
+                                  ],
+                                  onChanged: (v) => setState(() => _printTemplateId = v),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          
+                          // بخش تنظیمات موجودی
+                          _buildSection(
+                            title: 'تنظیمات موجودی',
+                            icon: Icons.warehouse_outlined,
+                            children: [
+                              SwitchListTile(
+                                title: const Text('صدور حواله انبار'),
+                                subtitle: const Text('صدور سند حواله انبار هنگام فروش'),
+                                value: _enableWarehouseDocument,
+                                onChanged: (v) {
+                                  setState(() {
+                                    _enableWarehouseDocument = v;
+                                  });
+                                },
+                              ),
+                              if (_enableWarehouseDocument) ...[
+                                const SizedBox(height: 8),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: cs.surfaceContainerHighest.withOpacity(0.3),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: cs.outline.withOpacity(0.2),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.all(12),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'نوع سند حواله انبار:',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: cs.onSurface,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        RadioListTile<String>(
+                                          title: const Text('پیش‌نویس'),
+                                          subtitle: const Text('حواله ایجاد می‌شود اما تاثیری در موجودی ندارد'),
+                                          value: 'draft',
+                                          groupValue: _warehouseDocumentType,
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _warehouseDocumentType = value!;
+                                            });
+                                          },
+                                          dense: true,
+                                          contentPadding: EdgeInsets.zero,
+                                        ),
+                                        RadioListTile<String>(
+                                          title: const Text('قطعی'),
+                                          subtitle: const Text('حواله ایجاد و بلافاصله قطعی می‌شود (موجودی کم می‌شود)'),
+                                          value: 'posted',
+                                          groupValue: _warehouseDocumentType,
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _warehouseDocumentType = value!;
+                                            });
+                                          },
+                                          dense: true,
+                                          contentPadding: EdgeInsets.zero,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 8),
+                              SwitchListTile(
+                                title: const Text('نمایش موجودی'),
+                                subtitle: const Text('موجودی کالاها در صفحه فروش سریع نمایش داده شود'),
+                                value: _showInventory,
+                                onChanged: (v) {
+                                  setState(() {
+                                    _showInventory = v;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          
+                          // بخش تنظیمات حسابداری
+                          _buildSection(
+                            title: 'تنظیمات حسابداری',
+                            icon: Icons.account_balance_outlined,
+                            children: [
+                              SwitchListTile(
+                                title: const Text('ثبت خودکار سند پرداخت'),
+                                subtitle: const Text('سند دریافت به صورت جداگانه و خودکار ایجاد شود'),
+                                value: _autoCreatePaymentDocument,
+                                onChanged: (v) {
+                                  setState(() {
+                                    _autoCreatePaymentDocument = v;
+                                  });
+                                },
+                              ),
+                              if (!_autoCreatePaymentDocument) ...[
+                                const SizedBox(height: 8),
+                                _buildShareDefaultsSection(t, cs),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          
+                          // بخش تنظیمات نمایش
+                          _buildSection(
+                            title: 'تنظیمات نمایش',
+                            icon: Icons.visibility_outlined,
+                            children: [
+                              SwitchListTile(
+                                title: const Text('نمایش قیمت خرید'),
+                                subtitle: const Text('قیمت خرید کالاها نمایش داده شود'),
+                                value: _showPurchasePrice,
+                                onChanged: (v) {
+                                  setState(() {
+                                    _showPurchasePrice = v;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          
+                          // دکمه‌های ذخیره
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                ElevatedButton.icon(
+                                  onPressed: _saving ? null : _save,
+                                  icon: _saving 
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        )
+                                      : const Icon(Icons.save),
+                                  label: Text(t.save),
+                                ),
+                                TextButton.icon(
+                                  onPressed: _loading ? null : _load,
+                                  icon: const Icon(Icons.refresh),
+                                  label: Text(t.reload),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+    );
+  }
+
+  Widget _buildShareDefaultsSection(AppLocalizations t, ColorScheme cs) {
+    final gatewayIds = _shareGateways
+        .map((g) => (g['id'] as num?)?.toInt())
+        .whereType<int>()
+        .toSet();
+    final dropdownValue =
+        _defaultShareGatewayId != null && gatewayIds.contains(_defaultShareGatewayId)
+            ? _defaultShareGatewayId
+            : null;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cs.surface.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outline.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.quickSalesSettingsShareDefaultsTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            t.quickSalesSettingsShareDefaultsHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.quickSalesShareOnlinePayment),
+            subtitle: Text(t.quickSalesShareOnlinePaymentHint),
+            value: _defaultShareOnlinePayment,
+            onChanged: _loadingShareGateways
+                ? null
+                : (v) => setState(() {
+                      _defaultShareOnlinePayment = v;
+                      if (!v) _defaultShareGatewayId = null;
+                    }),
+          ),
+          if (_loadingShareGateways)
+            const LinearProgressIndicator()
+          else if (_defaultShareOnlinePayment && _shareGateways.isEmpty)
+            Text(
+              t.quickSalesShareNoGateway,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.error),
+            )
+          else if (_defaultShareOnlinePayment) ...[
+            DropdownButtonFormField<int?>(
+              value: dropdownValue,
+              decoration: InputDecoration(
+                labelText: t.quickSalesShareGatewayLabel,
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: [
+                for (final g in _shareGateways)
+                  DropdownMenuItem<int?>(
+                    value: (g['id'] as num?)?.toInt(),
+                    child: Text(
+                      '${g['display_name'] ?? g['id']}${g['provider'] != null ? ' (${g['provider']})' : ''}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: !_defaultShareOnlinePayment || _loadingShareGateways
+                  ? null
+                  : (v) => setState(() => _defaultShareGatewayId = v),
+            ),
+          ],
+          const SizedBox(height: 8),
+          DropdownButtonFormField<int>(
+            value: _defaultShareExpiryHours,
+            decoration: InputDecoration(
+              labelText: t.quickSalesSettingsShareExpiryLabel,
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+            items: [
+              DropdownMenuItem(value: 168, child: Text(t.quickSalesSettingsShareExpiry7Days)),
+              DropdownMenuItem(value: 336, child: Text(t.quickSalesSettingsShareExpiry14Days)),
+              DropdownMenuItem(value: 720, child: Text(t.quickSalesSettingsShareExpiry30Days)),
+            ],
+            onChanged: (v) {
+              if (v != null) setState(() => _defaultShareExpiryHours = v);
+            },
+          ),
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.quickSalesShareChannelSms),
+            value: _defaultShareChannelSms,
+            onChanged: (v) => setState(() => _defaultShareChannelSms = v ?? false),
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.quickSalesShareChannelEmail),
+            value: _defaultShareChannelEmail,
+            onChanged: (v) => setState(() => _defaultShareChannelEmail = v ?? false),
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.quickSalesShareChannelNative),
+            value: _defaultShareChannelNative,
+            onChanged: (v) => setState(() => _defaultShareChannelNative = v ?? false),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSection({
+    required String title,
+    required IconData icon,
+    required List<Widget> children,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 1,
+      color: cs.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: cs.primary, size: 24),
+                const SizedBox(width: 12),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: cs.outline.withOpacity(0.15),
+            ),
+            const SizedBox(height: 16),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+

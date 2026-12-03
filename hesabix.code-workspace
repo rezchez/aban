@@ -1,0 +1,34 @@
+{
+  "folders": [
+    {
+      "name": "Hesabix Root",
+      "path": "."
+    },
+    {
+      "name": "Backend (FastAPI)",
+      "path": "hesabixAPI"
+    },
+    {
+      "name": "Frontend (Flutter UI)",
+      "path": "hesabixUI/hesabix_ui"
+    }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "/home/hosein/hesabix_env/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "dart.flutterSdkPath": "/home/hosein/flutter",
+    "git.enableSmartCommit": true,
+    "git.confirmSync": false,
+    "git.autofetch": true,
+    "git.path": "/home/hosein/.local/bin/git"
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-python.python",
+      "ms-python.vscode-pylance",
+      "dart-code.dart-code",
+      "dart-code.flutter",
+      "github.vscode-pull-request-github"
+    ]
+  }
+}

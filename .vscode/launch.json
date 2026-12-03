@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: FastAPI (Uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload"
+      ],
+      "cwd": "${workspaceFolder}/hesabixAPI",
+      "jinja": true
+    },
+    {
+      "name": "Frontend: Flutter Web Server",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/hesabixUI/hesabix_ui/serve_web.py",
+      "cwd": "${workspaceFolder}/hesabixUI/hesabix_ui",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run Full Hesabix (Backend + Frontend)",
+      "configurations": [
+        "Backend: FastAPI (Uvicorn)",
+        "Frontend: Flutter Web Server"
+      ]
+    }
+  ]
+}

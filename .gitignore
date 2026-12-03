@@ -1,0 +1,88 @@
+# ==============================================================================
+# Hesabix Root .gitignore
+# ==============================================================================
+
+# Databases and Backups
+/backup/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Environment and Secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.migrate_venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+=*
+
+# Flutter & Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+hesabixUI/hesabix_ui/build/
+hesabixUI/hesabix_ui/.dart_tool/
+hesabixUI/hesabix_ui/.flutter-plugins
+hesabixUI/hesabix_ui/.flutter-plugins-dependencies
+hesabixUI/hesabix_ui/linux/flutter/ephemeral/
+hesabixUI/hesabix_ui/windows/flutter/ephemeral/
+hesabixUI/hesabix_ui/android/.gradle/
+hesabixUI/hesabix_ui/android/local.properties
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+
+# Keep .vscode config files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Temporary archives
+*.rar
+*.zip
+*.tar.gz
+*.iso
+*.apk
+*.aab

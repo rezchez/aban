@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "/home/hosein/hesabix_env/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "dart.flutterSdkPath": "/home/hosein/flutter",
+  "git.path": "/home/hosein/.local/bin/git",
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "git.autofetch": true
+}
