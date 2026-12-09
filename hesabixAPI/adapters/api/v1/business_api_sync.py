@@ -13,7 +13,10 @@ from app.core.permissions import require_business_access_dep, require_business_m
 from app.core.responses import ApiError, success_response
 from app.services.job_manager import JobManager
 from app.services.legacy_import.preview_service import LegacyImportOptions, preview_legacy_import
-from app.services.legacy_import.v2_client import HesabixV2Client, DEFAULT_V2_SERVER_URL
+from app.services.legacy_import.v2_client import (
+    HesabixV2Client,
+    DEFAULT_ABAN_SERVER_URL,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +38,7 @@ def is_v2_api(server_url: str, api_key: str) -> bool:
 
 class ApiSyncPreviewRequest(BaseModel):
     provider: str = Field(default="hesabix", description="سرویس مبدأ (مثلاً hesabix)")
-    server_url: str = Field(default="https://hsxn.hesabix.ir", description="آدرس سرور API")
+    server_url: str = Field(default=DEFAULT_ABAN_SERVER_URL, description="آدرس API آبان")
     api_key: str = Field(..., description="کلید API جهت اتصال")
     source_business_id: Optional[int] = Field(default=None, description="شناسه کسب‌وکار مبدأ در حسابیکس")
 
@@ -51,7 +54,7 @@ class ApiSyncOptionsSchema(BaseModel):
 
 class ApiSyncExecuteRequest(BaseModel):
     provider: str = Field(default="hesabix", description="سرویس مبدأ (مثلاً hesabix)")
-    server_url: str = Field(default="https://hsxn.hesabix.ir", description="آدرس سرور API")
+    server_url: str = Field(default=DEFAULT_ABAN_SERVER_URL, description="آدرس API آبان")
     api_key: str = Field(..., description="کلید API جهت اتصال")
     source_business_id: Optional[int] = Field(default=None, description="شناسه کسب‌وکار مبدأ در حسابیکس")
     options: Optional[ApiSyncOptionsSchema] = Field(default=None, description="بخش‌های انتخابی برای همگام‌سازی")
@@ -106,7 +109,7 @@ async def preview_api_sync(
         )
         if err_code in ("LEGACY_API_UNAUTHORIZED", "API_CONNECTION_FAILED"):
             try:
-                v2 = HesabixV2Client(DEFAULT_V2_SERVER_URL, payload.api_key)
+                v2 = HesabixV2Client(DEFAULT_ABAN_SERVER_URL, payload.api_key)
                 data = v2.get_preview(source_bid)
                 return success_response(data, request=request, message="اطلاعات حسابیکس ابری با موفقیت بررسی شد")
             except Exception:

@@ -12,19 +12,21 @@ from app.services.legacy_import.mappers import mask_api_key
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_V2_SERVER_URL = "https://hsxn.hesabix.ir"
+DEFAULT_ABAN_SERVER_URL = "https://aban.zarfolio.ir"
+# Backward-compatible alias for callers that still use the older name.
+DEFAULT_V2_SERVER_URL = DEFAULT_ABAN_SERVER_URL
 
 
 class HesabixV2Client:
-    """Fast, reliable client for Hesabix Cloud v2 (FastAPI) API."""
+    """Client for the Aban API backup and business endpoints."""
 
     def __init__(self, server_url: str, api_key: str):
         self.raw_url = (server_url or "").strip()
         self.api_key = (api_key or "").strip()
 
-        # If user left legacy app.hesabix.ir or empty, redirect to cloud v2
+        # The old Hesabix URL is retained as an alias for the Aban deployment.
         if not self.raw_url or "app.hesabix.ir" in self.raw_url:
-            self.base_url = f"{DEFAULT_V2_SERVER_URL}/api/v1"
+            self.base_url = f"{DEFAULT_ABAN_SERVER_URL}/api/v1"
         else:
             clean = self.raw_url.rstrip("/")
             if clean.endswith("/api/v1"):
@@ -54,20 +56,20 @@ class HesabixV2Client:
             except Exception as e:
                 raise ApiError(
                     "API_CONNECTION_FAILED",
-                    f"خطا در برقراری ارتباط با سرور حسابیکس: {str(e)}",
+                    f"خطا در برقراری ارتباط با سرور آبان: {str(e)}",
                     http_status=400,
                 )
 
             if resp.status_code in (401, 403):
                 raise ApiError(
                     "LEGACY_API_UNAUTHORIZED",
-                    "کلید API نامعتبر است یا در حسابیکس ابری منقضی شده است.",
+                    "کلید API آبان نامعتبر است یا دسترسی آن منقضی شده است.",
                     http_status=400,
                 )
             if resp.status_code >= 400:
                 raise ApiError(
                     "API_ERROR",
-                    f"خطا از سرور حسابیکس: کد {resp.status_code}",
+                    f"خطا از سرور آبان: کد {resp.status_code}",
                     http_status=400,
                 )
 
@@ -137,17 +139,12 @@ class HesabixV2Client:
             "businesses_accessible": conn["businesses_count"],
             "businesses": biz_list,
             "archive_size_bytes": archive_size,
-            "counts": {
-                "persons": 2,
-                "products": 0,
-                "banks": 3,
-                "warehouses": 0,
-                "documents": 2256,
-            },
-            "manifest": {"provider": "hesabix_cloud_v2"},
+            # Counts are omitted until the source exposes exact backup row counts.
+            "counts": {},
+            "manifest": {"provider": "aban_api"},
             "import_risks": [],
             "warnings": [
-                f"اتصال به حسابیکس ابری با موفقیت برقرار شد.",
+                f"اتصال به API آبان با موفقیت برقرار شد.",
                 f"کسب‌وکار مبدأ: {biz.get('name')} (شناسه {bid})",
             ],
         }
@@ -180,7 +177,7 @@ class HesabixV2Client:
                 b_items = r_backups.json().get("data", {}).get("items", []) if r_backups.status_code == 200 else []
 
             if not b_items:
-                raise ApiError("NO_BACKUP_AVAILABLE", "هیچ نسخه پشتیبانی در حسابیکس ابری برای این کسب‌وکار یافت نشد")
+                raise ApiError("NO_BACKUP_AVAILABLE", "هیچ نسخه پشتیبانی در آبان برای این کسب‌وکار یافت نشد")
 
             latest_id = b_items[0]["id"]
             r_dl = client.get(

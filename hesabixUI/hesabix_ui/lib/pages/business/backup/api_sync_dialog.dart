@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hesabix_ui/services/backup_service.dart';
 import 'package:hesabix_ui/utils/job_status_utils.dart';
@@ -34,11 +35,13 @@ class ApiSyncDialog extends StatefulWidget {
 }
 
 class _ApiSyncDialogState extends State<ApiSyncDialog> {
+  static const String _defaultAbanServerUrl = 'https://aban.zarfolio.ir';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   final BackupService _service = BackupService();
 
   String _provider = 'hesabix';
   final TextEditingController _serverUrlController =
-      TextEditingController(text: 'https://hsxn.hesabix.ir');
+      TextEditingController(text: _defaultAbanServerUrl);
   final TextEditingController _apiKeyController = TextEditingController();
   bool _obscureApiKey = true;
 
@@ -74,13 +77,24 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedUrl = prefs.getString('hesabix_api_sync_server_url');
-      final savedKey = prefs.getString('hesabix_api_sync_api_key_${widget.businessId}') ??
+      var savedKey = await _secureStorage.read(key: 'hesabix_api_sync_api_key_${widget.businessId}') ??
+          await _secureStorage.read(key: 'hesabix_api_sync_api_key');
+      // Migrate existing keys out of SharedPreferences into OS-backed secure storage.
+      savedKey ??= prefs.getString('hesabix_api_sync_api_key_${widget.businessId}') ??
           prefs.getString('hesabix_api_sync_api_key');
+      if (savedKey != null && savedKey.isNotEmpty) {
+        await _secureStorage.write(
+          key: 'hesabix_api_sync_api_key_${widget.businessId}',
+          value: savedKey,
+        );
+        await prefs.remove('hesabix_api_sync_api_key_${widget.businessId}');
+        await prefs.remove('hesabix_api_sync_api_key');
+      }
       final savedProvider = prefs.getString('hesabix_api_sync_provider');
 
       if (mounted) {
         setState(() {
-          if (savedUrl != null && savedUrl.isNotEmpty) {
+          if (savedUrl != null && savedUrl.isNotEmpty && savedUrl != 'https://hsxn.hesabix.ir') {
             _serverUrlController.text = savedUrl;
           }
           if (savedKey != null && savedKey.isNotEmpty) {
@@ -98,8 +112,12 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('hesabix_api_sync_server_url', serverUrl);
-      await prefs.setString('hesabix_api_sync_api_key', apiKey);
-      await prefs.setString('hesabix_api_sync_api_key_${widget.businessId}', apiKey);
+      await _secureStorage.write(
+        key: 'hesabix_api_sync_api_key_${widget.businessId}',
+        value: apiKey,
+      );
+      await prefs.remove('hesabix_api_sync_api_key_${widget.businessId}');
+      await prefs.remove('hesabix_api_sync_api_key');
       await prefs.setString('hesabix_api_sync_provider', provider);
     } catch (_) {}
   }
@@ -120,7 +138,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
     }
 
     final serverUrl = _serverUrlController.text.trim().isEmpty
-        ? 'https://hsxn.hesabix.ir'
+        ? _defaultAbanServerUrl
         : _serverUrlController.text.trim();
 
     _saveConfig(serverUrl, apiKey, _provider);
@@ -187,7 +205,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
   Future<void> _startSync() async {
     final apiKey = _apiKeyController.text.trim();
     final serverUrl = _serverUrlController.text.trim().isEmpty
-        ? 'https://hsxn.hesabix.ir'
+        ? _defaultAbanServerUrl
         : _serverUrlController.text.trim();
 
     _saveConfig(serverUrl, apiKey, _provider);
@@ -460,7 +478,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
                     children: [
                       Icon(Icons.check_circle_rounded, color: Colors.teal, size: 18),
                       SizedBox(width: 8),
-                      Text('حسابیکس (Hesabix API) - فعال', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text('حسابیکس (Aban API) - فعال', style: TextStyle(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -506,7 +524,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
           controller: _serverUrlController,
           decoration: InputDecoration(
             labelText: 'آدرس سرور API مبدأ',
-            hintText: 'https://hsxn.hesabix.ir',
+            hintText: _defaultAbanServerUrl,
             prefixIcon: const Icon(Icons.language_rounded, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -691,11 +709,11 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
             spacing: 12,
             runSpacing: 8,
             children: [
-              _buildCountChip(Icons.people_outline, 'اشخاص و طرف‌حساب‌ها', counts['persons'] ?? 0),
-              _buildCountChip(Icons.inventory_2_outlined, 'کالا و خدمات', counts['commodities'] ?? counts['products'] ?? 0),
-              _buildCountChip(Icons.account_balance_outlined, 'حساب‌های بانکی', counts['bank_accounts'] ?? counts['banks'] ?? 0),
-              _buildCountChip(Icons.warehouse_outlined, 'انبارها', counts['storerooms'] ?? counts['warehouses'] ?? 0),
-              _buildCountChip(Icons.receipt_long_outlined, 'اسناد و فاکتورها', counts['documents'] ?? 0),
+              _buildCountChip(Icons.people_outline, 'اشخاص و طرف‌حساب‌ها', counts['persons']),
+              _buildCountChip(Icons.inventory_2_outlined, 'کالا و خدمات', counts['commodities'] ?? counts['products']),
+              _buildCountChip(Icons.account_balance_outlined, 'حساب‌های بانکی', counts['bank_accounts'] ?? counts['banks']),
+              _buildCountChip(Icons.warehouse_outlined, 'انبارها', counts['storerooms'] ?? counts['warehouses']),
+              _buildCountChip(Icons.receipt_long_outlined, 'اسناد و فاکتورها', counts['documents']),
             ],
           ),
         ],
@@ -703,7 +721,8 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
     );
   }
 
-  Widget _buildCountChip(IconData icon, String label, int count) {
+  Widget _buildCountChip(IconData icon, String label, dynamic rawCount) {
+    final count = rawCount is num ? rawCount.toInt().toString() : '—';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -725,7 +744,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              '$count',
+              count,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F4C81)),
             ),
           ),
