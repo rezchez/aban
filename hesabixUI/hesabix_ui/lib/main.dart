@@ -170,6 +170,9 @@ import 'widgets/marketplace/payroll_plugin_gate.dart';
 import 'widgets/marketplace/telephony_plugin_gate.dart';
 import 'widgets/marketplace/barcode_label_plugin_gate.dart';
 import 'pages/business/barcode_labels/label_templates_page.dart';
+import 'pages/business/office_automation/office_automation_page.dart';
+import 'pages/business/fixed_assets/fixed_assets_page.dart';
+import 'pages/business/advanced_production/advanced_production_page.dart';
 import 'pages/business/barcode_labels/label_studio_page.dart';
 import 'pages/business/barcode_labels/label_printers_page.dart';
 import 'pages/business/basalam/basalam_integration_page.dart';
@@ -5286,6 +5289,42 @@ class _MyAppState extends State<MyApp> {
                                   businessId: businessId,
                                   authStore: _authStore!,
                                 ),
+                              );
+                            },
+                          ),
+                          GoRoute(
+                            path: 'office-automation',
+                            pageBuilder: (context, state) {
+                              final businessId = int.parse(
+                                state.pathParameters['business_id']!,
+                              );
+                              return hesabixNoTransitionPage(
+                                state,
+                                OfficeAutomationPage(businessId: businessId),
+                              );
+                            },
+                          ),
+                          GoRoute(
+                            path: 'fixed-assets',
+                            pageBuilder: (context, state) {
+                              final businessId = int.parse(
+                                state.pathParameters['business_id']!,
+                              );
+                              return hesabixNoTransitionPage(
+                                state,
+                                FixedAssetsPage(businessId: businessId),
+                              );
+                            },
+                          ),
+                          GoRoute(
+                            path: 'advanced-production',
+                            pageBuilder: (context, state) {
+                              final businessId = int.parse(
+                                state.pathParameters['business_id']!,
+                              );
+                              return hesabixNoTransitionPage(
+                                state,
+                                AdvancedProductionPage(businessId: businessId),
                               );
                             },
                           ),

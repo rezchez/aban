@@ -1550,6 +1550,33 @@ class _BusinessShellState extends State<BusinessShell> {
         ],
       ),
       _MenuItem(
+        key: 'office-automation',
+        label: 'اتوماسیون اداری',
+        icon: Icons.mark_email_unread_outlined,
+        selectedIcon: Icons.mark_email_unread,
+        path: _bu('office-automation'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'fixed-assets',
+        label: 'اموال و دارایی ثابت',
+        icon: Icons.inventory_2_outlined,
+        selectedIcon: Icons.inventory_2,
+        path: _bu('fixed-assets'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'advanced-production',
+        label: 'تولید پیشرفته',
+        icon: Icons.precision_manufacturing_outlined,
+        selectedIcon: Icons.precision_manufacturing,
+        path: _bu('advanced-production'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
         key: 'group:accounts',
         label: lbl('بانک، صندوق و تنخواه', t.banking),
         icon: Icons.account_balance_outlined,
@@ -4068,6 +4095,27 @@ class _BusinessShellState extends State<BusinessShell> {
       }
     }
 
+    // اتوماسیون اداری
+    if (section == 'office_automation') {
+      if (!_showPluginGatedMenu(_isPluginCodeLicensed('office_automation'))) {
+        return false;
+      }
+    }
+
+    // کنترل اموال و دارایی ثابت
+    if (section == 'fixed_assets') {
+      if (!_showPluginGatedMenu(_isPluginCodeLicensed('fixed_assets'))) {
+        return false;
+      }
+    }
+
+    // تولید پیشرفته
+    if (section == 'advanced_production') {
+      if (!_showPluginGatedMenu(_isPluginCodeLicensed('advanced_production'))) {
+        return false;
+      }
+    }
+
     // مرکز تماس استریسک/ایزابل
     if (section == 'telephony') {
       if (!_showPluginGatedMenu(_isTelephonyPluginActive())) {
@@ -4203,6 +4251,12 @@ class _BusinessShellState extends State<BusinessShell> {
         return 'payroll';
       case 'barcode-labels':
         return 'barcode_labels';
+      case 'office-automation':
+        return 'office_automation';
+      case 'fixed-assets':
+        return 'fixed_assets';
+      case 'advanced-production':
+        return 'advanced_production';
       case 'telephony':
         return 'telephony';
       case 'customer-club':
@@ -4253,6 +4307,9 @@ class _BusinessShellState extends State<BusinessShell> {
       if (path.contains('/hscript')) return 'reports';
       if (path.contains('/payroll')) return 'payroll';
       if (path.contains('/barcode-labels')) return 'barcode_labels';
+      if (path.contains('/office-automation')) return 'office_automation';
+      if (path.contains('/fixed-assets')) return 'fixed_assets';
+      if (path.contains('/advanced-production')) return 'advanced_production';
       if (path.contains('/telephony')) return 'telephony';
       if (path.contains('/customer-club')) return 'customer_club';
       if (path.contains('/repair-shop')) return 'repair_shop';

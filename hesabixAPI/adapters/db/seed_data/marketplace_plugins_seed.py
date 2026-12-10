@@ -194,6 +194,45 @@ _DEFAULT_PLUGINS: Tuple[_PluginSeed, ...] = (
 		trial_allowed=True,
 		plans=(("monthly", 180_000), ("yearly", 1_800_000), ("lifetime", 7_200_000)),
 	),
+	_PluginSeed(
+		code="office_automation",
+		name="اتوماسیون اداری",
+		description=(
+			"مدیریت مکاتبات، دبیرخانه، کارتابل نامه‌های وارده و صادره، "
+			"چارت سازمانی و سمت‌ها، ارجاع نامه‌ها و پیگیری فرآیندهای درون‌سازمانی."
+		),
+		category="automation",
+		icon_url=None,
+		trial_days=14,
+		trial_allowed=True,
+		plans=(("monthly", 250_000), ("yearly", 2_500_000), ("lifetime", 9_000_000)),
+	),
+	_PluginSeed(
+		code="fixed_assets",
+		name="کنترل اموال و دارایی ثابت",
+		description=(
+			"دفتر معین اموال مستقل، کارت دارایی و پلاک، محاسبه استهلاک دوره‌ای "
+			"(خط مستقیم و مانده نزولی) و مدیریت چرخه عمر دارایی (تحصیل، انتقال، فروش و اسقاط)."
+		),
+		category="accounting",
+		icon_url=None,
+		trial_days=14,
+		trial_allowed=True,
+		plans=(("monthly", 300_000), ("yearly", 3_000_000), ("lifetime", 11_000_000)),
+	),
+	_PluginSeed(
+		code="advanced_production",
+		name="تولید پیشرفته (BOM و سفارش ساخت)",
+		description=(
+			"مدیریت خطوط تولید، فرمول ساخت (BOM)، سفارش ساخت، "
+			"کنترل ضایعات و محاسبه بهای تمام‌شده تولید."
+		),
+		category="inventory",
+		icon_url=None,
+		trial_days=14,
+		trial_allowed=True,
+		plans=(("monthly", 350_000), ("yearly", 3_500_000), ("lifetime", 12_000_000)),
+	),
 )
 
 
