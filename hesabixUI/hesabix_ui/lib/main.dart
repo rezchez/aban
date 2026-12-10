@@ -32,6 +32,7 @@ import 'pages/profile/api_keys_page.dart';
 import 'pages/profile/sessions_page.dart';
 import 'pages/profile/marketing_page.dart';
 import 'pages/profile/account_settings_page.dart';
+import 'pages/profile/profile_settings_hub_page.dart';
 import 'pages/profile/biometric_lock_settings_page.dart';
 import 'pages/profile/android_update_settings_page.dart';
 import 'pages/profile/windows_update_settings_page.dart';
@@ -1326,15 +1327,21 @@ class _MyAppState extends State<MyApp> {
             GoRoute(
               path: '/user/profile/new-business',
               name: 'profile_new_business',
-              builder: (context, state) => NewBusinessPage(
-                calendarController: _calendarController!,
+              builder: (context, state) => BusinessesPage(
+                authStore: _authStore!,
+                calendarController: _calendarController,
+                initialTab: 1,
                 initialFlow: state.uri.queryParameters['flow'],
               ),
             ),
             GoRoute(
               path: '/user/profile/businesses',
               name: 'profile_businesses',
-              builder: (context, state) => BusinessesPage(authStore: _authStore!),
+              builder: (context, state) => BusinessesPage(
+                authStore: _authStore!,
+                calendarController: _calendarController,
+                initialTab: 0,
+              ),
             ),
             GoRoute(
               path: '/user/profile/support',
@@ -1363,6 +1370,15 @@ class _MyAppState extends State<MyApp> {
                   calendarController: _calendarController,
                 );
               },
+            ),
+            GoRoute(
+              path: '/user/profile/settings',
+              name: 'profile_settings_hub',
+              builder: (context, state) => ProfileSettingsHubPage(
+                calendarController: _calendarController!,
+                authStore: _authStore!,
+                initialTab: state.uri.queryParameters['tab'] ?? 'account',
+              ),
             ),
             GoRoute(
               path: '/user/profile/account-settings',
@@ -1693,7 +1709,48 @@ class _MyAppState extends State<MyApp> {
                     if (!allowed) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    return const UserManagementPage();
+                    return const UserManagementPage(initialTabIndex: 0);
+                  },
+                ),
+                GoRoute(
+                  path: 'workgroups',
+                  name: 'system_settings_workgroups',
+                  builder: (context, state) {
+                    if (_authStore == null) {
+                      return PermissionGuard.buildAccessDeniedPage();
+                    }
+                    final allowed =
+                        _authStore!.isSuperAdmin ||
+                        _authStore!.hasAnyAppPermission([
+                          'system_settings',
+                          'workgroups_view',
+                          'workgroups_manage',
+                          'user_management',
+                        ]);
+                    if (!allowed) {
+                      return PermissionGuard.buildAccessDeniedPage();
+                    }
+                    return const UserManagementPage(initialTabIndex: 1);
+                  },
+                ),
+                GoRoute(
+                  path: 'access-audit',
+                  name: 'system_settings_access_audit',
+                  builder: (context, state) {
+                    if (_authStore == null) {
+                      return PermissionGuard.buildAccessDeniedPage();
+                    }
+                    final allowed =
+                        _authStore!.isSuperAdmin ||
+                        _authStore!.hasAnyAppPermission([
+                          'system_settings',
+                          'system_settings.audit_reports',
+                          'user_management',
+                        ]);
+                    if (!allowed) {
+                      return PermissionGuard.buildAccessDeniedPage();
+                    }
+                    return const UserManagementPage(initialTabIndex: 2);
                   },
                 ),
                 GoRoute(

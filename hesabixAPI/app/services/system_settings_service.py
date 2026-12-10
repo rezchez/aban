@@ -101,6 +101,20 @@ SYSTEM_CONFIG_LOGIN_BACKOFF_SECONDS = "system_config_login_backoff_seconds"
 SYSTEM_CONFIG_FIREWALL_AUTO_BAN_ON_LOGIN_FAIL = "system_config_firewall_auto_ban_on_login_fail"
 SYSTEM_CONFIG_FIREWALL_AUTO_BAN_DURATION_SEC = "system_config_firewall_auto_ban_duration_sec"
 
+# سیاست رمز عبور، نشست و کنترل دسترسی (Security & RBAC Policies)
+SYSTEM_CONFIG_PASSWORD_MIN_LENGTH = "system_config_password_min_length"
+SYSTEM_CONFIG_PASSWORD_REQUIRE_UPPERCASE = "system_config_password_require_uppercase"
+SYSTEM_CONFIG_PASSWORD_REQUIRE_LOWERCASE = "system_config_password_require_lowercase"
+SYSTEM_CONFIG_PASSWORD_REQUIRE_NUMBER = "system_config_password_require_number"
+SYSTEM_CONFIG_PASSWORD_REQUIRE_SPECIAL = "system_config_password_require_special"
+SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS = "system_config_password_expiry_days"
+SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS = "system_config_max_concurrent_sessions"
+SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY = "system_config_enforce_workgroup_expiry"
+SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG = "system_config_default_new_user_workgroup_slug"
+SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES = "system_config_audit_permission_changes"
+SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN = "system_config_require_captcha_login"
+SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER = "system_config_require_captcha_register"
+
 # Redis Cache Configuration Keys
 REDIS_CONFIG_ENABLED = "redis_config_enabled"
 REDIS_CONFIG_HOST = "redis_config_host"
@@ -1047,6 +1061,18 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"login_backoff_seconds": sec["login_backoff_seconds"],
 		"firewall_auto_ban_on_login_fail": sec["firewall_auto_ban_on_login_fail"],
 		"firewall_auto_ban_duration_sec": sec["firewall_auto_ban_duration_sec"],
+		"password_min_length": (_get_setting_int(db, SYSTEM_CONFIG_PASSWORD_MIN_LENGTH) or 6),
+		"password_require_uppercase": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_UPPERCASE) or False),
+		"password_require_lowercase": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_LOWERCASE) or False),
+		"password_require_number": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_NUMBER) or False),
+		"password_require_special": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_SPECIAL) or False),
+		"password_expiry_days": (_get_setting_int(db, SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS) if _get_setting_int(db, SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS) is not None else 0),
+		"max_concurrent_sessions": (_get_setting_int(db, SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS) if _get_setting_int(db, SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS) is not None else 0),
+		"enforce_workgroup_expiry": (True if _get_setting_bool(db, SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY))),
+		"default_new_user_workgroup_slug": (_get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG).value_string if _get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG) and _get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG).value_string else ""),
+		"audit_permission_changes": (True if _get_setting_bool(db, SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES))),
+		"require_captcha_on_login": (True if _get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN))),
+		"require_captcha_on_register": (True if _get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER))),
 		"support_tickets_enabled": is_support_tickets_enabled_for_users(db),
 		"support_tickets_disabled_message": support_disabled_msg_storage,
 		"legacy_api_import_enabled": is_legacy_api_import_enabled(db),
@@ -1115,6 +1141,18 @@ def set_system_configuration(
 	login_backoff_seconds: int | None = None,
 	firewall_auto_ban_on_login_fail: bool | None = None,
 	firewall_auto_ban_duration_sec: int | None = None,
+	password_min_length: int | None = None,
+	password_require_uppercase: bool | None = None,
+	password_require_lowercase: bool | None = None,
+	password_require_number: bool | None = None,
+	password_require_special: bool | None = None,
+	password_expiry_days: int | None = None,
+	max_concurrent_sessions: int | None = None,
+	enforce_workgroup_expiry: bool | None = None,
+	default_new_user_workgroup_slug: str | None = None,
+	audit_permission_changes: bool | None = None,
+	require_captcha_on_login: bool | None = None,
+	require_captcha_on_register: bool | None = None,
 ) -> Dict[str, Any]:
 	"""
 	تنظیم پیکربندی سیستم با اعتبارسنجی
@@ -1359,6 +1397,36 @@ def set_system_configuration(
 				http_status=400,
 			)
 		_upsert_setting_int(db, SYSTEM_CONFIG_FIREWALL_AUTO_BAN_DURATION_SEC, firewall_auto_ban_duration_sec)
+	if password_min_length is not None:
+		if password_min_length < 6 or password_min_length > 32:
+			raise ApiError("INVALID_PASSWORD_MIN_LENGTH", "حداقل طول رمز عبور باید بین ۶ تا ۳۲ کاراکتر باشد", http_status=400)
+		_upsert_setting_int(db, SYSTEM_CONFIG_PASSWORD_MIN_LENGTH, password_min_length)
+	if password_require_uppercase is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_UPPERCASE, password_require_uppercase)
+	if password_require_lowercase is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_LOWERCASE, password_require_lowercase)
+	if password_require_number is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_NUMBER, password_require_number)
+	if password_require_special is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_SPECIAL, password_require_special)
+	if password_expiry_days is not None:
+		if password_expiry_days < 0 or password_expiry_days > 3650:
+			raise ApiError("INVALID_PASSWORD_EXPIRY_DAYS", "مدت انقضای رمز باید بین ۰ تا ۳۶۵۰ روز باشد", http_status=400)
+		_upsert_setting_int(db, SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS, password_expiry_days)
+	if max_concurrent_sessions is not None:
+		if max_concurrent_sessions < 0 or max_concurrent_sessions > 100:
+			raise ApiError("INVALID_MAX_SESSIONS", "حداکثر نشست همزمان باید بین ۰ تا ۱۰۰ باشد", http_status=400)
+		_upsert_setting_int(db, SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS, max_concurrent_sessions)
+	if enforce_workgroup_expiry is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY, enforce_workgroup_expiry)
+	if default_new_user_workgroup_slug is not None:
+		_upsert_setting_string(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG, str(default_new_user_workgroup_slug).strip())
+	if audit_permission_changes is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES, audit_permission_changes)
+	if require_captcha_on_login is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN, require_captcha_on_login)
+	if require_captcha_on_register is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER, require_captcha_on_register)
 	
 	db.commit()
 	return get_system_configuration(db)

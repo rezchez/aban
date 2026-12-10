@@ -90,8 +90,9 @@ class AuthContext:
 		self.fiscal_year_id = fiscal_year_id
 		self.db = db
 		
-		# دسترسی‌های اپلیکیشن
-		self.app_permissions = user.app_permissions or {}
+		# دسترسی‌های اپلیکیشن (مستقیم + گروه‌های کاری سراسری)
+		self.direct_app_permissions = user.app_permissions or {}
+		self.app_permissions = self._compute_effective_app_permissions() if db else dict(self.direct_app_permissions)
 		
 		# دسترسی‌های کسب و کار (در صورت وجود business_id)
 		self.business_permissions = self._get_business_permissions() if business_id and db else {}
@@ -182,18 +183,68 @@ class AuthContext:
 		
 		return {}
 	
+	def _compute_effective_app_permissions(self) -> dict:
+		"""تجمیع دسترسی‌های مستقیم اپلیکیشن + گروه‌های کاری سراسری فعال"""
+		try:
+			from app.services.workgroups_service import calculate_user_effective_app_permissions
+			res = calculate_user_effective_app_permissions(self.db, self.user.id)
+			eff = res.get("effective_app_permissions")
+			if isinstance(eff, dict):
+				return eff
+		except Exception:
+			pass
+		return dict(self.direct_app_permissions)
+
+	def _is_superadmin_direct(self) -> bool:
+		return bool(
+			self.direct_app_permissions.get("superadmin", False)
+			or self.direct_app_permissions.get("general_manager", False)
+			or self.direct_app_permissions.get("مدیر کل", False)
+		)
+
 	# بررسی دسترسی‌های اپلیکیشن
 	def has_app_permission(self, permission: str) -> bool:
-		"""بررسی دسترسی در سطح اپلیکیشن"""
-		# مدیر کل / SuperAdmin تمام دسترسی‌های اپلیکیشن و سیستمی را به صورت مطلق دارد
+		"""بررسی دسترسی در سطح اپلیکیشن (پشتیبانی از نقش سوپرادمین، گروه‌های کاری و مجوزهای نقطه‌دار)"""
+		# مدیر کل / SuperAdmin تمام دسترسی‌های اپلیکیشن و سیستمی را به صورت کامل دارد
 		if (
-			self.app_permissions.get("superadmin", False)
+			self._is_superadmin_direct()
+			or self.app_permissions.get("superadmin", False)
 			or self.app_permissions.get("general_manager", False)
 			or self.app_permissions.get("مدیر کل", False)
 		):
 			return True
-		
-		return self.app_permissions.get(permission, False)
+
+		if permission in self.app_permissions:
+			return bool(self.app_permissions.get(permission, False))
+
+		# پشتیبانی از سلسله‌مراتب نقطه‌دار مثل system_settings.security_auth
+		if "." in permission:
+			parent = permission.split(".", 1)[0]
+			if self.app_permissions.get(parent) is True:
+				return True
+			return False
+
+		# اگر دسترسی والد مثل system_settings چک می‌شود و کاربر حتی یکی از زیربخش‌ها را دارد:
+		if permission == "system_settings":
+			return any(
+				isinstance(k, str) and k.startswith("system_settings.") and v is True
+				for k, v in self.app_permissions.items()
+			)
+		if permission == "user_management":
+			return any(
+				isinstance(k, str) and k.startswith("user_") and v is True
+				for k, v in self.app_permissions.items()
+			)
+		if permission == "workgroups_view":
+			return bool(self.app_permissions.get("workgroups_manage") or self.app_permissions.get("roles_manage"))
+
+		return False
+
+	def has_any_app_permission(self, *permissions: str) -> bool:
+		"""بررسی وجود حداقل یکی از مجوزهای سطح اپلیکیشن"""
+		if self.is_superadmin():
+			return True
+		return any(self.has_app_permission(p) for p in permissions)
 	
 	def is_superadmin(self) -> bool:
 		"""بررسی مدیر کل / superadmin بودن"""
@@ -204,7 +255,7 @@ class AuthContext:
 		)
 	
 	def is_general_manager(self) -> bool:
-		"""بررسی دسترسی مدیر کل با اختیارات مطلق و نامحدود"""
+		"""بررسی دسترسی مدیر کل (سوپرادمین) با اختیارات کامل مدیریتی"""
 		return self.is_superadmin()
 	
 	def can_manage_users(self) -> bool:

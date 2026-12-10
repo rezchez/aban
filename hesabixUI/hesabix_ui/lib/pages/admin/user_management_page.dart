@@ -3,30 +3,39 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/core/calendar_controller.dart';
+import 'package:hesabix_ui/services/admin_access_control_service.dart';
+import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 import 'package:hesabix_ui/utils/date_formatters.dart' as date_formatters;
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table.dart';
 
 import 'admin_user_password_dialog.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'users_rbac/access_audit_log_tab.dart';
+import 'users_rbac/permission_matrix_widget.dart';
+import 'users_rbac/roles_and_analyzer_tab.dart';
+import 'users_rbac/user_editor_dialog.dart';
+import 'users_rbac/workgroups_management_tab.dart';
 
 class UserManagementPage extends StatefulWidget {
-  const UserManagementPage({super.key});
+  final int initialTabIndex;
+
+  const UserManagementPage({super.key, this.initialTabIndex = 0});
 
   @override
   State<UserManagementPage> createState() => _UserManagementPageState();
 }
 
-class _UserManagementPageState extends State<UserManagementPage> {
+class _UserManagementPageState extends State<UserManagementPage>
+    with SingleTickerProviderStateMixin {
   final GlobalKey _usersTableKey = GlobalKey();
+  final _accessService = AdminAccessControlService(ApiClient());
+  late final TabController _tabController;
   CalendarController? _calendarController;
   Set<int> _selectedRowIndexes = const {};
   List<Map<String, dynamic>> _tableRawItems = [];
   Timer? _onlinePolling;
-
-  /// تعداد کاربران فعال با ضربان اخیر (همان بازهٔ `window_minutes` API)
   int? _recentApproxCount;
 
   int get _selectedCount => _selectedRowIndexes.length;
@@ -34,19 +43,35 @@ class _UserManagementPageState extends State<UserManagementPage> {
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: widget.initialTabIndex.clamp(0, 3),
+    );
     _initCalendarController();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _fetchRecentApproxCount();
       _onlinePolling?.cancel();
-      _onlinePolling =
-          Timer.periodic(const Duration(seconds: 55), (_) => _fetchRecentApproxCount());
+      _onlinePolling = Timer.periodic(
+        const Duration(seconds: 55),
+        (_) => _fetchRecentApproxCount(),
+      );
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant UserManagementPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTabIndex != widget.initialTabIndex) {
+      _tabController.animateTo(widget.initialTabIndex.clamp(0, 3));
+    }
   }
 
   @override
   void dispose() {
     _onlinePolling?.cancel();
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -56,49 +81,55 @@ class _UserManagementPageState extends State<UserManagementPage> {
         '/api/v1/users/stats/online',
         query: {'window_minutes': 5},
       );
-      final body = res.data;
-      if (!mounted || body == null) return;
-      final data = body['data'];
-      if (data is Map<String, dynamic>) {
-        final n = data['recently_active_count'];
-        final parsed = (n is int) ? n : int.tryParse('$n');
-        if (!mounted || parsed == null) return;
+      final data = res.data?['data'];
+      if (!mounted || data is! Map<String, dynamic>) return;
+      final n = data['recently_active_count'];
+      final parsed = (n is int) ? n : int.tryParse('$n');
+      if (parsed != null && mounted) {
         setState(() => _recentApproxCount = parsed);
       }
-    } catch (_) {
-      /* نادیده — شمارنده اختیاری است */
-    }
+    } catch (_) {}
   }
 
   Future<void> _initCalendarController() async {
     try {
       final controller = await CalendarController.load();
-      if (mounted) {
-        setState(() => _calendarController = controller);
-      }
-    } catch (_) {
-      // این صفحه بدون کنترلر تقویم هم کار می‌کند
-    }
+      if (mounted) setState(() => _calendarController = controller);
+    } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final auth = ApiClient.getAuthStore();
+    final canWorkgroups =
+        auth?.hasAnyAppPermission(['superadmin', 'workgroups_view', 'workgroups_manage', 'user_management']) ??
+            false;
+    final canAudit =
+        auth?.hasAnyAppPermission(['superadmin', 'system_settings.audit_reports', 'user_management']) ??
+            false;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'مدیریت کاربران سیستم',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          'مرکز مدیریت کاربران، گروه‌های کاری و کنترل دسترسی',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/user/profile/system-settings'),
         ),
         actions: [
+          if (auth?.isSuperAdmin == true)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: Chip(
+                avatar: const Icon(Icons.workspace_premium, size: 16, color: Colors.amber),
+                label: const Text('مدیر کل (سوپرادمین)', style: TextStyle(fontSize: 12)),
+              ),
+            ),
           Tooltip(
-            message:
-                'تعداد کاربران «فعّال» سیستمی که ضربان اپ را در ۵ دقیقهٔ اخیر ثبت کرده‌اند (برآورد تقریبی آنلاین بودن؛ نه تعداد قطعی سوکت‌ها).',
+            message: 'تعداد کاربران فعال با ضربان اخیر در ۵ دقیقه گذشته',
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 4, end: 8),
               child: Chip(
@@ -106,35 +137,67 @@ class _UserManagementPageState extends State<UserManagementPage> {
                 label: Text(
                   _recentApproxCount == null
                       ? 'فعالیت اخیر: …'
-                      : 'فعالیت اخیر (~۵ دق): ${_recentApproxCount!} نفر',
-                  style: const TextStyle(fontSize: 13),
+                      : 'آنلاین (~۵ دق): ${_recentApproxCount!} نفر',
+                  style: const TextStyle(fontSize: 12),
                 ),
               ),
             ),
           ),
           IconButton(
-            tooltip: 'به‌روزرسانی شمارندهٔ فعالیت اخیر',
+            tooltip: 'به‌روزرسانی شمارنده',
             icon: const Icon(Icons.sync),
             onPressed: _fetchRecentApproxCount,
           ),
         ],
-      ),
-      body: SingleChildScrollView(
-        child: DataTableWidget<Map<String, dynamic>>(
-          key: _usersTableKey,
-          config: _buildTableConfig(theme),
-          fromJson: (json) => Map<String, dynamic>.from(json),
-          calendarController: _calendarController,
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabs: [
+            const Tab(icon: Icon(Icons.people_outline), text: 'کاربران سیستم'),
+            Tab(
+              icon: const Icon(Icons.groups_outlined),
+              text: canWorkgroups ? 'گروه‌های کاری' : 'گروه‌ها (محدود)',
+            ),
+            const Tab(icon: Icon(Icons.admin_panel_settings_outlined), text: 'نقش‌ها و آنالیزور دسترسی'),
+            Tab(
+              icon: const Icon(Icons.history_edu_outlined),
+              text: canAudit ? 'لاگ ممیزی امنیت' : 'ممیزی',
+            ),
+          ],
         ),
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          SingleChildScrollView(
+            child: DataTableWidget<Map<String, dynamic>>(
+              key: _usersTableKey,
+              config: _buildTableConfig(theme),
+              fromJson: (json) => Map<String, dynamic>.from(json),
+              calendarController: _calendarController,
+            ),
+          ),
+          const WorkgroupsManagementTab(),
+          const RolesAndAnalyzerTab(),
+          const AccessAuditLogTab(),
+        ],
       ),
     );
   }
 
   DataTableConfig<Map<String, dynamic>> _buildTableConfig(ThemeData theme) {
+    final auth = ApiClient.getAuthStore();
+    final canCreate = auth?.hasAnyAppPermission(['superadmin', 'user_create']) ?? false;
+    final canEdit = auth?.hasAnyAppPermission(['superadmin', 'user_edit', 'user_permissions', 'user_management']) ?? false;
+    final canPassword = auth?.hasAnyAppPermission(['superadmin', 'user_password', 'user_management']) ?? false;
+    final canStatus = auth?.hasAnyAppPermission(['superadmin', 'user_status', 'user_management']) ?? false;
+    final canDelete = auth?.hasAnyAppPermission(['superadmin', 'user_delete']) ?? false;
+    final canAssignGroup = auth?.hasAnyAppPermission(['superadmin', 'workgroups_manage', 'user_permissions']) ?? false;
+
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/users/search',
-      title: 'مدیریت کاربران',
-      subtitle: BrandConfig.rebrand('نمایش، فیلتر و کنترل کاربران سیستم آبان'),
+      title: 'فهرست کاربران و سطوح دسترسی',
+      subtitle: BrandConfig.rebrand('مدیریت هویت، گروه‌های کاری، نقش‌های شغلی و ریزدسترسی‌ها در آبان'),
       tableId: 'admin_users',
       showSearch: true,
       showFilters: true,
@@ -151,11 +214,13 @@ class _UserManagementPageState extends State<UserManagementPage> {
       defaultSortDesc: true,
       defaultPageSize: 20,
       expandBodyHeightToFitRows: true,
+      headingRowHeight: 42,
+      dataRowHeight: 54,
       pageSizeOptions: const [10, 20, 50, 100],
       searchFields: const ['first_name', 'last_name', 'email', 'mobile'],
       filterFields: const ['status', 'role'],
       emptyStateMessage: 'کاربری یافت نشد',
-      onRowTap: (item) => _openUserDetailsDialog(item as Map<String, dynamic>),
+      onRowTap: (item) => _openFullEditor(item as Map<String, dynamic>),
       onRowSelectionChanged: (indexes) {
         setState(() => _selectedRowIndexes = {...indexes});
       },
@@ -163,42 +228,86 @@ class _UserManagementPageState extends State<UserManagementPage> {
         setState(() => _tableRawItems = raw);
       },
       customHeaderActions: [
-        Tooltip(
-          message: 'فعال‌سازی کاربران انتخاب‌شده',
-          child: FilledButton.icon(
-            onPressed: _selectedCount > 0
-                ? () => _handleBulkAction(_BulkUserAction.activate)
-                : null,
-            icon: const Icon(Icons.verified_user_outlined),
-            label: Text('فعال‌سازی ($_selectedCount)'),
+        if (canCreate) ...[
+          FilledButton.icon(
+            onPressed: _createNewUser,
+            icon: const Icon(Icons.person_add_alt_1, size: 18),
+            label: const Text('کاربر جدید'),
           ),
-        ),
-        const SizedBox(width: 8),
-        Tooltip(
-          message: 'تعلیق یا غیرفعال‌سازی کاربران انتخاب‌شده',
-          child: FilledButton.icon(
-            onPressed: _selectedCount > 0
-                ? () => _handleBulkAction(_BulkUserAction.deactivate)
-                : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.colorScheme.errorContainer,
-              foregroundColor: theme.colorScheme.onErrorContainer,
+          const SizedBox(width: 8),
+        ],
+        if (canAssignGroup || canStatus || canPassword)
+          PopupMenuButton<String>(
+            enabled: _selectedCount > 0,
+            tooltip: _selectedCount > 0
+                ? 'اجرای عملیات گروهی روی $_selectedCount کاربر انتخاب‌شده'
+                : 'ابتدا یک یا چند کاربر را انتخاب کنید',
+            onSelected: (val) {
+              switch (val) {
+                case 'assign_group':
+                  _bulkAssignWorkgroup();
+                  break;
+                case 'activate':
+                  _handleBulkAction(_BulkUserAction.activate);
+                  break;
+                case 'deactivate':
+                  _handleBulkAction(_BulkUserAction.deactivate);
+                  break;
+                case 'reset_password':
+                  _handleBulkAction(_BulkUserAction.resetPassword);
+                  break;
+              }
+            },
+            itemBuilder: (_) => [
+              if (canAssignGroup)
+                const PopupMenuItem(
+                  value: 'assign_group',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.group_add_outlined, size: 18),
+                    title: Text('عضویت در گروه کاری'),
+                  ),
+                ),
+              if (canStatus) ...[
+                const PopupMenuItem(
+                  value: 'activate',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.verified_user_outlined, size: 18),
+                    title: Text('فعال‌سازی انتخاب‌شده‌ها'),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'deactivate',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.pause_circle_outline, size: 18),
+                    title: Text('تعلیق انتخاب‌شده‌ها'),
+                  ),
+                ),
+              ],
+              if (canPassword)
+                const PopupMenuItem(
+                  value: 'reset_password',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.key_outlined, size: 18),
+                    title: Text('بازنشانی رمز گروهی'),
+                  ),
+                ),
+            ],
+            child: IgnorePointer(
+              child: OutlinedButton.icon(
+                onPressed: _selectedCount > 0 ? () {} : null,
+                icon: const Icon(Icons.checklist_rtl, size: 18),
+                label: Text('عملیات گروهی ($_selectedCount)'),
+              ),
             ),
-            icon: const Icon(Icons.pause_circle_outline),
-            label: Text('تعلیق ($_selectedCount)'),
           ),
-        ),
-        const SizedBox(width: 8),
-        Tooltip(
-          message: 'بازنشانی رمز عبور کاربران انتخاب‌شده',
-          child: OutlinedButton.icon(
-            onPressed: _selectedCount > 0
-                ? () => _handleBulkAction(_BulkUserAction.resetPassword)
-                : null,
-            icon: const Icon(Icons.key_outlined),
-            label: const Text('بازنشانی رمز'),
-          ),
-        ),
       ],
       columns: [
         TextColumn(
@@ -222,27 +331,54 @@ class _UserManagementPageState extends State<UserManagementPage> {
             return fullName.isNotEmpty ? fullName : 'نام ثبت نشده';
           },
         ),
-        TextColumn(
-          'email',
-          'ایمیل',
-          width: ColumnWidth.medium,
-          sortable: true,
-          searchable: true,
-          formatter: (item) {
-            final email = (item as Map<String, dynamic>)['email'] as String?;
-            return email ?? '-';
-          },
-        ),
-        TextColumn(
+        CustomColumn(
           'mobile',
           'موبایل',
           width: ColumnWidth.medium,
-          sortable: true,
-          searchable: true,
-          formatter: (item) {
-            final mobile = _cleanMobileNumber((item as Map<String, dynamic>)['mobile'] as String?);
-            return mobile ?? '-';
+          builder: (item, _) {
+            final map = item as Map<String, dynamic>;
+            final mobile = _cleanMobileNumber(map['mobile']?.toString());
+            final verified = map['mobile_verified'] == true;
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(mobile ?? '-', style: const TextStyle(fontSize: 12)),
+                if (mobile != null && verified) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.verified, size: 14, color: SemanticColorResolver.positive(context)),
+                ],
+              ],
+            );
           },
+          formatter: (item) =>
+              _cleanMobileNumber((item as Map<String, dynamic>)['mobile']?.toString()) ?? '-',
+        ),
+        CustomColumn(
+          'email',
+          'ایمیل',
+          width: ColumnWidth.medium,
+          builder: (item, _) {
+            final map = item as Map<String, dynamic>;
+            final email = map['email']?.toString();
+            final verified = map['email_verified'] == true;
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    email ?? '-',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                if (email != null && verified) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.verified, size: 14, color: SemanticColorResolver.positive(context)),
+                ],
+              ],
+            );
+          },
+          formatter: (item) => (item as Map<String, dynamic>)['email']?.toString() ?? '-',
         ),
         CustomColumn(
           'status',
@@ -262,54 +398,75 @@ class _UserManagementPageState extends State<UserManagementPage> {
               child: _StatusChip(value: map['status']?.toString() ?? 'unknown'),
             );
           },
-          formatter: (item) =>
-              _statusLabel((item as Map<String, dynamic>)['status']),
+          formatter: (item) => _statusLabel((item as Map<String, dynamic>)['status']),
         ),
         CustomColumn(
           'role',
-          'نقش',
-          width: ColumnWidth.small,
+          'نقش و سطح',
+          width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: const [
-            FilterOption(value: 'admin', label: 'مدیر سیستم'),
+            FilterOption(value: 'admin', label: 'مدیر کل'),
             FilterOption(value: 'operator', label: 'اپراتور'),
             FilterOption(value: 'supervisor', label: 'ناظر'),
             FilterOption(value: 'user', label: 'کاربر'),
           ],
           builder: (item, index) {
             final map = item as Map<String, dynamic>;
+            final isSuper = map['is_superadmin'] == true || map['is_general_manager'] == true;
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: _RoleChip(value: map['role']?.toString() ?? 'user'),
-            );
-          },
-          formatter: (item) =>
-              _roleLabel((item as Map<String, dynamic>)['role']),
-        ),
-        CustomColumn(
-          'businesses_count',
-          'کسب‌وکارها',
-          width: ColumnWidth.small,
-          builder: (item, index) {
-            final count = (item as Map<String, dynamic>)['businesses_count'] ?? 0;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.business_outlined, size: 14, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Text(
-                    count.toString(),
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                  ),
-                ],
+              child: _RoleChip(
+                value: isSuper ? 'admin' : (map['role']?.toString() ?? 'user'),
+                isAbsolute: isSuper,
               ),
             );
           },
-          formatter: (item) =>
-              ((item as Map<String, dynamic>)['businesses_count'] ?? 0)
-                  .toString(),
+          formatter: (item) {
+            final map = item as Map<String, dynamic>;
+            if (map['is_superadmin'] == true) return 'مدیر کل (سوپرادمین)';
+            return _roleLabel(map['role']);
+          },
+        ),
+        CustomColumn(
+          'workgroups',
+          'گروه‌های کاری',
+          width: ColumnWidth.medium,
+          builder: (item, _) {
+            final map = item as Map<String, dynamic>;
+            final groups = (map['workgroups'] as List? ?? const [])
+                .whereType<Map>()
+                .toList();
+            if (groups.isEmpty) {
+              return const Text('-', style: TextStyle(fontSize: 12));
+            }
+            return Wrap(
+              spacing: 4,
+              runSpacing: 2,
+              children: groups.take(2).map((g) {
+                final c = parseHexColor(g['color']?.toString());
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: c.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${g['icon'] ?? ''} ${g['name'] ?? ''}'.trim(),
+                    style: TextStyle(fontSize: 10, color: c, fontWeight: FontWeight.w600),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+          formatter: (item) {
+            final groups = ((item as Map<String, dynamic>)['workgroups'] as List? ?? const [])
+                .whereType<Map>()
+                .map((g) => g['name']?.toString() ?? '')
+                .where((s) => s.isNotEmpty)
+                .toList();
+            return groups.isEmpty ? '-' : groups.join('، ');
+          },
         ),
         DateColumn(
           'last_login_at',
@@ -319,44 +476,215 @@ class _UserManagementPageState extends State<UserManagementPage> {
           showTime: false,
           filterType: ColumnFilterType.dateRange,
           formatter: (item) =>
-              _formatDate((item as Map<String, dynamic>)['last_login_at'],
-                  showTime: false),
-        ),
-        DateColumn(
-          'created_at',
-          'تاریخ ثبت‌نام',
-          width: ColumnWidth.medium,
-          sortable: true,
-          showTime: false,
-          filterType: ColumnFilterType.dateRange,
-          formatter: (item) =>
-              _formatDate((item as Map<String, dynamic>)['created_at']),
+              _formatDate((item as Map<String, dynamic>)['last_login_at'], showTime: false),
         ),
         ActionColumn(
           'actions',
           'عملیات',
           actions: [
-            DataTableAction(
-              icon: Icons.info_outline,
-              label: 'جزئیات',
-              onTap: (item) =>
-                  _openUserDetailsDialog(item as Map<String, dynamic>),
-            ),
-            DataTableAction(
-              icon: Icons.key,
-              label: 'مدیریت رمز',
-              onTap: (item) => _openUserPasswordManager(item as Map<String, dynamic>),
-            ),
-            DataTableAction(
-              icon: Icons.pause_circle_outline,
-              label: 'تعلیق',
-              isDestructive: true,
-              onTap: (item) => _suspendUser(item as Map<String, dynamic>),
-            ),
+            if (canEdit)
+              DataTableAction(
+                icon: Icons.manage_accounts,
+                label: 'ویرایش و دسترسی',
+                onTap: (item) => _openFullEditor(item as Map<String, dynamic>, initialTab: 0),
+              ),
+            if (canEdit)
+              DataTableAction(
+                icon: Icons.admin_panel_settings_outlined,
+                label: 'گروه‌ها و مجوزها',
+                onTap: (item) => _openFullEditor(item as Map<String, dynamic>, initialTab: 1),
+              ),
+            if (canPassword)
+              DataTableAction(
+                icon: Icons.key,
+                label: 'مدیریت رمز',
+                onTap: (item) => _openUserPasswordManager(item as Map<String, dynamic>),
+              ),
+            if (canStatus)
+              DataTableAction(
+                icon: Icons.swap_horiz,
+                label: 'تعلیق / فعال‌سازی',
+                onTap: (item) => _toggleSuspendOrActivate(item as Map<String, dynamic>),
+              ),
+            if (canDelete)
+              DataTableAction(
+                icon: Icons.delete_outline,
+                label: 'حذف کاربر',
+                isDestructive: true,
+                onTap: (item) => _deleteUser(item as Map<String, dynamic>),
+              ),
           ],
         ),
       ],
     );
+  }
+
+  Future<void> _createNewUser() async {
+    final changed = await showAdminUserEditorDialog(context);
+    if (changed == true) _refreshTable();
+  }
+
+  Future<void> _openFullEditor(Map<String, dynamic> user, {int initialTab = 0}) async {
+    final userId = (user['id'] as num?)?.toInt();
+    if (userId == null) return;
+    final changed = await showAdminUserEditorDialog(
+      context,
+      userId: userId,
+      initialTab: initialTab,
+    );
+    if (changed == true) _refreshTable();
+  }
+
+  Future<void> _bulkAssignWorkgroup() async {
+    final ids = _selectedUserIds();
+    if (ids.isEmpty) return;
+    try {
+      final groups = await _accessService.listWorkgroups(includeMembers: false);
+      if (!mounted || groups.isEmpty) return;
+      int? selectedWgId = (groups.first['id'] as num).toInt();
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (_, setSt) => AlertDialog(
+            title: Text('افزودن ${ids.length} کاربر به گروه کاری'),
+            content: DropdownButtonFormField<int>(
+              value: selectedWgId,
+              decoration: const InputDecoration(
+                labelText: 'انتخاب گروه کاری',
+                border: OutlineInputBorder(),
+              ),
+              items: groups
+                  .map(
+                    (g) => DropdownMenuItem<int>(
+                      value: (g['id'] as num).toInt(),
+                      child: Text('${g['icon'] ?? ''} ${g['name'] ?? ''}'),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setSt(() => selectedWgId = v),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('اعمال')),
+            ],
+          ),
+        ),
+      );
+      if (ok != true || selectedWgId == null) return;
+      for (final uid in ids) {
+        await _accessService.addWorkgroupMember(selectedWgId!, userId: uid);
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${ids.length} کاربر به گروه کاری اضافه شدند.')),
+        );
+        setState(() => _selectedRowIndexes = const {});
+        _refreshTable();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorExtractor.forContext(e, context))),
+        );
+      }
+    }
+  }
+
+  Future<void> _toggleSuspendOrActivate(Map<String, dynamic> user) async {
+    final userId = (user['id'] as num?)?.toInt();
+    if (userId == null) return;
+    final currentlyActive = user['is_active'] != false;
+    final label = currentlyActive ? 'تعلیق' : 'فعالسازی';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('$label کاربر'),
+        content: Text('آیا از $label حساب «${user['full_name'] ?? userId}» مطمئن هستید؟'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(label)),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      if (currentlyActive) {
+        await _accessService.suspendUser(userId);
+      } else {
+        await _accessService.activateUser(userId);
+      }
+      _refreshTable();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('وضعیت کاربر با موفقیت تغییر یافت.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(ErrorExtractor.forContext(e, context)),
+            backgroundColor: SemanticColorResolver.negative(context),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteUser(Map<String, dynamic> user) async {
+    final userId = (user['id'] as num?)?.toInt();
+    if (userId == null) return;
+    bool force = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (_, setSt) => AlertDialog(
+          title: const Text('حذف دائمی کاربر'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('آیا از حذف حساب «${user['full_name'] ?? userId}» مطمئن هستید؟'),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: force,
+                onChanged: (v) => setSt(() => force = v == true),
+                title: const Text('حذف اجباری حتی در صورت مالکیت کسب‌وکار'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: SemanticColorResolver.negative(context),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('حذف'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await _accessService.deleteUser(userId, force: force);
+      _refreshTable();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('کاربر حذف شد.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(ErrorExtractor.forContext(e, context)),
+            backgroundColor: SemanticColorResolver.negative(context),
+          ),
+        );
+      }
+    }
   }
 
   List<int> _selectedUserIds() {
@@ -381,20 +709,8 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
   Future<void> _handleBulkAction(_BulkUserAction action) async {
     if (_selectedRowIndexes.isEmpty) return;
-
     final ids = _selectedUserIds();
-    if (ids.isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('شناسهٔ معتبری در انتخاب فعلی یافت نشد. صفحه را تازه‌سازی کنید.'),
-            backgroundColor: SemanticColorResolver.warning(context),
-          ),
-        );
-      }
-      return;
-    }
-
+    if (ids.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final api = ApiClient();
 
@@ -403,189 +719,56 @@ class _UserManagementPageState extends State<UserManagementPage> {
       final go = await showDialog<bool>(
         context: context,
         builder: (c) => StatefulBuilder(
-          builder: (ctx, setSt) {
-            return AlertDialog(
-              title: Text('بازنشانی رمز برای ${ids.length} کاربر'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('برای هر کاربر که ایمیل یا موبایل داشته باشد، توکن بازنشانی ساخته می‌شود.'),
-                  SwitchListTile(
-                    value: sendNotif,
-                    onChanged: (v) => setSt(() => sendNotif = v),
-                    title: const Text('ارسال اعلان (auth.password_reset)'),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('انصراف')),
-                FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('ادامه')),
-              ],
-            );
-          },
+          builder: (ctx, setSt) => AlertDialog(
+            title: Text('بازنشانی رمز برای ${ids.length} کاربر'),
+            content: SwitchListTile(
+              value: sendNotif,
+              onChanged: (v) => setSt(() => sendNotif = v),
+              title: const Text('ارسال اعلان بازنشانی'),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('انصراف')),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('ادامه')),
+            ],
+          ),
         ),
       );
       if (go != true || !mounted) return;
       try {
         final res = await api.post<Map<String, dynamic>>(
           '/api/v1/users/bulk-reset-password',
-          data: {
-            'user_ids': ids,
-            'send_notification': sendNotif,
-          },
+          data: {'user_ids': ids, 'send_notification': sendNotif},
         );
         if (res.statusCode == 200) {
-          final data = res.data?['data'] as Map<String, dynamic>?;
-          final created = data?['tokens_created'] ?? 0;
-          messenger.showSnackBar(
-            SnackBar(content: Text('توکن ساخته‌شده: $created از ${ids.length}')),
-          );
+          messenger.showSnackBar(const SnackBar(content: Text('توکن بازنشانی ساخته شد.')));
           setState(() => _selectedRowIndexes = const {});
           _refreshTable();
         }
       } catch (e) {
-        if (!mounted) return;
-        final err = Theme.of(context).colorScheme.error;
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('خطا: ${ErrorExtractor.forContext(e, context)}'),
-            backgroundColor: err,
-          ),
-        );
+        if (mounted) {
+          messenger.showSnackBar(SnackBar(content: Text(ErrorExtractor.forContext(e, context))));
+        }
       }
       return;
     }
-
-    final title = action == _BulkUserAction.activate
-        ? 'فعال‌سازی ${ids.length} کاربر؟'
-        : 'تعلیق ${ids.length} کاربر؟';
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(title),
-        content: const Text('این عملیات روی همهٔ شناسه‌های انتخاب‌شده (در همین صفحه) اعمال می‌شود.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('انصراف')),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('تأیید'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
 
     final path = action == _BulkUserAction.activate
         ? '/api/v1/users/bulk-activate'
         : '/api/v1/users/bulk-suspend';
     try {
-      final res = await api.post<Map<String, dynamic>>(
-        path,
-        data: {'user_ids': ids},
-      );
+      final res = await api.post<Map<String, dynamic>>(path, data: {'user_ids': ids});
       if (res.statusCode == 200) {
-        final data = res.data?['data'] as Map<String, dynamic>?;
-        final updated = data?['updated_count'] ?? 0;
-        messenger.showSnackBar(
-          SnackBar(content: Text('به‌روزشده: $updated')),
-        );
+        messenger.showSnackBar(const SnackBar(content: Text('عملیات گروهی انجام شد.')));
         setState(() => _selectedRowIndexes = const {});
         _refreshTable();
       }
     } catch (e) {
-      if (!mounted) return;
-      final err = Theme.of(context).colorScheme.error;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('خطا: ${ErrorExtractor.forContext(e, context)}'),
-          backgroundColor: err,
-        ),
-      );
-    }
-  }
-
-  Future<void> _openUserDetailsDialog(Map<String, dynamic> user) async {
-    final userId = user['id'] as int?;
-    if (userId == null) return;
-    
-    // دریافت اطلاعات کامل کاربر از API
-    try {
-      final api = ApiClient();
-      final response = await api.get('/api/v1/users/$userId');
-      if (response.statusCode == 200 && mounted) {
-        final userData = response.data?['data'] as Map<String, dynamic>?;
-        if (userData != null) {
-          if (mounted) {
-            showDialog(
-              context: context,
-              builder: (context) => _UserDetailsDialog(user: userData),
-            );
-          }
-        }
-      }
-    } catch (e) {
-      // در صورت خطا، از داده‌های موجود استفاده می‌کنیم
       if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => _UserDetailsDialog(user: user),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(ErrorExtractor.forContext(e, context))));
       }
     }
   }
 
-  Future<void> _suspendUser(Map<String, dynamic> user) async {
-    final userId = user['id'] as int?;
-    if (userId == null) return;
-    
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('تعلیق کاربر'),
-        content: Text('آیا مطمئن هستید که می‌خواهید ${user['full_name'] ?? 'کاربر'} را تعلیق کنید؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text('انصراف'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: SemanticColorResolver.negative(context),
-            ),
-            child: const Text('تعلیق'),
-          ),
-        ],
-      ),
-    );
-    
-    if (confirmed != true) return;
-    
-    try {
-      final api = ApiClient();
-      final response = await api.post('/api/v1/users/$userId/suspend');
-      if (response.statusCode == 200) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('کاربر با موفقیت تعلیق شد')),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'خطا در تعلیق کاربر: ${ErrorExtractor.forContext(e, context)}',
-            ),
-            backgroundColor: SemanticColorResolver.negative(context),
-          ),
-        );
-      }
-    }
-  }
-  
   Future<void> _openUserPasswordManager(Map<String, dynamic> user) async {
     await showAdminUserPasswordDialog(
       context,
@@ -630,7 +813,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
   static String _roleLabel(dynamic role) {
     switch (role) {
       case 'admin':
-        return 'مدیر سیستم';
+        return 'مدیر کل';
       case 'operator':
         return 'اپراتور';
       case 'supervisor':
@@ -638,7 +821,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
       case 'user':
         return 'کاربر';
       default:
-        return 'نامشخص';
+        return 'کاربر';
     }
   }
 }
@@ -647,7 +830,6 @@ enum _BulkUserAction { activate, deactivate, resetPassword }
 
 class _StatusChip extends StatelessWidget {
   final String value;
-
   const _StatusChip({required this.value});
 
   @override
@@ -660,36 +842,24 @@ class _StatusChip extends StatelessWidget {
         background = SemanticColorResolver.positive(context).withValues(alpha: 0.18);
         foreground = SemanticColorResolver.positive(context);
         break;
-      case 'inactive':
-        background = Colors.grey.shade200;
-        foreground = Colors.grey.shade800;
-        break;
-      case 'pending':
-        background = Colors.amber.shade100;
-        foreground = Colors.amber.shade800;
-        break;
       case 'suspended':
         background = SemanticColorResolver.negative(context).withValues(alpha: 0.18);
         foreground = SemanticColorResolver.negative(context);
         break;
       default:
-        background = Colors.blueGrey.shade100;
-        foreground = Colors.blueGrey.shade800;
+        background = Colors.grey.shade200;
+        foreground = Colors.grey.shade800;
         break;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: foreground,
-        ),
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: foreground),
       ),
     );
   }
@@ -697,18 +867,18 @@ class _StatusChip extends StatelessWidget {
 
 class _RoleChip extends StatelessWidget {
   final String value;
-
-  const _RoleChip({required this.value});
+  final bool isAbsolute;
+  const _RoleChip({required this.value, this.isAbsolute = false});
 
   @override
   Widget build(BuildContext context) {
-    final label = _UserManagementPageState._roleLabel(value);
+    final label = isAbsolute ? 'مدیر کل (سوپرادمین)' : _UserManagementPageState._roleLabel(value);
     final Color background;
     final Color foreground;
     switch (value) {
       case 'admin':
         background = Colors.deepPurple.shade100;
-        foreground = Colors.deepPurple.shade800;
+        foreground = Colors.deepPurple.shade900;
         break;
       case 'operator':
         background = SemanticColorResolver.info(context).withValues(alpha: 0.18);
@@ -718,472 +888,20 @@ class _RoleChip extends StatelessWidget {
         background = Colors.teal.shade100;
         foreground = Colors.teal.shade800;
         break;
-      case 'user':
+      default:
         background = Colors.grey.shade200;
         foreground = Colors.grey.shade800;
         break;
-      default:
-        background = Colors.blueGrey.shade100;
-        foreground = Colors.blueGrey.shade800;
-        break;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: foreground,
-        ),
-      ),
-    );
-  }
-}
-
-class _UserDetailsDialog extends StatelessWidget {
-  final Map<String, dynamic> user;
-
-  const _UserDetailsDialog({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final size = MediaQuery.of(context).size;
-    final displayName = (user['full_name'] as String?) ??
-        '${user['first_name'] ?? ''} ${user['last_name'] ?? ''}'.trim();
-
-    return Dialog(
-      insetPadding: const EdgeInsets.all(24),
-      child: SizedBox(
-        width: size.width > 920 ? 900 : size.width - 64,
-        height: size.height > 720 ? 660 : size.height - 120,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.person_outline, color: theme.colorScheme.onPrimary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          displayName.isNotEmpty ? displayName : 'کاربر بدون نام',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          user['email']?.toString() ?? '-',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close, color: theme.colorScheme.onPrimary),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: DefaultTabController(
-                length: 3,
-                child: Column(
-                  children: [
-                    const TabBar(
-                      tabs: [
-                        Tab(text: 'اطلاعات کاربر'),
-                        Tab(text: 'کسب‌وکارها'),
-                        Tab(text: 'نشست‌ها و فعالیت'),
-                      ],
-                    ),
-                    Expanded(
-                      child: TabBarView(
-                        children: [
-                          _OverviewTab(user: user),
-                          _BusinessesTab(user: user),
-                          _ActivityTab(user: user),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OverviewTab extends StatelessWidget {
-  final Map<String, dynamic> user;
-
-  const _OverviewTab({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(title: 'اطلاعات هویتی', theme: theme),
-          _InfoCard(
-            children: [
-              _InfoRow(label: 'نام کامل', value: user['full_name'] ?? '-'),
-              _InfoRow(label: 'ایمیل', value: user['email'] ?? '-'),
-              _InfoRow(label: 'موبایل', value: user['mobile'] ?? '-'),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _SectionTitle(title: 'اطلاعات دسترسی', theme: theme),
-          _InfoCard(
-            children: [
-              _InfoRow(
-                label: 'نقش جاری',
-                value: _UserManagementPageState._roleLabel(user['role']),
-              ),
-              _InfoRow(
-                label: 'وضعیت',
-                value: _UserManagementPageState._statusLabel(user['status']),
-              ),
-              _InfoRow(
-                label: 'تاریخ ایجاد',
-                value: _UserManagementPageState._formatDate(user['created_at']),
-              ),
-              _InfoRow(
-                label: 'آخرین ورود',
-                value: _UserManagementPageState._formatDate(
-                  user['last_login_at'],
-                  showTime: true,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BusinessesTab extends StatelessWidget {
-  final Map<String, dynamic> user;
-
-  const _BusinessesTab({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final businesses = (user['businesses'] as List<dynamic>?) ?? const [];
-
-    if (businesses.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.store_mall_directory_outlined,
-                size: 64, color: theme.colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(
-              'کسب‌وکاری برای این کاربر ثبت نشده است.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.separated(
-      padding: const EdgeInsets.all(20),
-      itemCount: businesses.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final business = businesses[index] as Map<String, dynamic>? ?? {};
-        return Card(
-          elevation: 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        business['name']?.toString() ?? 'بدون نام',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    _RoleChip(
-                      value: business['role']?.toString() ?? 'user',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    _BusinessMetaChip(
-                      icon: Icons.numbers,
-                      label: 'شناسه: ${business['id'] ?? '-'}',
-                    ),
-                    if (business['status'] != null)
-                      _BusinessMetaChip(
-                        icon: Icons.verified_user_outlined,
-                        label:
-                            'وضعیت: ${_UserManagementPageState._statusLabel(business['status'])}',
-                      ),
-                    if (business['field'] != null)
-                      _BusinessMetaChip(
-                        icon: Icons.work_outline,
-                        label: 'حوزه: ${business['field']}',
-                      ),
-                  ],
-                ),
-                if (business['created_at'] != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'تاریخ عضویت: ${_UserManagementPageState._formatDate(business['created_at'])}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ActivityTab extends StatelessWidget {
-  final Map<String, dynamic> user;
-
-  const _ActivityTab({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final sessions = (user['sessions'] as List<dynamic>?) ?? const [];
-    final audits = (user['audit_logs'] as List<dynamic>?) ?? const [];
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(title: 'نشست‌های فعال', theme: theme),
-          if (sessions.isEmpty)
-            _EmptyInlineState(
-              icon: Icons.laptop_chromebook_outlined,
-              message: 'نشستی ثبت نشده است.',
-            )
-          else
-            ...sessions.map((session) => _SessionTile(session: session)),
-          const SizedBox(height: 24),
-          _SectionTitle(title: 'آخرین فعالیت‌ها', theme: theme),
-          if (audits.isEmpty)
-            _EmptyInlineState(
-              icon: Icons.timeline_outlined,
-              message: 'رخدادی برای نمایش وجود ندارد.',
-            )
-          else
-            ...audits.map((log) => _AuditTile(log: log)),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  final ThemeData theme;
-
-  const _SectionTitle({required this.title, required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: theme.colorScheme.primary,
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  final List<Widget> children;
-
-  const _InfoCard({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(children: children),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _InfoRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 140,
-            child: Text(
-              '$label:',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: Colors.grey[700],
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value.isEmpty ? '-' : value,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BusinessMetaChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _BusinessMetaChip({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      avatar: Icon(icon, size: 16),
-      label: Text(label),
-    );
-  }
-}
-
-class _EmptyInlineState extends StatelessWidget {
-  final IconData icon;
-  final String message;
-
-  const _EmptyInlineState({required this.icon, required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: theme.colorScheme.outline),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.outline,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SessionTile extends StatelessWidget {
-  final dynamic session;
-
-  const _SessionTile({required this.session});
-
-  @override
-  Widget build(BuildContext context) {
-    final map = session as Map<String, dynamic>? ?? const {};
-    return ListTile(
-      leading: const Icon(Icons.devices_other),
-      title: Text(map['device']?.toString() ?? 'دستگاه نامشخص'),
-      subtitle: Text(
-        'IP: ${map['ip'] ?? '-'} • آخرین فعالیت: ${_UserManagementPageState._formatDate(map['last_active_at'], showTime: true)}',
-      ),
-      trailing: IconButton(
-        icon: const Icon(Icons.logout),
-        tooltip: 'خروج از نشست',
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('درخواست خروج از نشست ثبت شد')),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _AuditTile extends StatelessWidget {
-  final dynamic log;
-
-  const _AuditTile({required this.log});
-
-  @override
-  Widget build(BuildContext context) {
-    final map = log as Map<String, dynamic>? ?? const {};
-    return ListTile(
-      leading: const Icon(Icons.timeline),
-      title: Text(map['action']?.toString() ?? 'اقدام نامشخص'),
-      subtitle: Text(map['description']?.toString() ?? '-'),
-      trailing: Text(
-        _UserManagementPageState._formatDate(map['created_at'], showTime: true),
-        style: Theme.of(context).textTheme.bodySmall,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: foreground),
       ),
     );
   }

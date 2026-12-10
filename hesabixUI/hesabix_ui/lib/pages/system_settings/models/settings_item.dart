@@ -13,6 +13,7 @@ class SettingsItem {
   final bool isFavorite;
   final int order;
   final bool requiresSuperAdmin; // نیاز به دسترسی superadmin
+  final List<String> requiredPermissions; // حداقل یکی از این مجوزهای سطح اپلیکیشن
 
   const SettingsItem({
     required this.id,
@@ -26,6 +27,7 @@ class SettingsItem {
     this.isFavorite = false,
     this.order = 0,
     this.requiresSuperAdmin = false,
+    this.requiredPermissions = const [],
   });
 
   SettingsItem copyWith({
@@ -40,6 +42,7 @@ class SettingsItem {
     bool? isFavorite,
     int? order,
     bool? requiresSuperAdmin,
+    List<String>? requiredPermissions,
   }) {
     return SettingsItem(
       id: id ?? this.id,
@@ -53,6 +56,7 @@ class SettingsItem {
       isFavorite: isFavorite ?? this.isFavorite,
       order: order ?? this.order,
       requiresSuperAdmin: requiresSuperAdmin ?? this.requiresSuperAdmin,
+      requiredPermissions: requiredPermissions ?? this.requiredPermissions,
     );
   }
 }

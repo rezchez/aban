@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""روتر اختصاصی اختیارات و دسترسی‌های مطلق «مدیر کل» (General Manager / Superadmin)
+"""روتر اختصاصی اختیارات و دسترسی‌های کامل «مدیر کل» (General Manager / Superadmin)
 مسیر پایه: /admin/general-manager
 شامل تمامی امکانات کنترلی، نظارتی، مدیریتی و اجرایی کل سامانه.
 """
@@ -14,14 +14,14 @@ from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
-from app.core.permissions import require_superadmin
-from app.core.responses import success_response
+from app.core.permissions import require_superadmin, require_any_app_permission
+from app.core.responses import success_response, ApiError
 from app.services import general_manager_service as gm_service
 
 
 router = APIRouter(
     prefix="/admin/general-manager",
-    tags=["مدیر کل - اختیارات و دسترسی مطلق"],
+    tags=["مدیر کل (سوپرادمین) - اختیارات و راهبری"],
 )
 
 
@@ -36,6 +36,10 @@ class CreateUserSchema(BaseModel):
     email: Optional[str] = Field(None, description="آدرس ایمیل")
     password: str = Field(..., min_length=6, description="رمز عبور")
     is_active: bool = Field(True, description="فعال بودن حساب کاربری")
+    email_verified: Optional[bool] = Field(None, description="تایید ایمیل")
+    mobile_verified: Optional[bool] = Field(None, description="تایید موبایل")
+    telegram_chat_id: Optional[int] = Field(None, description="شناسه عددی تلگرام")
+    bale_chat_id: Optional[int] = Field(None, description="شناسه عددی بله")
     is_general_manager: bool = Field(False, description="آیا دسترسی مدیر کل به این کاربر داده شود؟")
     app_permissions: Optional[Dict[str, bool]] = Field(default_factory=dict, description="سایر دسترسی‌های سیستمی")
 
@@ -45,6 +49,14 @@ class UpdateUserSchema(BaseModel):
     last_name: Optional[str] = Field(None, description="نام خانوادگی")
     mobile: Optional[str] = Field(None, description="شماره موبایل")
     email: Optional[str] = Field(None, description="آدرس ایمیل")
+    is_active: Optional[bool] = Field(None, description="وضعیت فعال بودن")
+    email_verified: Optional[bool] = Field(None, description="وضعیت تایید ایمیل")
+    mobile_verified: Optional[bool] = Field(None, description="وضعیت تایید موبایل")
+    referral_code: Optional[str] = Field(None, description="کد معرف یکتا")
+    telegram_chat_id: Optional[int] = Field(None, description="شناسه تلگرام")
+    bale_chat_id: Optional[int] = Field(None, description="شناسه بله")
+    password: Optional[str] = Field(None, description="تغییر اختیاری رمز عبور")
+    revoke_existing_sessions: bool = Field(True, description="ابطال نشست‌های قبلی هنگام تغییر رمز")
 
 
 class SuspendUserSchema(BaseModel):
@@ -132,6 +144,7 @@ class CreateWorkgroupSchema(BaseModel):
     business_id: Optional[int] = Field(None, description="شناسه کسب‌وکار؛ خالی برای سراسری")
     is_active: bool = Field(True, description="وضعیت فعال بودن")
     permissions: Dict[str, Any] = Field(default_factory=dict, description="ماتریس ریزدسترسی‌ها")
+    app_permissions: Optional[Dict[str, bool]] = Field(None, description="دسترسی‌های سطح اپلیکیشن گروه")
 
 
 class UpdateWorkgroupSchema(BaseModel):
@@ -141,6 +154,12 @@ class UpdateWorkgroupSchema(BaseModel):
     color: Optional[str] = Field(None, description="رنگ گروه")
     is_active: Optional[bool] = Field(None, description="وضعیت فعال بودن")
     permissions: Optional[Dict[str, Any]] = Field(None, description="ماتریس ریزدسترسی‌ها")
+    app_permissions: Optional[Dict[str, bool]] = Field(None, description="دسترسی‌های سطح اپلیکیشن گروه")
+
+
+class SyncUserWorkgroupsSchema(BaseModel):
+    assignments: List[Dict[str, Any]] = Field(default_factory=list, description="لیست گروه‌های کاری و تاریخ انقضای اختیاری")
+    business_id: Optional[int] = Field(None, description="شناسه کسب‌وکار (خالی برای گروه‌های سراسری)")
 
 
 class CloneWorkgroupSchema(BaseModel):
@@ -293,7 +312,7 @@ def get_dashboard(
 # ==============================================================================
 
 @router.get("/users", summary="لیست کاربران سامانه")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_management", "system_settings")
 def list_users(
     q: Optional[str] = Query(None, description="جستجو در نام، ایمیل یا موبایل"),
     is_active: Optional[bool] = Query(None, description="فیلتر وضعیت فعال یا مسدود"),
@@ -316,7 +335,7 @@ def list_users(
 
 
 @router.post("/users", summary="ایجاد کاربر جدید توسط مدیر کل")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_create")
 def create_user(
     body: CreateUserSchema,
     request: Request,
@@ -324,6 +343,8 @@ def create_user(
     db: Session = Depends(get_db),
 ):
     """ایجاد مستقیم کاربر با رمز عبور و دسترسی‌های دلخواه بدون نیاز به کد تأیید"""
+    if (body.is_general_manager or (body.app_permissions or {}).get("superadmin")) and not current_user.is_superadmin():
+        raise ApiError("FORBIDDEN", "فقط مدیر کل (سوپرادمین) می‌تواند کاربر با نقش سوپرادمین تعریف کند", http_status=403)
     res = gm_service.create_user_by_gm(
         db=db,
         admin_id=current_user.user.id,
@@ -334,7 +355,7 @@ def create_user(
 
 
 @router.get("/users/{user_id}", summary="مشاهده جزییات کامل کاربر")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_management", "system_settings")
 def get_user_detail(
     user_id: int = Path(..., description="شناسه کاربر"),
     current_user: AuthContext = Depends(get_current_user),
@@ -346,7 +367,7 @@ def get_user_detail(
 
 
 @router.put("/users/{user_id}", summary="ویرایش اطلاعات کاربر")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_edit")
 def update_user(
     user_id: int = Path(..., description="شناسه کاربر"),
     body: UpdateUserSchema = Body(...),
@@ -354,7 +375,7 @@ def update_user(
     current_user: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """به‌روزرسانی مشخصات فردی کاربر"""
+    """به‌روزرسانی مشخصات فردی، وضعیت، تاییدیه‌ها و پیام‌رسان‌های کاربر"""
     res = gm_service.update_user_by_gm(
         db=db,
         admin_id=current_user.user.id,
@@ -366,7 +387,7 @@ def update_user(
 
 
 @router.post("/users/{user_id}/suspend", summary="مسدودسازی کاربر و اخراج فوری از سامانه")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_status")
 def suspend_user(
     user_id: int = Path(..., description="شناسه کاربر"),
     body: SuspendUserSchema = Body(...),
@@ -386,7 +407,7 @@ def suspend_user(
 
 
 @router.post("/users/{user_id}/activate", summary="فعالسازی مجدد حساب کاربر")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_status")
 def activate_user(
     user_id: int = Path(..., description="شناسه کاربر"),
     request: Request = None,
@@ -404,7 +425,7 @@ def activate_user(
 
 
 @router.post("/users/{user_id}/set-password", summary="تغییر اجباری رمز عبور کاربر")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_password")
 def set_user_password(
     user_id: int = Path(..., description="شناسه کاربر"),
     body: SetPasswordSchema = Body(...),
@@ -425,7 +446,7 @@ def set_user_password(
 
 
 @router.put("/users/{user_id}/permissions", summary="تنظیم دسترسی‌های سیستمی و نقش مدیر کل")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_permissions")
 def update_user_permissions(
     user_id: int = Path(..., description="شناسه کاربر"),
     body: UpdateAppPermissionsSchema = Body(...),
@@ -434,6 +455,11 @@ def update_user_permissions(
     db: Session = Depends(get_db),
 ):
     """اعطا یا سلب نقش مدیر کل و دسترسی‌های سیستمی برای کاربر"""
+    if (
+        body.is_general_manager is not None
+        or any(k in (body.permissions or {}) for k in ("superadmin", "general_manager", "مدیر کل"))
+    ) and not current_user.is_superadmin():
+        raise ApiError("FORBIDDEN", "تغییر وضعیت نقش مدیر کل (سوپرادمین) فقط توسط مدیر کل مجاز است", http_status=403)
     res = gm_service.update_user_app_permissions(
         db=db,
         admin_id=current_user.user.id,
@@ -446,7 +472,7 @@ def update_user_permissions(
 
 
 @router.post("/users/{user_id}/impersonate", summary="ورود نیابتی به حساب کاربر (Impersonate)")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_impersonate")
 def impersonate_user(
     user_id: int = Path(..., description="شناسه کاربر"),
     body: ImpersonateSchema = Body(...),
@@ -466,7 +492,7 @@ def impersonate_user(
 
 
 @router.post("/users/{user_id}/terminate-sessions", summary="خروج اجباری کاربر از تمامی دستگاه‌ها")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_status")
 def terminate_user_sessions(
     user_id: int = Path(..., description="شناسه کاربر"),
     request: Request = None,
@@ -483,8 +509,28 @@ def terminate_user_sessions(
     return success_response(data=res, message=res["message"])
 
 
+@router.post("/users/{user_id}/sessions/{key_id}/revoke", summary="ابطال یک نشست مشخص کاربر")
+@require_any_app_permission("superadmin", "user_status")
+def revoke_single_user_session(
+    user_id: int = Path(..., description="شناسه کاربر"),
+    key_id: int = Path(..., description="شناسه نشست"),
+    request: Request = None,
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """باطل کردن یک نشست خاص از دستگاه‌های کاربر"""
+    res = gm_service.revoke_single_session(
+        db=db,
+        admin_id=current_user.user.id,
+        user_id=user_id,
+        key_id=key_id,
+        request=request,
+    )
+    return success_response(data=res, message=res["message"])
+
+
 @router.delete("/users/{user_id}", summary="حذف کاربر توسط مدیر کل")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_delete")
 def delete_user(
     user_id: int = Path(..., description="شناسه کاربر"),
     force: bool = Query(False, description="حذف حتی در صورت داشتن کسب‌وکار فعال"),
@@ -712,7 +758,7 @@ def remove_business_member(
 # ==============================================================================
 
 @router.get("/audit-logs", summary="لاگ‌های نظارتی و عملیاتی مدیر کل")
-@require_superadmin()
+@require_any_app_permission("superadmin", "system_settings.audit_reports", "user_management")
 def list_audit_logs(
     category: Optional[str] = Query(None, description="دسته‌بندی (مثلاً admin)"),
     action: Optional[str] = Query(None, description="نوع اقدام (مثلاً suspend_user)"),
@@ -741,7 +787,7 @@ def list_audit_logs(
 # ==============================================================================
 
 @router.get("/roles", summary="فهرست تمام نقش‌های حسابداری")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_view", "workgroups_manage", "roles_manage")
 def get_accounting_roles(
     current_user: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -753,7 +799,7 @@ def get_accounting_roles(
 
 
 @router.post("/roles", summary="ایجاد نقش حسابداری جدید توسط مدیر کل")
-@require_superadmin()
+@require_any_app_permission("superadmin", "roles_manage", "workgroups_manage")
 def create_accounting_role(
     body: CreateAccountingRoleSchema,
     request: Request = None,
@@ -785,7 +831,7 @@ def get_accounting_role(
 
 
 @router.put("/roles/{role_id}", summary="ویرایش مشخصات و ماتریس دسترسی نقش توسط مدیر کل")
-@require_superadmin()
+@require_any_app_permission("superadmin", "roles_manage", "workgroups_manage")
 def update_accounting_role(
     role_id: int = Path(..., description="شناسه نقش"),
     body: UpdateAccountingRoleSchema = Body(...),
@@ -806,7 +852,7 @@ def update_accounting_role(
 
 
 @router.delete("/roles/{role_id}", summary="حذف نقش حسابداری سفارشی")
-@require_superadmin()
+@require_any_app_permission("superadmin", "roles_manage", "workgroups_manage")
 def delete_accounting_role(
     role_id: int = Path(..., description="شناسه نقش"),
     request: Request = None,
@@ -871,7 +917,7 @@ def assign_accounting_role_to_member(
 # ==============================================================================
 
 @router.get("/permissions-catalog", summary="دریافت کاتالوگ جامع کلیه ریزدسترسی‌های سیستم")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_view", "workgroups_manage", "user_permissions", "user_management")
 def get_permissions_catalog(
     current_user: AuthContext = Depends(get_current_user),
 ):
@@ -880,8 +926,22 @@ def get_permissions_catalog(
     return success_response(data=workgroups_service.get_permissions_catalog())
 
 
+@router.get("/full-permissions-catalog", summary="کاتالوگ کامل دسترسی‌های اپلیکیشن، کسب‌وکار و نقش‌های شغلی")
+@require_any_app_permission("superadmin", "workgroups_view", "workgroups_manage", "user_permissions", "user_management")
+def get_full_permissions_catalog(
+    current_user: AuthContext = Depends(get_current_user),
+):
+    """کاتالوگ یکپارچه شامل ریزدسترسی‌های اپلیکیشن، کسب‌وکار و الگوهای استاندارد شغلی"""
+    from app.services import workgroups_service
+    return success_response(data={
+        "app_categories": workgroups_service.get_app_permissions_catalog(),
+        "business_categories": workgroups_service.get_permissions_catalog(),
+        "role_presets": workgroups_service.get_system_role_presets(),
+    })
+
+
 @router.get("/workgroups", summary="فهرست گروه‌های کاری و دسترسی‌های تیمی")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_view", "workgroups_manage", "user_management")
 def list_workgroups(
     business_id: Optional[int] = Query(None, description="شناسه کسب‌وکار؛ خالی = همه گروه‌ها"),
     include_members: bool = Query(False, description="آیا اعضای گروه‌ها نیز واکشی شوند؟"),
@@ -895,7 +955,7 @@ def list_workgroups(
 
 
 @router.post("/workgroups", summary="ایجاد گروه کاری جدید")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage")
 def create_workgroup(
     body: CreateWorkgroupSchema = Body(...),
     request: Request = None,
@@ -914,7 +974,7 @@ def create_workgroup(
 
 
 @router.get("/workgroups/{workgroup_id}", summary="دریافت جزییات گروه کاری و اعضای آن")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_view", "workgroups_manage", "user_management")
 def get_workgroup_details(
     workgroup_id: int = Path(..., description="شناسه گروه کاری"),
     current_user: AuthContext = Depends(get_current_user),
@@ -927,7 +987,7 @@ def get_workgroup_details(
 
 
 @router.put("/workgroups/{workgroup_id}", summary="ویرایش مشخصات و ماتریس دسترسی گروه کاری")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage")
 def update_workgroup(
     workgroup_id: int = Path(..., description="شناسه گروه کاری"),
     body: UpdateWorkgroupSchema = Body(...),
@@ -948,7 +1008,7 @@ def update_workgroup(
 
 
 @router.delete("/workgroups/{workgroup_id}", summary="حذف گروه کاری")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage")
 def delete_workgroup(
     workgroup_id: int = Path(..., description="شناسه گروه کاری"),
     request: Request = None,
@@ -967,7 +1027,7 @@ def delete_workgroup(
 
 
 @router.post("/workgroups/{workgroup_id}/clone", summary="تکثیر سریع گروه کاری (Clone)")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage")
 def clone_workgroup(
     workgroup_id: int = Path(..., description="شناسه گروه مبدا"),
     body: CloneWorkgroupSchema = Body(...),
@@ -988,7 +1048,7 @@ def clone_workgroup(
 
 
 @router.post("/workgroups/{workgroup_id}/members", summary="افزودن کاربر به گروه کاری")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage", "user_permissions")
 def add_workgroup_member(
     workgroup_id: int = Path(..., description="شناسه گروه کاری"),
     body: AddWorkgroupMemberSchema = Body(...),
@@ -1012,7 +1072,7 @@ def add_workgroup_member(
 
 
 @router.delete("/workgroups/members/{membership_id}", summary="حذف کاربر از گروه کاری")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage", "user_permissions")
 def remove_workgroup_member(
     membership_id: int = Path(..., description="شناسه ردیف عضویت"),
     request: Request = None,
@@ -1031,7 +1091,7 @@ def remove_workgroup_member(
 
 
 @router.put("/workgroups/members/{membership_id}", summary="تغییر وضعیت یا تمدید عضویت در گروه")
-@require_superadmin()
+@require_any_app_permission("superadmin", "workgroups_manage", "user_permissions")
 def update_workgroup_member_status(
     membership_id: int = Path(..., description="شناسه ردیف عضویت"),
     body: UpdateWorkgroupMemberSchema = Body(...),
@@ -1053,8 +1113,42 @@ def update_workgroup_member_status(
     return success_response(data=member, message="وضعیت عضویت با موفقیت به‌روزرسانی شد")
 
 
+@router.get("/users/{user_id}/effective-app-permissions", summary="آنالیزور دسترسی‌های سیستمی کاربر")
+@require_any_app_permission("superadmin", "user_management", "user_permissions", "workgroups_view")
+def get_user_effective_app_permissions_endpoint(
+    user_id: int = Path(..., description="شناسه کاربر"),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """دریافت دسترسی‌های مؤثر سطح اپلیکیشن کاربر به همراه منبع هر مجوز"""
+    from app.services import workgroups_service
+    return success_response(data=workgroups_service.calculate_user_effective_app_permissions(db, user_id))
+
+
+@router.post("/users/{user_id}/workgroups", summary="همگام‌سازی گروه‌های کاری کاربر")
+@require_any_app_permission("superadmin", "workgroups_manage", "user_permissions")
+def sync_user_workgroups_endpoint(
+    user_id: int = Path(..., description="شناسه کاربر"),
+    body: SyncUserWorkgroupsSchema = Body(...),
+    request: Request = None,
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """تنظیم یک‌جا عضویت‌های کاربر در گروه‌های کاری سراسری یا کسب‌وکار مشخص"""
+    from app.services import workgroups_service
+    res = workgroups_service.sync_user_workgroups(
+        db=db,
+        admin_id=current_user.user.id,
+        user_id=user_id,
+        assignments=body.assignments,
+        business_id=body.business_id,
+        request=request,
+    )
+    return success_response(data=res, message="گروه‌های کاری کاربر با موفقیت به‌روزرسانی شدند")
+
+
 @router.get("/users/{user_id}/businesses/{business_id}/effective-permissions", summary="آنالیزور دسترسی‌های مؤثر و تجمیعی کاربر")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_management", "user_permissions", "workgroups_view")
 def get_user_effective_permissions(
     user_id: int = Path(..., description="شناسه کاربر"),
     business_id: int = Path(..., description="شناسه کسب‌وکار"),
@@ -1072,7 +1166,7 @@ def get_user_effective_permissions(
 
 
 @router.put("/users/{user_id}/businesses/{business_id}/direct-permissions", summary="تنظیم مستقیم ریزدسترسی‌های اختصاصی کاربر")
-@require_superadmin()
+@require_any_app_permission("superadmin", "user_permissions", "workgroups_manage")
 def update_user_direct_permissions(
     user_id: int = Path(..., description="شناسه کاربر"),
     business_id: int = Path(..., description="شناسه کسب‌وکار"),

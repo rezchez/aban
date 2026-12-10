@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""سرویس عملیات و اختیارات مطلق مدیر کل (General Manager / Superadmin)
+"""سرویس عملیات و اختیارات کامل مدیر کل (General Manager / Superadmin)
 شامل:
 - داشبورد نظارتی کلان سیستم
 - مدیریت کامل کاربران (ایجاد، ویرایش، حذف، مسدودسازی فوری با ابطال توکن‌ها، فعالسازی، تغییر اجباری رمز، ورود نیابتی)
@@ -30,11 +30,50 @@ from adapters.db.repositories.business_permission_repo import BusinessPermission
 from adapters.db.repositories.business_repo import BusinessRepository
 from adapters.db.repositories.fiscal_year_repo import FiscalYearRepository
 from adapters.db.repositories.user_repo import UserRepository
+from app.core.cache import get_cache
 from app.core.responses import ApiError
 from app.core.security import hash_password
 from app.services.activity_log_service import log_activity
 from app.services.api_key_service import create_personal_key
 from app.services.auth_service import _generate_referral_code
+
+
+def _invalidate_api_key_caches(key_hashes: List[str]) -> None:
+    if not key_hashes:
+        return
+    try:
+        cache = get_cache()
+        for kh in key_hashes:
+            if kh:
+                cache.delete(f"api_key:{kh}")
+    except Exception:
+        pass
+
+
+def _revoke_all_user_api_keys(db: Session, user_id: int) -> int:
+    """ابطال کلیه کلیدهای فعال کاربر در دیتابیس و حذف فوری آن‌ها از کش"""
+    active_keys = (
+        db.query(ApiKey)
+        .filter(ApiKey.user_id == user_id, ApiKey.revoked_at.is_(None))
+        .all()
+    )
+    if not active_keys:
+        return 0
+    now = datetime.utcnow()
+    hashes: List[str] = []
+    for k in active_keys:
+        k.revoked_at = now
+        if k.key_hash:
+            hashes.append(k.key_hash)
+    _invalidate_api_key_caches(hashes)
+    return len(active_keys)
+
+
+def _invalidate_users_cache() -> None:
+    try:
+        get_cache().invalidate("users_list:*")
+    except Exception:
+        pass
 
 
 def _normalize_business_type(val: Any) -> BusinessType:
@@ -313,6 +352,40 @@ def get_user_detail(db: Session, user_id: int) -> Dict[str, Any]:
         )
     )
 
+    # عضویت در گروه‌های کاری و دسترسی مؤثر اپلیکیشن
+    workgroup_memberships = []
+    effective_app_info = {}
+    try:
+        from adapters.db.models.permission_workgroup import PermissionWorkgroupMember
+        from app.services.workgroups_service import calculate_user_effective_app_permissions
+
+        wg_members = (
+            db.query(PermissionWorkgroupMember)
+            .filter(PermissionWorkgroupMember.user_id == user.id)
+            .order_by(PermissionWorkgroupMember.id.asc())
+            .all()
+        )
+        for m in wg_members:
+            wg = m.workgroup
+            biz_name = "سراسری / تمام کسب‌وکارها"
+            if m.business_id:
+                biz_obj = db.get(Business, m.business_id)
+                biz_name = biz_obj.name if biz_obj else f"کسب‌وکار #{m.business_id}"
+            m_dict = m.to_dict()
+            m_dict["workgroup"] = {
+                "id": wg.id,
+                "name": wg.name,
+                "slug": wg.slug,
+                "icon": wg.icon,
+                "color": wg.color,
+                "is_active": wg.is_active,
+            } if wg else None
+            m_dict["business_name"] = biz_name
+            workgroup_memberships.append(m_dict)
+        effective_app_info = calculate_user_effective_app_permissions(db, user.id)
+    except Exception:
+        pass
+
     return {
         "id": user.id,
         "first_name": user.first_name,
@@ -324,8 +397,15 @@ def get_user_detail(db: Session, user_id: int) -> Dict[str, Any]:
         "email_verified": user.email_verified,
         "mobile_verified": user.mobile_verified,
         "referral_code": user.referral_code,
+        "telegram_chat_id": getattr(user, "telegram_chat_id", None),
+        "bale_chat_id": getattr(user, "bale_chat_id", None),
+        "signature_file_id": getattr(user, "signature_file_id", None),
         "app_permissions": user.app_permissions or {},
+        "effective_app_permissions": effective_app_info.get("effective_app_permissions", user.app_permissions or {}),
+        "app_permission_sources": effective_app_info.get("permission_sources", {}),
         "is_general_manager": is_gm,
+        "is_superadmin": is_gm,
+        "workgroup_memberships": workgroup_memberships,
         "owned_businesses": [
             {
                 "id": b.id,
@@ -417,6 +497,7 @@ def create_user_by_gm(
         request=request,
     )
 
+    _invalidate_users_cache()
     return get_user_detail(db, new_user.id)
 
 
@@ -427,7 +508,7 @@ def update_user_by_gm(
     data: Dict[str, Any],
     request: Optional[Request] = None,
 ) -> Dict[str, Any]:
-    """ویرایش مشخصات پروفایل کاربر توسط مدیر کل"""
+    """ویرایش کامل مشخصات هویتی، وضعیت‌ها، تاییدیه‌ها، شناسه‌های پیام‌رسان و رمز کاربر توسط مدیر"""
     user = db.get(User, user_id)
     if not user:
         raise ApiError("USER_NOT_FOUND", "کاربر مورد نظر یافت نشد", http_status=404)
@@ -438,26 +519,71 @@ def update_user_by_gm(
         "email": user.email,
         "mobile": user.mobile,
         "is_active": user.is_active,
+        "email_verified": user.email_verified,
+        "mobile_verified": user.mobile_verified,
+        "referral_code": user.referral_code,
+        "telegram_chat_id": user.telegram_chat_id,
+        "bale_chat_id": user.bale_chat_id,
     }
 
     if "first_name" in data:
-        user.first_name = data["first_name"]
+        val = (data["first_name"] or "").strip() if data["first_name"] is not None else None
+        user.first_name = val or None
     if "last_name" in data:
-        user.last_name = data["last_name"]
-    if "email" in data and data["email"] != user.email:
-        # چک یکتایی
-        if data["email"]:
-            exists = db.scalar(select(User).where(User.email == data["email"], User.id != user.id))
+        val = (data["last_name"] or "").strip() if data["last_name"] is not None else None
+        user.last_name = val or None
+    if "email" in data:
+        new_email = (data["email"] or "").strip() or None
+        if new_email != user.email:
+            if new_email:
+                exists = db.scalar(select(User).where(User.email == new_email, User.id != user.id))
+                if exists:
+                    raise ApiError("EMAIL_EXISTS", "این ایمیل قبلاً ثبت شده است", http_status=409)
+            user.email = new_email
+    if "mobile" in data:
+        new_mobile = (data["mobile"] or "").strip() or None
+        if new_mobile != user.mobile:
+            if new_mobile:
+                exists = db.scalar(select(User).where(User.mobile == new_mobile, User.id != user.id))
+                if exists:
+                    raise ApiError("MOBILE_EXISTS", "این شماره موبایل قبلاً ثبت شده است", http_status=409)
+            user.mobile = new_mobile
+    if "referral_code" in data and data["referral_code"] is not None:
+        new_ref = str(data["referral_code"]).strip()
+        if not new_ref:
+            raise ApiError("INVALID_INPUT", "کد معرف نمی‌تواند خالی باشد", http_status=400)
+        if new_ref != user.referral_code:
+            exists = db.scalar(select(User).where(User.referral_code == new_ref, User.id != user.id))
             if exists:
-                raise ApiError("EMAIL_EXISTS", "این ایمیل قبلاً ثبت شده است", http_status=409)
-        user.email = data["email"]
-    if "mobile" in data and data["mobile"] != user.mobile:
-        # چک یکتایی
-        if data["mobile"]:
-            exists = db.scalar(select(User).where(User.mobile == data["mobile"], User.id != user.id))
-            if exists:
-                raise ApiError("MOBILE_EXISTS", "این شماره موبایل قبلاً ثبت شده است", http_status=409)
-        user.mobile = data["mobile"]
+                raise ApiError("REFERRAL_EXISTS", "این کد معرف قبلاً برای کاربر دیگری ثبت شده است", http_status=409)
+            user.referral_code = new_ref
+    if "email_verified" in data and data["email_verified"] is not None:
+        user.email_verified = bool(data["email_verified"])
+    if "mobile_verified" in data and data["mobile_verified"] is not None:
+        user.mobile_verified = bool(data["mobile_verified"])
+    if "telegram_chat_id" in data:
+        tg = data["telegram_chat_id"]
+        user.telegram_chat_id = int(tg) if tg not in (None, "") else None
+    if "bale_chat_id" in data:
+        bl = data["bale_chat_id"]
+        user.bale_chat_id = int(bl) if bl not in (None, "") else None
+    if "is_active" in data and data["is_active"] is not None:
+        next_active = bool(data["is_active"])
+        if not next_active and admin_id == user_id:
+            raise ApiError("FORBIDDEN", "مدیر نمی‌تواند حساب خود را غیرفعال کند", http_status=400)
+        if user.is_active and not next_active:
+            _revoke_all_user_api_keys(db, user_id)
+        user.is_active = next_active
+    if data.get("password"):
+        pwd = str(data["password"])
+        if len(pwd) < 6:
+            raise ApiError("INVALID_PASSWORD", "رمز عبور باید حداقل ۶ کاراکتر باشد", http_status=400)
+        user.password_hash = hash_password(pwd)
+        if data.get("revoke_existing_sessions", True):
+            _revoke_all_user_api_keys(db, user_id)
+
+    if not user.mobile and not user.email:
+        raise ApiError("INVALID_INPUT", "حداقل یکی از موارد ایمیل یا شماره موبایل باید برای کاربر ثبت باشد", http_status=400)
 
     user.updated_at = datetime.utcnow()
     db.commit()
@@ -469,6 +595,11 @@ def update_user_by_gm(
         "email": user.email,
         "mobile": user.mobile,
         "is_active": user.is_active,
+        "email_verified": user.email_verified,
+        "mobile_verified": user.mobile_verified,
+        "referral_code": user.referral_code,
+        "telegram_chat_id": user.telegram_chat_id,
+        "bale_chat_id": user.bale_chat_id,
     }
 
     log_activity(
@@ -476,7 +607,7 @@ def update_user_by_gm(
         user_id=admin_id,
         category="admin",
         action="update_user",
-        description=f"ویرایش اطلاعات کاربر {user.id} توسط مدیر کل",
+        description=f"ویرایش کامل اطلاعات کاربر {user.id} توسط مدیر",
         entity_type="user",
         entity_id=user.id,
         before_data=before_data,
@@ -484,6 +615,7 @@ def update_user_by_gm(
         request=request,
     )
 
+    _invalidate_users_cache()
     return get_user_detail(db, user.id)
 
 
@@ -509,12 +641,7 @@ def suspend_user(
     user.updated_at = datetime.utcnow()
 
     # ابطال فوری کلیه نشست‌ها (Active API Keys)
-    now = datetime.utcnow()
-    revoked_count = db.execute(
-        update(ApiKey)
-        .where(ApiKey.user_id == user_id, ApiKey.revoked_at.is_(None))
-        .values(revoked_at=now)
-    ).rowcount
+    revoked_count = _revoke_all_user_api_keys(db, user_id)
 
     db.commit()
     db.refresh(user)
@@ -531,6 +658,7 @@ def suspend_user(
         request=request,
     )
 
+    _invalidate_users_cache()
     return {
         "user_id": user.id,
         "is_active": False,
@@ -566,6 +694,7 @@ def activate_user(
         request=request,
     )
 
+    _invalidate_users_cache()
     return {
         "user_id": user.id,
         "is_active": True,
@@ -594,12 +723,7 @@ def set_user_password(
 
     revoked_count = 0
     if revoke_sessions:
-        now = datetime.utcnow()
-        revoked_count = db.execute(
-            update(ApiKey)
-            .where(ApiKey.user_id == user_id, ApiKey.revoked_at.is_(None))
-            .values(revoked_at=now)
-        ).rowcount
+        revoked_count = _revoke_all_user_api_keys(db, user_id)
 
     db.commit()
     db.refresh(user)
@@ -670,6 +794,7 @@ def update_user_app_permissions(
         request=request,
     )
 
+    _invalidate_users_cache()
     return {
         "user_id": user.id,
         "app_permissions": user.app_permissions,
@@ -736,6 +861,35 @@ def impersonate_user(
     }
 
 
+def revoke_single_session(
+    db: Session,
+    admin_id: int,
+    user_id: int,
+    key_id: int,
+    request: Optional[Request] = None,
+) -> Dict[str, Any]:
+    """ابطال یک نشست مشخص کاربر"""
+    key = db.get(ApiKey, key_id)
+    if not key or key.user_id != user_id:
+        raise ApiError("SESSION_NOT_FOUND", "نشست مورد نظر یافت نشد", http_status=404)
+    if key.revoked_at is None:
+        key.revoked_at = datetime.utcnow()
+        db.commit()
+    if key.key_hash:
+        _invalidate_api_key_caches([key.key_hash])
+    log_activity(
+        db=db,
+        user_id=admin_id,
+        category="admin",
+        action="revoke_session",
+        description=f"ابطال نشست #{key_id} کاربر {user_id} توسط مدیر",
+        entity_type="api_key",
+        entity_id=key_id,
+        request=request,
+    )
+    return {"user_id": user_id, "key_id": key_id, "revoked": True, "message": "نشست با موفقیت باطل شد."}
+
+
 def terminate_user_sessions(
     db: Session,
     admin_id: int,
@@ -743,12 +897,7 @@ def terminate_user_sessions(
     request: Optional[Request] = None,
 ) -> Dict[str, Any]:
     """خروج اجباری و ابطال تمام نشست‌های کاربر"""
-    now = datetime.utcnow()
-    revoked_count = db.execute(
-        update(ApiKey)
-        .where(ApiKey.user_id == user_id, ApiKey.revoked_at.is_(None))
-        .values(revoked_at=now)
-    ).rowcount
+    revoked_count = _revoke_all_user_api_keys(db, user_id)
 
     db.commit()
 
@@ -821,6 +970,7 @@ def delete_user(
         request=request,
     )
 
+    _invalidate_users_cache()
     return {
         "deleted_user_id": user_id,
         "message": "کاربر با موفقیت به طور کامل حذف شد.",

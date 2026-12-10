@@ -7,8 +7,8 @@ from adapters.db.session import get_db
 from adapters.db.models.user import User
 from adapters.db.repositories.user_repo import UserRepository
 from app.core.auth_dependency import get_current_user, AuthContext
-from app.core.permissions import require_app_permission
-from app.core.responses import success_response
+from app.core.permissions import require_app_permission, require_any_app_permission
+from app.core.responses import success_response, ApiError
 
 router = APIRouter(
 	prefix="/admin/users",
@@ -21,7 +21,7 @@ router = APIRouter(
 class AppPermissionsResponse(BaseModel):
 	"""پاسخ دریافت App Permissions"""
 	user_id: int
-	email: str
+	email: str | None = None
 	app_permissions: Dict[str, bool] = Field(default_factory=dict)
 	
 	class Config:
@@ -32,7 +32,11 @@ class UpdateAppPermissionsRequest(BaseModel):
 	"""درخواست به‌روزرسانی App Permissions"""
 	permissions: Dict[str, bool] = Field(
 		..., 
-		description="دسترسی‌های سطح اپلیکیشن (مثال: {'support_operator': true, 'system_settings': false})"
+		description="دسترسی‌های سطح اپلیکیشن"
+	)
+	is_general_manager: bool | None = Field(
+		default=None,
+		description="تغییر اختیاری وضعیت مدیر کل (فقط توسط سوپرادمین)"
 	)
 	
 	class Config:
@@ -51,7 +55,7 @@ class UpdateAppPermissionsRequest(BaseModel):
 class OperatorSummary(BaseModel):
 	"""خلاصه اطلاعات اپراتور"""
 	id: int
-	email: str
+	email: str | None = None
 	first_name: str | None
 	last_name: str | None
 	full_name: str | None
@@ -66,12 +70,31 @@ class OperatorSummary(BaseModel):
 # ========== Endpoints ==========
 
 @router.get(
+	"/permissions-catalog",
+	summary="کاتالوگ کامل دسترسی‌های اپلیکیشن، کسب‌وکار و نقش‌های شغلی",
+)
+@require_any_app_permission("superadmin", "user_permissions", "user_management", "workgroups_view")
+async def get_permissions_catalog_endpoint(
+	request: Request,
+	ctx: AuthContext = Depends(get_current_user),
+):
+	from app.services import workgroups_service
+	return success_response(
+		data={
+			"app_categories": workgroups_service.get_app_permissions_catalog(),
+			"business_categories": workgroups_service.get_permissions_catalog(),
+			"role_presets": workgroups_service.get_system_role_presets(),
+		},
+		request=request,
+	)
+
+
+@router.get(
 	"/{user_id}/app-permissions",
 	summary="دریافت App Permissions کاربر",
-	description="دریافت دسترسی‌های سطح اپلیکیشن یک کاربر. نیاز به مجوز SuperAdmin دارد.",
-	response_model=AppPermissionsResponse
+	description="دریافت دسترسی‌های سطح اپلیکیشن یک کاربر.",
 )
-@require_app_permission("superadmin")
+@require_any_app_permission("superadmin", "user_permissions", "user_management")
 async def get_user_app_permissions(
 	user_id: int,
 	request: Request,
@@ -82,12 +105,19 @@ async def get_user_app_permissions(
 	user = db.get(User, user_id)
 	if not user:
 		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+
+	from app.services.workgroups_service import calculate_user_effective_app_permissions
+	eff = calculate_user_effective_app_permissions(db, user.id)
 	
 	return success_response(
 		data={
 			"user_id": user.id,
 			"email": user.email,
-			"app_permissions": user.app_permissions or {}
+			"app_permissions": user.app_permissions or {},
+			"effective_app_permissions": eff.get("effective_app_permissions", {}),
+			"permission_sources": eff.get("permission_sources", {}),
+			"global_workgroups": eff.get("global_workgroups", []),
+			"is_superadmin": eff.get("is_superadmin", False),
 		},
 		request=request
 	)
@@ -96,9 +126,9 @@ async def get_user_app_permissions(
 @router.put(
 	"/{user_id}/app-permissions",
 	summary="به‌روزرسانی App Permissions کاربر",
-	description="به‌روزرسانی دسترسی‌های سطح اپلیکیشن یک کاربر. فقط SuperAdmin.",
+	description="به‌روزرسانی ریزدسترسی‌های سطح اپلیکیشن یک کاربر.",
 )
-@require_app_permission("superadmin")
+@require_any_app_permission("superadmin", "user_permissions")
 async def update_user_app_permissions(
 	user_id: int,
 	permissions_request: UpdateAppPermissionsRequest,
@@ -107,44 +137,63 @@ async def update_user_app_permissions(
 	db: Session = Depends(get_db)
 ):
 	"""به‌روزرسانی App Permissions کاربر"""
-	
-	# بررسی وجود کاربر
 	user = db.get(User, user_id)
 	if not user:
 		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
 	
-	# جلوگیری از تغییر permissions خودش
 	if user.id == ctx.get_user_id():
 		raise HTTPException(
 			status_code=403, 
 			detail="شما نمی‌توانید دسترسی‌های خود را تغییر دهید"
 		)
+
+	from app.services.workgroups_service import APP_PERMISSIONS_CATALOG
+	valid_permissions = {"superadmin", "general_manager", "مدیر کل"}
+	for cat in APP_PERMISSIONS_CATALOG:
+		for act in cat.get("actions", []):
+			valid_permissions.add(act["key"])
+
+	superadmin_keys = {"superadmin", "general_manager", "مدیر کل"}
+	touches_superadmin = (
+		permissions_request.is_general_manager is not None
+		or any(k in superadmin_keys for k in permissions_request.permissions.keys())
+	)
+	if touches_superadmin and not ctx.is_superadmin():
+		raise ApiError("FORBIDDEN", "تغییر وضعیت نقش مدیر کل (سوپرادمین) فقط توسط مدیر کل مجاز است", http_status=403)
 	
-	# فیلتر کردن فقط permissions معتبر
-	valid_permissions = {
-		"superadmin",
-		"support_operator", 
-		"system_settings",
-		"user_management",
-		"business_management"
-	}
-	
-	# فقط permissions که true هستند را نگه می‌داریم
+	# پشتیبانی از اعطا (True) و منع صریح روی گروه‌های کاری (False)
 	new_permissions = {
-		k: v for k, v in permissions_request.permissions.items()
-		if k in valid_permissions and v is True
+		k: bool(v)
+		for k, v in permissions_request.permissions.items()
+		if k in valid_permissions and isinstance(v, bool)
 	}
+	if permissions_request.is_general_manager is True:
+		new_permissions["superadmin"] = True
+		new_permissions["general_manager"] = True
+		new_permissions["مدیر کل"] = True
+	elif permissions_request.is_general_manager is False:
+		for sk in superadmin_keys:
+			new_permissions.pop(sk, None)
 	
-	# به‌روزرسانی
 	user.app_permissions = new_permissions
 	db.commit()
 	db.refresh(user)
+	try:
+		from app.core.cache import get_cache
+		get_cache().invalidate("users_list:*")
+	except Exception:
+		pass
 	
 	return success_response(
 		data={
 			"user_id": user.id,
 			"email": user.email,
-			"app_permissions": user.app_permissions or {}
+			"app_permissions": user.app_permissions or {},
+			"is_superadmin": bool(
+				(user.app_permissions or {}).get("superadmin")
+				or (user.app_permissions or {}).get("general_manager")
+				or (user.app_permissions or {}).get("مدیر کل")
+			),
 		},
 		request=request,
 		message="دسترسی‌ها با موفقیت به‌روزرسانی شد"

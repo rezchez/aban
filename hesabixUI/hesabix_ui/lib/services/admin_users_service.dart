@@ -4,6 +4,14 @@ class AdminUsersService {
   final ApiClient _api;
   AdminUsersService(this._api);
 
+  /// دریافت کاتالوگ کامل ریزدسترسی‌ها و الگوهای نقش شغلی
+  Future<Map<String, dynamic>> getPermissionsCatalog() async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/admin/users/permissions-catalog',
+    );
+    return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
+  }
+
   /// دریافت App Permissions کاربر
   Future<Map<String, dynamic>> getUserAppPermissions(int userId) async {
     final res = await _api.get<Map<String, dynamic>>(
@@ -15,11 +23,16 @@ class AdminUsersService {
   /// به‌روزرسانی App Permissions کاربر
   Future<Map<String, dynamic>> updateUserAppPermissions(
     int userId,
-    Map<String, bool> permissions
-  ) async {
+    Map<String, bool> permissions, {
+    bool? isGeneralManager,
+  }) async {
+    final payload = <String, dynamic>{'permissions': permissions};
+    if (isGeneralManager != null) {
+      payload['is_general_manager'] = isGeneralManager;
+    }
     final res = await _api.put<Map<String, dynamic>>(
       '/api/v1/admin/users/$userId/app-permissions',
-      data: {'permissions': permissions}
+      data: payload,
     );
     return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
   }

@@ -257,6 +257,8 @@ class UserRepository(BaseRepository[User]):
 			"last_name": user.last_name,
 			"full_name": full_name,
 			"is_active": user.is_active,
+			"email_verified": bool(getattr(user, "email_verified", False)),
+			"mobile_verified": bool(getattr(user, "mobile_verified", False)),
 			"status": status,
 			"role": role,
 			"is_superadmin": is_gm,
@@ -265,17 +267,49 @@ class UserRepository(BaseRepository[User]):
 			"referral_code": user.referral_code,
 			"referred_by_user_id": user.referred_by_user_id,
 			"app_permissions": user.app_permissions,
+			"telegram_chat_id": getattr(user, "telegram_chat_id", None),
+			"bale_chat_id": getattr(user, "bale_chat_id", None),
 			"created_at": user.created_at,
 			"updated_at": user.updated_at,
 			"signature_file_id": getattr(user, "signature_file_id", None),
 		}
 		
 		if include_extended:
+			workgroups_list = []
+			try:
+				from adapters.db.models.permission_workgroup import PermissionWorkgroupMember
+				now_utc = datetime.utcnow()
+				wg_rows = (
+					self.db.query(PermissionWorkgroupMember)
+					.filter(
+						PermissionWorkgroupMember.user_id == user.id,
+						PermissionWorkgroupMember.is_active == True,
+					)
+					.all()
+				)
+				for m in wg_rows:
+					if m.expires_at and m.expires_at < now_utc:
+						continue
+					if m.workgroup and m.workgroup.is_active:
+						workgroups_list.append({
+							"id": m.workgroup.id,
+							"membership_id": m.id,
+							"name": m.workgroup.name,
+							"slug": m.workgroup.slug,
+							"icon": m.workgroup.icon,
+							"color": m.workgroup.color,
+							"business_id": m.business_id,
+							"expires_at": m.expires_at.isoformat() if m.expires_at else None,
+						})
+			except Exception:
+				workgroups_list = []
+
 			result.update({
 				"businesses_count": businesses_count,
 				"last_login_ip": last_login_ip,
 				"last_login_at": last_login_at,
 				"last_activity_at": user.last_activity_at,
+				"workgroups": workgroups_list,
 			})
 		
 		return result

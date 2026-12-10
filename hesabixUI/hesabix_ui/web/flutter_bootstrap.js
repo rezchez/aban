@@ -6,6 +6,7 @@
     var cfg = window._flutterConfig || {};
     return {
       canvasKitBaseUrl: cfg.canvasKitBaseUrl || 'canvaskit/',
+      canvasKitVariant: cfg.canvasKitVariant || 'full',
       renderer: cfg.renderer || 'canvaskit',
       useLocalCanvasKit: cfg.useLocalCanvasKit !== false,
       fontFallbackBaseUrl: cfg.fontFallbackBaseUrl || (function () {

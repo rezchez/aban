@@ -39,18 +39,23 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
 
   void _initializeCategories() {
     _categories = SettingsCategorizationService.getCategories();
-    
-    // فیلتر دسته‌ها و آیتم‌ها بر اساس دسترسی
+    final authStore = ApiClient.getAuthStore();
+
+    // فیلتر دسته‌ها و آیتم‌ها بر اساس دسترسی سوپرادمین یا مجوزهای ریز اپلیکیشن
     if (!_isSuperAdmin) {
       _categories = _categories
           .where((category) => !category.requiresSuperAdmin)
           .map((category) {
-            // فیلتر کردن آیتم‌های هر دسته
-            final filteredItems = category.items
-                .where((item) => !item.requiresSuperAdmin)
-                .toList();
+            final filteredItems = category.items.where((item) {
+              if (item.requiresSuperAdmin) return false;
+              if (item.requiredPermissions.isNotEmpty) {
+                return authStore?.hasAnyAppPermission(item.requiredPermissions) ?? false;
+              }
+              return authStore?.hasAppPermission('system_settings') ?? false;
+            }).toList();
             return category.copyWith(items: filteredItems);
           })
+          .where((c) => c.items.isNotEmpty)
           .toList();
     }
 

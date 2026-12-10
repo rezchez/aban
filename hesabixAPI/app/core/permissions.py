@@ -94,6 +94,24 @@ def require_superadmin():
 require_general_manager = require_superadmin
 
 
+def require_any_app_permission(*permissions: str):
+    """Decorator برای بررسی دسترسی در سطح اپلیکیشن (سوپرادمین یا یکی از مجوزهای مشخص‌شده)"""
+    def decorator(func: Callable) -> Callable:
+        @wraps(func)
+        async def wrapper(*args, **kwargs) -> Any:
+            ctx = _extract_auth_context(args, kwargs)
+            if not ctx:
+                raise ApiError("UNAUTHORIZED", "Authentication required", http_status=401)
+            if not ctx.has_any_app_permission(*permissions):
+                raise ApiError("FORBIDDEN", f"Missing app permission: {' | '.join(permissions)}", http_status=403)
+            result = func(*args, **kwargs)
+            if inspect.isawaitable(result):
+                result = await result
+            return result
+        return wrapper
+    return decorator
+
+
 def require_business_access(business_id_param: str = "business_id"):
     """Decorator برای بررسی دسترسی به کسب و کار خاص.
     امضای اصلی endpoint حفظ می‌شود و Request از آرگومان‌ها استخراج می‌گردد.

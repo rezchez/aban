@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/admin_users_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:hesabix_ui/services/admin_users_service.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:hesabix_ui/utils/error_extractor.dart';
+
+import 'users_rbac/permission_matrix_widget.dart';
 
 class UserAppPermissionsPage extends StatefulWidget {
   final int userId;
@@ -23,21 +25,13 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
   final _service = AdminUsersService(ApiClient());
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _isSuperadmin = false;
   Map<String, bool> _permissions = {};
+  List<Map<String, dynamic>> _categories = [];
+  List<Map<String, dynamic>> _presets = [];
 
-  final Map<String, String> _permissionLabels = {
-    'support_operator': 'اپراتور پشتیبانی',
-    'system_settings': 'تنظیمات سیستم',
-    'user_management': 'مدیریت کاربران',
-    'business_management': 'مدیریت کسب‌وکارها',
-  };
-
-  final Map<String, String> _permissionDescriptions = {
-    'support_operator': 'دسترسی به پنل پشتیبانی و مدیریت تیکت‌ها',
-    'system_settings': 'دسترسی به تنظیمات سیستم',
-    'user_management': 'مدیریت کاربران در سطح اپلیکیشن',
-    'business_management': 'مدیریت کسب‌وکارها',
-  };
+  bool get _canToggleSuperadmin =>
+      ApiClient.getAuthStore()?.isSuperAdmin == true;
 
   @override
   void initState() {
@@ -47,43 +41,54 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
 
   Future<void> _loadPermissions() async {
     setState(() => _isLoading = true);
-    
     try {
-      final data = await _service.getUserAppPermissions(widget.userId);
-      final appPerms = data['app_permissions'] as Map? ?? {};
-      
-      // Initialize all permissions
-      final permissions = <String, bool>{};
-      for (var key in _permissionLabels.keys) {
-        permissions[key] = appPerms[key] == true;
-      }
-      
+      final results = await Future.wait([
+        _service.getPermissionsCatalog(),
+        _service.getUserAppPermissions(widget.userId),
+      ]);
+      final catalog = results[0];
+      final data = results[1];
+      final rawApp = asStringMap(data['app_permissions']);
+      if (!mounted) return;
       setState(() {
-        _permissions = permissions;
+        _categories = (catalog['app_categories'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        _presets = (catalog['role_presets'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        _permissions = {
+          for (final entry in rawApp.entries)
+            if (entry.value is bool) entry.key: entry.value as bool,
+        };
+        _isSuperadmin = _permissions['superadmin'] == true ||
+            _permissions['general_manager'] == true ||
+            data['is_superadmin'] == true;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      if (mounted) {
-        final t = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${t.errorLoadingSettings}: ${ErrorExtractor.forContext(e, context)}',
-            ),
-            backgroundColor: SemanticColorResolver.negative(context),
-          ),
-        );
-      }
+      final t = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${t.errorLoadingSettings}: ${ErrorExtractor.forContext(e, context)}'),
+          backgroundColor: SemanticColorResolver.negative(context),
+        ),
+      );
     }
   }
 
   Future<void> _savePermissions() async {
     setState(() => _isSaving = true);
-    
     try {
-      await _service.updateUserAppPermissions(widget.userId, _permissions);
-      
+      await _service.updateUserAppPermissions(
+        widget.userId,
+        _permissions,
+        isGeneralManager: _canToggleSuperadmin ? _isSuperadmin : null,
+      );
       if (mounted) {
         final t = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -99,56 +104,22 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
         final t = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              '${t.errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
-            ),
+            content: Text('${t.errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}'),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
         );
       }
     } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+      if (mounted) setState(() => _isSaving = false);
     }
-  }
-
-  Future<void> _confirmAndSetAllAppPermissions(bool enable) async {
-    final t = AppLocalizations.of(context);
-    if (!enable) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(t.permissionsConfirmDisableAllTitle),
-          content: Text(t.appLevelPermissionsConfirmDisableBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(t.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(t.confirm),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
-    }
-    setState(() {
-      for (final k in _permissionLabels.keys) {
-        _permissions[k] = enable;
-      }
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مدیریت دسترسی‌ها'),
+        title: const Text('مدیریت ریزدسترسی‌های سیستمی'),
         actions: [
           if (!_isLoading)
             TextButton.icon(
@@ -177,89 +148,68 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // User Info Card
                   Card(
                     child: ListTile(
                       leading: CircleAvatar(
-                        child: Text(widget.userEmail[0].toUpperCase()),
+                        child: Text(
+                          widget.userEmail.isNotEmpty
+                              ? widget.userEmail[0].toUpperCase()
+                              : 'U',
+                        ),
                       ),
                       title: Text(widget.userEmail),
-                      subtitle: const Text('مدیریت دسترسی‌های سطح اپلیکیشن'),
+                      subtitle: const Text('تنظیم دسترسی مدیر کل (سوپرادمین) و مجوزهای ریز هر ماژول'),
                     ),
                   ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Permissions List
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'دسترسی‌های سطح اپلیکیشن',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _isSaving ? null : () => _confirmAndSetAllAppPermissions(true),
-                        child: Text(t.permissionsEnableAll),
-                      ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: Theme.of(context).colorScheme.error,
-                        ),
-                        onPressed: _isSaving ? null : () => _confirmAndSetAllAppPermissions(false),
-                        child: Text(t.permissionsDisableAll),
-                      ),
-                    ],
+                  const SizedBox(height: 16),
+                  RolePresetsStrip(
+                    presets: _presets,
+                    onApplyPreset: (preset) {
+                      final pMap = asStringMap(preset['app_permissions']);
+                      final wantsSuper =
+                          pMap['superadmin'] == true || pMap['general_manager'] == true;
+                      if (wantsSuper && !_canToggleSuperadmin) return;
+                      setState(() {
+                        _isSuperadmin = wantsSuper;
+                        _permissions = {
+                          for (final entry in pMap.entries)
+                            if (entry.value is bool) entry.key: entry.value as bool,
+                        };
+                      });
+                    },
                   ),
                   const SizedBox(height: 16),
-                  
-                  ..._permissionLabels.entries.map((entry) {
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: SwitchListTile(
-                        title: Text(entry.value),
-                        subtitle: Text(_permissionDescriptions[entry.key] ?? ''),
-                        value: _permissions[entry.key] ?? false,
-                        onChanged: _isSaving
-                            ? null
-                            : (value) {
-                                setState(() {
-                                  _permissions[entry.key] = value;
-                                });
-                              },
-                        secondary: Icon(
-                          _getIconForPermission(entry.key),
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ),
-                    );
-                  }),
+                  AppPermissionsMatrixEditor(
+                    categories: _categories,
+                    values: {
+                      ..._permissions,
+                      if (_isSuperadmin) 'superadmin': true,
+                    },
+                    readOnly: _isSaving,
+                    allowSuperadminToggle: _canToggleSuperadmin,
+                    onChanged: (key, value) {
+                      setState(() {
+                        if (key == 'superadmin') {
+                          _isSuperadmin = value;
+                          if (value) {
+                            _permissions['superadmin'] = true;
+                            _permissions['general_manager'] = true;
+                            _permissions['مدیر کل'] = true;
+                          } else {
+                            _permissions.remove('superadmin');
+                            _permissions.remove('general_manager');
+                            _permissions.remove('مدیر کل');
+                          }
+                        } else {
+                          _permissions[key] = value;
+                        }
+                      });
+                    },
+                    onBulkChanged: (next) => setState(() => _permissions = next),
+                  ),
                 ],
               ),
             ),
     );
   }
-
-  IconData _getIconForPermission(String permission) {
-    switch (permission) {
-      case 'support_operator':
-        return Icons.support_agent;
-      case 'system_settings':
-        return Icons.settings;
-      case 'user_management':
-        return Icons.people;
-      case 'business_management':
-        return Icons.business;
-      default:
-        return Icons.check_circle;
-    }
-  }
 }
-
-
-

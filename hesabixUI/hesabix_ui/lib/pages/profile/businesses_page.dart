@@ -7,6 +7,7 @@ import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/business_switcher_prefs.dart';
+import '../../core/calendar_controller.dart';
 import '../../core/mobile_launcher_prefs.dart';
 import '../../models/business_dashboard_models.dart';
 import '../../services/business_dashboard_service.dart';
@@ -16,12 +17,22 @@ import '../../utils/snackbar_helper.dart';
 import '../../widgets/profile/business_switcher_widgets.dart';
 import '../../widgets/profile/businesses_empty_state.dart';
 import '../../widgets/profile/businesses_hub_utils.dart';
+import 'new_business_page.dart';
 
-/// صفحه انتخاب فضای کاری — سوییچر خلوت، نه هاب مدیریت.
+/// صفحه یکپارچه کسب‌وکارها شامل فهرست فضاهای کاری و ایجاد کسب‌وکار جدید.
 class BusinessesPage extends StatefulWidget {
   final AuthStore authStore;
+  final CalendarController? calendarController;
+  final int initialTab;
+  final String? initialFlow;
 
-  const BusinessesPage({super.key, required this.authStore});
+  const BusinessesPage({
+    super.key,
+    required this.authStore,
+    this.calendarController,
+    this.initialTab = 0,
+    this.initialFlow,
+  });
 
   @override
   State<BusinessesPage> createState() => _BusinessesPageState();
@@ -52,16 +63,26 @@ class _BusinessesPageState extends State<BusinessesPage> {
 
   BusinessSwitcherSort _sort = BusinessSwitcherSort.recent;
   List<int> _lastUsedIds = const [];
+  late int _activeTab;
 
   AuthStore get _authStore => widget.authStore;
 
   @override
   void initState() {
     super.initState();
+    _activeTab = widget.initialTab.clamp(0, 1);
     _scrollController.addListener(_onScroll);
     _searchController.addListener(_onSearchTextChanged);
     _authStore.addListener(_onAuthChanged);
     _init();
+  }
+
+  @override
+  void didUpdateWidget(covariant BusinessesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      setState(() => _activeTab = widget.initialTab.clamp(0, 1));
+    }
   }
 
   void _onAuthChanged() {
@@ -460,6 +481,64 @@ class _BusinessesPageState extends State<BusinessesPage> {
 
   void _goNewBusiness() => context.go('/user/profile/new-business');
 
+  Widget _buildMergedTopBar(BuildContext context, AppLocalizations t) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        border: Border(
+          bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.45)),
+        ),
+      ),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.business_outlined, size: 20, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                t.businesses,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          SegmentedButton<int>(
+            segments: [
+              ButtonSegment<int>(
+                value: 0,
+                icon: const Icon(Icons.list_alt_outlined, size: 18),
+                label: Text(t.businesses),
+              ),
+              ButtonSegment<int>(
+                value: 1,
+                icon: const Icon(Icons.add_business_outlined, size: 18),
+                label: Text(t.newBusiness),
+              ),
+            ],
+            selected: {_activeTab},
+            onSelectionChanged: (sel) {
+              if (sel.isEmpty) return;
+              final next = sel.first;
+              if (next == 1) {
+                context.go('/user/profile/new-business');
+              } else {
+                context.go('/user/profile/businesses');
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -469,8 +548,29 @@ class _BusinessesPageState extends State<BusinessesPage> {
     final noBusinessesAtAll = !_isSearching && _businesses.isEmpty;
     final noSearchResults = _isSearching && _businesses.isEmpty;
 
+    if (_activeTab == 1 && widget.calendarController != null) {
+      return Scaffold(
+        body: Column(
+          children: [
+            _buildMergedTopBar(context, t),
+            Expanded(
+              child: NewBusinessPage(
+                calendarController: widget.calendarController!,
+                initialFlow: widget.initialFlow,
+                embedded: true,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
-      body: CallbackShortcuts(
+      body: Column(
+        children: [
+          _buildMergedTopBar(context, t),
+          Expanded(
+            child: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.slash): () {
             if (_showSearch && !_loading && _error == null) {
@@ -586,6 +686,9 @@ class _BusinessesPageState extends State<BusinessesPage> {
             ),
           ),
         ),
+            ),
+          ),
+        ],
       ),
     );
   }

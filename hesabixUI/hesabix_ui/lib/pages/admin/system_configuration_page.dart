@@ -5,6 +5,7 @@ import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 import '../../core/api_client.dart';
+import '../../services/admin_access_control_service.dart';
 import '../../services/admin_system_settings_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -80,6 +81,21 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
   bool _firewallAutoBanOnLoginFail = false;
   int _firewallAutoBanDurationSec = 3600;
 
+  // سیاست رمز عبور، نشست و RBAC
+  int _passwordMinLength = 6;
+  bool _passwordRequireUppercase = false;
+  bool _passwordRequireLowercase = false;
+  bool _passwordRequireNumber = false;
+  bool _passwordRequireSpecial = false;
+  int _passwordExpiryDays = 0;
+  int _maxConcurrentSessions = 0;
+  bool _enforceWorkgroupExpiry = true;
+  String _defaultNewUserWorkgroupSlug = '';
+  bool _auditPermissionChanges = true;
+  bool _requireCaptchaOnLogin = true;
+  bool _requireCaptchaOnRegister = true;
+  List<Map<String, dynamic>> _workgroups = [];
+
   bool _authReportLoading = false;
   Map<String, dynamic>? _authReport;
 
@@ -154,8 +170,13 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
 
     try {
       final data = await _service.getSystemConfiguration();
+      List<Map<String, dynamic>> wgList = [];
+      try {
+        wgList = await AdminAccessControlService(ApiClient()).listWorkgroups(includeMembers: false);
+      } catch (_) {}
       if (mounted) {
         setState(() {
+          _workgroups = wgList;
           _appName = data['app_name']?.toString() ?? BrandConfig.materialTitle;
           _appVersion = data['app_version']?.toString() ?? '1.0.23';
           _defaultLanguage = data['default_language']?.toString() ?? 'fa';
@@ -246,6 +267,18 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
           _loginBackoffSeconds = _asConfigInt(data['login_backoff_seconds'], 90);
           _firewallAutoBanOnLoginFail = _asConfigBool(data['firewall_auto_ban_on_login_fail'], false);
           _firewallAutoBanDurationSec = _asConfigInt(data['firewall_auto_ban_duration_sec'], 3600);
+          _passwordMinLength = _asConfigInt(data['password_min_length'], 6).clamp(6, 32);
+          _passwordRequireUppercase = _asConfigBool(data['password_require_uppercase'], false);
+          _passwordRequireLowercase = _asConfigBool(data['password_require_lowercase'], false);
+          _passwordRequireNumber = _asConfigBool(data['password_require_number'], false);
+          _passwordRequireSpecial = _asConfigBool(data['password_require_special'], false);
+          _passwordExpiryDays = _asConfigInt(data['password_expiry_days'], 0);
+          _maxConcurrentSessions = _asConfigInt(data['max_concurrent_sessions'], 0);
+          _enforceWorkgroupExpiry = _asConfigBool(data['enforce_workgroup_expiry'], true);
+          _defaultNewUserWorkgroupSlug = data['default_new_user_workgroup_slug']?.toString().trim() ?? '';
+          _auditPermissionChanges = _asConfigBool(data['audit_permission_changes'], true);
+          _requireCaptchaOnLogin = _asConfigBool(data['require_captcha_on_login'], true);
+          _requireCaptchaOnRegister = _asConfigBool(data['require_captcha_on_register'], true);
         });
         await _loadAuthReport();
       }
@@ -339,70 +372,75 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          t.systemConfiguration,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onPrimary,
+    return DefaultTabController(
+      length: 6,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            t.systemConfiguration,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.onPrimary,
+            ),
           ),
-        ),
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/user/profile/system-settings'),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: ElevatedButton.icon(
-              onPressed: _isLoading ? null : _saveConfiguration,
-              icon: _isLoading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.save, size: 18),
-              label: Text(
-                _isLoading ? t.saving : t.save,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+          backgroundColor: theme.colorScheme.primary,
+          foregroundColor: theme.colorScheme.onPrimary,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.go('/user/profile/system-settings'),
+          ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: ElevatedButton.icon(
+                onPressed: _isLoading ? null : _saveConfiguration,
+                icon: _isLoading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.save, size: 18),
+                label: Text(
+                  _isLoading ? t.saving : t.save,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.1),
-              theme.colorScheme.surface,
+          ],
+          bottom: TabBar(
+            isScrollable: true,
+            labelColor: theme.colorScheme.onPrimary,
+            unselectedLabelColor: theme.colorScheme.onPrimary.withValues(alpha: 0.72),
+            indicatorColor: theme.colorScheme.onPrimary,
+            tabs: const [
+              Tab(icon: Icon(Icons.tune), text: 'عمومی و ظاهر'),
+              Tab(icon: Icon(Icons.lock_outline), text: 'امنیت و رمز عبور'),
+              Tab(icon: Icon(Icons.admin_panel_settings_outlined), text: 'دسترسی و RBAC'),
+              Tab(icon: Icon(Icons.shield_outlined), text: 'کپچا و فایروال'),
+              Tab(icon: Icon(Icons.build_outlined), text: 'نگهداری و محدودیت‌ها'),
+              Tab(icon: Icon(Icons.support_agent_outlined), text: 'پشتیبانی و پیامک'),
             ],
           ),
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSectionCard(
+        body: Form(
+          key: _formKey,
+          child: TabBarView(
+            children: [
+              // تب ۱: عمومی و ظاهر
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: _buildSectionCard(
                   theme,
                   t.generalSettings,
                   Icons.settings_outlined,
@@ -472,469 +510,379 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  t.securitySettings,
-                  Icons.security_outlined,
-                  [
-                    _buildSwitchField(
-                      label: t.enableUserRegistration,
-                      value: _enableRegistration,
-                      onChanged: (value) => setState(() => _enableRegistration = value),
-                    ),
-                    _buildSwitchField(
-                      label: t.enableEmailVerification,
-                      value: _enableEmailVerification,
-                      onChanged: (value) => setState(() => _enableEmailVerification = value),
-                    ),
-                    _buildNumberField(
-                      label: t.sessionTimeoutMinutes,
-                      value: _sessionTimeout,
-                      onChanged: (value) => setState(() => _sessionTimeout = value),
-                      min: 0,
-                      max: 1440,
-                      allowUnlimited: true,
-                      unlimitedLabel: t.unlimited,
-                    ),
-                    _buildDropdownField(
-                      label: 'محدودیت ایجاد کسب و کار',
-                      value: _businessCreationRequirement,
-                      items: [
-                        const DropdownMenuItem(
-                          value: 'none',
-                          child: Text('بدون محدودیت (همه کاربران)'),
+              ),
+              // تب ۲: امنیت، سیاست رمز عبور و نشست‌ها
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    _buildSectionCard(
+                      theme,
+                      t.securitySettings,
+                      Icons.security_outlined,
+                      [
+                        _buildSwitchField(
+                          label: t.enableUserRegistration,
+                          value: _enableRegistration,
+                          onChanged: (value) => setState(() => _enableRegistration = value),
                         ),
-                        const DropdownMenuItem(
-                          value: 'email_only',
-                          child: Text('فقط ایمیل تایید شده'),
+                        _buildSwitchField(
+                          label: t.enableEmailVerification,
+                          value: _enableEmailVerification,
+                          onChanged: (value) => setState(() => _enableEmailVerification = value),
                         ),
-                        const DropdownMenuItem(
-                          value: 'mobile_only',
-                          child: Text('فقط شماره موبایل تایید شده'),
+                        _buildNumberField(
+                          label: t.sessionTimeoutMinutes,
+                          value: _sessionTimeout,
+                          onChanged: (value) => setState(() => _sessionTimeout = value),
+                          min: 0,
+                          max: 1440,
+                          allowUnlimited: true,
+                          unlimitedLabel: t.unlimited,
                         ),
-                        const DropdownMenuItem(
-                          value: 'both',
-                          child: Text('هر دو (ایمیل و موبایل)'),
+                        _buildNumberField(
+                          label: 'حداکثر نشست همزمان فعال برای هر کاربر (۰ = نامحدود)',
+                          value: _maxConcurrentSessions,
+                          onChanged: (value) => setState(() => _maxConcurrentSessions = value),
+                          min: 0,
+                          max: 100,
+                          allowUnlimited: true,
+                          unlimitedLabel: t.unlimited,
                         ),
-                        const DropdownMenuItem(
-                          value: 'either',
-                          child: Text('هر کدام (ایمیل یا موبایل)'),
+                        _buildDropdownField(
+                          label: 'محدودیت ایجاد کسب و کار',
+                          value: _businessCreationRequirement,
+                          items: const [
+                            DropdownMenuItem(value: 'none', child: Text('بدون محدودیت (همه کاربران)')),
+                            DropdownMenuItem(value: 'email_only', child: Text('فقط ایمیل تایید شده')),
+                            DropdownMenuItem(value: 'mobile_only', child: Text('فقط شماره موبایل تایید شده')),
+                            DropdownMenuItem(value: 'both', child: Text('هر دو (ایمیل و موبایل)')),
+                            DropdownMenuItem(value: 'either', child: Text('هر کدام (ایمیل یا موبایل)')),
+                          ],
+                          onChanged: (value) => setState(() => _businessCreationRequirement = value!),
                         ),
                       ],
-                      onChanged: (value) => setState(() => _businessCreationRequirement = value!),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        'این تنظیم تعیین می‌کند که چه کاربرانی می‌توانند کسب و کار جدید ایجاد کنند.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 20),
+                    _buildSectionCard(
+                      theme,
+                      'سیاست پیچیدگی و انقضای رمز عبور',
+                      Icons.password_outlined,
+                      [
+                        _buildNumberField(
+                          label: 'حداقل طول رمز عبور (۶ تا ۳۲ کاراکتر)',
+                          value: _passwordMinLength,
+                          onChanged: (v) => setState(() => _passwordMinLength = v),
+                          min: 6,
+                          max: 32,
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  t.legacyApiImportSectionTitle,
-                  Icons.cloud_sync_outlined,
-                  [
-                    _buildSwitchField(
-                      label: t.legacyApiImportAllowUsersLabel,
-                      value: _legacyApiImportEnabled,
-                      onChanged: (value) =>
-                          setState(() => _legacyApiImportEnabled = value),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        t.legacyApiImportAllowUsersDescription,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        _buildSwitchField(
+                          label: 'الزام وجود حروف بزرگ انگلیسی (A-Z)',
+                          value: _passwordRequireUppercase,
+                          onChanged: (v) => setState(() => _passwordRequireUppercase = v),
                         ),
-                      ),
-                    ),
-                    TextFormField(
-                      controller: _legacyApiImportDisabledMessageCtrl,
-                      minLines: 2,
-                      maxLines: 6,
-                      maxLength: 8192,
-                      decoration: InputDecoration(
-                        labelText: t.legacyApiImportDisabledNoticeLabel,
-                        hintText: t.legacyApiImportDisabledNoticeHint,
-                        border: const OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  t.maintenanceSettings,
-                  Icons.build_outlined,
-                  [
-                    _buildSwitchField(
-                      label: t.maintenanceMode,
-                      value: _enableMaintenanceMode,
-                      onChanged: (value) => setState(() => _enableMaintenanceMode = value),
-                    ),
-                    _buildNumberField(
-                      label: t.maxFileSizeMB,
-                      value: _maxFileSize,
-                      onChanged: (value) => setState(() => _maxFileSize = value),
-                      min: 1,
-                      max: 1000,
-                    ),
-                    _buildNumberField(
-                      label: t.maxUsers,
-                      value: _maxUsers,
-                      onChanged: (value) => setState(() => _maxUsers = value),
-                      min: 0,
-                      max: 10000,
-                      allowUnlimited: true,
-                      unlimitedLabel: t.unlimited,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  t.supportTicketsUserSectionTitle,
-                  Icons.support_agent_outlined,
-                  [
-                    _buildSwitchField(
-                      label: t.supportTicketsAllowUsersLabel,
-                      value: _supportTicketsEnabled,
-                      onChanged: (value) => setState(() => _supportTicketsEnabled = value),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        t.supportTicketsAllowUsersDescription,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        _buildSwitchField(
+                          label: 'الزام وجود حروف کوچک انگلیسی (a-z)',
+                          value: _passwordRequireLowercase,
+                          onChanged: (v) => setState(() => _passwordRequireLowercase = v),
                         ),
-                      ),
-                    ),
-                    TextFormField(
-                      controller: _supportTicketsDisabledMessageCtrl,
-                      minLines: 3,
-                      maxLines: 8,
-                      maxLength: 8192,
-                      decoration: InputDecoration(
-                        labelText: t.supportTicketsDisabledNoticeLabel,
-                        hintText: t.supportTicketsDisabledNoticeHint,
-                        border: const OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      value: _supportBillingMode,
-                      decoration: const InputDecoration(
-                        labelText: 'حالت صورتحساب پشتیبانی',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: const [
-                        DropdownMenuItem(value: 'free', child: Text('رایگان برای همه')),
-                        DropdownMenuItem(value: 'paid', child: Text('پشتیبانی غیر رایگان')),
-                        DropdownMenuItem(value: 'hybrid', child: Text('ترکیبی (سهمیه + اشتراک)')),
+                        _buildSwitchField(
+                          label: 'الزام وجود عدد (0-9)',
+                          value: _passwordRequireNumber,
+                          onChanged: (v) => setState(() => _passwordRequireNumber = v),
+                        ),
+                        _buildSwitchField(
+                          label: 'الزام وجود کاراکتر ویژه (!@#\$...)',
+                          value: _passwordRequireSpecial,
+                          onChanged: (v) => setState(() => _passwordRequireSpecial = v),
+                        ),
+                        _buildNumberField(
+                          label: 'دوره تغییر اجباری رمز عبور به روز (۰ = بدون انقضا)',
+                          value: _passwordExpiryDays,
+                          onChanged: (v) => setState(() => _passwordExpiryDays = v),
+                          min: 0,
+                          max: 3650,
+                          allowUnlimited: true,
+                          unlimitedLabel: 'بدون انقضا',
+                        ),
                       ],
-                      onChanged: (v) => setState(() => _supportBillingMode = v ?? 'free'),
-                    ),
-                    if (_supportBillingMode == 'hybrid')
-                      _buildNumberField(
-                        label: 'سهمیه رایگان ماهانه (تیکت)',
-                        value: _supportFreeQuotaPerMonth,
-                        onChanged: (value) => setState(() => _supportFreeQuotaPerMonth = value),
-                        min: 0,
-                        max: 1000,
-                      ),
-                    _buildNumberField(
-                      label: 'مهلت ارفاق بعد از انقضا (روز)',
-                      value: _supportGracePeriodDays,
-                      onChanged: (value) => setState(() => _supportGracePeriodDays = value),
-                      min: 0,
-                      max: 90,
-                    ),
-                    TextFormField(
-                      controller: _supportInvoicePrefixCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'پیشوند کد صورت‌حساب',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    _buildSwitchField(
-                      label: 'مشاهده تیکت‌های قبلی بدون اشتراک',
-                      value: _supportAllowReadWithoutSub,
-                      onChanged: (value) => setState(() => _supportAllowReadWithoutSub = value),
-                    ),
-                    _buildSwitchField(
-                      label: 'برای پاسخ هم اشتراک لازم باشد',
-                      value: _supportRequireSubToReply,
-                      onChanged: (value) => setState(() => _supportRequireSubToReply = value),
-                    ),
-                    _buildSwitchField(
-                      label: 'اولویت‌دهی تیکت مشترکان در صف اپراتور',
-                      value: _supportPaidPriorityBoost,
-                      onChanged: (value) => setState(() => _supportPaidPriorityBoost = value),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  t.smsDestinationRateSettings,
-                  Icons.sms_outlined,
-                  [
-                    _buildSwitchField(
-                      label: t.smsDestinationRateEnabled,
-                      value: _smsDestinationRateEnabled,
-                      onChanged: (value) =>
-                          setState(() => _smsDestinationRateEnabled = value),
-                    ),
-                    _buildNumberField(
-                      label: t.smsDestinationRateMaxSends,
-                      value: _smsDestinationRateMaxSends,
-                      onChanged: (value) =>
-                          setState(() => _smsDestinationRateMaxSends = value),
-                      min: 0,
-                      max: 1000000,
-                      allowUnlimited: true,
-                      unlimitedLabel: t.smsDestinationRateMaxSendsHelper,
-                    ),
-                    _buildNumberField(
-                      label: t.smsDestinationRateWindowMinutes,
-                      value: _smsDestinationRateWindowMinutes,
-                      onChanged: (value) =>
-                          setState(() => _smsDestinationRateWindowMinutes = value),
-                      min: 1,
-                      max: 10080,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  'امنیت کپچا و محدودیت نرخ احراز هویت',
-                  Icons.shield_outlined,
-                  [
-                    _buildNumberField(
-                      label: 'حداکثر تلاش اشتباه برای هر کپچا',
-                      value: _captchaMaxAttempts,
-                      onChanged: (v) => setState(() => _captchaMaxAttempts = v),
-                      min: 1,
-                      max: 30,
-                    ),
-                    _buildNumberField(
-                      label: 'طول کد کپچا (۴ تا ۸)',
-                      value: _captchaLength,
-                      onChanged: (v) => setState(() => _captchaLength = v),
-                      min: 4,
-                      max: 8,
-                    ),
-                    _buildNumberField(
-                      label: 'زمان انقضای کپچا (ثانیه، ۶۰–۶۰۰)',
-                      value: _captchaTtlSeconds,
-                      onChanged: (v) => setState(() => _captchaTtlSeconds = v),
-                      min: 60,
-                      max: 600,
-                    ),
-                    _buildDropdownField(
-                      label: 'نوع کاراکتر کپچا',
-                      value: _captchaMode,
-                      items: const [
-                        DropdownMenuItem(value: 'numeric', child: Text('فقط عدد')),
-                        DropdownMenuItem(value: 'alphanumeric', child: Text('حروف انگلیسی + عدد')),
+              ),
+              // تب ۳: کنترل دسترسی و RBAC
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    _buildSectionCard(
+                      theme,
+                      'سیاست‌های کنترل دسترسی و گروه‌های کاری (RBAC)',
+                      Icons.admin_panel_settings_outlined,
+                      [
+                        _buildDropdownField(
+                          label: 'گروه کاری پیش‌فرض برای کاربران جدید',
+                          value: (_workgroups.any((w) => w['slug']?.toString() == _defaultNewUserWorkgroupSlug))
+                              ? _defaultNewUserWorkgroupSlug
+                              : '',
+                          items: [
+                            const DropdownMenuItem(value: '', child: Text('بدون گروه پیش‌فرض')),
+                            ..._workgroups.map(
+                              (w) => DropdownMenuItem(
+                                value: w['slug']?.toString() ?? '',
+                                child: Text('${w['icon'] ?? ''} ${w['name'] ?? ''}'),
+                              ),
+                            ),
+                          ],
+                          onChanged: (v) => setState(() => _defaultNewUserWorkgroupSlug = v ?? ''),
+                        ),
+                        _buildSwitchField(
+                          label: 'اعمال خودکار تاریخ انقضای دسترسی‌های مدت‌دار گروه‌های کاری',
+                          value: _enforceWorkgroupExpiry,
+                          onChanged: (v) => setState(() => _enforceWorkgroupExpiry = v),
+                        ),
+                        _buildSwitchField(
+                          label: 'ثبت کامل لاگ ممیزی برای هر تغییر دسترسی و نقش',
+                          value: _auditPermissionChanges,
+                          onChanged: (v) => setState(() => _auditPermissionChanges = v),
+                        ),
+                        const Divider(height: 28),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: () => context.go('/user/profile/system-settings/users'),
+                              icon: const Icon(Icons.manage_accounts),
+                              label: const Text('ورود به مدیریت جامع کاربران'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => context.go('/user/profile/system-settings/workgroups'),
+                              icon: const Icon(Icons.groups_outlined),
+                              label: const Text('مدیریت گروه‌های کاری و ماتریس دسترسی'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => context.go('/user/profile/system-settings/access-audit'),
+                              icon: const Icon(Icons.analytics_outlined),
+                              label: const Text('آنالیزور دسترسی و لاگ ممیزی'),
+                            ),
+                          ],
+                        ),
                       ],
-                      onChanged: (v) => setState(() => _captchaMode = v ?? 'numeric'),
-                    ),
-                    _buildSwitchField(
-                      label: 'اتصال کپچا به IP مشتری',
-                      value: _captchaBindIp,
-                      onChanged: (v) => setState(() => _captchaBindIp = v),
-                    ),
-                    _buildSwitchField(
-                      label: 'تصویر کپچای قوی‌تر (نویز بیشتر)',
-                      value: _captchaStrongImage,
-                      onChanged: (v) => setState(() => _captchaStrongImage = v),
-                    ),
-                    _buildNumberField(
-                      label: 'سقف درخواست تولید کپچا به‌ازای هر IP (در پنجره)',
-                      value: _captchaRateMax,
-                      onChanged: (v) => setState(() => _captchaRateMax = v),
-                      min: 1,
-                      max: 200,
-                    ),
-                    _buildNumberField(
-                      label: 'پنجره نرخ تولید کپچا (ثانیه)',
-                      value: _captchaRateWindowSec,
-                      onChanged: (v) => setState(() => _captchaRateWindowSec = v),
-                      min: 10,
-                      max: 3600,
-                    ),
-                    const Divider(height: 32),
-                    Text(
-                      'محدودیت درخواست ورود (رمز عبور) به‌ازای هر IP',
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildNumberField(
-                      label: 'کوتاه‌مدت: حداکثر درخواست',
-                      value: _loginRateMaxShort,
-                      onChanged: (v) => setState(() => _loginRateMaxShort = v),
-                      min: 1,
-                      max: 100,
-                    ),
-                    _buildNumberField(
-                      label: 'کوتاه‌مدت: پنجره (ثانیه)',
-                      value: _loginRateWindowShortSec,
-                      onChanged: (v) => setState(() => _loginRateWindowShortSec = v),
-                      min: 10,
-                      max: 3600,
-                    ),
-                    _buildNumberField(
-                      label: 'بلندمدت: حداکثر درخواست',
-                      value: _loginRateMaxLong,
-                      onChanged: (v) => setState(() => _loginRateMaxLong = v),
-                      min: 1,
-                      max: 500,
-                    ),
-                    _buildNumberField(
-                      label: 'بلندمدت: پنجره (ثانیه)',
-                      value: _loginRateWindowLongSec,
-                      onChanged: (v) => setState(() => _loginRateWindowLongSec = v),
-                      min: 60,
-                      max: 86400,
-                    ),
-                    const Divider(height: 32),
-                    Text(
-                      'Backoff پس از ورود ناموفق (بر اساس IP + شناسه)',
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'با ۰ در «حداکثر خطا» این قابلیت غیرفعال می‌شود.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildNumberField(
-                      label: 'حداکثر خطای رمز در پنجره (۰ = غیرفعال)',
-                      value: _loginBackoffMaxFails,
-                      onChanged: (v) => setState(() => _loginBackoffMaxFails = v),
-                      min: 0,
-                      max: 50,
-                      allowUnlimited: false,
-                    ),
-                    _buildNumberField(
-                      label: 'پنجره شمارش خطا (دقیقه)',
-                      value: _loginBackoffWindowMinutes,
-                      onChanged: (v) => setState(() => _loginBackoffWindowMinutes = v),
-                      min: 1,
-                      max: 1440,
-                    ),
-                    _buildNumberField(
-                      label: 'مدت مسدودسازی پس از رسیدن به سقف (ثانیه)',
-                      value: _loginBackoffSeconds,
-                      onChanged: (v) => setState(() => _loginBackoffSeconds = v),
-                      min: 0,
-                      max: 3600,
-                      allowUnlimited: true,
-                      unlimitedLabel: 'بدون انتظار اجباری',
-                    ),
-                    const SizedBox(height: 12),
-                    _buildSwitchField(
-                      label: 'فایروال: بن خودکار IP پس از رسیدن به همان سقف خطای بالا',
-                      value: _firewallAutoBanOnLoginFail,
-                      onChanged: (v) => setState(() => _firewallAutoBanOnLoginFail = v),
-                    ),
-                    Text(
-                      'نیازمند فعال بودن backoff (حداکثر خطا > 0). مدت بن جدا از انتظار backoff است.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildNumberField(
-                      label: 'مدت بن خودکار در فایروال (ثانیه، ۶۰ تا ۸۶۴۰۰)',
-                      value: _firewallAutoBanDurationSec,
-                      onChanged: (v) => setState(() => _firewallAutoBanDurationSec = v),
-                      min: 60,
-                      max: 86400,
-                    ),
-                    const Divider(height: 32),
-                    Text(
-                      'سایر محدودیت‌ها (به‌ازای هر IP)',
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildNumberField(
-                      label: 'ثبت‌نام: حداکثر درخواست / پنجره (ثانیه در فیلد بعد)',
-                      value: _registerRateMax,
-                      onChanged: (v) => setState(() => _registerRateMax = v),
-                      min: 1,
-                      max: 100,
-                    ),
-                    _buildNumberField(
-                      label: 'ثبت‌نام: پنجره (ثانیه)',
-                      value: _registerRateWindowSec,
-                      onChanged: (v) => setState(() => _registerRateWindowSec = v),
-                      min: 60,
-                      max: 86400,
-                    ),
-                    _buildNumberField(
-                      label: 'فراموشی رمز: حداکثر درخواست',
-                      value: _forgotPasswordRateMax,
-                      onChanged: (v) => setState(() => _forgotPasswordRateMax = v),
-                      min: 1,
-                      max: 100,
-                    ),
-                    _buildNumberField(
-                      label: 'فراموشی رمز: پنجره (ثانیه)',
-                      value: _forgotPasswordRateWindowSec,
-                      onChanged: (v) => setState(() => _forgotPasswordRateWindowSec = v),
-                      min: 60,
-                      max: 86400,
-                    ),
-                    _buildNumberField(
-                      label: 'بازنشانی رمز با توکن: حداکثر درخواست',
-                      value: _resetPasswordRateMax,
-                      onChanged: (v) => setState(() => _resetPasswordRateMax = v),
-                      min: 1,
-                      max: 200,
-                    ),
-                    _buildNumberField(
-                      label: 'بازنشانی رمز با توکن: پنجره (ثانیه)',
-                      value: _resetPasswordRateWindowSec,
-                      onChanged: (v) => setState(() => _resetPasswordRateWindowSec = v),
-                      min: 60,
-                      max: 86400,
-                    ),
-                    _buildNumberField(
-                      label: 'ارسال OTP بازیابی رمز: حداکثر درخواست',
-                      value: _passwordResetOtpRateMax,
-                      onChanged: (v) => setState(() => _passwordResetOtpRateMax = v),
-                      min: 1,
-                      max: 100,
-                    ),
-                    _buildNumberField(
-                      label: 'ارسال OTP بازیابی رمز: پنجره (ثانیه)',
-                      value: _passwordResetOtpRateWindowSec,
-                      onChanged: (v) => setState(() => _passwordResetOtpRateWindowSec = v),
-                      min: 60,
-                      max: 86400,
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                _buildSectionCard(
-                  theme,
-                  'گزارش امنیت احراز هویت (۲۴ ساعت اخیر)',
-                  Icons.analytics_outlined,
-                  [
-                    Row(
-                      children: [
+              ),
+              // تب ۴: کپچا و فایروال ورود
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    _buildSectionCard(
+                      theme,
+                      'امنیت کپچا و محدودیت نرخ احراز هویت',
+                      Icons.shield_outlined,
+                      [
+                        _buildSwitchField(
+                          label: 'الزام کد امنیتی (کپچا) در فرم ورود',
+                          value: _requireCaptchaOnLogin,
+                          onChanged: (v) => setState(() => _requireCaptchaOnLogin = v),
+                        ),
+                        _buildSwitchField(
+                          label: 'الزام کد امنیتی (کپچا) در فرم عضویت',
+                          value: _requireCaptchaOnRegister,
+                          onChanged: (v) => setState(() => _requireCaptchaOnRegister = v),
+                        ),
+                        _buildNumberField(
+                          label: 'حداکثر تلاش اشتباه برای هر کپچا',
+                          value: _captchaMaxAttempts,
+                          onChanged: (v) => setState(() => _captchaMaxAttempts = v),
+                          min: 1,
+                          max: 30,
+                        ),
+                        _buildNumberField(
+                          label: 'طول کد کپچا (۴ تا ۸)',
+                          value: _captchaLength,
+                          onChanged: (v) => setState(() => _captchaLength = v),
+                          min: 4,
+                          max: 8,
+                        ),
+                        _buildNumberField(
+                          label: 'زمان انقضای کپچا (ثانیه، ۶۰–۶۰۰)',
+                          value: _captchaTtlSeconds,
+                          onChanged: (v) => setState(() => _captchaTtlSeconds = v),
+                          min: 60,
+                          max: 600,
+                        ),
+                        _buildDropdownField(
+                          label: 'نوع کاراکتر کپچا',
+                          value: _captchaMode,
+                          items: const [
+                            DropdownMenuItem(value: 'numeric', child: Text('فقط عدد')),
+                            DropdownMenuItem(value: 'alphanumeric', child: Text('حروف انگلیسی + عدد')),
+                          ],
+                          onChanged: (v) => setState(() => _captchaMode = v ?? 'numeric'),
+                        ),
+                        _buildSwitchField(
+                          label: 'اتصال کپچا به IP مشتری',
+                          value: _captchaBindIp,
+                          onChanged: (v) => setState(() => _captchaBindIp = v),
+                        ),
+                        _buildSwitchField(
+                          label: 'تصویر کپچای قوی‌تر (نویز بیشتر)',
+                          value: _captchaStrongImage,
+                          onChanged: (v) => setState(() => _captchaStrongImage = v),
+                        ),
+                        _buildNumberField(
+                          label: 'سقف درخواست تولید کپچا به‌ازای هر IP (در پنجره)',
+                          value: _captchaRateMax,
+                          onChanged: (v) => setState(() => _captchaRateMax = v),
+                          min: 1,
+                          max: 200,
+                        ),
+                        _buildNumberField(
+                          label: 'پنجره نرخ تولید کپچا (ثانیه)',
+                          value: _captchaRateWindowSec,
+                          onChanged: (v) => setState(() => _captchaRateWindowSec = v),
+                          min: 10,
+                          max: 3600,
+                        ),
+                        const Divider(height: 32),
+                        Text(
+                          'محدودیت درخواست ورود (رمز عبور) به‌ازای هر IP',
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 12),
+                        _buildNumberField(
+                          label: 'کوتاه‌مدت: حداکثر درخواست',
+                          value: _loginRateMaxShort,
+                          onChanged: (v) => setState(() => _loginRateMaxShort = v),
+                          min: 1,
+                          max: 100,
+                        ),
+                        _buildNumberField(
+                          label: 'کوتاه‌مدت: پنجره (ثانیه)',
+                          value: _loginRateWindowShortSec,
+                          onChanged: (v) => setState(() => _loginRateWindowShortSec = v),
+                          min: 10,
+                          max: 3600,
+                        ),
+                        _buildNumberField(
+                          label: 'بلندمدت: حداکثر درخواست',
+                          value: _loginRateMaxLong,
+                          onChanged: (v) => setState(() => _loginRateMaxLong = v),
+                          min: 1,
+                          max: 500,
+                        ),
+                        _buildNumberField(
+                          label: 'بلندمدت: پنجره (ثانیه)',
+                          value: _loginRateWindowLongSec,
+                          onChanged: (v) => setState(() => _loginRateWindowLongSec = v),
+                          min: 60,
+                          max: 86400,
+                        ),
+                        const Divider(height: 32),
+                        _buildNumberField(
+                          label: 'حداکثر خطای رمز در پنجره (۰ = غیرفعال)',
+                          value: _loginBackoffMaxFails,
+                          onChanged: (v) => setState(() => _loginBackoffMaxFails = v),
+                          min: 0,
+                          max: 50,
+                          allowUnlimited: false,
+                        ),
+                        _buildNumberField(
+                          label: 'پنجره شمارش خطا (دقیقه)',
+                          value: _loginBackoffWindowMinutes,
+                          onChanged: (v) => setState(() => _loginBackoffWindowMinutes = v),
+                          min: 1,
+                          max: 1440,
+                        ),
+                        _buildNumberField(
+                          label: 'مدت مسدودسازی پس از رسیدن به سقف (ثانیه)',
+                          value: _loginBackoffSeconds,
+                          onChanged: (v) => setState(() => _loginBackoffSeconds = v),
+                          min: 0,
+                          max: 3600,
+                          allowUnlimited: true,
+                          unlimitedLabel: 'بدون انتظار اجباری',
+                        ),
+                        _buildSwitchField(
+                          label: 'فایروال: بن خودکار IP پس از رسیدن به همان سقف خطای بالا',
+                          value: _firewallAutoBanOnLoginFail,
+                          onChanged: (v) => setState(() => _firewallAutoBanOnLoginFail = v),
+                        ),
+                        _buildNumberField(
+                          label: 'مدت بن خودکار در فایروال (ثانیه، ۶۰ تا ۸۶۴۰۰)',
+                          value: _firewallAutoBanDurationSec,
+                          onChanged: (v) => setState(() => _firewallAutoBanDurationSec = v),
+                          min: 60,
+                          max: 86400,
+                        ),
+                        const Divider(height: 32),
+                        _buildNumberField(
+                          label: 'ثبت‌نام: حداکثر درخواست',
+                          value: _registerRateMax,
+                          onChanged: (v) => setState(() => _registerRateMax = v),
+                          min: 1,
+                          max: 100,
+                        ),
+                        _buildNumberField(
+                          label: 'ثبت‌نام: پنجره (ثانیه)',
+                          value: _registerRateWindowSec,
+                          onChanged: (v) => setState(() => _registerRateWindowSec = v),
+                          min: 60,
+                          max: 86400,
+                        ),
+                        _buildNumberField(
+                          label: 'فراموشی رمز: حداکثر درخواست',
+                          value: _forgotPasswordRateMax,
+                          onChanged: (v) => setState(() => _forgotPasswordRateMax = v),
+                          min: 1,
+                          max: 100,
+                        ),
+                        _buildNumberField(
+                          label: 'فراموشی رمز: پنجره (ثانیه)',
+                          value: _forgotPasswordRateWindowSec,
+                          onChanged: (v) => setState(() => _forgotPasswordRateWindowSec = v),
+                          min: 60,
+                          max: 86400,
+                        ),
+                        _buildNumberField(
+                          label: 'بازنشانی رمز با توکن: حداکثر درخواست',
+                          value: _resetPasswordRateMax,
+                          onChanged: (v) => setState(() => _resetPasswordRateMax = v),
+                          min: 1,
+                          max: 200,
+                        ),
+                        _buildNumberField(
+                          label: 'بازنشانی رمز با توکن: پنجره (ثانیه)',
+                          value: _resetPasswordRateWindowSec,
+                          onChanged: (v) => setState(() => _resetPasswordRateWindowSec = v),
+                          min: 60,
+                          max: 86400,
+                        ),
+                        _buildNumberField(
+                          label: 'ارسال OTP بازیابی رمز: حداکثر درخواست',
+                          value: _passwordResetOtpRateMax,
+                          onChanged: (v) => setState(() => _passwordResetOtpRateMax = v),
+                          min: 1,
+                          max: 100,
+                        ),
+                        _buildNumberField(
+                          label: 'ارسال OTP بازیابی رمز: پنجره (ثانیه)',
+                          value: _passwordResetOtpRateWindowSec,
+                          onChanged: (v) => setState(() => _passwordResetOtpRateWindowSec = v),
+                          min: 60,
+                          max: 86400,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    _buildSectionCard(
+                      theme,
+                      'گزارش امنیت احراز هویت (۲۴ ساعت اخیر)',
+                      Icons.analytics_outlined,
+                      [
                         FilledButton.tonalIcon(
                           onPressed: _authReportLoading ? null : _loadAuthReport,
                           icon: _authReportLoading
@@ -946,91 +894,203 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                               : const Icon(Icons.refresh, size: 20),
                           label: const Text('بروزرسانی گزارش'),
                         ),
+                        const SizedBox(height: 12),
+                        if (_authReport != null) ...[
+                          Text('مجموع رویدادها: ${_authReport!['total'] ?? 0}'),
+                          const SizedBox(height: 8),
+                          for (final item in (_authReport!['recent'] as List? ?? const []).take(15))
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                '${item['event_type'] ?? ''} ${item['client_ip'] != null ? '— ${item['client_ip']}' : ''}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              subtitle: Text(
+                                item['created_at']?.toString() ?? '',
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    if (_authReport == null && !_authReportLoading)
-                      Text(
-                        'داده‌ای برای نمایش نیست.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      )
-                    else if (_authReport != null) ...[
-                      Text('مجموع رویدادها: ${_authReport!['total'] ?? 0}'),
-                      const SizedBox(height: 8),
-                      if ((_authReport!['by_type'] as Map?)?.isNotEmpty ?? false) ...[
-                        Text('به تفکیک نوع', style: theme.textTheme.labelLarge),
-                        const SizedBox(height: 4),
-                        ...((_authReport!['by_type'] as Map).entries.map(
-                          (e) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Text('${e.key}: ${e.value}'),
-                          ),
-                        )),
-                        const SizedBox(height: 12),
-                      ],
-                      Text('آخرین رویدادها', style: theme.textTheme.labelLarge),
-                      const SizedBox(height: 4),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 240),
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: [
-                            for (final item in (_authReport!['recent'] as List? ?? const []))
-                              ListTile(
-                                dense: true,
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  '${item['event_type'] ?? ''}  ${item['client_ip'] != null ? '— ${item['client_ip']}' : ''}',
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                                subtitle: Text(
-                                  item['created_at']?.toString() ?? '',
-                                  style: theme.textTheme.labelSmall,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
                   ],
                 ),
-                const SizedBox(height: 32),
-                // دکمه ذخیره بزرگ و واضح در پایین صفحه
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _isLoading ? null : _saveConfiguration,
-                    icon: _isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.save),
-                    label: Text(
-                      _isLoading ? t.saving : t.save,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+              ),
+              // تب ۵: نگهداری و محدودیت‌ها
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    _buildSectionCard(
+                      theme,
+                      t.maintenanceSettings,
+                      Icons.build_outlined,
+                      [
+                        _buildSwitchField(
+                          label: t.maintenanceMode,
+                          value: _enableMaintenanceMode,
+                          onChanged: (value) => setState(() => _enableMaintenanceMode = value),
+                        ),
+                        _buildNumberField(
+                          label: t.maxFileSizeMB,
+                          value: _maxFileSize,
+                          onChanged: (value) => setState(() => _maxFileSize = value),
+                          min: 1,
+                          max: 1000,
+                        ),
+                        _buildNumberField(
+                          label: t.maxUsers,
+                          value: _maxUsers,
+                          onChanged: (value) => setState(() => _maxUsers = value),
+                          min: 0,
+                          max: 10000,
+                          allowUnlimited: true,
+                          unlimitedLabel: t.unlimited,
+                        ),
+                      ],
                     ),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 2,
+                    const SizedBox(height: 20),
+                    _buildSectionCard(
+                      theme,
+                      t.legacyApiImportSectionTitle,
+                      Icons.cloud_sync_outlined,
+                      [
+                        _buildSwitchField(
+                          label: t.legacyApiImportAllowUsersLabel,
+                          value: _legacyApiImportEnabled,
+                          onChanged: (value) => setState(() => _legacyApiImportEnabled = value),
+                        ),
+                        TextFormField(
+                          controller: _legacyApiImportDisabledMessageCtrl,
+                          minLines: 2,
+                          maxLines: 6,
+                          maxLength: 8192,
+                          decoration: InputDecoration(
+                            labelText: t.legacyApiImportDisabledNoticeLabel,
+                            hintText: t.legacyApiImportDisabledNoticeHint,
+                            border: const OutlineInputBorder(),
+                            alignLabelWithHint: true,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 24), // فاصله اضافی برای اطمینان از نمایش کامل
-              ],
-            ),
+              ),
+              // تب ۶: پشتیبانی و پیامک
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    _buildSectionCard(
+                      theme,
+                      t.supportTicketsUserSectionTitle,
+                      Icons.support_agent_outlined,
+                      [
+                        _buildSwitchField(
+                          label: t.supportTicketsAllowUsersLabel,
+                          value: _supportTicketsEnabled,
+                          onChanged: (value) => setState(() => _supportTicketsEnabled = value),
+                        ),
+                        TextFormField(
+                          controller: _supportTicketsDisabledMessageCtrl,
+                          minLines: 3,
+                          maxLines: 8,
+                          maxLength: 8192,
+                          decoration: InputDecoration(
+                            labelText: t.supportTicketsDisabledNoticeLabel,
+                            hintText: t.supportTicketsDisabledNoticeHint,
+                            border: const OutlineInputBorder(),
+                            alignLabelWithHint: true,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          value: _supportBillingMode,
+                          decoration: const InputDecoration(
+                            labelText: 'حالت صورتحساب پشتیبانی',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'free', child: Text('رایگان برای همه')),
+                            DropdownMenuItem(value: 'paid', child: Text('پشتیبانی غیر رایگان')),
+                            DropdownMenuItem(value: 'hybrid', child: Text('ترکیبی (سهمیه + اشتراک)')),
+                          ],
+                          onChanged: (v) => setState(() => _supportBillingMode = v ?? 'free'),
+                        ),
+                        if (_supportBillingMode == 'hybrid')
+                          _buildNumberField(
+                            label: 'سهمیه رایگان ماهانه (تیکت)',
+                            value: _supportFreeQuotaPerMonth,
+                            onChanged: (value) => setState(() => _supportFreeQuotaPerMonth = value),
+                            min: 0,
+                            max: 1000,
+                          ),
+                        _buildNumberField(
+                          label: 'مهلت ارفاق بعد از انقضا (روز)',
+                          value: _supportGracePeriodDays,
+                          onChanged: (value) => setState(() => _supportGracePeriodDays = value),
+                          min: 0,
+                          max: 90,
+                        ),
+                        TextFormField(
+                          controller: _supportInvoicePrefixCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'پیشوند کد صورت‌حساب',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        _buildSwitchField(
+                          label: 'مشاهده تیکت‌های قبلی بدون اشتراک',
+                          value: _supportAllowReadWithoutSub,
+                          onChanged: (value) => setState(() => _supportAllowReadWithoutSub = value),
+                        ),
+                        _buildSwitchField(
+                          label: 'برای پاسخ هم اشتراک لازم باشد',
+                          value: _supportRequireSubToReply,
+                          onChanged: (value) => setState(() => _supportRequireSubToReply = value),
+                        ),
+                        _buildSwitchField(
+                          label: 'اولویت‌دهی تیکت مشترکان در صف اپراتور',
+                          value: _supportPaidPriorityBoost,
+                          onChanged: (value) => setState(() => _supportPaidPriorityBoost = value),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    _buildSectionCard(
+                      theme,
+                      t.smsDestinationRateSettings,
+                      Icons.sms_outlined,
+                      [
+                        _buildSwitchField(
+                          label: t.smsDestinationRateEnabled,
+                          value: _smsDestinationRateEnabled,
+                          onChanged: (value) => setState(() => _smsDestinationRateEnabled = value),
+                        ),
+                        _buildNumberField(
+                          label: t.smsDestinationRateMaxSends,
+                          value: _smsDestinationRateMaxSends,
+                          onChanged: (value) => setState(() => _smsDestinationRateMaxSends = value),
+                          min: 0,
+                          max: 1000000,
+                          allowUnlimited: true,
+                          unlimitedLabel: t.smsDestinationRateMaxSendsHelper,
+                        ),
+                        _buildNumberField(
+                          label: t.smsDestinationRateWindowMinutes,
+                          value: _smsDestinationRateWindowMinutes,
+                          onChanged: (value) => setState(() => _smsDestinationRateWindowMinutes = value),
+                          min: 1,
+                          max: 10080,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1255,6 +1315,18 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         'login_backoff_seconds': _loginBackoffSeconds,
         'firewall_auto_ban_on_login_fail': _firewallAutoBanOnLoginFail,
         'firewall_auto_ban_duration_sec': _firewallAutoBanDurationSec,
+        'password_min_length': _passwordMinLength,
+        'password_require_uppercase': _passwordRequireUppercase,
+        'password_require_lowercase': _passwordRequireLowercase,
+        'password_require_number': _passwordRequireNumber,
+        'password_require_special': _passwordRequireSpecial,
+        'password_expiry_days': _passwordExpiryDays,
+        'max_concurrent_sessions': _maxConcurrentSessions,
+        'enforce_workgroup_expiry': _enforceWorkgroupExpiry,
+        'default_new_user_workgroup_slug': _defaultNewUserWorkgroupSlug,
+        'audit_permission_changes': _auditPermissionChanges,
+        'require_captcha_on_login': _requireCaptchaOnLogin,
+        'require_captcha_on_register': _requireCaptchaOnRegister,
       });
 
       if (mounted) {

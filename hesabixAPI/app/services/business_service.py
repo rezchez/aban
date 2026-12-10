@@ -492,9 +492,19 @@ def get_user_businesses(db: Session, user_id: int, query_info: Dict[str, Any], i
             business_dict = _business_to_dict(business)
             business_dict['is_owner'] = False
             business_dict['role'] = 'عضو'
-            # دریافت دسترسی‌های کاربر برای این کسب و کار
+            # دریافت دسترسی‌های مؤثر کاربر برای این کسب و کار (مستقیم + گروه‌های کاری فعال)
             permission_obj = permission_repo.get_by_user_and_business(user_id, business.id)
-            if permission_obj and permission_obj.business_permissions:
+            effective_perms = {}
+            try:
+                from app.services.workgroups_service import calculate_user_effective_permissions
+                eff_res = calculate_user_effective_permissions(db, user_id, business.id)
+                if isinstance(eff_res.get("effective_permissions"), dict):
+                    effective_perms = eff_res["effective_permissions"]
+            except Exception:
+                effective_perms = {}
+            if effective_perms:
+                business_dict['permissions'] = effective_perms
+            elif permission_obj and permission_obj.business_permissions:
                 perms = permission_obj.business_permissions
                 # Normalize to dict to avoid legacy list format
                 if isinstance(perms, dict):

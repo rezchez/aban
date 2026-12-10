@@ -76,6 +76,11 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
             icon: const Icon(Icons.inbox_outlined),
             label: const Text('صندوق ورودی'),
           ),
+          TextButton.icon(
+            onPressed: () => context.go('/user/profile/support'),
+            icon: const Icon(Icons.support_agent_outlined),
+            label: const Text('پشتیبانی'),
+          ),
           const SizedBox(width: 8),
         ],
       ),

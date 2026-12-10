@@ -46,6 +46,8 @@ class PermissionWorkgroup(Base):
     )
 
     def to_dict(self, include_members: bool = False) -> Dict[str, Any]:
+        raw_perms = dict(self.permissions or {})
+        app_perms = raw_perms.get("_app_permissions") if isinstance(raw_perms.get("_app_permissions"), dict) else {}
         data = {
             "id": self.id,
             "business_id": self.business_id,
@@ -55,7 +57,8 @@ class PermissionWorkgroup(Base):
             "icon": self.icon,
             "color": self.color,
             "is_active": self.is_active,
-            "permissions": self.permissions or {},
+            "permissions": raw_perms,
+            "app_permissions": app_perms,
             "created_by_user_id": self.created_by_user_id,
             "members_count": len(self.members) if self.members is not None else 0,
             "created_at": self.created_at.isoformat() if self.created_at else None,

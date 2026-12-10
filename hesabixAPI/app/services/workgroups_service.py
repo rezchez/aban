@@ -11,7 +11,14 @@ from adapters.db.models.permission_workgroup import PermissionWorkgroup, Permiss
 from adapters.db.models.business_permission import BusinessPermission
 from adapters.db.models.business import Business
 from adapters.db.models.user import User
+from app.core.cache import get_cache
 from app.core.responses import ApiError
+
+def _invalidate_users_cache() -> None:
+    try:
+        get_cache().invalidate("users_list:*")
+    except Exception:
+        pass
 from app.services.activity_log_service import log_activity
 
 
@@ -465,8 +472,278 @@ DEFAULT_WORKGROUPS = [
                 "dashboard_bi": True, "hscript_operate": False
             }
         }
+    },
+    {
+        "name": "گروه صندوقداران و فروش سریع (POS)",
+        "slug": "cashier_pos",
+        "description": "مخصوص صندوقدار شعبه و فروشگاهی؛ صدور فاکتور فروش سریع، دریافت نقد و کارتخوان و چک مشتری بدون امکان حذف فاکتور، تغییر قیمت زیر خرید یا مشاهده تراز سود و زیان.",
+        "icon": "🧾",
+        "color": "#0EA5E9",
+        "permissions": {
+            "sales_operations": {
+                "view": True, "add": True, "edit": False, "delete": False, "cancel": False,
+                "sales_return": True, "proforma": True, "change_unit_price": False,
+                "apply_discount": True, "sell_below_cost": False, "print_export": True
+            },
+            "bank_and_cash": {
+                "view": True, "manage_accounts": False, "view_balance": False,
+                "petty_cash_manage": False, "transfers_add": True, "transfers_edit_delete": False, "wallet_operate": False
+            },
+            "checks_management": {
+                "view": True, "add": True, "edit": False, "collect": False,
+                "transfer": False, "return": False, "cancel_delete": False, "batch_operations": False
+            },
+            "products_services": {
+                "view": True, "add": False, "edit": False, "delete": False,
+                "manage_categories": False, "price_lists": True, "barcode_label": True
+            },
+            "contacts_crm": {
+                "view": True, "add": True, "edit": False, "delete": False,
+                "view_financial_balance": False, "set_credit_limit": False,
+                "bypass_credit_limit": False, "view_contact_info": True, "customer_club": True
+            }
+        }
+    },
+    {
+        "name": "گروه امور مالیاتی و سامانه مودیان",
+        "slug": "tax_moadian_specialist",
+        "description": "ارسال صورتحساب‌های الکترونیکی به سامانه مودیان، پیگیری وضعیت کارپوشه، اصلاح/ابطال و دریافت گزارشات فروش و ارزش افزوده.",
+        "icon": "⚖️",
+        "color": "#B45309",
+        "permissions": {
+            "moadian_tax": {
+                "view": True, "send_invoices": True, "inquire_cancel": True, "manage_settings": True
+            },
+            "sales_operations": {
+                "view": True, "add": False, "edit": False, "delete": False, "cancel": False,
+                "sales_return": False, "proforma": False, "change_unit_price": False,
+                "apply_discount": False, "sell_below_cost": False, "print_export": True
+            },
+            "purchase_operations": {
+                "view": True, "add": False, "edit": False, "delete": False,
+                "purchase_return": False, "view_cost_prices": True
+            },
+            "reports_analytics": {
+                "trial_balance": True, "financial_statements": True, "journals_ledgers": True,
+                "cardex_reports": False, "aging_reports": False, "export_excel_pdf": True,
+                "dashboard_bi": False, "hscript_operate": False
+            }
+        }
+    },
+    {
+        "name": "گروه مدیران ارشد سیستم و پشتیبانی",
+        "slug": "system_operators_senior",
+        "description": "گروه سطح سامانه برای راهبری کاربران، مشاهده گزارشات، پشتیبانی تیکت‌ها و تنظیمات پیکربندی بدون اعطای نقش کامل سوپرادمین.",
+        "icon": "🛡️",
+        "color": "#DC2626",
+        "permissions": {
+            "_app_permissions": {
+                "user_management": True,
+                "user_create": True,
+                "user_edit": True,
+                "user_status": True,
+                "workgroups_view": True,
+                "business_management": True,
+                "support_operator": True,
+                "system_settings.configuration": True,
+                "system_settings.audit_reports": True,
+            },
+            "system_security": {
+                "manage_members": True, "backup_download": True, "restore_backup": False,
+                "audit_logs_view": True, "general_settings": True
+            },
+            "reports_analytics": {
+                "trial_balance": True, "financial_statements": True, "journals_ledgers": True,
+                "cardex_reports": True, "aging_reports": True, "export_excel_pdf": True,
+                "dashboard_bi": True, "hscript_operate": True
+            }
+        }
     }
 ]
+
+
+# ==============================================================================
+# ۲.۵. کاتالوگ ریزدسترسی‌های سطح اپلیکیشن/سیستم و الگوهای نقش شغلی
+# ==============================================================================
+
+APP_PERMISSIONS_CATALOG = [
+    {
+        "category_key": "superadmin_root",
+        "category_title": "مدیریت کل و راهبری سامانه (SuperAdmin)",
+        "icon": "👑",
+        "description": "اختیارات نامحدود در سراسر پلتفرم، همه تنظیمات، تمام کاربران و کلیه کسب‌وکارها",
+        "actions": [
+            {"key": "superadmin", "title": "دسترسی کامل مدیر کل / سوپرادمین (عبور از تمامی محدودیت‌ها)", "default": False, "critical": True},
+        ],
+    },
+    {
+        "category_key": "users_access",
+        "category_title": "مدیریت کاربران، هویت و نشست‌ها",
+        "icon": "👤",
+        "description": "کنترل ساخت، ویرایش پروفایل، شماره تماس، رمز عبور، مسدودسازی و ورود نیابتی کاربران",
+        "actions": [
+            {"key": "user_management", "title": "مشاهده فهرست و جزئیات کامل کاربران", "default": False},
+            {"key": "user_create", "title": "تعریف کاربر جدید با رمز و نقش دلخواه", "default": False},
+            {"key": "user_edit", "title": "ویرایش نام، موبایل، ایمیل، کد معرف و وضعیت تایید", "default": False},
+            {"key": "user_password", "title": "تغییر اجباری و بازنشانی رمز عبور کاربران", "default": False},
+            {"key": "user_status", "title": "فعال‌سازی، تعلیق حساب و ابطال نشست‌های کاربر", "default": False},
+            {"key": "user_permissions", "title": "تغییر سطوح دسترسی و عضویت در گروه‌های کاری", "default": False, "critical": True},
+            {"key": "user_impersonate", "title": "ورود نیابتی به حساب کاربران (Impersonate)", "default": False, "critical": True},
+            {"key": "user_delete", "title": "حذف کامل حساب کاربری", "default": False, "critical": True},
+        ],
+    },
+    {
+        "category_key": "workgroups_roles",
+        "category_title": "گروه‌های کاری و نقش‌های شغلی (RBAC)",
+        "icon": "👥",
+        "description": "تعریف گروه‌های کاری، ماتریس دسترسی شغلی و انتساب اعضا با تاریخ انقضا",
+        "actions": [
+            {"key": "workgroups_view", "title": "مشاهده گروه‌های کاری، نقش‌ها و آنالیزور دسترسی", "default": False},
+            {"key": "workgroups_manage", "title": "ایجاد، ویرایش، تکثیر و حذف گروه‌های کاری و اعضا", "default": False, "critical": True},
+            {"key": "roles_manage", "title": "تعریف و ویرایش الگوهای استاندارد نقش‌های حسابداری", "default": False},
+        ],
+    },
+    {
+        "category_key": "businesses_platform",
+        "category_title": "مدیریت کلان کسب‌وکارها",
+        "icon": "🏢",
+        "description": "نظارت، ایجاد، تعلیق، انتقال مالکیت و مدیریت اعضای کسب‌وکارها",
+        "actions": [
+            {"key": "business_management", "title": "مشاهده و مدیریت کلی کسب‌وکارها", "default": False},
+            {"key": "business_create", "title": "ایجاد کسب‌وکار جدید برای کاربران", "default": False},
+            {"key": "business_suspend", "title": "تعلیق و فعال‌سازی مجدد کسب‌وکار", "default": False},
+            {"key": "business_transfer_owner", "title": "انتقال مالکیت کسب‌وکار به کاربر دیگر", "default": False, "critical": True},
+            {"key": "business_delete_restore", "title": "حذف و بازیابی کسب‌وکارها", "default": False, "critical": True},
+        ],
+    },
+    {
+        "category_key": "system_settings_modules",
+        "category_title": "تنظیمات سیستم (کنترل ریز ماژول‌به‌ماژول)",
+        "icon": "⚙️",
+        "description": "تفکیک دسترسی به تنظیمات پایه، امنیت، فایروال، مالی، ایمیل/پیامک، هوش مصنوعی و پشتیبان‌گیری",
+        "actions": [
+            {"key": "system_settings", "title": "دسترسی کامل به همه بخش‌های تنظیمات سیستم", "default": False, "critical": True},
+            {"key": "system_settings.configuration", "title": "پیکربندی عمومی، برندینگ و منطقه زمانی", "default": False},
+            {"key": "system_settings.security_auth", "title": "سیاست‌های رمز عبور، نشست، کپچا و نرخ ورود", "default": False},
+            {"key": "system_settings.firewall", "title": "مدیریت فایروال، لیست سیاه و مسدودسازی IP", "default": False},
+            {"key": "system_settings.cache_services", "title": "تنظیمات Redis، سرویس‌ها، مانیتورینگ و لاگ سرویس", "default": False},
+            {"key": "system_settings.communications", "title": "ایمیل، پیامک، تلگرام/بله، اطلاعیه‌ها و قالب‌ها", "default": False},
+            {"key": "system_settings.financial_wallet", "title": "کیف‌پول، ارزها، درگاه‌های پرداخت و تسویه حساب", "default": False},
+            {"key": "system_settings.ai_platform", "title": "تنظیمات، مدل‌ها، کلیدها، پلن‌ها و پرامپت‌های هوش مصنوعی", "default": False},
+            {"key": "system_settings.storage_backup", "title": "فایل‌ها، بکاپ و بازیابی دیتابیس، اسکریپت‌ها و ایمپورت", "default": False, "critical": True},
+            {"key": "system_settings.audit_reports", "title": "گزارشات کلان سیستم و لاگ‌های ممیزی", "default": False},
+        ],
+    },
+    {
+        "category_key": "support_operations",
+        "category_title": "پشتیبانی، تیکت و اپراتوری",
+        "icon": "🎧",
+        "description": "پاسخگویی به تیکت‌ها، مدیریت اپراتورها و پلن‌های پشتیبانی",
+        "actions": [
+            {"key": "support_operator", "title": "اپراتور پشتیبانی و پاسخگویی به تیکت‌ها", "default": False},
+            {"key": "support_operators_manage", "title": "مدیریت لیست اپراتورها و صف پشتیبانی", "default": False},
+            {"key": "support_plans_billing", "title": "مدیریت پلن‌ها و صورت‌حساب پشتیبانی", "default": False},
+        ],
+    },
+]
+
+
+SYSTEM_ROLE_PRESETS = [
+    {
+        "key": "root_superadmin",
+        "title": "مدیر کل / سوپرادمین (SuperAdmin)",
+        "description": "دسترسی نامحدود به تمام بخش‌های سیستم، کاربران، گروه‌ها، تنظیمات و تمام کسب‌وکارها.",
+        "icon": "👑",
+        "color": "#7C3AED",
+        "app_permissions": {
+            "superadmin": True,
+            "general_manager": True,
+            "مدیر کل": True,
+            "user_management": True,
+            "system_settings": True,
+            "business_management": True,
+            "support_operator": True,
+        },
+        "recommended_workgroup_slugs": [],
+    },
+    {
+        "key": "security_and_users_admin",
+        "title": "مدیر امنیت، کاربران و گروه‌های کاری",
+        "description": "مدیریت کامل کاربران، تعریف گروه‌های کاری، تنظیم سیاست‌های رمز عبور، کپچا، فایروال و مشاهده لاگ ممیزی (بدون دسترسی مالی).",
+        "icon": "🛡️",
+        "color": "#DC2626",
+        "app_permissions": {
+            "user_management": True,
+            "user_create": True,
+            "user_edit": True,
+            "user_password": True,
+            "user_status": True,
+            "user_permissions": True,
+            "workgroups_view": True,
+            "workgroups_manage": True,
+            "roles_manage": True,
+            "system_settings.security_auth": True,
+            "system_settings.firewall": True,
+            "system_settings.audit_reports": True,
+        },
+        "recommended_workgroup_slugs": ["internal_audit_inspection"],
+    },
+    {
+        "key": "system_operator_supervisor",
+        "title": "ناظر و راهبر کل تنظیمات سیستم",
+        "description": "مدیریت پیکربندی عمومی، ارتباطات، هوش مصنوعی، مانیتورینگ و مشاهده کاربران و کسب‌وکارها بدون حق حذف کاربر یا تغییر سوپرادمین.",
+        "icon": "🎛️",
+        "color": "#0F4C81",
+        "app_permissions": {
+            "user_management": True,
+            "user_edit": True,
+            "workgroups_view": True,
+            "business_management": True,
+            "system_settings.configuration": True,
+            "system_settings.cache_services": True,
+            "system_settings.communications": True,
+            "system_settings.ai_platform": True,
+            "system_settings.audit_reports": True,
+            "support_operator": True,
+        },
+        "recommended_workgroup_slugs": [],
+    },
+    {
+        "key": "support_lead",
+        "title": "سرپرست و اپراتور ارشد پشتیبانی",
+        "description": "پاسخگویی به تیکت‌ها، مدیریت اپراتورها، مشاهده کاربران و تغییر رمز/رفع مسدودی فوری برای رسیدگی به درخواست‌ها.",
+        "icon": "🎧",
+        "color": "#059669",
+        "app_permissions": {
+            "support_operator": True,
+            "support_operators_manage": True,
+            "user_management": True,
+            "user_password": True,
+            "user_status": True,
+            "business_management": True,
+        },
+        "recommended_workgroup_slugs": [],
+    },
+    {
+        "key": "standard_business_staff",
+        "title": "کاربر عملیاتی استاندارد (بدون دسترسی پنل کل)",
+        "description": "فقط دسترسی در سطح کسب‌وکار بر اساس گروه کاری شغلی (فروش، انبار، حسابداری، خزانه، صندوق و...) بدون دسترسی ادمین سیستم.",
+        "icon": "💼",
+        "color": "#475569",
+        "app_permissions": {},
+        "recommended_workgroup_slugs": ["sales_commercial"],
+    },
+]
+
+
+def get_app_permissions_catalog() -> List[Dict[str, Any]]:
+    """کاتالوگ ریزدسترسی‌های سطح پلتفرم/سیستم"""
+    return APP_PERMISSIONS_CATALOG
+
+
+def get_system_role_presets() -> List[Dict[str, Any]]:
+    """الگوهای استاندارد شغلی در سطح سیستم"""
+    return SYSTEM_ROLE_PRESETS
 
 
 # ==============================================================================
@@ -576,6 +853,10 @@ def create_workgroup(
     if existing:
         raise ApiError("DUPLICATE_WORKGROUP", f"گروهی با شناسه '{slug}' قبلاً در این محدوده ثبت شده است", http_status=400)
 
+    perms = dict(data.get("permissions") or {})
+    if isinstance(data.get("app_permissions"), dict):
+        perms["_app_permissions"] = dict(data["app_permissions"])
+
     wg = PermissionWorkgroup(
         business_id=business_id,
         name=name,
@@ -584,7 +865,7 @@ def create_workgroup(
         icon=data.get("icon", "👥"),
         color=data.get("color", "#0F4C81"),
         is_active=bool(data.get("is_active", True)),
-        permissions=data.get("permissions") or {},
+        permissions=perms,
         created_by_user_id=admin_id,
     )
     db.add(wg)
@@ -625,11 +906,21 @@ def update_workgroup(
     if "is_active" in data:
         wg.is_active = bool(data["is_active"])
     if "permissions" in data and isinstance(data["permissions"], dict):
-        wg.permissions = data["permissions"]
+        next_perms = dict(data["permissions"])
+        if "app_permissions" in data and isinstance(data["app_permissions"], dict):
+            next_perms["_app_permissions"] = dict(data["app_permissions"])
+        elif "_app_permissions" not in next_perms and isinstance((wg.permissions or {}).get("_app_permissions"), dict):
+            next_perms["_app_permissions"] = dict((wg.permissions or {}).get("_app_permissions") or {})
+        wg.permissions = next_perms
+    elif "app_permissions" in data and isinstance(data["app_permissions"], dict):
+        cur_perms = dict(wg.permissions or {})
+        cur_perms["_app_permissions"] = dict(data["app_permissions"])
+        wg.permissions = cur_perms
 
     wg.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(wg)
+    _invalidate_users_cache()
 
     log_activity(
         db=db,
@@ -657,6 +948,7 @@ def delete_workgroup(
     slug = wg.slug
     db.delete(wg)
     db.commit()
+    _invalidate_users_cache()
 
     log_activity(
         db=db,
@@ -785,6 +1077,7 @@ def add_member_to_workgroup(
 
     db.commit()
     db.refresh(member)
+    _invalidate_users_cache()
 
     log_activity(
         db=db,
@@ -813,6 +1106,7 @@ def remove_member_from_workgroup(
     user_id = member.user_id
     db.delete(member)
     db.commit()
+    _invalidate_users_cache()
 
     log_activity(
         db=db,
@@ -852,6 +1146,7 @@ def update_member_status(
     member.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(member)
+    _invalidate_users_cache()
 
     log_activity(
         db=db,
@@ -871,12 +1166,229 @@ def update_member_status(
 # ۵. موتور محاسبه دسترسی‌های مؤثر و تجمیعی کاربر (Effective Permissions Engine)
 # ==============================================================================
 
+def _sync_legacy_business_sections(
+    effective_permissions: Dict[str, Any],
+    denied_map: Dict[str, Any],
+) -> None:
+    """
+    پل همگام‌سازی بین بخش‌های فوق‌العاده ریز کاتالوگ (sales_operations, bank_and_cash, ...)
+    و کلیدهای بخش‌های API موجود (invoices, bank_accounts, checks, people, ...).
+    """
+    def _is_denied(sec: str, act: str) -> bool:
+        d = denied_map.get(sec)
+        return isinstance(d, dict) and bool(d.get(act))
+
+    def _set_if_allowed(sec: str, act: str) -> None:
+        if _is_denied(sec, act):
+            return
+        bucket = effective_permissions.get(sec)
+        if not isinstance(bucket, dict):
+            bucket = {}
+            effective_permissions[sec] = bucket
+        bucket.setdefault(act, True)
+
+    def _has_cat(cat: str, *acts: str) -> bool:
+        sec = effective_permissions.get(cat)
+        if not isinstance(sec, dict):
+            return False
+        return any(bool(sec.get(a)) for a in acts)
+
+    # 1. accounting_documents -> accounting & accounting_documents
+    if _has_cat("accounting_documents", "view"):
+        _set_if_allowed("accounting", "view")
+    if _has_cat("accounting_documents", "add", "edit", "draft", "approve"):
+        _set_if_allowed("accounting", "write")
+    if _has_cat("accounting_documents", "delete"):
+        _set_if_allowed("accounting", "delete")
+
+    # 2. chart_of_accounts / fiscal_years_closing -> fiscal_years, opening_balance, currency_revaluation
+    if _has_cat("fiscal_years_closing", "view"):
+        _set_if_allowed("fiscal_years", "view")
+    if _has_cat("fiscal_years_closing", "edit_fiscal_year"):
+        _set_if_allowed("fiscal_years", "edit")
+    if _has_cat("fiscal_years_closing", "close_fiscal_year"):
+        _set_if_allowed("fiscal_years", "close")
+    if _has_cat("fiscal_years_closing", "rollback_closing"):
+        _set_if_allowed("fiscal_years", "rollback")
+    if _has_cat("fiscal_years_closing", "opening_balance"):
+        _set_if_allowed("opening_balance", "view")
+        _set_if_allowed("opening_balance", "edit")
+    if _has_cat("fiscal_years_closing", "currency_revaluation"):
+        _set_if_allowed("currency_revaluation", "view")
+        _set_if_allowed("currency_revaluation", "add")
+
+    # 3. bank_and_cash -> bank_accounts, cash, petty_cash, transfers, wallet
+    if _has_cat("bank_and_cash", "view", "view_balance"):
+        _set_if_allowed("bank_accounts", "view")
+        _set_if_allowed("cash", "view")
+        _set_if_allowed("petty_cash", "view")
+        _set_if_allowed("transfers", "view")
+    if _has_cat("bank_and_cash", "manage_accounts"):
+        for s in ("bank_accounts", "cash"):
+            for a in ("add", "edit", "delete"):
+                _set_if_allowed(s, a)
+    if _has_cat("bank_and_cash", "petty_cash_manage"):
+        for a in ("view", "add", "edit"):
+            _set_if_allowed("petty_cash", a)
+    if _has_cat("bank_and_cash", "transfers_add"):
+        _set_if_allowed("transfers", "add")
+        _set_if_allowed("transfers", "draft")
+    if _has_cat("bank_and_cash", "transfers_edit_delete"):
+        _set_if_allowed("transfers", "edit")
+        _set_if_allowed("transfers", "delete")
+    if _has_cat("bank_and_cash", "wallet_operate"):
+        _set_if_allowed("wallet", "view")
+        _set_if_allowed("wallet", "charge")
+
+    # 4. checks_management -> checks
+    if isinstance(effective_permissions.get("checks_management"), dict):
+        cm = effective_permissions["checks_management"]
+        for act in ("view", "add", "edit", "collect", "transfer", "return"):
+            if cm.get(act):
+                _set_if_allowed("checks", act)
+        if cm.get("cancel_delete"):
+            _set_if_allowed("checks", "delete")
+
+    # 5. sales_operations & purchase_operations -> invoices, invoice_types, pricing
+    if isinstance(effective_permissions.get("sales_operations"), dict):
+        so = effective_permissions["sales_operations"]
+        if so.get("view"):
+            _set_if_allowed("invoices", "view")
+            _set_if_allowed("invoice_types", "sales")
+            _set_if_allowed("pricing", "sales_price_view")
+        if so.get("add"):
+            _set_if_allowed("invoices", "add")
+            _set_if_allowed("invoices", "draft")
+            _set_if_allowed("sales", "write")
+        if so.get("edit"):
+            _set_if_allowed("invoices", "edit")
+            _set_if_allowed("sales", "write")
+        if so.get("delete") or so.get("cancel"):
+            _set_if_allowed("invoices", "delete")
+            _set_if_allowed("sales", "delete")
+        if so.get("sales_return"):
+            _set_if_allowed("invoice_types", "sales_return")
+        if so.get("change_unit_price"):
+            _set_if_allowed("invoices", "change_unit_price")
+        if so.get("print_export"):
+            _set_if_allowed("invoices", "export")
+
+    if isinstance(effective_permissions.get("purchase_operations"), dict):
+        po = effective_permissions["purchase_operations"]
+        if po.get("view"):
+            _set_if_allowed("invoices", "view")
+            _set_if_allowed("invoice_types", "purchase")
+        if po.get("add"):
+            _set_if_allowed("invoices", "add")
+            _set_if_allowed("invoices", "draft")
+            _set_if_allowed("purchases", "write")
+        if po.get("edit"):
+            _set_if_allowed("invoices", "edit")
+            _set_if_allowed("purchases", "write")
+        if po.get("delete"):
+            _set_if_allowed("invoices", "delete")
+        if po.get("purchase_return"):
+            _set_if_allowed("invoice_types", "purchase_return")
+        if po.get("view_cost_prices"):
+            _set_if_allowed("pricing", "purchase_price_view")
+
+    # 6. warehousing_inventory -> warehouses, warehouse_transfers, goods_expense_income, inventory
+    if isinstance(effective_permissions.get("warehousing_inventory"), dict):
+        wi = effective_permissions["warehousing_inventory"]
+        if wi.get("view") or wi.get("view_stock_quantity"):
+            _set_if_allowed("warehouses", "view")
+            _set_if_allowed("warehouse_transfers", "view")
+            _set_if_allowed("inventory", "read")
+        if wi.get("manage_warehouses"):
+            for a in ("view", "add", "edit", "delete"):
+                _set_if_allowed("warehouses", a)
+        if wi.get("transfer_between"):
+            for a in ("view", "add", "edit"):
+                _set_if_allowed("warehouse_transfers", a)
+            _set_if_allowed("inventory", "write")
+        if wi.get("waste_consumption"):
+            _set_if_allowed("invoice_types", "waste")
+            _set_if_allowed("invoice_types", "direct_consumption")
+        if wi.get("goods_expense_income"):
+            for a in ("view", "add", "edit", "submit"):
+                _set_if_allowed("goods_expense_income", a)
+
+    # 7. products_services -> products, categories, price_lists
+    if isinstance(effective_permissions.get("products_services"), dict):
+        ps = effective_permissions["products_services"]
+        for a in ("view", "add", "edit", "delete"):
+            if ps.get(a):
+                _set_if_allowed("products", a)
+        if ps.get("manage_categories"):
+            for a in ("view", "add", "edit", "delete"):
+                _set_if_allowed("categories", a)
+                _set_if_allowed("product_attributes", a)
+        if ps.get("price_lists"):
+            for a in ("view", "add", "edit"):
+                _set_if_allowed("price_lists", a)
+
+    # 8. contacts_crm -> people, people_transactions, customer_club
+    if isinstance(effective_permissions.get("contacts_crm"), dict):
+        cc = effective_permissions["contacts_crm"]
+        for a in ("view", "add", "edit", "delete"):
+            if cc.get(a):
+                _set_if_allowed("people", a)
+                _set_if_allowed("people_transactions", a)
+        if cc.get("customer_club"):
+            _set_if_allowed("customer_club", "view")
+            _set_if_allowed("customer_club", "adjust")
+            _set_if_allowed("customer_club", "redeem")
+
+    # 9. hr_payroll -> payroll
+    if isinstance(effective_permissions.get("hr_payroll"), dict):
+        hp = effective_permissions["hr_payroll"]
+        if hp.get("view") or hp.get("view_all_salaries"):
+            _set_if_allowed("payroll", "view")
+        if hp.get("manage_contracts"):
+            _set_if_allowed("payroll", "manage")
+        if hp.get("attendance_records") or hp.get("calculate_salaries"):
+            _set_if_allowed("payroll", "operate")
+        if hp.get("post_vouchers"):
+            _set_if_allowed("payroll", "post")
+
+    # 10. moadian_tax -> moadian
+    if isinstance(effective_permissions.get("moadian_tax"), dict):
+        mt = effective_permissions["moadian_tax"]
+        if mt.get("view"):
+            _set_if_allowed("moadian", "view")
+        if mt.get("send_invoices") or mt.get("inquire_cancel"):
+            _set_if_allowed("moadian", "operate")
+        if mt.get("manage_settings"):
+            _set_if_allowed("moadian", "manage_settings")
+
+    # 11. reports_analytics -> reports, hscript
+    if isinstance(effective_permissions.get("reports_analytics"), dict):
+        ra = effective_permissions["reports_analytics"]
+        if any(ra.get(k) for k in ("trial_balance", "financial_statements", "journals_ledgers", "cardex_reports", "aging_reports", "dashboard_bi")):
+            _set_if_allowed("reports", "view")
+        if ra.get("export_excel_pdf"):
+            _set_if_allowed("reports", "export")
+        if ra.get("hscript_operate"):
+            for a in ("view", "write", "export"):
+                _set_if_allowed("hscript", a)
+
+    # 12. system_security -> settings
+    if isinstance(effective_permissions.get("system_security"), dict):
+        ss = effective_permissions["system_security"]
+        if ss.get("manage_members"):
+            _set_if_allowed("settings", "users")
+            _set_if_allowed("settings", "manage_users")
+        if ss.get("general_settings"):
+            _set_if_allowed("settings", "view")
+            _set_if_allowed("settings", "edit")
+
+
 def calculate_user_effective_permissions(
     db: Session, user_id: int, business_id: Optional[int] = None
 ) -> Dict[str, Any]:
     """
     محاسبه آنی دسترسی مؤثر کاربر:
-    تجمیع (Union) هوشمند کلیه دسترسی‌های گروه‌های کاری فعال + دسترسی‌های مستقیم کاربر
+    تجمیع (Union) هوشمند کلیه دسترسی‌های گروه‌های کاری فعال + دسترسی‌های مستقیم کاربر + اعمال محدودیت‌های صریح (_denied)
     همراه با گزارش دقیق منبع هر دسترسی جهت نمایش در ممیزی
     """
     user = db.get(User, user_id)
@@ -936,19 +1448,25 @@ def calculate_user_effective_permissions(
         if wg and wg.is_active:
             active_workgroups.append({
                 "id": wg.id,
+                "membership_id": m.id,
                 "name": wg.name,
                 "slug": wg.slug,
                 "icon": wg.icon,
                 "color": wg.color,
+                "business_id": m.business_id,
                 "expires_at": m.expires_at.isoformat() if m.expires_at else None,
+                "notes": m.notes,
                 "permissions": wg.permissions or {}
             })
 
-    # 5. Merge all permissions into Effective Map with provenance tracking
+    # 5. Merge all permissions into Effective Map with provenance tracking + explicit deny
     effective_permissions: Dict[str, Any] = {"join": True}
     permission_sources: Dict[str, Dict[str, List[str]]] = {}
+    denied_map = direct_permissions.get("_denied") if isinstance(direct_permissions.get("_denied"), dict) else {}
 
     def _grant(sec: str, act: str, src_label: str):
+        if sec.startswith("_"):
+            return
         if sec == "join":
             effective_permissions["join"] = True
             return
@@ -965,6 +1483,8 @@ def calculate_user_effective_permissions(
 
     # A) Direct permissions
     for sec, sec_val in direct_permissions.items():
+        if str(sec).startswith("_"):
+            continue
         if isinstance(sec_val, dict):
             for act, val in sec_val.items():
                 if bool(val):
@@ -977,12 +1497,26 @@ def calculate_user_effective_permissions(
         wg_label = f"گروه کاری: {wg['name']}"
         wg_perms = wg["permissions"]
         for sec, sec_val in wg_perms.items():
+            if str(sec).startswith("_"):
+                continue
             if isinstance(sec_val, dict):
                 for act, val in sec_val.items():
                     if bool(val):
                         _grant(sec, act, wg_label)
             elif isinstance(sec_val, bool) and sec_val:
                 _grant(sec, "enabled", wg_label)
+
+    # C) Apply explicit DENY overrides
+    for sec, sec_val in denied_map.items():
+        if isinstance(sec_val, dict):
+            for act, denied in sec_val.items():
+                if denied is True:
+                    if isinstance(effective_permissions.get(sec), dict):
+                        effective_permissions[sec][act] = False
+                    permission_sources.setdefault(sec, {})[act] = ["مسدودسازی صریح مدیر"]
+
+    # D) Bridge modern catalog permissions to legacy API keys
+    _sync_legacy_business_sections(effective_permissions, denied_map)
 
     return {
         "user_id": user_id,
@@ -992,9 +1526,171 @@ def calculate_user_effective_permissions(
         "assigned_role": assigned_role_info,
         "active_workgroups": active_workgroups,
         "workgroups_count": len(active_workgroups),
+        "direct_permissions": direct_permissions,
+        "denied_permissions": denied_map,
         "effective_permissions": effective_permissions,
         "permission_sources": permission_sources,
     }
+
+
+def calculate_user_effective_app_permissions(db: Session, user_id: int) -> Dict[str, Any]:
+    """محاسبه دسترسی‌های مؤثر سطح اپلیکیشن/سیستم کاربر (دسترسی مستقیم + گروه‌های کاری سراسری)."""
+    user = db.get(User, user_id)
+    if not user:
+        raise ApiError("USER_NOT_FOUND", f"کاربر شناسه {user_id} یافت نشد", http_status=404)
+
+    direct_app = dict(user.app_permissions or {})
+    is_superadmin = bool(
+        direct_app.get("superadmin")
+        or direct_app.get("general_manager")
+        or direct_app.get("مدیر کل")
+    )
+
+    now = datetime.utcnow()
+    memberships = db.query(PermissionWorkgroupMember).filter(
+        PermissionWorkgroupMember.user_id == user_id,
+        PermissionWorkgroupMember.business_id == None,
+        PermissionWorkgroupMember.is_active == True,
+    ).all()
+
+    effective_app: Dict[str, bool] = {}
+    sources: Dict[str, List[str]] = {}
+    workgroups_summary: List[Dict[str, Any]] = []
+
+    for m in memberships:
+        if m.expires_at and m.expires_at < now:
+            continue
+        wg = m.workgroup
+        if not wg or not wg.is_active:
+            continue
+        wg_perms = wg.permissions or {}
+        wg_app = wg_perms.get("_app_permissions") if isinstance(wg_perms.get("_app_permissions"), dict) else {}
+        workgroups_summary.append({
+            "id": wg.id,
+            "membership_id": m.id,
+            "name": wg.name,
+            "slug": wg.slug,
+            "icon": wg.icon,
+            "color": wg.color,
+            "expires_at": m.expires_at.isoformat() if m.expires_at else None,
+            "notes": m.notes,
+            "app_permissions": wg_app,
+        })
+        for key, val in wg_app.items():
+            if val is True:
+                effective_app[key] = True
+                sources.setdefault(key, []).append(f"گروه کاری: {wg.name}")
+
+    # Direct user app_permissions override workgroups (True = grant, False = explicit deny)
+    for key, val in direct_app.items():
+        if val is True:
+            effective_app[key] = True
+            sources.setdefault(key, []).append("دسترسی مستقیم کاربر")
+        elif val is False:
+            effective_app[key] = False
+            sources[key] = ["مسدودسازی صریح مدیر"]
+
+    return {
+        "user_id": user_id,
+        "is_superadmin": is_superadmin,
+        "direct_app_permissions": direct_app,
+        "effective_app_permissions": effective_app,
+        "permission_sources": sources,
+        "global_workgroups": workgroups_summary,
+    }
+
+
+def sync_user_workgroups(
+    db: Session,
+    admin_id: int,
+    user_id: int,
+    assignments: List[Dict[str, Any]],
+    business_id: Optional[int] = None,
+    request: Any = None,
+) -> Dict[str, Any]:
+    """همگام‌سازی کامل عضویت‌های کاربر در گروه‌های کاری (سراسری یا مختص کسب‌وکار)."""
+    user = db.get(User, user_id)
+    if not user:
+        raise ApiError("USER_NOT_FOUND", f"کاربر شناسه {user_id} یافت نشد", http_status=404)
+
+    existing = db.query(PermissionWorkgroupMember).filter(
+        PermissionWorkgroupMember.user_id == user_id,
+        PermissionWorkgroupMember.business_id == business_id,
+    ).all()
+
+    by_wg_id = {m.workgroup_id: m for m in existing}
+    target_ids = set()
+
+    for item in assignments:
+        wg_id = int(item["workgroup_id"])
+        wg = db.get(PermissionWorkgroup, wg_id)
+        if not wg:
+            raise ApiError("WORKGROUP_NOT_FOUND", f"گروه کاری شناسه {wg_id} یافت نشد", http_status=404)
+        target_ids.add(wg_id)
+        expires_at = item.get("expires_at")
+        if isinstance(expires_at, str) and expires_at.strip():
+            expires_at = datetime.fromisoformat(expires_at.replace("Z", "+00:00")).replace(tzinfo=None)
+        elif not isinstance(expires_at, datetime):
+            expires_at = None
+        is_active = bool(item.get("is_active", True))
+        notes = item.get("notes")
+
+        if wg_id in by_wg_id:
+            m = by_wg_id[wg_id]
+            m.is_active = is_active
+            m.expires_at = expires_at
+            m.notes = notes
+            m.assigned_by_user_id = admin_id
+            m.updated_at = datetime.utcnow()
+        else:
+            db.add(
+                PermissionWorkgroupMember(
+                    workgroup_id=wg_id,
+                    user_id=user_id,
+                    business_id=business_id,
+                    is_active=is_active,
+                    expires_at=expires_at,
+                    assigned_by_user_id=admin_id,
+                    notes=notes,
+                )
+            )
+
+    for wg_id, m in by_wg_id.items():
+        if wg_id not in target_ids:
+            db.delete(m)
+
+    if business_id and target_ids:
+        bp = db.query(BusinessPermission).filter(
+            BusinessPermission.user_id == user_id,
+            BusinessPermission.business_id == business_id,
+        ).first()
+        if not bp:
+            db.add(
+                BusinessPermission(
+                    user_id=user_id,
+                    business_id=business_id,
+                    business_permissions={"join": True},
+                )
+            )
+
+    db.commit()
+    _invalidate_users_cache()
+
+    log_activity(
+        db=db,
+        user_id=admin_id,
+        category="admin",
+        action="sync_user_workgroups",
+        description=f"به‌روزرسانی گروه‌های کاری کاربر شناسه {user_id} ({len(target_ids)} گروه فعال)",
+        entity_type="user",
+        entity_id=user_id,
+        extra_info={"workgroup_ids": sorted(target_ids), "business_id": business_id},
+        request=request,
+    )
+
+    if business_id:
+        return calculate_user_effective_permissions(db, user_id, business_id)
+    return calculate_user_effective_app_permissions(db, user_id)
 
 
 def update_user_direct_permissions(

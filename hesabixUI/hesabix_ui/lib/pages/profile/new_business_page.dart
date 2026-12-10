@@ -31,11 +31,13 @@ class NewBusinessPage extends StatefulWidget {
 
   /// Optional deep-link: `create` | `backup` | `legacy`
   final String? initialFlow;
+  final bool embedded;
 
   const NewBusinessPage({
     super.key,
     required this.calendarController,
     this.initialFlow,
+    this.embedded = false,
   });
 
   @override
@@ -640,7 +642,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
     final showWizard = _phase == _NewBusinessPhase.wizard;
 
     return Scaffold(
-      appBar: isMobile
+      appBar: (!widget.embedded && isMobile)
           ? AppBar(
               title: Text(t.newBusiness),
               centerTitle: true,

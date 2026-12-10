@@ -276,9 +276,25 @@
       window._flutter = {};
     }
     
+    // غیرفعال‌سازی ImageDecoder مرورگر تا CanvasKit از کدک داخلی WASM استفاده کند
+    // (جلوگیری از سفید شدن تصاویر Image.memory و لوگو در کرومیوم/لینوکس)
+    try {
+      delete window.ImageDecoder;
+    } catch (e) {}
+    try {
+      Object.defineProperty(window, 'ImageDecoder', {
+        value: undefined,
+        writable: true,
+        configurable: true
+      });
+    } catch (e) {
+      try { window.ImageDecoder = undefined; } catch (_) {}
+    }
+
     // ذخیره تابع اصلی load برای override کردن بعداً
     window._flutterConfig = {
       canvasKitBaseUrl: "canvaskit/",
+      canvasKitVariant: "full",
       renderer: "canvaskit",
       useLocalCanvasKit: true,
       // فونت‌های fallback موتور (و Roboto اضطراری) از همین مبدأ؛ نه fonts.gstatic.com

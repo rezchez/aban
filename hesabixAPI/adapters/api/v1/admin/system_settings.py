@@ -111,8 +111,8 @@ def get_wallet_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.financial_wallet"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.financial_wallet", http_status=403)
 	data = get_wallet_settings(db)
 	return success_response(data, request)
 
@@ -128,8 +128,8 @@ def set_wallet_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.financial_wallet"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.financial_wallet", http_status=403)
 	code = str(payload.get("wallet_base_currency_code") or "").strip().upper()
 	data = set_wallet_base_currency_code(db, code)
 	return success_response(data, request, message="WALLET_BASE_CURRENCY_UPDATED")
@@ -165,8 +165,8 @@ def get_notifications_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.communications"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.communications", http_status=403)
 	data = get_notifications_settings(db)
 	return success_response(_mask_notifications_secrets(data), request)
 
@@ -191,8 +191,8 @@ def get_share_link_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.configuration"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.configuration", http_status=403)
 	data = get_share_link_settings(db)
 	return success_response(data, request)
 
@@ -208,8 +208,8 @@ def set_share_link_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.configuration"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.configuration", http_status=403)
 	data = set_share_link_settings(
 		db,
 		public_app_url=payload.public_app_url,
@@ -236,8 +236,8 @@ def get_marketplace_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.ai_platform"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.ai_platform", http_status=403)
 	data = get_marketplace_settings(db)
 	return success_response(data, request)
 
@@ -252,8 +252,8 @@ def set_marketplace_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.ai_platform"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.ai_platform", http_status=403)
 	data = set_marketplace_settings(
 		db,
 		publisher_share_percent=payload.publisher_share_percent,
@@ -272,8 +272,8 @@ def put_notifications_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.communications"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.communications", http_status=403)
 	fields = _unwrap_notifications_payload(payload)
 	data = set_notifications_settings(
 		db,
@@ -309,8 +309,8 @@ def register_telegram_webhook_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.communications"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.communications", http_status=403)
 
 	logger.info("telegram_webhook_register_start", user_id=ctx.get_user_id())
 	
@@ -407,8 +407,8 @@ def register_bale_webhook_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.communications"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.communications", http_status=403)
 
 	cfg = get_effective_notifications_settings(db)
 	bot_token = cfg.get("bale_bot_token")
@@ -525,6 +525,18 @@ class SystemConfigurationPayload(BaseModel):
 	login_backoff_seconds: int | None = None
 	firewall_auto_ban_on_login_fail: bool | None = None
 	firewall_auto_ban_duration_sec: int | None = Field(None, ge=60, le=86400)
+	password_min_length: int | None = Field(None, ge=6, le=32)
+	password_require_uppercase: bool | None = None
+	password_require_lowercase: bool | None = None
+	password_require_number: bool | None = None
+	password_require_special: bool | None = None
+	password_expiry_days: int | None = Field(None, ge=0, le=3650)
+	max_concurrent_sessions: int | None = Field(None, ge=0, le=100)
+	enforce_workgroup_expiry: bool | None = None
+	default_new_user_workgroup_slug: str | None = None
+	audit_permission_changes: bool | None = None
+	require_captcha_on_login: bool | None = None
+	require_captcha_on_register: bool | None = None
 
 
 @router.get(
@@ -537,7 +549,7 @@ def get_system_configuration_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
+	if not ctx.has_any_app_permission("system_settings", "system_settings.configuration", "system_settings.security_auth"):
 		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
 	data = get_system_configuration(db)
 	return success_response(data, request)
@@ -554,7 +566,7 @@ def set_system_configuration_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
+	if not ctx.has_any_app_permission("system_settings", "system_settings.configuration", "system_settings.security_auth"):
 		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
 	data = set_system_configuration(
 		db,
@@ -612,6 +624,18 @@ def set_system_configuration_endpoint(
 		login_backoff_seconds=payload.login_backoff_seconds,
 		firewall_auto_ban_on_login_fail=payload.firewall_auto_ban_on_login_fail,
 		firewall_auto_ban_duration_sec=payload.firewall_auto_ban_duration_sec,
+		password_min_length=payload.password_min_length,
+		password_require_uppercase=payload.password_require_uppercase,
+		password_require_lowercase=payload.password_require_lowercase,
+		password_require_number=payload.password_require_number,
+		password_require_special=payload.password_require_special,
+		password_expiry_days=payload.password_expiry_days,
+		max_concurrent_sessions=payload.max_concurrent_sessions,
+		enforce_workgroup_expiry=payload.enforce_workgroup_expiry,
+		default_new_user_workgroup_slug=payload.default_new_user_workgroup_slug,
+		audit_permission_changes=payload.audit_permission_changes,
+		require_captcha_on_login=payload.require_captcha_on_login,
+		require_captcha_on_register=payload.require_captcha_on_register,
 	)
 	return success_response(data, request, message="SYSTEM_CONFIGURATION_UPDATED")
 
@@ -628,8 +652,8 @@ def get_auth_security_report_endpoint(
 	hours: int = Query(24, ge=1, le=2160),
 	limit: int = Query(80, ge=1, le=500),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_any_app_permission("system_settings", "system_settings.security_auth", "system_settings.audit_reports"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.security_auth", http_status=403)
 	data = get_auth_security_report(db, hours=hours, limit=limit)
 	return success_response(data, request)
 
@@ -653,8 +677,8 @@ def get_redis_configuration_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.cache_services"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.cache_services", http_status=403)
 	
 	data = get_redis_configuration(db)
 	# برای امنیت، password را نشان نمی‌دهیم (فقط وجود یا عدم وجود)
@@ -675,8 +699,8 @@ def set_redis_configuration_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.cache_services"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.cache_services", http_status=403)
 	
 	# اگر password خالی ارسال شده (برای حذف password)
 	password_value = payload.password if payload.password is not None else None
@@ -723,8 +747,8 @@ def test_redis_connection_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.cache_services"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.cache_services", http_status=403)
 	
 	from app.core.cache import get_redis_client
 	redis_client = get_redis_client(force_reconnect=True)
@@ -784,8 +808,8 @@ def get_zohal_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.configuration"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.configuration", http_status=403)
 	data = get_zohal_settings(db)
 	return success_response(data, request)
 
@@ -801,8 +825,8 @@ def set_zohal_settings_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.configuration"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.configuration", http_status=403)
 	data = set_zohal_settings(
 		db,
 		api_key=payload.api_key,
@@ -827,8 +851,8 @@ def get_notification_sms_pricing_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.communications"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.communications", http_status=403)
 	data = get_notification_sms_pricing(db)
 	return success_response(data, request)
 
@@ -844,8 +868,8 @@ def set_notification_sms_pricing_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.communications"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.communications", http_status=403)
 	data = set_notification_sms_pricing(
 		db,
 		price_per_sms=payload.price_per_sms,
@@ -876,8 +900,8 @@ def create_database_backup_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ):
-	if not ctx.has_any_permission("system_settings", "superadmin"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.has_app_permission("system_settings.storage_backup"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings.storage_backup", http_status=403)
 
 	service = DatabaseBackupService(db)
 	delivery_lower = (delivery or "").lower().strip()

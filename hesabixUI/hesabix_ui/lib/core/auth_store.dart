@@ -435,7 +435,9 @@ class AuthStore with ChangeNotifier {
             }
           }
           if (!isSuperAdmin && appPermissions != null) {
-            isSuperAdmin = appPermissions['superadmin'] == true;
+            isSuperAdmin = appPermissions['superadmin'] == true ||
+                appPermissions['general_manager'] == true ||
+                appPermissions['مدیر کل'] == true;
           }
 
           // ذخیره در استور و لوکال
@@ -457,8 +459,47 @@ class AuthStore with ChangeNotifier {
     if (_isSuperAdmin) {
       return true;
     }
-    
-    return _appPermissions?[permission] == true;
+    final perms = _appPermissions;
+    if (perms == null) {
+      return false;
+    }
+    if (perms['superadmin'] == true ||
+        perms['general_manager'] == true ||
+        perms['مدیر کل'] == true) {
+      return true;
+    }
+    if (perms.containsKey(permission)) {
+      return perms[permission] == true;
+    }
+    if (permission.contains('.')) {
+      final parent = permission.split('.').first;
+      if (perms[parent] == true) {
+        return true;
+      }
+      return false;
+    }
+    if (permission == 'system_settings') {
+      return perms.entries.any(
+        (e) => e.key.startsWith('system_settings.') && e.value == true,
+      );
+    }
+    if (permission == 'user_management') {
+      return perms.entries.any(
+        (e) => e.key.startsWith('user_') && e.value == true,
+      );
+    }
+    if (permission == 'workgroups_view') {
+      return perms['workgroups_manage'] == true || perms['roles_manage'] == true;
+    }
+    return false;
+  }
+
+  bool hasAnyAppPermission(List<String> permissions) {
+    if (_isSuperAdmin) return true;
+    for (final p in permissions) {
+      if (hasAppPermission(p)) return true;
+    }
+    return false;
   }
 
   bool get canAccessSupportOperator => hasAppPermission('support_operator');
