@@ -2190,21 +2190,30 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     ];
 
     return Card(
-      elevation: widget.config.boxShadow != null ? 2 : 0,
+      elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: widget.config.borderRadius ?? BorderRadius.circular(12),
+        borderRadius: widget.config.borderRadius ?? BorderRadius.circular(16),
       ),
       child: Container(
         padding: widget.config.padding ??
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         margin: widget.config.margin,
         decoration: BoxDecoration(
-          color: widget.config.backgroundColor,
-          borderRadius: widget.config.borderRadius ?? BorderRadius.circular(12),
+          color: widget.config.backgroundColor ?? theme.colorScheme.surface,
+          borderRadius: widget.config.borderRadius ?? BorderRadius.circular(16),
+          boxShadow: widget.config.boxShadow ??
+              [
+                BoxShadow(
+                  color: theme.shadowColor.withValues(alpha: 0.05),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
           border: widget.config.showBorder
               ? Border.all(
-                  color: widget.config.borderColor ?? theme.dividerColor,
+                  color: widget.config.borderColor ??
+                      theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
                   width: widget.config.borderWidth ?? 1.0,
                 )
               : null,
