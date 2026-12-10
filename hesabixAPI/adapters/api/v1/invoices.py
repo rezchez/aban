@@ -83,7 +83,6 @@ from app.services.tax_reference_service import (
     compute_taxid_for_document,
     get_document_extra,
 )
-from app.core.moadian_plugin_dependency import ensure_moadian_plugin_active
 from app.services.pdf.template_renderer import render_template
 from app.core.calendar import CalendarConverter
 from adapters.db.models.person import Person
@@ -3113,7 +3112,6 @@ async def search_tax_workspace_endpoint(
     _: None = Depends(require_business_permission_dep("moadian", "view")),
 ) -> Dict[str, Any]:
     """لیست فاکتورهای موجود در کارپوشه مودیان با فیلتر و صفحه‌بندی."""
-    ensure_moadian_plugin_active(db, business_id)
     from app.core.i18n import negotiate_locale
 
     # Base query: all invoice documents for business
@@ -3355,7 +3353,6 @@ def add_invoice_to_tax_workspace(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """افزودن فاکتور به کارپوشه مودیان."""
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     _ensure_sales_or_return(doc)
 
@@ -3409,7 +3406,6 @@ def link_tax_workspace_reference(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     ref_id = body.get("reference_invoice_id")
     if ref_id is None:
@@ -3449,7 +3445,6 @@ def list_tax_reference_candidates(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    ensure_moadian_plugin_active(db, business_id)
     from sqlalchemy import cast, Boolean
     from sqlalchemy.dialects.postgresql import JSONB
 
@@ -3499,7 +3494,6 @@ def remove_invoice_from_tax_workspace(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """حذف فاکتور از کارپوشه مودیان (فقط اگر قطعی نشده باشد)."""
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     extra = dict(doc.extra_info or {})
     status = (extra.get("tax_status") or "").strip() if isinstance(extra.get("tax_status"), str) else extra.get("tax_status")
@@ -3537,7 +3531,6 @@ def send_invoice_to_tax_system(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """ارسال تکی فاکتور موجود در کارپوشه به سامانه مودیان."""
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     _ensure_sales_or_return(doc)
 
@@ -3639,7 +3632,6 @@ def cancel_invoice_in_tax_system(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     _ensure_sales_or_return(doc)
     ok, reason = can_cancel_in_modian(doc)
@@ -3666,7 +3658,6 @@ def send_corrective_invoice_to_tax_system(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     _ensure_sales_or_return(doc)
     ok, reason = can_send_corrective(doc)
@@ -3694,7 +3685,6 @@ def send_invoices_to_tax_system_batch(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """ارسال گروهی فاکتورهای موجود در کارپوشه به سامانه مودیان."""
-    ensure_moadian_plugin_active(db, business_id)
     ids = body.get("invoice_ids") or []
     if not isinstance(ids, list) or not ids:
         raise ApiError("INVALID_REQUEST", "invoice_ids must be a non-empty list", http_status=400)
@@ -3777,7 +3767,6 @@ def remove_invoices_from_tax_workspace_batch(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """حذف گروهی فاکتورها از کارپوشه مودیان (صرفاً غیرقطعی‌ها)."""
-    ensure_moadian_plugin_active(db, business_id)
     ids = body.get("invoice_ids") or []
     if not isinstance(ids, list) or not ids:
         raise ApiError("INVALID_REQUEST", "invoice_ids must be a non-empty list", http_status=400)
@@ -3829,7 +3818,6 @@ def get_tax_system_health(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """بررسی سلامت سامانه مالیاتی"""
-    ensure_moadian_plugin_active(db, business_id)
     from app.services.tax_health_check import check_tax_system_health
     
     health = check_tax_system_health(db, business_id)
@@ -3857,7 +3845,6 @@ def get_failed_invoices(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """دریافت لیست فاکتورهای failed از Dead Letter Queue"""
-    ensure_moadian_plugin_active(db, business_id)
     from app.services.tax_dead_letter_queue import get_failed_invoices
     
     failed = get_failed_invoices(db, business_id, status, limit, offset)
@@ -3899,7 +3886,6 @@ def retry_failed_invoice_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """تلاش مجدد برای ارسال فاکتور failed"""
-    ensure_moadian_plugin_active(db, business_id)
     from app.services.tax_dead_letter_queue import retry_failed_invoice
     
     result = retry_failed_invoice(db, failed_id)
@@ -3926,7 +3912,6 @@ def get_invoice_tax_timeline(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """دریافت Timeline تغییرات وضعیت مالیاتی فاکتور"""
-    ensure_moadian_plugin_active(db, business_id)
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     extra = dict(doc.extra_info or {})
     
@@ -4007,7 +3992,6 @@ def inquire_tax_status_endpoint(
     db: Session = Depends(get_db),
     _: None = Depends(require_business_permission_dep("moadian", "operate")),
 ) -> Dict[str, Any]:
-    ensure_moadian_plugin_active(db, business_id)
     invoice_ids = body.get("invoice_ids")
     tracking_codes = body.get("tracking_codes")
     if not isinstance(invoice_ids, list):
@@ -4049,7 +4033,6 @@ def validate_invoices_for_tax_batch(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """اعتبارسنجی گروهی فاکتورها قبل از ارسال"""
-    ensure_moadian_plugin_active(db, business_id)
     ids = body.get("invoice_ids") or []
     if not isinstance(ids, list) or not ids:
         raise ApiError("INVALID_REQUEST", "invoice_ids must be a non-empty list", http_status=400)
@@ -4128,7 +4111,6 @@ def tax_workspace_quick_actions(
     _: None = Depends(require_business_permission_dep("moadian", "operate")),
 ) -> Dict[str, Any]:
     """عملیات سریع برای کارپوشه مالیاتی"""
-    ensure_moadian_plugin_active(db, business_id)
     action = body.get("action")
     if not action or not isinstance(action, str):
         raise ApiError("INVALID_REQUEST", "action is required", http_status=400)

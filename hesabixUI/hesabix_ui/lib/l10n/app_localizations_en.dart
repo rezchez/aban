@@ -20247,4 +20247,581 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get distributionUnitVolumeM3 => 'Unit volume (m³)';
+
+  @override
+  String get fanavaAccountFailed =>
+      'Fanava account registration failed. Review the details and try again.';
+
+  @override
+  String get fanavaAccountPending =>
+      'Fanava registration is being checked. Refresh the connection later to avoid creating a duplicate account.';
+
+  @override
+  String get fanavaBirthDate => 'Solar Hijri birth date (year/month/day)';
+
+  @override
+  String get fanavaConnected =>
+      'The Fanava account for this business is connected.';
+
+  @override
+  String get fanavaConnectedSuccess =>
+      'The business account was registered and connected with Fanava.';
+
+  @override
+  String get fanavaConsentCheckbox =>
+      'I authorize Aban to create a Fanava account for this business and use it to submit invoices.';
+
+  @override
+  String get fanavaConsentDescription =>
+      'If you continue, Aban will create a tax account in the Fanava broker using the owner details and tax profile saved for this business. Aban stores the generated login securely and uses the existing tax configuration to submit invoices.';
+
+  @override
+  String get fanavaConsentTitle => 'Enable submission through Fanava';
+
+  @override
+  String get fanavaEnableButton => 'Approve and connect Fanava';
+
+  @override
+  String get fanavaFatherName => 'Father name';
+
+  @override
+  String get fanavaFirstName => 'Owner first name';
+
+  @override
+  String get fanavaIdentificationNumber => 'Identity document number';
+
+  @override
+  String get fanavaLastName => 'Owner last name';
+
+  @override
+  String get fanavaNationalCode => 'Owner/representative national code';
+
+  @override
+  String get fanavaNotConnected =>
+      'After your approval, the business account will be registered automatically with Fanava.';
+
+  @override
+  String get fanavaPhoneNumber => 'Mobile number';
+
+  @override
+  String get fanavaRegistrationDataHint =>
+      'Existing Aban details are prefilled. Complete missing fields and verify the name and phone number before registration.';
+
+  @override
+  String get fanavaRegistrationDataTitle =>
+      'Owner details for automatic registration';
+
+  @override
+  String get fanavaSandboxUnavailable =>
+      'Fanava has no sandbox. Turn off sandbox mode to select Fanava.';
+
+  @override
+  String get fanavaSyncAccount => 'Refresh connection';
+
+  @override
+  String get fanavaSyncSuccess => 'Fanava connection details were refreshed.';
+
+  @override
+  String get fanavaUnavailable =>
+      'Fanava has not been configured by a system administrator yet.';
+
+  @override
+  String get motamedAsaActivate => 'Allow sending through Motamed ASA';
+
+  @override
+  String get motamedAsaAdminDescription =>
+      'Enter the partner client ID and secret that Motamed ASA issued for Aban in its API partners section. Businesses then sign up on the Motamed ASA page, and their API key is handed to Aban after the owner agrees.';
+
+  @override
+  String get motamedAsaAdminTitle => 'Motamed ASA connection';
+
+  @override
+  String get motamedAsaBaseUrl => 'Motamed ASA API address';
+
+  @override
+  String get motamedAsaCheckConnection => 'Check connection';
+
+  @override
+  String get motamedAsaClientId => 'Client ID';
+
+  @override
+  String get motamedAsaClientIdInvalid =>
+      'The client ID looks like v2-customer-12345.';
+
+  @override
+  String get motamedAsaClientSecret => 'Client secret';
+
+  @override
+  String get motamedAsaConnected =>
+      'This business is connected to Motamed ASA.';
+
+  @override
+  String get motamedAsaConnectedSuccess =>
+      'The business is connected to Motamed ASA and its invoices are sent through it.';
+
+  @override
+  String get motamedAsaConsentCheckbox =>
+      'I have read the above and agree that the data of this business is shared with Motamed ASA for sending invoices.';
+
+  @override
+  String get motamedAsaConsentDescription =>
+      'Motamed ASA is a trusted tax service provider. If you continue, the Motamed ASA sign-up page opens. There the business owner signs in with the one-time code of the tax system, accepts the Motamed ASA terms and allows the API key of this business to be handed to Aban.';
+
+  @override
+  String get motamedAsaConsentTitle => 'Send invoices through Motamed ASA';
+
+  @override
+  String get motamedAsaContinueButton => 'Continue on Motamed ASA';
+
+  @override
+  String get motamedAsaCredentialHandover => 'API key handover';
+
+  @override
+  String get motamedAsaCredentialsDescription =>
+      'In the Motamed ASA panel, open Business settings › API v2 and copy the client ID and client secret of this business.';
+
+  @override
+  String get motamedAsaCredentialsRequired =>
+      'The API key of this business was not received. Enter the client ID and secret from the Motamed ASA panel.';
+
+  @override
+  String get motamedAsaCredentialsTitle => 'Motamed ASA API key';
+
+  @override
+  String get motamedAsaDisabledHint => 'Businesses cannot select Motamed ASA.';
+
+  @override
+  String get motamedAsaEnabledHint =>
+      'Businesses can select Motamed ASA as their sending method.';
+
+  @override
+  String get motamedAsaEnterCredentials => 'Enter API key';
+
+  @override
+  String get motamedAsaHostedOnboarding => 'Sign-up link';
+
+  @override
+  String get motamedAsaKeepSecretHint => 'Leave empty to keep the saved value.';
+
+  @override
+  String get motamedAsaLinkCopyHint =>
+      'The page did not open. Open this link in your browser:';
+
+  @override
+  String get motamedAsaMemoryId => 'Fiscal memory ID';
+
+  @override
+  String get motamedAsaNotConfigured =>
+      'The partner client ID and secret are not saved yet.';
+
+  @override
+  String get motamedAsaNotConnected =>
+      'This business is not connected to Motamed ASA.';
+
+  @override
+  String get motamedAsaOnboarding =>
+      'Sign-up on Motamed ASA is in progress. When it is finished there, check the connection.';
+
+  @override
+  String get motamedAsaOpenSignup => 'Open the sign-up page';
+
+  @override
+  String get motamedAsaPartnerClientId => 'Partner client ID';
+
+  @override
+  String get motamedAsaPartnerClientIdInvalid =>
+      'The partner client ID starts with v2-partner-.';
+
+  @override
+  String get motamedAsaPartnerClientSecret => 'Partner client secret';
+
+  @override
+  String get motamedAsaPaymentAmount => 'Amount paid (rial, including VAT)';
+
+  @override
+  String get motamedAsaPaymentAmountInvalid =>
+      'Enter a whole rial amount greater than zero.';
+
+  @override
+  String get motamedAsaPaymentDate => 'Payment date';
+
+  @override
+  String get motamedAsaPaymentDateRequired =>
+      'Choose the payment date of every row.';
+
+  @override
+  String get motamedAsaPaymentDescription => 'Description';
+
+  @override
+  String get motamedAsaPaymentDigitsInvalid =>
+      'Digits only, within the allowed length.';
+
+  @override
+  String get motamedAsaPaymentRegisteredAmount => 'Registered amount';
+
+  @override
+  String get motamedAsaPaymentRemoveRow => 'Remove row';
+
+  @override
+  String get motamedAsaPaymentStatusFailed => 'Failed';
+
+  @override
+  String get motamedAsaPaymentStatusNotApplicable => 'Not sent';
+
+  @override
+  String get motamedAsaPaymentStatusNotRegistered => 'Goes with the invoice';
+
+  @override
+  String get motamedAsaPaymentStatusQueued => 'Queued for registration';
+
+  @override
+  String get motamedAsaPaymentStatusRegistered => 'Registered';
+
+  @override
+  String get motamedAsaPaymentStatusRejected => 'Rejected';
+
+  @override
+  String get motamedAsaPaymentStatusSentWithInvoice => 'Sent with the invoice';
+
+  @override
+  String get motamedAsaPaymentStatusUnknown => 'Result unknown';
+
+  @override
+  String get motamedAsaPaymentTerminal => 'Terminal number';
+
+  @override
+  String get motamedAsaPaymentTraceNo => 'Trace number';
+
+  @override
+  String get motamedAsaPaymentType => 'Payment method';
+
+  @override
+  String get motamedAsaPaymentTypeBarter => 'Offset';
+
+  @override
+  String get motamedAsaPaymentTypeCard => 'Card to card';
+
+  @override
+  String get motamedAsaPaymentTypeCash => 'Cash';
+
+  @override
+  String get motamedAsaPaymentTypeCheque => 'Cheque';
+
+  @override
+  String get motamedAsaPaymentTypeInternet => 'Payment gateway';
+
+  @override
+  String get motamedAsaPaymentTypeOther => 'Other';
+
+  @override
+  String get motamedAsaPaymentTypePos => 'Card reader (POS)';
+
+  @override
+  String get motamedAsaPaymentTypeTransfer => 'Bank transfer';
+
+  @override
+  String get motamedAsaPaymentsAction => 'Payments in the tax workspace';
+
+  @override
+  String get motamedAsaPaymentsAddRow => 'Add payment';
+
+  @override
+  String get motamedAsaPaymentsDescription =>
+      'Payments made after the invoice was sent are registered in the tax workspace through Motamed ASA. Enter the amount the buyer paid, including VAT; the tax workspace keeps the share without VAT. Rows held by the tax system cannot be edited or deleted.';
+
+  @override
+  String get motamedAsaPaymentsEmpty => 'No payment row yet.';
+
+  @override
+  String get motamedAsaPaymentsNotEligible =>
+      'New payments cannot be registered on this invoice.';
+
+  @override
+  String get motamedAsaPaymentsRegister => 'Register in tax workspace';
+
+  @override
+  String get motamedAsaPaymentsRegistered =>
+      'The payments were sent for registration in the tax workspace.';
+
+  @override
+  String get motamedAsaPaymentsResultUnknown =>
+      'The answer did not arrive. The rows below are what Motamed ASA holds now; check them before sending anything again.';
+
+  @override
+  String get motamedAsaPaymentsTitle => 'Payment table of invoice';
+
+  @override
+  String get motamedAsaPrivacyLink => 'Motamed ASA privacy policy';
+
+  @override
+  String get motamedAsaSandboxNote =>
+      'Sandbox mode is on: invoices go through Motamed ASA to the sandbox of the tax system and are not registered in the live tax system. The Sandbox fiscal memory ID of this business, issued in that sandbox, must be registered with Motamed ASA. Invoices registered in the live tax system are only inquired in this mode; correct, cancel or add payments to them after turning sandbox mode off.';
+
+  @override
+  String get motamedAsaSave => 'Save Motamed ASA settings';
+
+  @override
+  String get motamedAsaSaveCredentials => 'Connect';
+
+  @override
+  String get motamedAsaSaved => 'Motamed ASA settings were saved.';
+
+  @override
+  String get motamedAsaSharedDataInvoices =>
+      'For every invoice you send: the data the tax system requires, including the buyer identifiers, items, amounts and payments.';
+
+  @override
+  String get motamedAsaSharedDataPurpose =>
+      'Motamed ASA uses this data to issue, send and follow up your invoices in the tax system, under its terms and privacy policy. Your choice is not limited: you can change the sending method at any time.';
+
+  @override
+  String get motamedAsaSharedDataSignup =>
+      'For sign-up: the economic code, the business name and the mobile number of the owner, to fill in the sign-up form.';
+
+  @override
+  String get motamedAsaSharedDataTitle => 'What Aban shares with Motamed ASA';
+
+  @override
+  String get motamedAsaSignupOpened =>
+      'The Motamed ASA sign-up page was opened. After finishing there, select Check connection.';
+
+  @override
+  String get motamedAsaSyncSuccess =>
+      'The Motamed ASA connection status was updated.';
+
+  @override
+  String get motamedAsaTermsLink => 'Motamed ASA terms';
+
+  @override
+  String get motamedAsaTestSuccess =>
+      'Aban signed in to Motamed ASA. No business or invoice was created.';
+
+  @override
+  String get motamedAsaUnavailable =>
+      'The Motamed ASA connection has not been set up by the system administrator yet.';
+
+  @override
+  String get settingsMotamedAsa => 'Motamed ASA connection';
+
+  @override
+  String get settingsMotamedAsaDescription =>
+      'Partner credentials for the Motamed ASA trusted tax company';
+
+  @override
+  String get settingsTaxProviders => 'Tax submission providers';
+
+  @override
+  String get settingsTaxProvidersDescription =>
+      'Configure tax brokers such as Hamrah Fanava';
+
+  @override
+  String get taxArticle6Column => 'Article 6';
+
+  @override
+  String get taxArticle6NotViolated => 'Within the limit';
+
+  @override
+  String get taxArticle6Violated => 'Limit exceeded';
+
+  @override
+  String get taxProviderActivate => 'Enable Fanava registration and submission';
+
+  @override
+  String get taxProviderActive => 'Active';
+
+  @override
+  String get taxProviderActiveBrokerCount => 'Active brokers';
+
+  @override
+  String get taxProviderActiveState => 'Broker connection status';
+
+  @override
+  String get taxProviderAdminDescription =>
+      'Configure broker credentials once for the system. Businesses are registered automatically after they approve Fanava.';
+
+  @override
+  String get taxProviderAdminTitle => 'Hamrah Fanava broker connection';
+
+  @override
+  String get taxProviderBaseUrl => 'Fanava API URL';
+
+  @override
+  String get taxProviderBrokerCode => 'Broker code';
+
+  @override
+  String get taxProviderBrokerCount => 'Brokers';
+
+  @override
+  String get taxProviderBrokerPassword => 'Broker password';
+
+  @override
+  String get taxProviderBrokerPasswordHint =>
+      'Leave blank to keep the saved password.';
+
+  @override
+  String get taxProviderBrokerUsername => 'Broker username';
+
+  @override
+  String get taxProviderBrokerUsernameHint =>
+      'Leave blank to keep the saved username.';
+
+  @override
+  String get taxProviderContractDuration => 'Default contract duration (days)';
+
+  @override
+  String get taxProviderContractRange =>
+      'Contract duration must be between 1 and 3650 days.';
+
+  @override
+  String get taxProviderDisabledHint =>
+      'The connection is disabled. Businesses cannot select Fanava.';
+
+  @override
+  String get taxProviderEnabledHint =>
+      'The connection is active. Businesses may register with Fanava after approval.';
+
+  @override
+  String get taxProviderInactive => 'Inactive';
+
+  @override
+  String get taxProviderInvalidUrl => 'Enter a valid HTTPS URL.';
+
+  @override
+  String get taxProviderNotConfigured =>
+      'Broker credentials have not been saved yet.';
+
+  @override
+  String get taxProviderNumericBrokerCode => 'Broker code must be numeric.';
+
+  @override
+  String get taxProviderSave => 'Save Fanava settings';
+
+  @override
+  String get taxProviderSaveBeforeTest =>
+      'Save the new broker credentials before testing the connection.';
+
+  @override
+  String get taxProviderSaved => 'Fanava broker settings were saved.';
+
+  @override
+  String get taxProviderTest => 'Test broker connection';
+
+  @override
+  String get taxProviderTestSuccess =>
+      'Login and broker list succeeded. No account or invoice was created.';
+
+  @override
+  String get taxSubmissionDirect => 'Direct submission';
+
+  @override
+  String get taxSubmissionDirectDescription =>
+      'Use the direct Taxpayer System connection configured for this business';
+
+  @override
+  String get taxSubmissionFanava => 'Submit through Hamrah Fanava';
+
+  @override
+  String get taxSubmissionFanavaDescription =>
+      'Automatically register and submit invoices through the Fanava broker using the tax configuration already saved in Aban';
+
+  @override
+  String get taxSubmissionMethodLabel => 'Invoice submission method';
+
+  @override
+  String get taxSubmissionMotamedAsa => 'Send through Motamed ASA';
+
+  @override
+  String get taxSubmissionMotamedAsaDescription =>
+      'Sign up on the Motamed ASA page; the trusted company signs and sends the invoices, so the business private key and memory ID are not needed here.';
+
+  @override
+  String get taxWorkspaceStatusApproved => 'Approved by buyer';
+
+  @override
+  String get taxWorkspaceStatusAwaitingReaction => 'Awaiting buyer reaction';
+
+  @override
+  String get taxWorkspaceStatusCanceled => 'Cancelled';
+
+  @override
+  String get taxWorkspaceStatusColumn => 'Workspace status';
+
+  @override
+  String get taxWorkspaceStatusImpossibleReaction => 'Reaction not possible';
+
+  @override
+  String get taxWorkspaceStatusNoNeedReaction => 'No reaction needed';
+
+  @override
+  String get taxWorkspaceStatusRejected => 'Rejected by buyer';
+
+  @override
+  String get taxWorkspaceStatusSystemicApproved => 'Systemically approved';
+
+  @override
+  String get taxWorkspaceStatusSystemicRejected => 'Systemically rejected';
+
+  @override
+  String get aTaxProviderAdminPageTaxInvoiceProvider => 'Tax invoice provider';
+
+  @override
+  String get motamedAsaEconomicCodeRequired =>
+      'Enter the 11 or 14 digit economic code of the business first.';
+
+  @override
+  String get taxSet13700101 => '1370/01/01';
+
+  @override
+  String taxSetConnectionTestErrorP0(String p0) {
+    return 'Connection test error: $p0';
+  }
+
+  @override
+  String taxSetP0ItemsNeedCorrection(String p0) {
+    return '$p0 items need correction';
+  }
+
+  @override
+  String get taxSvcChangingTheTaxSubmissionMethodFailed =>
+      'Changing the tax submission method failed';
+
+  @override
+  String get taxSvcCouldNotLoadTheMotamedAsa =>
+      'Could not load the Motamed Asa registration link';
+
+  @override
+  String get taxSvcErrorGeneratingTheTaxAuthorityKey =>
+      'Error generating the tax authority key';
+
+  @override
+  String get taxSvcErrorLoadingTaxAuthoritySettings =>
+      'Error loading tax authority settings';
+
+  @override
+  String get taxSvcErrorLoadingTheDataQualityReport =>
+      'Error loading the data-quality report';
+
+  @override
+  String get taxSvcErrorSavingTaxAuthoritySettings =>
+      'Error saving tax authority settings';
+
+  @override
+  String get taxSvcErrorTestingTheTaxAuthorityConnection =>
+      'Error testing the tax authority connection';
+
+  @override
+  String get taxSvcFanavaConnectionCheckFailed =>
+      'Fanava connection check failed';
+
+  @override
+  String get taxSvcInvalidResponseFromTheServer =>
+      'Invalid response from the server';
+
+  @override
+  String get taxSvcMotamedAsaConnectionCheckFailed =>
+      'Motamed Asa connection check failed';
+
+  @override
+  String get taxSvcSavingTheMotamedAsaApiKey =>
+      'Saving the Motamed Asa API key failed';
 }

@@ -183,6 +183,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
   // Prevent row-level onTap from triggering when user clicks
   // an interactive control inside the row (e.g. actions menu).
   bool _suppressNextRowTap = false;
+  bool _hasHorizontalOverflow = false;
 
   @override
   void initState() {
@@ -1874,8 +1875,17 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
 
   /// ارتفاع ناحیهٔ بدنهٔ جدول وقتی [DataTableConfig.expandBodyHeightToFitRows] فعال است؛
   /// هم‌خوان با ارتفاع سطر/سربرگ واقعی و اسکلتون بارگذاری.
+  double _effectiveHeadingRowHeight() {
+    if (!widget.config.showColumnHeaders) return 0.0;
+    return widget.config.headingRowHeight ?? (_dense ? 38.0 : 46.0);
+  }
+
+  double _effectiveDataRowHeight() {
+    return widget.config.dataRowHeight ?? (_dense ? 40.0 : 50.0);
+  }
+
   double _expandModeBodyHeight() {
-    const double bottomFudge = 12;
+    const double bottomFudge = 12.0;
     if (_loadingList) {
       final skeletonRows = math.max(1, math.min(_limit, 20));
       final skelH = _dense ? 28.0 : 36.0;
@@ -1887,10 +1897,8 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     if (_items.isEmpty) {
       return 320 + bottomFudge;
     }
-    final heading = widget.config.showColumnHeaders
-        ? (widget.config.headingRowHeight ?? (_dense ? 34.0 : 36.0))
-        : 0.0;
-    final dataH = widget.config.dataRowHeight ?? (_dense ? 32.0 : 40.0);
+    final heading = _effectiveHeadingRowHeight();
+    final dataH = _effectiveDataRowHeight();
     final n = _items.length;
     return heading + n * dataH + bottomFudge;
   }
@@ -1902,24 +1910,67 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     return Expanded(child: child);
   }
 
-  bool _preferLatinTabularFigures() {
-    final code = Localizations.localeOf(context).languageCode.toLowerCase();
-    return code != 'fa' && code != 'ar';
-  }
-
-  TextStyle _dtHeaderStyle(ThemeData theme, {FontWeight fontWeight = FontWeight.w600}) {
-    return theme.textTheme.titleSmall!.copyWith(
+  TextStyle _dtHeaderStyle(ThemeData theme, {FontWeight fontWeight = FontWeight.w700}) {
+    return (theme.textTheme.titleSmall ?? const TextStyle()).copyWith(
+      fontSize: 13.0,
+      height: 1.35,
       fontWeight: fontWeight,
+      letterSpacing: 0.0,
       color: theme.colorScheme.onSurface,
     );
   }
 
-  TextStyle _dtCellStyle(ThemeData theme, {bool numeric = false}) {
-    final style = theme.textTheme.bodyMedium!;
-    if (numeric && _preferLatinTabularFigures()) {
-      return style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+  TextStyle _dtCellStyle(
+    ThemeData theme, {
+    bool numeric = false,
+    bool isNegative = false,
+    FontWeight? fontWeight,
+    Color? color,
+  }) {
+    final base = theme.textTheme.bodyMedium ?? const TextStyle();
+    return base.copyWith(
+      fontSize: _dense ? 12.5 : 13.5,
+      height: 1.4,
+      fontWeight: fontWeight ?? (numeric ? FontWeight.w500 : FontWeight.w400),
+      color: color ?? (isNegative ? theme.colorScheme.error : theme.colorScheme.onSurface),
+      fontFeatures: numeric ? const [FontFeature.tabularFigures()] : null,
+    );
+  }
+
+  double? _parseNumericDynamic(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is num) return raw.toDouble();
+    final s = raw.toString().trim();
+    if (s.isEmpty) return null;
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    const ar = '٠١٢٣٤٥٦٧٨٩';
+    final buf = StringBuffer();
+    for (final rune in s.runes) {
+      final ch = String.fromCharCode(rune);
+      final faIdx = fa.indexOf(ch);
+      if (faIdx >= 0) {
+        buf.write(faIdx);
+        continue;
+      }
+      final arIdx = ar.indexOf(ch);
+      if (arIdx >= 0) {
+        buf.write(arIdx);
+        continue;
+      }
+      if (ch == '−' || ch == '–') {
+        buf.write('-');
+      } else if (ch == '٫') {
+        buf.write('.');
+      } else if (ch != ',' && ch != '٬' && ch != ' ') {
+        buf.write(ch);
+      }
     }
-    return style;
+    return double.tryParse(buf.toString());
+  }
+
+  bool _isNegativeNumericText(String text) {
+    final normalized = text.trim();
+    return normalized.startsWith('-') || normalized.startsWith('−');
   }
 
   double _getHeaderAffordancePadding(DataTableColumn column) {
@@ -1950,11 +2001,14 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
       // Header
       if (_shouldShowHeader()) ...[
         _buildHeader(t, theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
       ],
 
       // Search
-      if (widget.config.showSearch) ...[_buildSearch(t, theme)],
+      if (widget.config.showSearch) ...[
+        _buildSearch(t, theme),
+        const SizedBox(height: 10),
+      ],
 
       // Active Filters
       if (widget.config.showActiveFilters) ...[
@@ -2186,102 +2240,106 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
         ],
         if (widget.config.showTableIcon && widget.config.title != null) ...[
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(6),
+              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.75),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
-              Icons.table_chart,
+              Icons.table_chart_rounded,
               color: theme.colorScheme.onPrimaryContainer,
               size: 18,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
         ],
         if (widget.config.title != null || widget.config.subtitle != null)
-          Flexible(
+          Expanded(
             flex: isMobileHeader ? 1 : 2,
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.config.title != null)
-                  Expanded(
-                    child: Text(
-                      widget.config.title!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurface,
-                      ),
+                  Text(
+                    widget.config.title!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
-                if (widget.config.title != null &&
-                    widget.config.subtitle != null)
-                  const SizedBox(width: 8),
-                if (widget.config.subtitle != null)
-                  Flexible(
-                    child: Text(
-                      widget.config.subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                if (widget.config.subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.config.subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                ],
               ],
             ),
-          ),
+          )
+        else
+          const Spacer(),
 
         if (isMobileHeader)
-          Tooltip(
-            message: 'امکانات بیشتر',
-            child: IconButton(
-              onPressed: () => _showMobileHeaderActionsSheet(t, theme),
-              icon: const Icon(Icons.tune),
-              tooltip: 'امکانات بیشتر',
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.config.showClearFiltersButton && _hasActiveFilters())
+                IconButton(
+                  onPressed: _clearAllFilters,
+                  icon: const Icon(Icons.filter_alt_off_rounded, size: 20),
+                  tooltip: t.clear,
+                ),
+              Tooltip(
+                message: 'امکانات بیشتر',
+                child: IconButton(
+                  onPressed: () => _showMobileHeaderActionsSheet(t, theme),
+                  icon: const Icon(Icons.tune_rounded, size: 20),
+                  tooltip: 'امکانات بیشتر',
+                ),
+              ),
+            ],
           )
         else
           Expanded(
             flex: 3,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  reverse: true,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.config.customHeaderActions != null)
-                          ...widget.config.customHeaderActions!,
-                        if (widget.config.showExportButtons &&
-                            (widget.config.excelEndpoint != null ||
-                                widget.config.pdfEndpoint != null)) ...[
-                          const SizedBox(width: 8),
-                          _buildExportButtons(t, theme),
-                        ],
-                        if (widget.config.showClearFiltersButton &&
-                            _hasActiveFilters()) ...[
-                          const SizedBox(width: 4),
-                          Tooltip(
-                            message: t.clear,
-                            child: IconButton(
-                              onPressed: _clearAllFilters,
-                              icon: const Icon(Icons.clear_all),
-                              tooltip: t.clear,
-                            ),
-                          ),
-                        ],
-                      ],
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.end,
+                children: [
+                  if (widget.config.customHeaderActions != null)
+                    ...widget.config.customHeaderActions!,
+                  if (widget.config.showExportButtons &&
+                      (widget.config.excelEndpoint != null ||
+                          widget.config.pdfEndpoint != null))
+                    _buildExportButtons(t, theme),
+                  if (widget.config.showClearFiltersButton &&
+                      _hasActiveFilters())
+                    OutlinedButton.icon(
+                      onPressed: _clearAllFilters,
+                      icon: const Icon(Icons.filter_alt_off_rounded, size: 16),
+                      label: Text(t.clear),
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                      ),
                     ),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
           ),
 
@@ -3051,292 +3109,241 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     // Always show footer if pagination is enabled
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.3)),
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Footer totals for current page (optional) - on separate row
+          // Footer totals summary cards (horizontal strip on narrow mobile, wrapped KPI grid on tablet/desktop)
           if (widget.config.footerTotals != null &&
               widget.config.footerTotals!.isNotEmpty &&
-              _items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: widget.config.footerTotals!.entries.map((entry) {
-                    final colKey = entry.key;
-                    final label = entry.value;
-                    double value = 0;
+              _items.isNotEmpty) ...[
+            Builder(
+              builder: (context) {
+                final cards = widget.config.footerTotals!.entries.map((entry) {
+                  final colKey = entry.key;
+                  final label = entry.value;
+                  double value = 0;
+                  bool resolvedFromSummary = false;
 
-                    bool resolvedFromSummary = false;
-
-                    // 1. بررسی مقدار تجمیعی بازه زمانی از summary ارسالی سرور
-                    if (_summary != null) {
-                      dynamic rawVal;
-                      if (colKey == 'balance' || colKey == 'running_amount') {
-                        rawVal = _summary!['current_balance'] ??
-                            _summary!['final_balance'] ??
-                            _summary!['balance'] ??
-                            _summary![colKey];
-                      } else if (colKey == 'running_quantity') {
-                        rawVal = _summary!['final_quantity'] ??
-                            _summary!['current_quantity'] ??
-                            _summary!['quantity'] ??
-                            _summary![colKey];
-                      } else {
-                        rawVal = _summary![colKey] ??
-                            _summary!['total_$colKey'] ??
-                            _summary!['sum_$colKey'];
-                        if (rawVal == null && colKey.contains('debit')) {
-                          rawVal = _summary!['total_debit'] ??
-                              _summary!['debit'] ??
-                              _summary!['total_debit_amount'];
-                        }
-                        if (rawVal == null && colKey.contains('credit')) {
-                          rawVal = _summary!['total_credit'] ??
-                              _summary!['credit'] ??
-                              _summary!['total_credit_amount'];
-                        }
+                  // 1. بررسی مقدار تجمیعی بازه زمانی از summary ارسالی سرور
+                  if (_summary != null) {
+                    dynamic rawVal;
+                    if (colKey == 'balance' || colKey == 'running_amount') {
+                      rawVal = _summary!['current_balance'] ??
+                          _summary!['final_balance'] ??
+                          _summary!['balance'] ??
+                          _summary![colKey];
+                    } else if (colKey == 'running_quantity') {
+                      rawVal = _summary!['final_quantity'] ??
+                          _summary!['current_quantity'] ??
+                          _summary!['quantity'] ??
+                          _summary![colKey];
+                    } else {
+                      rawVal = _summary![colKey] ??
+                          _summary!['total_$colKey'] ??
+                          _summary!['sum_$colKey'];
+                      if (rawVal == null && colKey.contains('debit')) {
+                        rawVal = _summary!['total_debit'] ??
+                            _summary!['debit'] ??
+                            _summary!['total_debit_amount'];
                       }
-
-                      if (rawVal != null) {
-                        if (rawVal is num) {
-                          value = rawVal.toDouble();
-                          resolvedFromSummary = true;
-                        } else {
-                          final parsed = double.tryParse('$rawVal');
-                          if (parsed != null) {
-                            value = parsed;
-                            resolvedFromSummary = true;
-                          }
-                        }
+                      if (rawVal == null && colKey.contains('credit')) {
+                        rawVal = _summary!['total_credit'] ??
+                            _summary!['credit'] ??
+                            _summary!['total_credit_amount'];
                       }
                     }
+                    final parsed = _parseNumericDynamic(rawVal);
+                    if (parsed != null) {
+                      value = parsed;
+                      resolvedFromSummary = true;
+                    }
+                  }
 
-                    // 2. در صورت نبود فیلد در summary، محاسبه از ردیف‌های صفحه فعلی به عنوان fallback
-                    if (!resolvedFromSummary) {
-                      if (colKey == 'balance' || colKey == 'running_amount') {
-                        if (_rawItems.isNotEmpty) {
-                          final lastItem = _rawItems.last;
-                          try {
-                            final v = DataTableUtils.getCellValue(
-                              lastItem,
-                              colKey,
-                            );
-                            if (v is num) {
-                              value = v.toDouble();
-                            } else if (v != null) {
-                              final parsed = double.tryParse('');
-                              if (parsed != null) value = parsed;
-                            }
-                          } catch (_) {}
-                        }
-                      } else {
-                        final source = _rawItems.isNotEmpty
-                            ? _rawItems
-                            : const <Map<String, dynamic>>[];
-                        for (final it in source) {
-                          try {
-                            final v = DataTableUtils.getCellValue(it, colKey);
-                            if (v is num) {
-                              value += v.toDouble();
-                            } else if (v != null) {
-                              final parsed = double.tryParse('');
-                              if (parsed != null) value += parsed;
-                            }
-                          } catch (_) {}
-                        }
+                  // 2. در صورت نبود فیلد در summary، محاسبه از ردیف‌های صفحه فعلی به عنوان fallback
+                  if (!resolvedFromSummary && _rawItems.isNotEmpty) {
+                    if (colKey == 'balance' || colKey == 'running_amount') {
+                      try {
+                        final v = DataTableUtils.getCellValue(_rawItems.last, colKey);
+                        final parsed = _parseNumericDynamic(v);
+                        if (parsed != null) value = parsed;
+                      } catch (_) {}
+                    } else {
+                      for (final it in _rawItems) {
+                        try {
+                          final v = DataTableUtils.getCellValue(it, colKey);
+                          final parsed = _parseNumericDynamic(v);
+                          if (parsed != null) value += parsed;
+                        } catch (_) {}
                       }
                     }
+                  }
 
-                    // Format number with thousand separators and remove unnecessary decimals
-                    final formattedText = DataTableUtils.formatNumber(
-                      value,
-                      decimalPlaces: 2,
-                    );
-                    return Container(
-                      margin: const EdgeInsetsDirectional.only(end: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                  final formattedText = DataTableUtils.formatNumber(
+                    value,
+                    decimalPlaces: 2,
+                  );
+                  final bool isNegative = value < 0;
+                  final bool isHighlight = colKey == 'balance' ||
+                      colKey == 'running_amount' ||
+                      colKey == 'running_quantity';
+                  final Color valueColor = isNegative
+                      ? theme.colorScheme.error
+                      : (isHighlight
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurface);
+
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isHighlight
+                          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.28)
+                          : theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: isHighlight
+                            ? theme.colorScheme.primary.withValues(alpha: 0.35)
+                            : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
                       ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: theme.dividerColor.withValues(alpha: 0.3),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$label:',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '$label:',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            formattedText,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            textDirection: TextDirection.ltr,
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
+                        const SizedBox(width: 6),
+                        Text(
+                          formattedText,
+                          textDirection: TextDirection.ltr,
+                          style: _dtCellStyle(
+                            theme,
+                            numeric: true,
+                            isNegative: isNegative,
+                            fontWeight: FontWeight.w700,
+                            color: valueColor,
+                          ).copyWith(fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList();
 
-          // Results info and pagination on second row
+                if (ResponsiveHelper.isMobile(context)) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (int idx = 0; idx < cards.length; idx++) ...[
+                          if (idx > 0) const SizedBox(width: 8),
+                          cards[idx],
+                        ],
+                      ],
+                    ),
+                  );
+                }
+
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: cards,
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+            const SizedBox(height: 8),
+          ],
+
+          // Results info, page-size picker, and numbered pagination
           LayoutBuilder(
             builder: (context, constraints) {
-              final isWide = constraints.maxWidth >= 900;
+              final isWide = constraints.maxWidth >= 860;
+              final isCompact = constraints.maxWidth < 520;
 
               final resultsInfo = Text(
                 _total <= 0
                     ? '${t.showing} 0 ${t.ofText} 0 ${t.results}'
                     : '${t.showing} ${((_page - 1) * _limit) + 1} ${t.to} ${(_page * _limit).clamp(0, _total)} ${t.ofText} $_total ${t.results}',
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: _dtCellStyle(
+                  theme,
+                  numeric: true,
                   color: theme.colorScheme.onSurfaceVariant,
+                ).copyWith(fontSize: 12.5),
+              );
+
+              final pageSizeSelector = Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      t.recordsPerPage,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    DropdownButton<int>(
+                      value: _limit,
+                      items: widget.config.pageSizeOptions.map((size) {
+                        return DropdownMenuItem(
+                          value: size,
+                          child: Text(
+                            size.toString(),
+                            style: const TextStyle(
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          if (widget.localTotalCount != null &&
+                              widget.onLocalPageSizeChange != null) {
+                            widget.onLocalPageSizeChange!(value);
+                            return;
+                          }
+                          setState(() {
+                            _limit = value;
+                            _page = 1;
+                          });
+                          unawaited(_savePageSizePreference());
+                          _fetchData();
+                        }
+                      },
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      underline: const SizedBox.shrink(),
+                      isDense: true,
+                    ),
+                  ],
                 ),
               );
 
-              final pageSizeSelector = Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    t.recordsPerPage,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  DropdownButton<int>(
-                    value: _limit,
-                    items: widget.config.pageSizeOptions.map((size) {
-                      return DropdownMenuItem(
-                        value: size,
-                        child: Text(size.toString()),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        if (widget.localTotalCount != null &&
-                            widget.onLocalPageSizeChange != null) {
-                          widget.onLocalPageSizeChange!(value);
-                          return;
-                        }
-                        setState(() {
-                          _limit = value;
-                          _page = 1;
-                        });
-                        unawaited(_savePageSizePreference());
-                        _fetchData();
-                      }
-                    },
-                    style: theme.textTheme.bodySmall,
-                    underline: const SizedBox.shrink(),
-                    isDense: true,
-                  ),
-                ],
-              );
-
               final paginationControls = _totalPages > 1
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          onPressed: _page > 1
-                              ? () {
-                                  if (_serverBackedLocalPaging) {
-                                    _goToLocalServerPage(1);
-                                  } else {
-                                    setState(() => _page = 1);
-                                    _fetchData();
-                                  }
-                                }
-                              : null,
-                          icon: const Icon(Icons.first_page),
-                          iconSize: 20,
-                          tooltip: t.firstPage,
-                        ),
-                        IconButton(
-                          onPressed: _page > 1
-                              ? () {
-                                  if (_serverBackedLocalPaging) {
-                                    _goToLocalServerPage(_page - 1);
-                                  } else {
-                                    setState(() => _page--);
-                                    _fetchData();
-                                  }
-                                }
-                              : null,
-                          icon: const Icon(Icons.chevron_left),
-                          iconSize: 20,
-                          tooltip: t.previousPage,
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            '$_page / $_totalPages',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: _page < _totalPages
-                              ? () {
-                                  if (_serverBackedLocalPaging) {
-                                    _goToLocalServerPage(_page + 1);
-                                  } else {
-                                    setState(() => _page++);
-                                    _fetchData();
-                                  }
-                                }
-                              : null,
-                          icon: const Icon(Icons.chevron_right),
-                          iconSize: 20,
-                          tooltip: t.nextPage,
-                        ),
-                        IconButton(
-                          onPressed: _page < _totalPages
-                              ? () {
-                                  if (_serverBackedLocalPaging) {
-                                    _goToLocalServerPage(_totalPages);
-                                  } else {
-                                    setState(() => _page = _totalPages);
-                                    _fetchData();
-                                  }
-                                }
-                              : null,
-                          icon: const Icon(Icons.last_page),
-                          iconSize: 20,
-                          tooltip: t.lastPage,
-                        ),
-                      ],
-                    )
+                  ? _buildNumberedPagination(t, theme, compact: isCompact)
                   : const SizedBox.shrink();
 
               if (isWide) {
@@ -3345,23 +3352,32 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
                     resultsInfo,
                     const Spacer(),
                     pageSizeSelector,
-                    const SizedBox(width: 16),
-                    paginationControls,
+                    if (_totalPages > 1) ...[
+                      const SizedBox(width: 12),
+                      paginationControls,
+                    ],
                   ],
                 );
               }
 
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    resultsInfo,
-                    const SizedBox(width: 16),
-                    pageSizeSelector,
-                    const SizedBox(width: 16),
-                    paginationControls,
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_totalPages > 1) ...[
+                    Center(child: paginationControls),
+                    const SizedBox(height: 8),
                   ],
-                ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      resultsInfo,
+                      pageSizeSelector,
+                    ],
+                  ),
+                ],
               );
             },
           ),
@@ -3370,26 +3386,182 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     );
   }
 
-  Widget _buildSearch(AppLocalizations t, ThemeData theme) {
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _searchCtrl,
-            focusNode: _searchFocusNode,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search, size: 18),
-              hintText: t.searchInNameEmail,
-              border: const OutlineInputBorder(),
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 6,
-              ),
-            ),
+  void _navigateToTablePage(int targetPage) {
+    final safePage = targetPage.clamp(1, _totalPages > 0 ? _totalPages : 1);
+    if (safePage == _page) return;
+    if (_serverBackedLocalPaging) {
+      _goToLocalServerPage(safePage);
+    } else {
+      setState(() => _page = safePage);
+      _fetchData();
+    }
+  }
+
+  List<int?> _buildVisiblePageNumbers({bool compact = false}) {
+    final total = _totalPages;
+    if (total <= 1) return const [];
+    final maxButtons = compact ? 5 : 7;
+    if (total <= maxButtons) {
+      return List<int>.generate(total, (i) => i + 1);
+    }
+    final result = <int?>[1];
+    final side = compact ? 0 : 1;
+    int start = math.max(2, _page - side);
+    int end = math.min(total - 1, _page + side);
+
+    if (_page <= (compact ? 2 : 3)) {
+      end = math.min(total - 1, compact ? 3 : 4);
+    }
+    if (_page >= total - (compact ? 1 : 2)) {
+      start = math.max(2, total - (compact ? 2 : 3));
+    }
+
+    if (start > 2) result.add(null);
+    for (int p = start; p <= end; p++) {
+      result.add(p);
+    }
+    if (end < total - 1) result.add(null);
+    result.add(total);
+    return result;
+  }
+
+  Widget _buildNumberedPagination(
+    AppLocalizations t,
+    ThemeData theme, {
+    bool compact = false,
+  }) {
+    final pageNumbers = _buildVisiblePageNumbers(compact: compact);
+
+    Widget navIcon(IconData icon, String tooltip, VoidCallback? onTap) {
+      return SizedBox(
+        width: 32,
+        height: 32,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          onPressed: onTap,
+          icon: Icon(icon, size: 18),
+          tooltip: tooltip,
+          style: IconButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
+      );
+    }
+
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.center,
+      children: [
+        if (!compact)
+          navIcon(
+            Icons.first_page_rounded,
+            t.firstPage,
+            _page > 1 ? () => _navigateToTablePage(1) : null,
+          ),
+        navIcon(
+          Icons.chevron_left_rounded,
+          t.previousPage,
+          _page > 1 ? () => _navigateToTablePage(_page - 1) : null,
+        ),
+        for (final p in pageNumbers)
+          if (p == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                '...',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            )
+          else
+            InkWell(
+              onTap: () => _navigateToTablePage(p),
+              borderRadius: BorderRadius.circular(8),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 140),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: p == _page
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: p == _page
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+                  ),
+                ),
+                child: Center(
+                  widthFactor: 1.0,
+                  heightFactor: 1.0,
+                  child: Text(
+                    '$p',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: p == _page ? FontWeight.w700 : FontWeight.w500,
+                      color: p == _page
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        navIcon(
+          Icons.chevron_right_rounded,
+          t.nextPage,
+          _page < _totalPages ? () => _navigateToTablePage(_page + 1) : null,
+        ),
+        if (!compact)
+          navIcon(
+            Icons.last_page_rounded,
+            t.lastPage,
+            _page < _totalPages ? () => _navigateToTablePage(_totalPages) : null,
+          ),
       ],
+    );
+  }
+
+  Widget _buildSearch(AppLocalizations t, ThemeData theme) {
+    return TextField(
+      controller: _searchCtrl,
+      focusNode: _searchFocusNode,
+      style: _dtCellStyle(theme),
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        prefixIcon: const Icon(Icons.search_rounded, size: 19),
+        suffixIcon: _searchCtrl.text.isNotEmpty
+            ? IconButton(
+                tooltip: t.clear,
+                icon: const Icon(Icons.close_rounded, size: 18),
+                onPressed: () {
+                  _searchCtrl.clear();
+                  setState(() {});
+                },
+              )
+            : null,
+        hintText: t.searchInNameEmail,
+        filled: true,
+        fillColor: theme.colorScheme.surfaceContainerLowest,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.75),
+          ),
+        ),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
+      ),
     );
   }
 
@@ -3854,35 +4026,28 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     );
 
     // استفاده از Scrollbar با controller برای اطمینان از اسکرول دوطرفه
-    // Scrollbar می‌تواند controller را حتی قبل از attach شدن handle کند
-    final hasScrollPosition = _horizontalScrollController.hasClients;
+    final hasScrollPosition =
+        _hasHorizontalOverflow && _horizontalScrollController.hasClients;
 
     final tableContent = DataTableTheme(
         data: DataTableThemeData(
           headingRowColor: WidgetStatePropertyAll(
             widget.config.headerBackgroundColor ??
                 theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.7,
+                  alpha: 0.78,
                 ),
           ),
-          headingTextStyle: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurface,
-          ),
-          dividerThickness: 0.8,
+          headingTextStyle: _dtHeaderStyle(theme),
+          dividerThickness: 0.7,
         ),
         child: DataTable2(
           columnSpacing: 0,
-          horizontalMargin: 10,
+          horizontalMargin: 12,
           // محاسبه minWidth بر اساس عرض کل ستون‌ها برای جلوگیری از warning
-          // اگر عرض ستون‌ها بیش از availableWidth باشد، از همان استفاده می‌کنیم
-          // در غیر این صورت از config استفاده می‌کنیم
           minWidth: _calculateMinTableWidth(columns, availableWidth),
           horizontalScrollController: _horizontalScrollController,
-          headingRowHeight: widget.config.showColumnHeaders
-              ? (widget.config.headingRowHeight ?? (_dense ? 30 : 34))
-              : 0,
-          dataRowHeight: widget.config.dataRowHeight ?? (_dense ? 28 : 34),
+          headingRowHeight: _effectiveHeadingRowHeight(),
+          dataRowHeight: _effectiveDataRowHeight(),
           columns: columns,
           rows: _items.asMap().entries.map((entry) {
             final index = entry.key;
@@ -3908,10 +4073,14 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
             if (widget.config.showRowNumbers) {
               cells.add(
                 DataCell(
-                  Text(
-                    '${((_page - 1) * _limit) + index + 1}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Center(
+                    child: Text(
+                      '${((_page - 1) * _limit) + index + 1}',
+                      style: _dtCellStyle(
+                        theme,
+                        numeric: true,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -4041,14 +4210,42 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
         ),
       );
 
+    final borderedTable = Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.axis == Axis.horizontal) {
+            final nextOverflow = notification.metrics.maxScrollExtent > 1.0;
+            if (nextOverflow != _hasHorizontalOverflow) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && nextOverflow != _hasHorizontalOverflow) {
+                  setState(() => _hasHorizontalOverflow = nextOverflow);
+                }
+              });
+            }
+          }
+          return false;
+        },
+        child: tableContent,
+      ),
+    );
+
     if (widget.config.showHorizontalScrollbar) {
       return Scrollbar(
         controller: _horizontalScrollController,
         thumbVisibility: hasScrollPosition,
-        child: tableContent,
+        interactive: true,
+        child: borderedTable,
       );
     }
-    return tableContent;
+    return borderedTable;
   }
 
   Widget _buildCellContent(dynamic item, DataTableColumn column, int index) {
@@ -4075,71 +4272,70 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
       return _buildActionButtons(item, column);
     }
 
+    Widget wrapFormattedTextCell({
+      required String text,
+      required TextAlign align,
+      required TextStyle style,
+      TextDirection? textDirection,
+      bool softWrap = true,
+    }) {
+      final overflow = _getOverflow(column);
+      final textWidget = Text(
+        text,
+        textAlign: align,
+        textDirection: textDirection,
+        softWrap: softWrap,
+        maxLines: _getMaxLines(column),
+        overflow: overflow,
+        style: style,
+      );
+      final wrapped = GestureDetector(
+        onLongPress: () {
+          Clipboard.setData(ClipboardData(text: text));
+          SnackBarHelper.show(context, message: t.copied);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Align(alignment: _alignmentFor(align), child: textWidget),
+        ),
+      );
+      return (overflow == TextOverflow.ellipsis && text.isNotEmpty)
+          ? Tooltip(message: text, child: wrapped)
+          : wrapped;
+    }
+
     // 3) If a formatter is provided on the column, call it with the full item
     // This allows working with strongly-typed objects (not just Map)
     if (column is TextColumn && column.formatter != null) {
       final text = column.formatter!(item) ?? '';
-      final overflow = _getOverflow(column);
-      final align = _getTextAlign(column);
-      final textWidget = Text(
-        text,
-        textAlign: align,
-        maxLines: _getMaxLines(column),
-        overflow: overflow,
+      return wrapFormattedTextCell(
+        text: text,
+        align: _getTextAlign(column),
+        style: _dtCellStyle(Theme.of(context)),
       );
-      final wrapped = GestureDetector(
-        onLongPress: () {
-          Clipboard.setData(ClipboardData(text: text));
-          SnackBarHelper.show(context, message: t.copied);
-        },
-        child: Align(alignment: _alignmentFor(align), child: textWidget),
-      );
-      return (overflow == TextOverflow.ellipsis && text.isNotEmpty)
-          ? Tooltip(message: text, child: wrapped)
-          : wrapped;
     }
     if (column is NumberColumn && column.formatter != null) {
       final text = column.formatter!(item) ?? '';
-      final overflow = _getOverflow(column);
-      final align = _getTextAlign(column);
-      final textWidget = Text(
-        text,
-        textAlign: align,
-        maxLines: _getMaxLines(column),
-        overflow: overflow,
-        style: _dtCellStyle(Theme.of(context), numeric: true),
+      return wrapFormattedTextCell(
+        text: text,
+        align: _getTextAlign(column),
+        textDirection: TextDirection.ltr,
+        softWrap: false,
+        style: _dtCellStyle(
+          Theme.of(context),
+          numeric: true,
+          isNegative: _isNegativeNumericText(text),
+        ),
       );
-      final wrapped = GestureDetector(
-        onLongPress: () {
-          Clipboard.setData(ClipboardData(text: text));
-          SnackBarHelper.show(context, message: t.copied);
-        },
-        child: Align(alignment: _alignmentFor(align), child: textWidget),
-      );
-      return (overflow == TextOverflow.ellipsis && text.isNotEmpty)
-          ? Tooltip(message: text, child: wrapped)
-          : wrapped;
     }
     if (column is DateColumn && column.formatter != null) {
       final text = column.formatter!(item) ?? '';
-      final overflow = _getOverflow(column);
-      final align = _getTextAlign(column);
-      final textWidget = Text(
-        text,
-        textAlign: align,
-        maxLines: _getMaxLines(column),
-        overflow: overflow,
+      return wrapFormattedTextCell(
+        text: text,
+        align: _getTextAlign(column),
+        softWrap: false,
+        style: _dtCellStyle(Theme.of(context), numeric: true),
       );
-      final wrapped = GestureDetector(
-        onLongPress: () {
-          Clipboard.setData(ClipboardData(text: text));
-          SnackBarHelper.show(context, message: t.copied);
-        },
-        child: Align(alignment: _alignmentFor(align), child: textWidget),
-      );
-      return (overflow == TextOverflow.ellipsis && text.isNotEmpty)
-          ? Tooltip(message: text, child: wrapped)
-          : wrapped;
     }
 
     // 4) Fallback: get property value from Map items by key
@@ -4156,27 +4352,18 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
       isJalali: isJalali,
       rawValue: rawValue,
     );
-    final overflow = _getOverflow(column);
-    final align = _getTextAlign(column);
-    final textWidget = Text(
-      formattedValue,
-      textAlign: align,
-      maxLines: _getMaxLines(column),
-      overflow: overflow,
-      style: column is NumberColumn
-          ? _dtCellStyle(Theme.of(context), numeric: true)
-          : Theme.of(context).textTheme.bodyMedium,
+    final isNumCol = column is NumberColumn;
+    return wrapFormattedTextCell(
+      text: formattedValue,
+      align: _getTextAlign(column),
+      textDirection: isNumCol ? TextDirection.ltr : null,
+      softWrap: !(isNumCol || column is DateColumn),
+      style: _dtCellStyle(
+        Theme.of(context),
+        numeric: isNumCol || column is DateColumn,
+        isNegative: isNumCol && _isNegativeNumericText(formattedValue),
+      ),
     );
-    final wrapped = GestureDetector(
-      onLongPress: () {
-        Clipboard.setData(ClipboardData(text: formattedValue));
-        SnackBarHelper.show(context, message: t.copied);
-      },
-      child: Align(alignment: _alignmentFor(align), child: textWidget),
-    );
-    return (overflow == TextOverflow.ellipsis && formattedValue.isNotEmpty)
-        ? Tooltip(message: formattedValue, child: wrapped)
-        : wrapped;
   }
 
   Widget _buildActionButtons(dynamic item, ActionColumn column) {
@@ -4336,8 +4523,8 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     }
 
     // DataTable2 assertion چک می‌کند که minWidth >= totalFixedWidth + (horizontalMargin * 2)
-    // horizontalMargin در DataTable2 برابر با 10 است، پس باید 20 اضافه کنیم
-    const horizontalMarginTotal = 20.0; // horizontalMargin * 2 = 10 * 2
+    // horizontalMargin در DataTable2 برابر با 12 است، پس باید 24 اضافه کنیم
+    const horizontalMarginTotal = 24.0; // horizontalMargin * 2 = 12 * 2
 
     // minWidth باید حداقل برابر با totalFixedWidth + horizontalMarginTotal باشد تا assertion نخورد
     final minRequiredWidth = totalFixedWidth + horizontalMarginTotal;
@@ -4526,11 +4713,6 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
     final bool showSearchBtn = widget.hasActiveFilter || _isHovered || isMobile;
     final bool showSettingsMenu = showColumnSettings && (_isHovered || isMobile);
 
-    double actionButtonsWidth = 0.0;
-    if (showSearchBtn) actionButtonsWidth += buttonSize;
-    if (showSettingsMenu) actionButtonsWidth += buttonSize + 2.0;
-    if (canResize) actionButtonsWidth += 6.0;
-
     return Tooltip(
       message:
           'کلیک برای مرتب‌سازی • Shift+کلیک برای افزودن سطح دوم مرتب‌سازی • راست‌کلیک برای منوی تنظیمات • درگ لبه راست برای تغییر عرض',
@@ -4555,73 +4737,67 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
           ),
           borderRadius: BorderRadius.zero,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 6.0),
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest.withValues(
-                alpha: 0.7,
+                alpha: 0.78,
               ),
             ),
             child: Stack(
               children: [
-                // Main content: text and sort icon
-                Padding(
-                  padding: EdgeInsets.only(
-                    right: actionButtonsWidth > 0
-                        ? actionButtonsWidth + 4.0
-                        : (canResize ? 6.0 : 0),
-                  ),
-                  child: Align(
-                    alignment: _mapTextAlign(widget.headerTextAlign),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Tooltip(
-                            message: widget.text,
-                            waitDuration: const Duration(milliseconds: 400),
-                            child: Text(
-                              widget.text,
-                              textAlign: widget.headerTextAlign,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: isActive
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurface,
+                // Directional Row avoids overlapping RTL header text and action icons
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: _mapTextAlign(widget.headerTextAlign),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Tooltip(
+                                message: widget.text,
+                                waitDuration: const Duration(milliseconds: 400),
+                                child: Text(
+                                  widget.text,
+                                  textAlign: widget.headerTextAlign,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontSize: 13.0,
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w700,
+                                    color: isActive
+                                        ? theme.colorScheme.primary
+                                        : theme.colorScheme.onSurface,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
+                            if (widget.enabled) ...[
+                              const SizedBox(width: 4),
+                              if (isActive)
+                                Icon(
+                                  widget.sortDesc
+                                      ? Icons.arrow_downward_rounded
+                                      : Icons.arrow_upward_rounded,
+                                  size: 13,
+                                  color: theme.colorScheme.primary,
+                                )
+                              else
+                                Icon(
+                                  Icons.unfold_more_rounded,
+                                  size: 13,
+                                  color: theme.colorScheme.onSurfaceVariant
+                                      .withValues(alpha: 0.5),
+                                ),
+                            ],
+                          ],
                         ),
-                        if (widget.enabled) ...[
-                          const SizedBox(width: 3),
-                          if (isActive)
-                            Icon(
-                              widget.sortDesc
-                                  ? Icons.arrow_downward
-                                  : Icons.arrow_upward,
-                              size: 12,
-                              color: theme.colorScheme.primary,
-                            )
-                          else
-                            Icon(
-                              Icons.unfold_more,
-                              size: 12,
-                              color: theme.colorScheme.onSurfaceVariant
-                                  .withValues(alpha: 0.5),
-                            ),
-                        ],
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-                // Column action buttons (search/filter button & column settings menu)
-                if (showSearchBtn || showSettingsMenu)
-                  Positioned(
-                    right: canResize ? 6.0 : 0,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: Row(
+                    if (showSearchBtn || showSettingsMenu) ...[
+                      const SizedBox(width: 4),
+                      Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (showSearchBtn)
@@ -4768,12 +4944,13 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                           ],
                         ],
                       ),
-                    ),
-                  ),
-                // Right edge resize area (only right side)
+                    ],
+                  ],
+                ),
+                // Resize edge handle aligned to trailing edge
                 if (canResize)
-                  Positioned(
-                    right: 0,
+                  PositionedDirectional(
+                    end: 0,
                     top: 0,
                     bottom: 0,
                     child: MouseRegion(
@@ -4797,8 +4974,8 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                                     alpha: 0.1,
                                   )
                                 : Colors.transparent,
-                            border: Border(
-                              right: BorderSide(
+                            border: BorderDirectional(
+                              end: BorderSide(
                                 color: _isHoveringRightEdge
                                     ? theme.colorScheme.primary.withValues(
                                         alpha: 0.5,

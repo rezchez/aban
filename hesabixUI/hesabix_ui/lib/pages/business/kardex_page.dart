@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
+import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
 import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -617,12 +618,15 @@ class _KardexPageState extends State<KardexPage> {
       reportSubtype: 'list',
       title: t.kardexDocuments,
       showRowNumbers: true,
+      headingRowHeight: 48,
+      dataRowHeight: 52,
       expandBodyHeightToFitRows: false,
       onRowDoubleTap: _openDocumentDetails,
       columns: [
         DateColumn(
           'document_date',
           t.documentDate,
+          width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return HesabixDateUtils.formatApiDateForDisplay(
@@ -637,19 +641,34 @@ class _KardexPageState extends State<KardexPage> {
         CustomColumn(
           'document_code',
           t.documentCode,
+          width: ColumnWidth.medium,
           formatter: (item) =>
               (item as Map<String, dynamic>)['document_code']?.toString(),
           builder: (item, _) {
             final m = item as Map<String, dynamic>;
             final code = m['document_code']?.toString() ?? '-';
+            final scheme = Theme.of(context).colorScheme;
             return InkWell(
               onTap: () => _openDocumentDetails(item),
-              child: Text(
-                code,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  decoration: TextDecoration.underline,
-                  fontWeight: FontWeight.w600,
+              borderRadius: BorderRadius.circular(6),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Text(
+                  code,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             );
@@ -658,6 +677,7 @@ class _KardexPageState extends State<KardexPage> {
         TextColumn(
           'document_type',
           t.documentType,
+          width: ColumnWidth.medium,
           formatter: (item) {
             final map = item as Map<String, dynamic>;
             // اول document_type_name را بررسی کن
@@ -697,14 +717,16 @@ class _KardexPageState extends State<KardexPage> {
         TextColumn(
           'warehouse_name',
           t.warehouse,
+          width: ColumnWidth.medium,
           formatter: (item) {
             final m = (item as Map<String, dynamic>);
             return (m['warehouse_name'] ?? m['warehouse_id'])?.toString();
           },
         ),
-        TextColumn(
+        CustomColumn(
           'movement',
           t.movementDirection,
+          width: ColumnWidth.small,
           formatter: (item) =>
               (item as Map<String, dynamic>)['movement']?.toString(),
           filterType: ColumnFilterType.multiSelect,
@@ -712,35 +734,106 @@ class _KardexPageState extends State<KardexPage> {
             FilterOption(value: 'in', label: t.movementIn),
             FilterOption(value: 'out', label: t.movementOut),
           ],
+          builder: (item, _) {
+            final m = item as Map<String, dynamic>;
+            final raw = (m['movement'] ?? '').toString().trim().toLowerCase();
+            if (raw.isEmpty) {
+              return Text(
+                '-',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              );
+            }
+            final isIn = raw == 'in';
+            final isOut = raw == 'out';
+            final Color color = isIn
+                ? SemanticColorResolver.positive(context)
+                : (isOut
+                    ? SemanticColorResolver.negative(context)
+                    : Theme.of(context).colorScheme.onSurfaceVariant);
+            final String label = isIn
+                ? t.movementIn
+                : (isOut ? t.movementOut : m['movement'].toString());
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: color.withValues(alpha: 0.28)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isIn || isOut) ...[
+                    Icon(
+                      isIn ? Icons.south_west_rounded : Icons.north_east_rounded,
+                      size: 13,
+                      color: color,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
         TextColumn(
           'description',
           t.description,
+          width: ColumnWidth.large,
+          textAlign: TextAlign.start,
           formatter: (item) =>
               (item as Map<String, dynamic>)['description']?.toString(),
         ),
         NumberColumn(
           'debit',
           t.debit,
-          formatter: (item) =>
-              ((item as Map<String, dynamic>)['debit'])?.toString(),
+          width: ColumnWidth.large,
+          formatter: (item) {
+            final raw = (item as Map<String, dynamic>)['debit'];
+            if (raw == null) return '-';
+            final d = raw is num ? raw.toDouble() : double.tryParse('$raw');
+            if (d == null || d == 0) return '-';
+            return DataTableUtils.formatNumber(d, decimalPlaces: 2);
+          },
         ),
         NumberColumn(
           'credit',
           t.credit,
-          formatter: (item) =>
-              ((item as Map<String, dynamic>)['credit'])?.toString(),
+          width: ColumnWidth.large,
+          formatter: (item) {
+            final raw = (item as Map<String, dynamic>)['credit'];
+            if (raw == null) return '-';
+            final d = raw is num ? raw.toDouble() : double.tryParse('$raw');
+            if (d == null || d == 0) return '-';
+            return DataTableUtils.formatNumber(d, decimalPlaces: 2);
+          },
         ),
         NumberColumn(
           'quantity',
           t.quantity,
-          formatter: (item) =>
-              ((item as Map<String, dynamic>)['quantity'])?.toString(),
+          width: ColumnWidth.small,
+          formatter: (item) {
+            final raw = (item as Map<String, dynamic>)['quantity'];
+            if (raw == null) return '-';
+            final d = raw is num ? raw.toDouble() : double.tryParse('$raw');
+            if (d == null) return '$raw';
+            if (d == 0) return '-';
+            return DataTableUtils.formatNumber(d, decimalPlaces: 2);
+          },
         ),
         // Custom colored running amount with balance nature
         CustomColumn(
           'running_amount',
           '${t.runningAmount} (تشخیص)',
+          width: ColumnWidth.large,
           builder: (item, _) {
             final m = (item as Map<String, dynamic>);
             final v = m['running_amount'];
@@ -754,15 +847,7 @@ class _KardexPageState extends State<KardexPage> {
                 ? SemanticColorResolver.positive(context)
                 : (d < 0 ? SemanticColorResolver.negative(context) : null);
 
-            final numStr = absVal == absVal.roundToDouble()
-                ? absVal.toStringAsFixed(0)
-                : absVal.toStringAsFixed(2);
-            final parts = numStr.split('.');
-            final formattedInt = parts[0].replaceAllMapped(
-              RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-              (Match match) => '${match[1]},',
-            );
-            final formatted = parts.length > 1 ? '$formattedInt.${parts[1]}' : formattedInt;
+            final formatted = DataTableUtils.formatNumber(absVal, decimalPlaces: 2);
 
             return Row(
               mainAxisSize: MainAxisSize.min,
@@ -771,24 +856,25 @@ class _KardexPageState extends State<KardexPage> {
                   formatted,
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
+                    fontSize: 13.5,
                     color: color,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 5),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
-                    color: (color ?? Colors.grey).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(4),
+                    color: (color ?? Colors.grey).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
                     nature,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: color ?? Colors.grey[700],
+                      color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -799,6 +885,7 @@ class _KardexPageState extends State<KardexPage> {
         CustomColumn(
           'running_quantity',
           t.runningQuantity,
+          width: ColumnWidth.medium,
           builder: (item, _) {
             final m = (item as Map<String, dynamic>);
             final v = (m['running_quantity']);
@@ -809,11 +896,11 @@ class _KardexPageState extends State<KardexPage> {
                 ? SemanticColorResolver.positive(context)
                 : (d < 0 ? SemanticColorResolver.negative(context) : null);
             return Text(
-              d == d.roundToDouble()
-                  ? d.toStringAsFixed(0)
-                  : d.toStringAsFixed(2),
+              DataTableUtils.formatNumber(d, decimalPlaces: 2),
               textDirection: TextDirection.ltr,
               style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
                 color: color,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -1229,100 +1316,191 @@ class _KardexPageState extends State<KardexPage> {
   }
 
   Widget _buildFilters(AppLocalizations t) {
+    final theme = Theme.of(context);
+    final activeChips = <Widget>[
+      ..._selectedBankAccounts.map((b) => _buildCompactChip('${t.accountTypeBank}: ${b.name}')),
+      ..._selectedPersons.map((p) => _buildCompactChip('${t.accountTypePerson}: ${p.displayName}')),
+      ..._selectedProducts.map((m) => _buildCompactChip('${t.accountTypeProduct}: ${m['name'] ?? m['code']}')),
+      ..._selectedCashRegisters.map((c) => _buildCompactChip('${t.accountTypeCashRegister}: ${c.name}')),
+      ..._selectedPettyCash.map((p) => _buildCompactChip('${t.accountTypePettyCash}: ${p.name}')),
+      ..._selectedAccounts.map((a) => _buildCompactChip('${t.ledgerAccount}: ${a.name}')),
+      ..._selectedChecks.map((c) => _buildCompactChip('${t.accountTypeCheck}: ${c.number.isNotEmpty ? c.number : '#${c.id}'}')),
+      if (_fromDate != null || _toDate != null)
+        _buildCompactChip(
+          'تاریخ: ${_fromDate != null ? HesabixDateUtils.formatForDisplay(_fromDate!, widget.calendarController.isJalali) : '...'} تا ${_toDate != null ? HesabixDateUtils.formatForDisplay(_toDate!, widget.calendarController.isJalali) : '...'}',
+        ),
+      if (_selectedFiscalYearId != null)
+        _buildCompactChip(
+          'سال مالی: ${_fiscalYears.firstWhere((f) => f['id'] == _selectedFiscalYearId, orElse: () => <String, dynamic>{})['title'] ?? _selectedFiscalYearId}',
+        ),
+    ];
+
     if (!_filtersExpanded) {
-      return Card(
-        margin: const EdgeInsets.all(0),
-        elevation: 0,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            children: [
-              if (shouldShowHesabixBackButton()) ...[
-                HesabixBackButton(businessId: widget.businessId),
-                const SizedBox(width: 8),
-              ],
-              InkWell(
-                onTap: () => setState(() => _filtersExpanded = true),
-                borderRadius: BorderRadius.circular(6),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.filter_alt_outlined, size: 20),
+      return Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact = constraints.maxWidth < 760;
+
+            final filterToggleBtn = InkWell(
+              onTap: () => setState(() => _filtersExpanded = true),
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.filter_alt_outlined, size: 18, color: theme.colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      t.filters,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    if (activeChips.isNotEmpty) ...[
                       const SizedBox(width: 6),
-                      Text(t.filters, style: Theme.of(context).textTheme.titleSmall),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.keyboard_arrow_down, size: 20),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${activeChips.length}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
                     ],
-                  ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      ..._selectedBankAccounts.map((b) => _buildCompactChip('${t.accountTypeBank}: ${b.name}')),
-                      ..._selectedPersons.map((p) => _buildCompactChip('${t.accountTypePerson}: ${p.displayName}')),
-                      ..._selectedProducts.map((m) => _buildCompactChip('${t.accountTypeProduct}: ${m['name'] ?? m['code']}')),
-                      ..._selectedCashRegisters.map((c) => _buildCompactChip('${t.accountTypeCashRegister}: ${c.name}')),
-                      ..._selectedPettyCash.map((p) => _buildCompactChip('${t.accountTypePettyCash}: ${p.name}')),
-                      ..._selectedAccounts.map((a) => _buildCompactChip('${t.ledgerAccount}: ${a.name}')),
-                      ..._selectedChecks.map((c) => _buildCompactChip('${t.accountTypeCheck}: ${c.number.isNotEmpty ? c.number : '#${c.id}'}')),
-                      if (_fromDate != null || _toDate != null)
-                        _buildCompactChip(
-                          'تاریخ: ${_fromDate != null ? HesabixDateUtils.formatForDisplay(_fromDate!, widget.calendarController.isJalali) : '...'} تا ${_toDate != null ? HesabixDateUtils.formatForDisplay(_toDate!, widget.calendarController.isJalali) : '...'}',
-                        ),
-                      if (_selectedFiscalYearId != null)
-                        _buildCompactChip(
-                          'سال مالی: ${_fiscalYears.firstWhere((f) => f['id'] == _selectedFiscalYearId, orElse: () => <String, dynamic>{})['title'] ?? _selectedFiscalYearId}',
-                        ),
-                    ],
-                  ),
+            );
+
+            final runningBalanceSwitch = Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
                 ),
               ),
-              const SizedBox(width: 8),
-              Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Switch(
-                    value: _includeRunningBalance,
-                    onChanged: (v) {
-                      setState(() => _includeRunningBalance = v);
-                      _scheduleApply();
-                    },
+                  Transform.scale(
+                    scale: 0.85,
+                    child: Switch(
+                      value: _includeRunningBalance,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      onChanged: (v) {
+                        setState(() => _includeRunningBalance = v);
+                        _scheduleApply();
+                      },
+                    ),
                   ),
                   const SizedBox(width: 4),
-                  Text(t.includeRunningBalance, style: Theme.of(context).textTheme.bodySmall),
+                  Text(t.includeRunningBalance, style: theme.textTheme.bodySmall),
                 ],
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: () => setState(() => _filtersExpanded = true),
-                icon: const Icon(Icons.tune, size: 16),
-                label: const Text('تنظیم فیلترها'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  visualDensity: VisualDensity.compact,
+            );
+
+            final actionsGroup = Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                runningBalanceSwitch,
+                OutlinedButton.icon(
+                  onPressed: () => setState(() => _filtersExpanded = true),
+                  icon: const Icon(Icons.tune_rounded, size: 16),
+                  label: const Text('تنظیم فیلترها'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
-                onPressed: () {
-                  _refreshData();
-                  _updateRouteQuery();
-                },
-                icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('بروزرسانی'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  visualDensity: VisualDensity.compact,
+                ElevatedButton.icon(
+                  onPressed: () {
+                    _refreshData();
+                    _updateRouteQuery();
+                  },
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: const Text('بروزرسانی'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+
+            if (isCompact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (shouldShowHesabixBackButton())
+                        HesabixBackButton(businessId: widget.businessId),
+                      filterToggleBtn,
+                      actionsGroup,
+                    ],
+                  ),
+                  if (activeChips.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: activeChips,
+                    ),
+                  ],
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                if (shouldShowHesabixBackButton()) ...[
+                  HesabixBackButton(businessId: widget.businessId),
+                  const SizedBox(width: 8),
+                ],
+                filterToggleBtn,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: activeChips),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                actionsGroup,
+              ],
+            );
+          },
         ),
       );
     }

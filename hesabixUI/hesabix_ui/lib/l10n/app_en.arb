@@ -11,10 +11,10 @@
   "requiredField": "is required",
   "register": "Register",
   "forgotPassword": "Forgot password",
-  "firstName": "First name",
-  "lastName": "Last name",
+  "firstName": "First Name",
+  "lastName": "Last Name",
   "email": "Email",
-  "mobile": "Mobile number",
+  "mobile": "Mobile",
   "registerSuccess": "Registration successful.",
   "forgotSent": "Reset link sent to your email.",
   "identifier": "Email or mobile",
@@ -54,23 +54,18 @@
   "authContinue": "Continue",
   "authChannelUnavailable": "Unavailable",
   "captcha": "Captcha",
-  "refresh": "Refresh"
-  ,
-  "captchaRequired": "Captcha is required."
-  ,
+  "refresh": "Refresh",
+  "captchaRequired": "Captcha is required.",
   "acceptTermsPrefix": "I accept ",
   "acceptTermsSuffix": "",
   "privacyPolicy": "Privacy Policy",
   "termsOfService": "Terms of Service",
   "and": "and",
   "acceptTermsRequired": "You must accept the Privacy Policy and Terms of Service to register.",
-  "sendReset": "Send reset code"
-  ,
+  "sendReset": "Send reset code",
   "registerFailed": "Registration failed. Please try again.",
-  "resetFailed": "Request failed. Please try again."
-  ,
-  "fixFormErrors": "Please fix the form errors."
-  ,
+  "resetFailed": "Request failed. Please try again.",
+  "fixFormErrors": "Please fix the form errors.",
   "dashboard": "Dashboard",
   "profile": "Profile",
   "settings": "Settings",
@@ -78,8 +73,7 @@
   "logoutDone": "Signed out.",
   "logoutConfirmTitle": "Sign out",
   "logoutConfirmMessage": "Are you sure you want to sign out?",
-  "menu": "Menu"
-  ,
+  "menu": "Menu",
   "systemSettings": "System Settings",
   "adminTools": "Admin Tools",
   "emailSettings": "Email Settings",
@@ -117,8 +111,7 @@
   "hidden": "Hidden",
   "resetToDefaults": "Reset to Defaults",
   "save": "Save",
-  "error": "Error"
-  ,
+  "error": "Error",
   "bulkDefaultWarehouseTitle": "Bulk default warehouse",
   "bulkDefaultWarehouseAction": "Change default warehouse",
   "bulkDefaultWarehouseNewWarehouseLabel": "New warehouse",
@@ -130,18 +123,69 @@
   "bulkDefaultWarehouseConfirmTitle": "Apply changes",
   "bulkDefaultWarehouseConfirmMessage": "Are you sure you want to apply this default warehouse change to the selected items?",
   "bulkDefaultWarehouseApplySuccess": "Done. Updated: {count}",
-  "@bulkDefaultWarehouseApplySuccess": {"placeholders": {"count": {"type": "String"}}},
+  "@bulkDefaultWarehouseApplySuccess": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "bulkDefaultWarehouseSelectedCount": "Selected items: {count}",
-  "@bulkDefaultWarehouseSelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkDefaultWarehouseSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkDefaultWarehousePreviewSummary": "Requested: {total} | Found: {found} | Will update: {willUpdate}",
-  "@bulkDefaultWarehousePreviewSummary": {"placeholders": {"total": {"type": "String"}, "found": {"type": "String"}, "willUpdate": {"type": "String"}}},
+  "@bulkDefaultWarehousePreviewSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      },
+      "willUpdate": {
+        "type": "String"
+      }
+    }
+  },
   "bulkDefaultWarehouseSkippedCount": "Skipped: {count}",
-  "@bulkDefaultWarehouseSkippedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkDefaultWarehouseSkippedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkDefaultWarehouseNotesLabel": "Notes:",
   "bulkDefaultWarehouseForcedServiceNull": "Service items forced to null default warehouse: {count}",
-  "@bulkDefaultWarehouseForcedServiceNull": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkDefaultWarehouseForcedServiceNull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkDefaultWarehouseApplySummary": "Requested: {total} | Found: {found} | Updated: {updated} | Skipped: {skipped}",
-  "@bulkDefaultWarehouseApplySummary": {"placeholders": {"total": {"type": "String"}, "found": {"type": "String"}, "updated": {"type": "String"}, "skipped": {"type": "String"}}},
+  "@bulkDefaultWarehouseApplySummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      },
+      "updated": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
   "bulkDefaultWarehouseReasonAlreadySet": "Already set",
   "bulkDefaultWarehouseReasonScopeMismatch": "Out of selected scope",
   "bulkDefaultWarehouseReasonNotFound": "Not found",
@@ -294,11 +338,10 @@
   "invoiceLineItemsShortcutOptionNone": "Off",
   "support": "Support",
   "changePassword": "Change password",
-  "marketing": "Marketing"
-  ,
+  "marketing": "Marketing",
   "marketingReport": "Marketing report",
   "today": "Today",
-  "thisMonth": "This month",
+  "thisMonth": "This Month",
   "total": "Total",
   "dateFrom": "From date",
   "dateTo": "To date",
@@ -324,7 +367,6 @@
   "jalali": "Jalali",
   "calendarType": "Calendar Type",
   "dataLoadingError": "Error loading data",
-  "refresh": "Refresh",
   "yourReferralLink": "Your referral link",
   "filtersAndSearch": "Filters and search",
   "hideFilters": "Hide filters",
@@ -404,7 +446,7 @@
   "columnSearch": "Column Search",
   "searchInColumn": "Search in {column}",
   "searchType": "Search Type",
-  "contains": "Contains",
+  "contains": "contains",
   "startsWith": "Starts With",
   "endsWith": "Ends With",
   "exactMatch": "Exact Match",
@@ -419,10 +461,7 @@
   "to": "to",
   "ofText": "of",
   "results": "results",
-  "recordsPerPage": "Records per page",
   "firstPage": "First page",
-  "previousPage": "Previous page",
-  "nextPage": "Next page",
   "lastPage": "Last page",
   "exportToExcel": "Export to Excel",
   "exportToPdf": "Export to PDF",
@@ -445,8 +484,6 @@
   "export": "Export",
   "importFromExcel": "Import from Excel",
   "rowNumber": "Row",
-  "firstName": "First Name",
-  "lastName": "Last Name",
   "registrationDate": "Registration Date",
   "selectedRange": "Selected Range",
   "page": "Page",
@@ -456,7 +493,6 @@
   "less_than": "less than",
   "less_equal": "less or equal",
   "not_equals": "not equals",
-  "contains": "contains",
   "starts_with": "starts with",
   "ends_with": "ends with",
   "in_list": "in list",
@@ -473,7 +509,6 @@
   "businessField": "Business Field",
   "address": "Address",
   "phone": "Phone",
-  "mobile": "Mobile",
   "postalCode": "Postal Code",
   "nationalId": "National ID",
   "registrationNumber": "Registration Number",
@@ -482,7 +517,6 @@
   "province": "Province",
   "city": "City",
   "step": "Step",
-  "ofText": "of",
   "previous": "Previous",
   "next": "Next",
   "createBusiness": "Create Business",
@@ -522,7 +556,9 @@
   "fiscalYearEndingTitle": "Fiscal year ending {date}",
   "@fiscalYearEndingTitle": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "newBusinessNameHint": "e.g. Aria Trading Co.",
@@ -546,7 +582,9 @@
   "importBackupPartialSuccess": "Import finished; some documents were skipped ({count})",
   "@importBackupPartialSuccess": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "importBackupFailed": "Failed to import backup file",
@@ -567,7 +605,6 @@
   "other": "Other",
   "owner": "Owner",
   "member": "Member",
-  "support": "Support",
   "newTicket": "New Ticket",
   "ticketTitle": "Ticket Title",
   "ticketDescription": "Problem Description",
@@ -589,11 +626,11 @@
   "supportTicketCopyRequest": "Copy initial request",
   "ticketCreatedAt": "Created At",
   "ticketUpdatedAt": "Last Updated",
-  "ticketLoadingError": "Error loading tickets",
+  "ticketLoadingError": "Error loading ticket",
   "ticketId": "Ticket ID",
   "createdAt": "Created At",
   "updatedAt": "Updated At",
-  "assignedTo": "Assigned To",
+  "assignedTo": "Assigned to",
   "low": "Low",
   "medium": "Medium",
   "high": "High",
@@ -607,7 +644,6 @@
   "featureRequest": "Feature Request",
   "question": "Question",
   "complaint": "Complaint",
-  "other": "Other",
   "operatorPanel": "Operator Panel",
   "allTickets": "All Tickets",
   "assignTicket": "Assign Ticket",
@@ -628,26 +664,17 @@
   "descriptionRequired": "Problem description is required",
   "descriptionMinLength": "Description must be at least 10 characters",
   "loadingData": "Loading...",
-  "dataLoadingError": "Error loading data",
   "retry": "Retry",
   "ticketCreatedSuccessfully": "Ticket created successfully",
   "pleaseSelectCategoryAndPriority": "Please select category and priority",
-  "cancel": "Cancel",
   "changeStatus": "Change Status",
   "multiSelectFilter": "Multi-Select Filter",
   "selectFilterOptions": "Select Filter Options",
   "noFilterOptionsAvailable": "No filter options available",
-  "marketing": "Marketing",
   "marketingDescription": "Manage referrals and marketing codes",
   "referralCode": "Referral Code",
-  "referralList": "Referral List",
-  "today": "Today",
-  "thisMonth": "This Month",
-  "total": "Total",
   "internalMessage": "Internal Message",
-  "user": "User",
   "operator": "Operator",
-  "system": "System",
   "ticketNumber": "Ticket #{number}",
   "ticketNotFound": "Ticket not found",
   "noMessagesFound": "No messages found",
@@ -656,10 +683,6 @@
   "sendingMessage": "Sending message...",
   "messageSentSuccessfully": "Message sent successfully",
   "errorSendingMessage": "Error sending message",
-  "ticketLoadingError": "Error loading ticket",
-  "retry": "Retry",
-  "refresh": "Refresh",
-  "changeStatus": "Change Status",
   "statusUpdatedSuccessfully": "Status updated successfully",
   "errorUpdatingStatus": "Error updating status",
   "ticketClosed": "Ticket is closed",
@@ -668,12 +691,10 @@
   "hoursAgo": "{count} hours ago",
   "minutesAgo": "{count} minutes ago",
   "justNow": "Just now",
-  "ticketDetails": "Ticket Details",
   "conversation": "Conversation",
   "ticketInfo": "Ticket Information",
   "createdBy": "Created by",
   "creatorColumnTitle": "Creator",
-  "assignedTo": "Assigned to",
   "lastUpdated": "Last updated",
   "messageCount": "{count} messages",
   "replyAsOperator": "Reply as Operator",
@@ -684,9 +705,6 @@
   "markAsPublic": "Mark as Public",
   "ticketDetailsDialog": "Ticket Details",
   "close": "Close",
-  "ticketInfo": "Ticket Information",
-  "conversation": "Conversation",
-  "messageCount": "{count} messages",
   "fileStorage": "File Management",
   "fileStorageSettings": "File Settings",
   "storageConfigurations": "Storage Configurations",
@@ -697,15 +715,13 @@
   "localStorage": "Local Storage",
   "ftpStorage": "FTP Storage",
   "isDefault": "Default",
-  "isActive": "Active",
   "configData": "Configuration Data",
   "basePath": "Base Path",
-  "ftpHost": "FTP Host",
-  "ftpPort": "FTP Port",
-  "ftpUsername": "FTP Username",
-  "ftpPassword": "FTP Password",
+  "ftpHost": "Host",
+  "ftpPort": "Port",
+  "ftpUsername": "Username",
+  "ftpPassword": "Password",
   "ftpDirectory": "FTP Directory",
-  "testConnection": "Test Connection",
   "connectionSuccessful": "Connection Successful",
   "connectionFailed": "Connection Failed",
   "setAsDefault": "Set as Default",
@@ -734,7 +750,6 @@
   "testEmailSentSuccessfully": "Test email sent successfully",
   "emailConfigDeletedSuccessfully": "Configuration deleted successfully",
   "confirm": "Confirm",
-  "cancel": "Cancel",
   "fileStatistics": "File Statistics",
   "totalFiles": "Total Files",
   "totalSize": "Total Size",
@@ -750,13 +765,12 @@
   "fileSize": "File Size",
   "mimeType": "MIME Type",
   "moduleContext": "Module Context",
-  "createdAt": "Created At",
   "expiresAt": "Expires At",
   "isTemporary": "Temporary",
   "isVerified": "Verified",
   "forceDelete": "Force Delete",
   "restoreFile": "Restore File",
-  "deleteConfirm": "Confirm Delete",
+  "deleteConfirm": "Are you sure to delete \"{name}\"?",
   "deleteConfirmMessage": "Are you sure you want to delete this file?",
   "restoreConfirm": "Confirm Restore",
   "restoreConfirmMessage": "Are you sure you want to restore this file?",
@@ -776,20 +790,13 @@
   "uploadedBy": "Uploaded by",
   "lastVerified": "Last Verified",
   "developerData": "Developer Data",
-  "save": "Save",
-  "cancel": "Cancel",
   "edit": "Edit",
-  "delete": "Delete",
   "actions": "Actions",
   "search": "Search",
   "filter": "Filter",
-  "clear": "Clear",
   "apply": "Apply",
   "reset": "Reset",
-  "page": "Page",
   "itemsPerPage": "Items per page",
-  "previous": "Previous",
-  "next": "Next",
   "first": "First",
   "last": "Last",
   "systemSettingsWelcome": "System Settings",
@@ -826,7 +833,7 @@
   "systemReportCountColumn": "Signups",
   "systemReportTotalInRange": "Total in range",
   "systemLogs": "System Logs",
-  "systemLogsDescription": "View system logs and monitoring",
+  "systemLogsDescription": "View system reports and user activity logs",
   "backToSettings": "Back to Settings",
   "settingsOverview": "Settings Overview",
   "availableSettings": "Available Settings",
@@ -967,8 +974,8 @@
   "receipts": "Receipts",
   "payments": "Payments",
   "receiptsAndPayments": "Receipts and Payments",
-  "productsAndServices": "Products and Services",
-  "products": "Products",
+  "productsAndServices": "Products/Services",
+  "products": "Products and Services",
   "product": "Product",
   "services": "Services",
   "priceLists": "Price Lists",
@@ -980,15 +987,7 @@
   "deleteAttributes": "Delete Attributes",
   "title": "Title",
   "description": "Description",
-  "actions": "Actions",
-  "createdAt": "Created At",
-  "active": "Active",
   "add": "Add",
-  "edit": "Edit",
-  "save": "Save",
-  "cancel": "Cancel",
-  "delete": "Delete",
-  "deleteConfirm": "Are you sure to delete \"{name}\"?",
   "banking": "Banking",
   "accounts": "Accounts",
   "pettyCash": "Petty Cash",
@@ -996,7 +995,6 @@
   "wallet": "Wallet",
   "checks": "Checks",
   "transfers": "Transfers",
-  "accounting": "Accounting",
   "invoice": "Invoice",
   "expenseAndIncome": "Expense and Income",
   "accountingMenu": "Accounting",
@@ -1044,11 +1042,10 @@
     }
   },
   "currencyRevaluation": "FX rates & revaluation",
-  "reports": "Reports",
   "accountingSettings": "Settings",
   "servicesAndPlugins": "Services and Plugins",
   "warehouseManagement": "Warehouse Management",
-  "warehouses": "Warehouses",
+  "warehouses": "Warehouse Management",
   "inquiries": "Inquiries",
   "storageSpace": "Storage Space",
   "taxpayers": "Taxpayers",
@@ -1077,7 +1074,9 @@
   "pluginMarketplaceFreeTrialDays": "Free trial · {days} days",
   "@pluginMarketplaceFreeTrialDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "pluginMarketplaceStartTrial": "Start free trial",
@@ -1090,7 +1089,9 @@
   "pluginMarketplaceStatusTrialDays": "Trial · {days} days left",
   "@pluginMarketplaceStatusTrialDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "pluginMarketplaceStatusTrialExpired": "Trial ended",
@@ -1100,13 +1101,17 @@
   "pluginMarketplaceEquivalentMonthly": "~{amount} / month",
   "@pluginMarketplaceEquivalentMonthly": {
     "placeholders": {
-      "amount": {"type": "String"}
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceSavingsPercent": "Save {percent}% vs monthly",
   "@pluginMarketplaceSavingsPercent": {
     "placeholders": {
-      "percent": {"type": "int"}
+      "percent": {
+        "type": "int"
+      }
     }
   },
   "pluginMarketplaceConfirmPurchaseTitle": "Confirm purchase",
@@ -1119,9 +1124,15 @@
   "pluginMarketplaceInsufficientFundsBody": "Required: {required} · Available: {available} · Shortfall: {shortfall}",
   "@pluginMarketplaceInsufficientFundsBody": {
     "placeholders": {
-      "required": {"type": "String"},
-      "available": {"type": "String"},
-      "shortfall": {"type": "String"}
+      "required": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "shortfall": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceGoToWallet": "Go to wallet",
@@ -1136,7 +1147,9 @@
   "pluginMarketplaceExpiresAt": "Expires: {date}",
   "@pluginMarketplaceExpiresAt": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceTrialProgress": "Trial progress",
@@ -1145,7 +1158,9 @@
   "pluginMarketplacePluginCodeSupport": "Support code: {code}",
   "@pluginMarketplacePluginCodeSupport": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceRefresh": "Refresh",
@@ -1154,14 +1169,18 @@
   "pluginMarketplaceFromPrice": "From {price}",
   "@pluginMarketplaceFromPrice": {
     "placeholders": {
-      "price": {"type": "String"}
+      "price": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceBuyDisabledTooltip": "You need marketplace purchase permission",
   "pluginMarketplaceActiveCount": "{count} active",
   "@pluginMarketplaceActiveCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "practicalTools": "Practical Tools",
@@ -1178,7 +1197,9 @@
   "businessMembershipUntil": "Until {date}",
   "@businessMembershipUntil": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "businessMembershipExpired": "Expired",
@@ -1211,12 +1232,9 @@
   "userRole": "Role",
   "userAddedAt": "Added At",
   "lastActive": "Last Active",
-  "active": "Active",
   "inactive": "Inactive",
   "pending": "Pending",
-  "owner": "Owner",
   "admin": "Admin",
-  "member": "Member",
   "viewer": "Viewer",
   "editPermissions": "Edit Permissions",
   "savePermissions": "Save Permissions",
@@ -1228,11 +1246,15 @@
   "permissionsConfirmDisableAllBody": "This turns off every permission for this user. They will lose access to most features until you change settings again. Continue?",
   "permissionsConfirmDisableCategoryTitle": "Disable this category?",
   "permissionsConfirmDisableCategoryBody": "All permissions under \"{categoryName}\" will be turned off for this user. Continue?",
-  "@permissionsConfirmDisableCategoryBody": {"placeholders": {"categoryName": {"type": "String"}}},
+  "@permissionsConfirmDisableCategoryBody": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
   "appLevelPermissionsConfirmEnableBody": "All application-level privileges listed below will be enabled for this user. Continue?",
   "appLevelPermissionsConfirmDisableBody": "All application-level privileges listed below will be disabled for this user. Continue?",
-  "cancel": "Cancel",
-  "loading": "Loading...",
   "noUsersFound": "No users found",
   "searchUsers": "Search users...",
   "filterByStatus": "Filter by Status",
@@ -1253,17 +1275,9 @@
   "alreadyAddedWarningTitle": "Existing User",
   "version": "Version 1.0.23",
   "motto": "The world becomes beautiful through cooperation",
-  "loadingLanguageSettings": "Loading language settings...",
-  "loadingCalendarSettings": "Loading calendar settings...",
-  "loadingThemeSettings": "Loading theme settings...",
-  "loadingAuthentication": "Loading authentication...",
-  "initializing": "Initializing...",
-  "add": "Add",
   "view": "View",
-  "edit": "Edit",
-  "delete": "Delete",
   "draft": "Manage Drafts",
-  "addPerson": "Add New Person",
+  "addPerson": "Add Person",
   "viewPeople": "View People List",
   "editPeople": "Edit People Information",
   "deletePeople": "Delete People",
@@ -1277,7 +1291,6 @@
   "editPayments": "Edit Payments",
   "deletePayments": "Delete Payments",
   "managePaymentDrafts": "Manage Payment Drafts",
-  "products": "Products and Services",
   "addProduct": "Add Product or Service",
   "@duplicateProduct": {},
   "duplicateProduct": "Copy Product / Service",
@@ -1286,33 +1299,26 @@
   "viewProducts": "View Products and Services",
   "editProducts": "Edit Products and Services",
   "deleteProducts": "Delete Products and Services",
-  "priceLists": "Price Lists",
   "addPriceList": "Add Price List",
   "viewPriceLists": "View Price Lists",
   "editPriceLists": "Edit Price Lists",
   "deletePriceLists": "Delete Price Lists",
-  "categories": "Categories",
   "addCategory": "Add Category",
   "viewCategories": "View Categories",
   "editCategories": "Edit Categories",
   "deleteCategories": "Delete Categories",
-  "inventory": "Inventory",
   "addInventory": "Add Inventory",
   "viewInventory": "View Inventory",
   "editInventory": "Edit Inventory",
   "deleteInventory": "Delete Inventory",
-  "reports": "Reports",
   "viewReports": "View Reports",
   "generateReports": "Generate Reports",
   "exportReports": "Export Reports",
-  "settings": "Settings",
   "viewSettings": "View Settings",
   "editSettings": "Edit Settings",
   "users": "Users",
-  "viewUsers": "View Users",
   "manageUsers": "Manage Users",
   "print": "Print Documents",
-  "printDocuments": "Print Documents",
   "peopleReceipts": "Receipts from People",
   "peoplePayments": "Payments to People",
   "storageConfigUpdated": "Storage configuration updated",
@@ -1354,21 +1360,12 @@
   "adminStorageCreateButton": "Create",
   "adminStorageUpdateButton": "Update",
   "passwordChangeError": "Error changing password",
-  "banking": "Banking",
   "bankAccounts": "Bank Accounts",
   "cash": "Cash",
-  "pettyCash": "Petty Cash",
-  "checks": "Checks",
-  "wallet": "Wallet",
-  "transfers": "Transfers",
   "invoices": "Invoices",
   "expensesIncome": "Expenses & Income",
-  "accounting": "Accounting",
   "accountingDocuments": "Accounting Documents",
-  "chartOfAccounts": "Chart of Accounts",
-  "openingBalance": "Opening Balance",
   "warehouse": "Warehouse",
-  "warehouses": "Warehouse Management",
   "warehouseTransfers": "Warehouse Transfers",
   "@permissionsWarehouseInventoryHint": {
     "description": "User permissions screen: explains warehouse vs warehouse-transfer capabilities."
@@ -1419,22 +1416,6 @@
     "description": "Check form save error when Sayad code already exists in the business."
   },
   "checkFormDuplicateSayadCode": "This Sayad code is already registered for another check in this business.",
-  "productAttributes": "Product Attributes",
-  "addAttribute": "Add Attribute",
-  "viewAttributes": "View Attributes",
-  "editAttributes": "Edit Attributes",
-  "deleteAttributes": "Delete Attributes",
-  "title": "Title",
-  "description": "Description",
-  "actions": "Actions",
-  "createdAt": "Created At",
-  "active": "Active",
-  "add": "Add",
-  "edit": "Edit",
-  "save": "Save",
-  "cancel": "Cancel",
-  "delete": "Delete",
-  "deleteConfirm": "Are you sure to delete \"{name}\"?",
   "addBankAccount": "Add Bank Account",
   "viewBankAccounts": "View Bank Accounts",
   "editBankAccounts": "Edit Bank Accounts",
@@ -1493,26 +1474,20 @@
   "editWarehouseTransfers": "Edit Warehouse Transfers",
   "deleteWarehouseTransfers": "Delete Warehouse Transfers",
   "manageWarehouseTransferDrafts": "Manage Warehouse Transfer Drafts",
-  "businessSettings": "Business Settings",
   "printSettings": "Print Settings",
   "eventHistory": "Event History",
-  "usersAndPermissions": "Users and Permissions",
-  "storageSpace": "Storage Space",
   "viewStorage": "View Storage",
-  "deleteFiles": "Delete Files",
+  "deleteFiles": "Files",
   "smsPanel": "SMS Panel",
   "viewSmsHistory": "View SMS History",
   "manageSmsTemplates": "Manage SMS Templates",
   "marketplace": "Marketplace",
   "viewMarketplace": "View Marketplace",
   "buyPlugins": "Buy Plugins",
-  "viewInvoices": "View Invoices",
-  "generalSettings": "General Settings",
   "appearanceSettings": "Appearance Settings",
   "advancedSettings": "Advanced Settings",
   "businessSettingsDescription": "Manage business information and main settings",
   "usersAndPermissionsDescription": "Manage users and set access levels",
-  "printDocuments": "Print Documents",
   "printDocumentsDescription": "Configure print templates and formatting",
   "languageDescription": "Select user interface language",
   "themeDescription": "Choose light, dark or system theme",
@@ -1600,17 +1575,12 @@
   "jobUpdatingBusinessInfo": "Updating business info",
   "jobPreparingBusinessData": "Preparing business data",
   "jobRestoringData": "Restoring data",
-  "systemLogs": "System Logs",
-  "systemLogsDescription": "View system reports and user activity logs",
-  "close": "Close",
-  "edit": "Edit",
   "manage": "Manage",
   "configure": "Configure",
   "set": "Set",
   "execute": "Execute",
   "backup": "Backup",
   "restore": "Restore",
-  "view": "View",
   "businessSettingsDialogContent": "In this section you can manage business information, address, contact numbers and other details.",
   "usersAndPermissionsDialogContent": "In this section you can add new users, set permissions and manage roles.",
   "printDocumentsDialogContent": "In this section you can configure print templates, letterheads and printer settings.",
@@ -1625,7 +1595,6 @@
   "personGroupNone": "No group",
   "personGroupsManage": "Manage person groups",
   "personGroupColumn": "Group",
-  "addPerson": "Add Person",
   "editPerson": "Edit Person",
   "personDetails": "Person Details",
   "deletePerson": "Delete Person",
@@ -1662,7 +1631,6 @@
   "addPersonSocialRow": "Add contact",
   "noPersonSocialRows": "No messenger or social entry yet.",
   "personBankAccounts": "Bank Accounts",
-  "addBankAccount": "Add Bank Account",
   "editBankAccount": "Edit Bank Account",
   "deleteBankAccount": "Delete Bank Account",
   "bankName": "Bank Name",
@@ -1700,17 +1668,6 @@
   "collect": "Collect",
   "transfer": "Transfer",
   "charge": "Charge",
-  "businessSettings": "Business Settings",
-  "printSettings": "Print Settings",
-  "eventHistory": "Event History",
-  "usersAndPermissions": "Users and Permissions",
-  "storageSpace": "Storage Space",
-  "deleteFiles": "Files",
-  "viewSmsHistory": "View SMS History",
-  "manageSmsTemplates": "Manage SMS Templates",
-  "viewMarketplace": "View Marketplace",
-  "buyPlugins": "Buy Plugins",
-  "viewInvoices": "View Invoices",
   "saving": "Saving...",
   "userPermissionsTitle": "User Permissions",
   "dialogClose": "Close",
@@ -1728,7 +1685,7 @@
   "noFileSelected": "No file selected",
   "chooseFile": "Choose file",
   "matchBy": "Match by",
-  "code": "code",
+  "code": "Code",
   "conflictPolicy": "Conflict policy",
   "policyInsertOnly": "Insert-only",
   "policyUpdateExisting": "Update existing",
@@ -1787,12 +1744,10 @@
   "noBankAccountsAdded": "No bank accounts added",
   "commissionExcludeDiscounts": "Exclude discounts from commission",
   "commissionExcludeAdditionsDeductions": "Exclude additions/deductions from commission",
-  "commissionPostInInvoiceDocument": "Post commission in invoice accounting document"
-  ,
+  "commissionPostInInvoiceDocument": "Post commission in invoice accounting document",
   "manageCategories": "Manage Categories",
   "categoriesDialogTitle": "Manage Categories",
   "addRootCategory": "Add Root",
-  "addCategory": "Add Category",
   "addChildCategory": "Add Child",
   "renameCategory": "Rename",
   "deleteCategory": "Delete Category",
@@ -1810,7 +1765,6 @@
   "updateCategory": "Update Category",
   "deleteCategorySuccess": "Category deleted",
   "operationFailed": "Operation failed",
-  
   "productGeneralInfo": "General Information",
   "pricingAndInventory": "Pricing & Inventory",
   "tax": "Tax",
@@ -1872,7 +1826,6 @@
   "stockReportDate": "Report Date",
   "showZeroStock": "Show Zero Stock",
   "refreshStock": "Refresh Stock",
-  
   "inventoryControl": "Inventory control",
   "inventoryControlHelpSubtitle": "On: stock is tracked and this product is included on invoice-linked warehouse documents. Off: the product is skipped when warehouse drafts are generated from invoices.",
   "inventoryControlHelpDetail": "Turning this off does not mean “allow posting issues with negative stock.” To sometimes post outgoing warehouse documents despite insufficient stock, use the shortage / negative-stock policy in business settings—that is separate from this switch.",
@@ -1881,7 +1834,6 @@
   "reorderPointRepeat": "Reorder point",
   "minOrderQty": "Minimum order quantity",
   "leadTimeDays": "Lead time (days)",
-  
   "pricing": "Pricing",
   "productName": "Product name",
   "barcode": "Barcode",
@@ -1920,27 +1872,22 @@
   "salesPriceNote": "Sales price note",
   "purchasePrice": "Purchase price",
   "purchasePriceNote": "Purchase price note",
-  
   "pricesInPriceLists": "Prices in price lists",
   "addPrice": "Add price",
   "price": "Price",
   "currency": "Currency",
-  
   "noPriceListsTitle": "No price list",
   "noPriceListsMessage": "To add a price, first create a price list.",
   "noPriceListsHint": "Use \"Manage price lists\" button in Products page to create one.",
   "gotIt": "Got it",
-  
   "unitsTitle": "Units",
   "mainUnit": "Main unit",
   "secondaryUnit": "Secondary unit",
   "unitConversionFactor": "Unit conversion factor",
-  
   "itemType": "Type",
   "type": "Type",
   "productPhysicalDesc": "Physical products",
   "serviceDesc": "Services",
-  
   "taxTitle": "Tax",
   "taxCode": "Tax code",
   "isSalesTaxable": "Sales taxable",
@@ -1960,7 +1907,6 @@
     }
   },
   "taxVatUnknown": "Not specified",
-  
   "bulkPriceUpdateTitle": "Bulk price update",
   "bulkPriceUpdateSubtitle": "Increase or decrease prices with advanced filters",
   "bulkPriceUpdateApplyScopeTitle": "Apply to",
@@ -1972,7 +1918,13 @@
   "bulkPriceUpdatePriceListsHint": "If none selected, all price lists (matching currency filter) apply.",
   "bulkPriceUpdatePreviewListChanges": "Price list",
   "bulkPriceUpdatePreviewListRowsCount": "{count} rows",
-  "@bulkPriceUpdatePreviewListRowsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkPriceUpdatePreviewListRowsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkPriceUpdateSummaryListRows": "Price list rows",
   "bulkPriceUpdateSummaryListDelta": "Total price list delta",
   "bulkProductPricesSheetTitle": "Bulk price sheet",
@@ -2002,7 +1954,13 @@
   "bulkProductPricesSheetUnsavedMessage": "This page has edits that are not saved yet. Discard them and continue?",
   "bulkProductPricesSheetDiscardChanges": "Discard",
   "bulkProductPricesSheetDirtyCount": "{count} unsaved",
-  "@bulkProductPricesSheetDirtyCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkProductPricesSheetDirtyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkProductPricesSheetNoPriceLists": "No price lists yet",
   "bulkProductPricesSheetHelpTooltip": "Excel import and export help",
   "preview": "Preview",
@@ -2039,12 +1997,9 @@
   "codeLabel": "Code",
   "salesLabel": "Sales",
   "purchaseLabel": "Purchase",
-  
   "managePriceLists": "Manage price lists",
   "noProductsReadAccess": "You do not have permission to view products & services",
-  
   "productId": "Product ID",
-  "invalid": "Invalid",
   "unit": "Unit",
   "minQty": "Minimum quantity",
   "addPriceTitle": "Add price",
@@ -2059,49 +2014,50 @@
   "bulkDeletePartialSnack": "{deleted} deleted; {skipped} could not be deleted",
   "@bulkDeletePartialSnack": {
     "placeholders": {
-      "deleted": {"type": "int"},
-      "skipped": {"type": "int"}
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
     }
   },
   "bulkDeleteFailedSnack": "No items could be deleted",
   "bulkDeletePartialWithSample": "{deleted} deleted; {skipped} could not be deleted: {sample}",
   "@bulkDeletePartialWithSample": {
     "placeholders": {
-      "deleted": {"type": "int"},
-      "skipped": {"type": "int"},
-      "sample": {"type": "String"}
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "sample": {
+        "type": "String"
+      }
     }
   },
   "bulkDeleteFailedWithSample": "No items could be deleted: {sample}",
   "@bulkDeleteFailedWithSample": {
     "placeholders": {
-      "sample": {"type": "String"}
+      "sample": {
+        "type": "String"
+      }
     }
   },
   "bulkDeleteAndMore": "... and {count} more",
   "@bulkDeleteAndMore": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "noRowsSelectedError": "No rows selected"
-  ,
+  "noRowsSelectedError": "No rows selected",
   "deleteSelected": "Delete Selected",
   "deletedSuccessfully": "Deleted successfully",
   "comingSoon": "Coming soon",
-  "code": "Code",
-  "currency": "Currency",
-  "isDefault": "Default",
-  "description": "Description",
-  "actions": "Actions",
-  "yes": "Yes",
-  "no": "No",
-  "pettyCash": "Petty Cash",
   "pettyCashManagement": "Petty Cash Management",
-  "addPettyCash": "Add Petty Cash",
-  "editPettyCash": "Edit Petty Cash",
-  "deletePettyCash": "Delete Petty Cash",
-  "viewPettyCash": "View Petty Cash",
   "pettyCashName": "Petty Cash Name",
   "pettyCashCode": "Petty Cash Code",
   "pettyCashDescription": "Petty Cash Description",
@@ -2120,8 +2076,7 @@
   "pettyCashDetails": "Petty cash details",
   "pettyCashExportExcel": "Export petty cash to Excel",
   "pettyCashExportPdf": "Export petty cash to PDF",
-  "pettyCashReport": "Petty Cash Report"
-  ,
+  "pettyCashReport": "Petty Cash Report",
   "accountTypeBank": "Bank",
   "accountTypeCashRegister": "Cash Register",
   "accountTypePettyCash": "Petty Cash",
@@ -2154,12 +2109,24 @@
   "reportTemplatePickExport": "Choose a template to export",
   "reportTemplateImportDoneOpenHtml": "Form filled. Use \"New — HTML\" to review and save.",
   "reportTemplatesLoadError": "Failed to load templates: {error}",
-  "@reportTemplatesLoadError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplatesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePreviewTitle": "Template preview",
   "reportTemplatePreviewHtmlTab": "HTML",
   "reportTemplatePreviewPdfTab": "PDF",
   "reportTemplatePreviewPdfBytes": "Generated PDF size: {bytes} bytes",
-  "@reportTemplatePreviewPdfBytes": {"placeholders": {"bytes": {"type": "String"}}},
+  "@reportTemplatePreviewPdfBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplateCopyPlaceholder": "Copy placeholder",
   "reportTemplateCopied": "Copied to clipboard",
   "reportTemplateStatusPublished": "Published",
@@ -2178,21 +2145,51 @@
   "reportTemplatePlaceholdersTitle": "Available placeholders",
   "reportTemplateVariablesHelpButton": "Placeholder help",
   "reportTemplatesSchemaFetchError": "Failed to load placeholder schema: {error}",
-  "@reportTemplatesSchemaFetchError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplatesSchemaFetchError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatesEmptyList": "No templates found",
   "reportTemplateDeleteConfirmTitle": "Delete template",
   "reportTemplateDeleteConfirmMessage": "Are you sure you want to delete this template? This cannot be undone.",
   "reportTemplateSetDefaultTitle": "Confirm",
   "reportTemplateSetDefaultMessage": "Use this template as the default for its module and subtype?",
   "reportTemplateEditSaveError": "Could not save template: {error}",
-  "@reportTemplateEditSaveError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplateEditSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePreviewError": "Preview failed: {error}",
-  "@reportTemplatePreviewError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplatePreviewError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplateInvalidJsonError": "Invalid JSON: {error}",
-  "@reportTemplateInvalidJsonError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplateInvalidJsonError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePdfDownloadStarted": "PDF download started",
   "reportTemplatePdfSavedToPath": "Saved to: {path}",
-  "@reportTemplatePdfSavedToPath": {"placeholders": {"path": {"type": "String"}}},
+  "@reportTemplatePdfSavedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePdfSavedGeneric": "File saved",
   "reportTemplateDownload": "Download",
   "reportTemplateOpenInNewTab": "Open in new tab",
@@ -2222,8 +2219,7 @@
   "templateStandard": "Standard template",
   "templateCompact": "Compact template",
   "templateDetailed": "Detailed template",
-  "templateCustom": "Custom template"
-  ,
+  "templateCustom": "Custom template",
   "invoicesListManage": "Manage invoices list",
   "all": "All",
   "invoiceTypeSales": "Sales",
@@ -2246,18 +2242,41 @@
   "clearDateFilter": "Clear date filter",
   "deleteConfirmTitle": "Confirm delete",
   "deleteInvoiceConfirm": "Are you sure you want to delete invoice {code}? This action is irreversible.",
-  "@deleteInvoiceConfirm": {"placeholders": {"code": {"type": "String"}}},
+  "@deleteInvoiceConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "deletedInvoiceSuccess": "Invoice {code} deleted successfully",
-  "@deletedInvoiceSuccess": {"placeholders": {"code": {"type": "String"}}},
+  "@deletedInvoiceSuccess": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "deleteInvoiceError": "Failed to delete invoice",
   "deleteInvoiceErrorWithMessage": "Failed to delete invoice: {error}",
-  "@deleteInvoiceErrorWithMessage": {"placeholders": {"error": {"type": "String"}}},
+  "@deleteInvoiceErrorWithMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "deleteInvoiceTaxWorkspaceError": "This invoice is in the tax workspace and cannot be deleted",
   "deleteInvoiceReceiptPaymentsWarning": "Related receipt/payment documents:",
   "deleteInvoiceWarehouseWarning": "Related finalized warehouse documents:",
   "deleteInvoiceInstallmentsWarning": "This invoice has {count} installments that will be deleted",
-  "@deleteInvoiceInstallmentsWarning": {"placeholders": {"count": {"type": "String"}}}
-  ,
+  "@deleteInvoiceInstallmentsWarning": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "saveInvoice": "Save invoice",
   "invoiceInfoTab": "Invoice info",
   "productsServicesTab": "Products & services",
@@ -2265,12 +2284,16 @@
   "settingsTab": "Settings",
   "invoiceCreatedSuccess": "Invoice created successfully",
   "saveInvoiceErrorWithMessage": "Failed to save invoice: {error}",
-  "@saveInvoiceErrorWithMessage": {"placeholders": {"error": {"type": "String"}}}
-  ,
+  "@saveInvoiceErrorWithMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noRowsAdded": "No rows added",
   "quantityUnit": "Quantity/Unit",
-  "unitPrice": "Unit price"
-  ,
+  "unitPrice": "Unit price",
   "installmentsTitle": "Installment sale",
   "installmentsSubtitle": "If enabled, an installment plan will be saved with the invoice",
   "installmentsSettingsSubtitle": "Manage installment plans and sales conditions",
@@ -2282,8 +2305,7 @@
   "installmentsDaysBased": "By days",
   "installmentDaysLength": "Length of each installment (days)",
   "firstInstallmentDueDate": "First due date",
-  "invalidInstallmentsCount": "Invalid number of installments"
-  ,
+  "invalidInstallmentsCount": "Invalid number of installments",
   "unitPricePickHint": "Unit price (pick from list or enter manually)",
   "unitPriceReadOnlyFieldHint": "No permission to edit unit price — use the list icon or product base price",
   "lineTotalAmount": "Line total amount",
@@ -2297,13 +2319,10 @@
   "noUnitsDefined": "No units defined for this product",
   "discountType": "Discount type",
   "percent": "Percent",
-  "amount": "Amount",
   "pricePickFromList": "Pick from price list",
   "noPricesFound": "No prices to show",
   "baseEstimatedPrice": "Estimated base price",
   "priceListLabel": "Price list",
-  "productsAndServices": "Products/Services"
-  ,
   "kardexDocuments": "Kardex documents",
   "documentCode": "Document code",
   "documentType": "Document type",
@@ -2330,11 +2349,29 @@
   "presetNameHint": "Enter preset name",
   "presetSaved": "Preset saved",
   "presetSaveError": "Error saving preset: {error}",
-  "@presetSaveError": {"placeholders": {"error": {"type": "String"}}},
+  "@presetSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "presetDeleteError": "Error deleting preset: {error}",
-  "@presetDeleteError": {"placeholders": {"error": {"type": "String"}}},
+  "@presetDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "presetApplyError": "Error applying preset: {error}",
-  "@presetApplyError": {"placeholders": {"error": {"type": "String"}}},
+  "@presetApplyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYear": "Fiscal year",
   "fiscalYears": "Fiscal years",
   "addFilterPersons": "Add filter: People",
@@ -2483,12 +2520,16 @@
   "notificationsBaleConnectedSince": "Connected since {date}",
   "@notificationsBaleConnectedSince": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "@notificationsBaleLinkInstructions": {
     "placeholders": {
-      "token": {"type": "String"}
+      "token": {
+        "type": "String"
+      }
     }
   },
   "notificationsBaleConnectionSuccess": "Bale connected successfully.",
@@ -2774,7 +2815,13 @@
   "editPlan": "Edit",
   "deletePlan": "Delete",
   "deletePlanConfirm": "Delete plan \"{name}\"?",
-  "@deletePlanConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@deletePlanConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "installmentPlanCreateTitle": "New installment plan",
   "installmentPlanEditTitle": "Edit installment plan",
   "planName": "Plan name",
@@ -2816,7 +2863,6 @@
   "creditTipText": "Leaving empty or choosing inherit uses the business default credit settings.",
   "selectInstallmentPlan": "Select installment plan",
   "applyPlan": "Apply plan",
-
   "taxWorkspaceMenu": "Tax workspace",
   "taxWorkspaceTitle": "Tax workspace",
   "taxWorkspaceSubtitle": "Review invoices before sending them to the tax system.",
@@ -2834,7 +2880,6 @@
   "taxConfigurationWarningsTitle": "Modian configuration warnings",
   "taxIdentityCheckTitle": "Signature identity check",
   "taxSandboxModeActive": "Sandbox mode is enabled",
-
   "taxIntegrationTitle": "Tax system integration",
   "taxIntegrationSubtitle": "Manage credentials and keys required to connect to the national tax platform.",
   "moadianPluginInactiveTitle": "Modian add-on is not active",
@@ -2962,7 +3007,6 @@
   "taxValidationIssuesCategoryOther": "Other Issues",
   "taxValidationIssuesEditInvoice": "Edit Invoice",
   "taxValidationIssuesLineNumber": "Line",
-
   "taxSubmissionFailedTitle": "Tax submission failed",
   "taxSubmissionFailedDescription": "The tax authority rejected this invoice. Error details and the authority response are shown below.",
   "taxViewFailureDetails": "View error details",
@@ -2971,13 +3015,14 @@
   "taxTechnicalDetailsTitle": "Technical details (raw response)",
   "taxNoErrorDetails": "No error details recorded.",
   "taxErrorCodeLabel": "Error code",
-
   "taxCancelInModian": "Cancel in Modian",
   "taxCancelInModianDialogTitle": "Cancel in tax system",
   "taxCancelInModianDialogMessage": "Cancel invoice {code} in Modian?",
   "@taxCancelInModianDialogMessage": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "taxCancelInModianSuccess": "Cancellation request sent to Modian.",
@@ -2986,7 +3031,9 @@
   "taxSendCorrectiveDialogMessage": "Send corrective invoice for {code} to Modian?",
   "@taxSendCorrectiveDialogMessage": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "taxSendCorrectiveSuccess": "Corrective invoice sent to Modian.",
@@ -2996,10 +3043,8 @@
   "taxLinkReferenceEmpty": "No submitted sales invoice found to link.",
   "taxReferenceInvoiceColumn": "Reference invoice",
   "taxCancelledInModianBadge": "Cancelled in Modian",
-
   "taxAddToWorkspaceSingle": "Add to tax workspace",
   "taxRemoveFromWorkspaceSingle": "Remove from tax workspace",
-
   "taxStatus": "Tax status",
   "taxInWorkspace": "In tax workspace",
   "taxNotInWorkspace": "Not in tax workspace",
@@ -3023,7 +3068,6 @@
   "documentDetailsInstallmentDocCodeColumn": "Document",
   "documentDetailsInstallmentPaymentDateColumn": "Document date",
   "taxStatusNotSent": "Not sent",
-
   "taxAddToWorkspaceNotAllowed": "This invoice cannot be added to the tax workspace.",
   "taxAddToWorkspaceDialogTitle": "Add to tax workspace",
   "taxAddToWorkspaceDialogMessage": "Add invoice {code} to tax workspace?",
@@ -3051,7 +3095,6 @@
       }
     }
   },
-
   "taxRemoveFromWorkspaceDialogTitle": "Remove from tax workspace",
   "taxRemoveFromWorkspaceDialogMessage": "Remove invoice {code} from tax workspace?",
   "@taxRemoveFromWorkspaceDialogMessage": {
@@ -3071,11 +3114,9 @@
       }
     }
   },
-
   "taxWorkspaceEmpty": "No invoices in tax workspace.",
   "taxWorkspaceLoading": "Loading tax workspace...",
   "taxWorkspaceError": "Error loading tax workspace.",
-
   "taxSendSingle": "Send to tax system",
   "taxTrackingCode": "Tracking code",
   "taxLastSendAt": "Last sent at",
@@ -3097,7 +3138,6 @@
       }
     }
   },
-
   "taxSendSelectedTooltip": "Send selected invoices to tax system",
   "taxSendSelectedButton": "Send selected ({count})",
   "@taxSendSelectedButton": {
@@ -3116,7 +3156,6 @@
       }
     }
   },
-
   "taxSendSelectedDialogTitle": "Send selected to tax system",
   "taxSendSelectedDialogMessage": "Send {count} selected invoices to tax system?",
   "@taxSendSelectedDialogMessage": {
@@ -3195,7 +3234,6 @@
   "taxInquiryResultTitle": "Status inquiry result",
   "taxInquiryResultEmpty": "No results to display.",
   "taxInquiryStatusUnknown": "Unknown status",
-
   "taxRemoveSelectedDialogTitle": "Remove selected from tax workspace",
   "taxRemoveSelectedDialogMessage": "Remove {count} selected invoices from tax workspace?",
   "taxRemoveSelectedSuccess": "Selected invoices removed from tax workspace.",
@@ -3219,8 +3257,6 @@
       }
     }
   },
-  "taxRemoveSelectedSuccess": "Selected invoices removed from tax workspace.",
-  "taxRemoveSelectedErrorWithMessage": "Failed to remove selected invoices: {error}",
   "@taxRemoveSelectedErrorWithMessage": {
     "placeholders": {
       "error": {
@@ -3266,7 +3302,9 @@
   "taxStickySelected": "{count} selected",
   "@taxStickySelected": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "taxStickySend": "Send",
@@ -3279,13 +3317,17 @@
   "taxPreflightIssues": "{count} invoices have issues and will not be sent until fixed.",
   "@taxPreflightIssues": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "taxPreflightContinueValid": "Send valid ones ({count})",
   "@taxPreflightContinueValid": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "taxPreflightCancel": "Cancel",
@@ -3350,22 +3392,18 @@
     }
   },
   "taxCurrencyRial": "Rial",
-
   "documentMonetizationTitle": "Packages and Tariffs",
   "documentMonetizationSubtitle": "Packages, per-document fees and volume settlement",
   "subscriptionPackages": "Subscription Packages",
   "noActivePackage": "No active package has been registered for this business.",
   "noPackageAvailable": "Currently no package is available for purchase.",
   "activePackage": "Active Package",
-  "status": "Status",
   "autoRenewActive": "Auto-renewal is active",
   "periodAmount": "Period Amount",
   "expiryDate": "Expiry Date",
   "duration": "Duration",
   "month": "month",
-  "amount": "Amount",
   "free": "Free",
-  "active": "Active",
   "activate": "Activate",
   "activating": "Activating...",
   "activatePackage": "Activate {name}",
@@ -3379,16 +3417,12 @@
   "packageDuration": "Package Duration",
   "packagePrice": "Price",
   "autoRenewAtEnd": "Auto-renewal at end of period",
-  "cancel": "Cancel",
   "confirmAndActivate": "Confirm and Activate",
   "invalidPackageId": "Invalid package ID",
   "packageActivatedSuccess": "Package activated successfully",
   "packageActivationError": "Package activation failed",
   "activePolicies": "Active Policies",
   "noPolicyDefined": "No policy has been defined",
-  "type": "Type",
-  "priority": "Priority",
-  "invoices": "Invoices",
   "noInvoice": "No invoice exists",
   "chargeType": "Type",
   "pay": "Pay",
@@ -3397,7 +3431,6 @@
   "finalizeVolume": "Finalize Volume Period",
   "volumeFinalized": "Volume calculations finalized",
   "volumeFinalizeError": "Volume period calculation failed",
-  "refresh": "Refresh",
   "statusActive": "Active",
   "statusPending": "Pending",
   "statusExpired": "Expired",
@@ -3495,9 +3528,6 @@
   "settingsSavedSuccessfully": "Settings saved successfully",
   "persian": "Persian",
   "english": "English",
-  "system": "System",
-  "light": "Light",
-  "dark": "Dark",
   "zeroMeansUnlimited": "0 = Unlimited",
   "otpLogin": "OTP Login",
   "otpLoginTitle": "Login with OTP",
@@ -3743,7 +3773,6 @@
   "workflowConnectionHelpTipsText": "• Trigger nodes only have output points\n• Action nodes have both input and output points\n• To delete connection: click on it and press Delete",
   "workflowConnectionHelpGotIt": "Got it",
   "workflowEditNameDescription": "Edit name and description",
-  "workflowExecutionHistory": "Execution history",
   "workflowNameRequired": "Workflow name *",
   "workflowNameHint": "e.g. Invoice approval process",
   "workflowDescription": "Description",
@@ -3760,18 +3789,42 @@
   "workflowTemplateName": "Template name",
   "workflowTemplateNameHint": "e.g. Invoice process",
   "workflowTemplateSaved": "Template \"{name}\" saved",
-  "@workflowTemplateSaved": {"placeholders": {"name": {"type": "String"}}},
+  "@workflowTemplateSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "workflowTemplateLoaded": "Template \"{name}\" loaded",
-  "@workflowTemplateLoaded": {"placeholders": {"name": {"type": "String"}}},
+  "@workflowTemplateLoaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "workflowSelectTemplate": "Select template",
   "workflowBuiltinTemplates": "Built-in templates",
   "workflowSavedTemplates": "Saved templates",
   "workflowNoSavedTemplates": "No saved templates",
   "workflowTemplateDefault": "Template",
   "workflowTemplateN": "Template {n}",
-  "@workflowTemplateN": {"placeholders": {"n": {"type": "int"}}},
+  "@workflowTemplateN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "workflowCreatedAt": "Created: {date}",
-  "@workflowCreatedAt": {"placeholders": {"date": {"type": "String"}}},
+  "@workflowCreatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "workflowErrorAddNode": "Error adding node",
   "workflowErrorSaveTemplate": "Error saving template",
   "workflowErrorLoadTemplate": "Error loading template",
@@ -3803,7 +3856,13 @@
   "workflowErrorLoadLogs": "Error loading logs",
   "workflowDeleteWorkflow": "Delete workflow",
   "workflowDeleteConfirm": "Are you sure you want to delete workflow \"{name}\"?",
-  "@workflowDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@workflowDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "workflowDeletedSuccess": "Workflow deleted successfully",
   "workflowErrorDelete": "Error deleting workflow",
   "workflowStatusActive": "Active",
@@ -3827,7 +3886,13 @@
   "workflowValidationSuccess": "Validation successful",
   "workflowAllNodesValid": "All nodes are valid!",
   "workflowNodesWithErrors": "{count} nodes have errors",
-  "@workflowNodesWithErrors": {"placeholders": {"count": {"type": "int"}}},
+  "@workflowNodesWithErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workflowToolbarOpenPalette": "Open node palette",
   "workflowToolbarZoomOut": "Zoom out",
   "workflowToolbarZoomIn": "Zoom in",
@@ -3859,7 +3924,13 @@
   "workflowToolbarConnections": "Connections",
   "workflowNoSuggestedFields": "No suggested fields for this node",
   "workflowTypeFieldManually": "You can type the field manually: {nodeId}.field_name",
-  "@workflowTypeFieldManually": {"placeholders": {"nodeId": {"type": "String"}}},
+  "@workflowTypeFieldManually": {
+    "placeholders": {
+      "nodeId": {
+        "type": "String"
+      }
+    }
+  },
   "workflowFieldInvoiceId": "Invoice ID",
   "workflowFieldDescInvoiceId": "Numeric invoice ID",
   "workflowFieldInvoiceCode": "Invoice code",
@@ -4146,7 +4217,9 @@
   "aiStatusRunningTool": "Running {toolName}…",
   "@aiStatusRunningTool": {
     "placeholders": {
-      "toolName": { "type": "String" }
+      "toolName": {
+        "type": "String"
+      }
     }
   },
   "aiVoiceStatusConnecting": "Starting voice chat…",
@@ -4159,7 +4232,9 @@
   "aiChatSendFailed": "Could not send the message: {error}",
   "@aiChatSendFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatComposerHint": "Message the assistant…",
@@ -4185,25 +4260,33 @@
   "aiChatFeedbackFailed": "Could not save feedback: {error}",
   "@aiChatFeedbackFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatSessionsLoadFailed": "Could not load conversations: {error}",
   "@aiChatSessionsLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatStartConversationFailed": "Could not start the conversation: {error}",
   "@aiChatStartConversationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatMessagesLoadFailed": "Could not load messages: {error}",
   "@aiChatMessagesLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatEmptyFile": "The file is empty or could not be read",
@@ -4211,49 +4294,65 @@
   "aiChatAttachmentUploadFailed": "Could not upload the attachment: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatConversationDeleted": "Conversation deleted",
   "aiChatDeleteConversationFailed": "Could not delete the conversation: {error}",
   "@aiChatDeleteConversationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatMessageUpdated": "Message updated",
   "aiChatEditFailed": "Could not edit: {error}",
   "@aiChatEditFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatForkOpened": "Conversation branch opened",
   "aiChatForkFailed": "Could not branch the conversation: {error}",
   "@aiChatForkFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatExportEmpty": "The conversation is empty",
   "aiChatExportFailed": "Could not export: {error}",
   "@aiChatExportFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatRegenerateNeedsAssistant": "The last message must be from the assistant",
   "aiChatRegenerateFailed": "Could not regenerate: {error}",
   "@aiChatRegenerateFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatActionFailed": "{label} failed: {error}",
   "@aiChatActionFailed": {
     "placeholders": {
-      "label": { "type": "String" },
-      "error": { "type": "String" }
+      "label": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatErrorLabelReply": "Reply",
@@ -4264,14 +4363,18 @@
   "aiChatVoiceStartFailed": "Could not start voice chat: {error}",
   "@aiChatVoiceStartFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatVoiceTimeout": "The voice session closed after a timeout. Please try again.",
   "aiChatVoiceSttFailed": "Speech recognition failed: {error}",
   "@aiChatVoiceSttFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatVoiceEmptyTranscript": "No speech was recognized. Please try again.",
@@ -4279,7 +4382,9 @@
   "aiChatVoiceError": "Error: {error}",
   "@aiChatVoiceError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiVoiceFeedbackTitle": "AI voice quality",
@@ -4295,7 +4400,9 @@
   "aiMemoryUpdatedAt": "Last updated: {when}",
   "@aiMemoryUpdatedAt": {
     "placeholders": {
-      "when": { "type": "String" }
+      "when": {
+        "type": "String"
+      }
     }
   },
   "aiMemoryInstructionsTitle": "Standing instructions",
@@ -4304,7 +4411,9 @@
   "aiMemoryMaxChars": "Maximum {count} characters",
   "@aiMemoryMaxChars": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiMemorySaveInstructions": "Save instructions",
@@ -4315,7 +4424,9 @@
   "aiMemoryLoadFailed": "Could not load memory: {error}",
   "@aiMemoryLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiMemorySaved": "Instructions saved",
@@ -4325,7 +4436,9 @@
   "aiMemoryError": "Error: {error}",
   "@aiMemoryError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiMemoryClearTitle": "Clear memory",
@@ -4348,7 +4461,9 @@
   "aiMemoryLearnedCount": "{count} remembered items",
   "@aiMemoryLearnedCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiMemoryPinToMemory": "Remember this",
@@ -4365,8 +4480,12 @@
   "aiKnowledgeReindexResult": "Reindexed: {documents} documents, {chunks} chunks",
   "@aiKnowledgeReindexResult": {
     "placeholders": {
-      "documents": { "type": "Object" },
-      "chunks": { "type": "Object" }
+      "documents": {
+        "type": "Object"
+      },
+      "chunks": {
+        "type": "Object"
+      }
     }
   },
   "aiKnowledgeEmpty": "No documents have been added yet.",
@@ -4376,15 +4495,21 @@
   "aiKnowledgeDocSubtitle": "{chars} characters · {status}",
   "@aiKnowledgeDocSubtitle": {
     "placeholders": {
-      "chars": { "type": "int" },
-      "status": { "type": "String" }
+      "chars": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
     }
   },
   "aiKnowledgeSemantic": "Semantic search",
   "aiKnowledgeSemanticChunks": "Semantic search ({chunks} chunks)",
   "@aiKnowledgeSemanticChunks": {
     "placeholders": {
-      "chunks": { "type": "int" }
+      "chunks": {
+        "type": "int"
+      }
     }
   },
   "aiKnowledgeIndexFailed": "Index failed — keyword search",
@@ -4392,13 +4517,17 @@
   "aiKnowledgeKeywordChunks": "Keyword search ({chunks} chunks)",
   "@aiKnowledgeKeywordChunks": {
     "placeholders": {
-      "chunks": { "type": "int" }
+      "chunks": {
+        "type": "int"
+      }
     }
   },
   "aiKnowledgeLoadFailed": "Error: {error}",
   "@aiKnowledgeLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatApprovalTitle": "Confirm action",
@@ -4411,7 +4540,9 @@
   "aiChatApprovalBodyMultiple": "{count} operations are waiting for your approval.",
   "@aiChatApprovalBodyMultiple": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiVoiceDummyTtsWarning": "Server TTS is in test mode; you may not hear spoken responses.",
@@ -4430,7 +4561,9 @@
   "aiVoiceDictationFailed": "Could not transcribe audio: {error}",
   "@aiVoiceDictationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiVoiceListeningDictate": "Listening… tap to insert text",
@@ -4473,13 +4606,17 @@
   "aiVoiceReadAloudFailed": "Could not play audio: {error}",
   "@aiVoiceReadAloudFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiStatusElapsed": "{seconds}s",
   "@aiStatusElapsed": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "aiToolGeneric": "Running tool",
@@ -4576,11 +4713,19 @@
   "aiToolListBasalamProductConflicts": "Basalam product conflicts",
   "aiTraceStepsHeader": "Execution steps ({count})",
   "@aiTraceStepsHeader": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "aiTraceStepsActive": "{count} active",
   "@aiTraceStepsActive": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "aiActionCopy": "Copy",
   "aiActionRegenerate": "Regenerate",
@@ -4595,8 +4740,12 @@
   "aiStatusAgentProgress": "Step {iteration} of {max}",
   "@aiStatusAgentProgress": {
     "placeholders": {
-      "iteration": { "type": "int" },
-      "max": { "type": "int" }
+      "iteration": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "aiTracePlanningAction": "Planning action",
@@ -4604,8 +4753,12 @@
   "aiTraceRetrying": "Retrying ({attempt} of {max})…",
   "@aiTraceRetrying": {
     "placeholders": {
-      "attempt": { "type": "String" },
-      "max": { "type": "String" }
+      "attempt": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
     }
   },
   "aiTraceNeedMoreExploration": "More analysis needed before final answer",
@@ -4629,7 +4782,9 @@
   "aiStreamAvailabilityCheckFailed": "Cannot send right now: {error}",
   "@aiStreamAvailabilityCheckFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiContinueAfterRefreshHint": "The previous analysis was left unfinished. You can continue from the same point.",
@@ -4648,45 +4803,75 @@
   "aiTicketUseSuggestion": "Use this reply",
   "aiTicketSuggestFailed": "Could not get a suggestion: {error}",
   "@aiTicketSuggestFailed": {
-    "placeholders": { "error": { "type": "String" } }
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "aiConversationNavTitle": "Messages ({count})",
   "@aiConversationNavTitle": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiConversationNavUser": "Your message",
   "aiConversationNavAssistant": "Assistant reply",
   "aiTraceRunningTool": "Running {toolName}",
   "@aiTraceRunningTool": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceObservation": "Result: {toolName}",
   "@aiTraceObservation": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceComposingAnswer": "Composing final answer",
   "aiTraceExploring": "Exploring…",
   "aiTraceExploringDone": "Exploration complete",
   "aiTraceExploringTarget": "Exploring: {target}",
   "@aiTraceExploringTarget": {
-    "placeholders": { "target": { "type": "String" } }
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceExploredTarget": "Explored: {target}",
   "@aiTraceExploredTarget": {
-    "placeholders": { "target": { "type": "String" } }
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceExplored": "Reviewed · {title} ({count} sources)",
   "@aiTraceExplored": {
     "placeholders": {
-      "title": { "type": "String" },
-      "count": { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
     }
   },
   "aiTraceThought": "Key findings · {count}",
   "@aiTraceThought": {
-    "placeholders": { "count": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "settingsCategoryExternalServices": "External Services",
   "settingsCategoryExternalServicesDescription": "External service integrations",
@@ -4802,15 +4987,31 @@
   "quickSalesParkedNewSaleTooltip": "Hold the current cart and start another sale (Ctrl+N)",
   "quickSalesParkedNewSaleAlreadyEmpty": "The current cart is already empty. Add items or choose a customer first.",
   "quickSalesParkedMaxReached": "You can keep at most {count} open sales. Finish or discard one first.",
-  "@quickSalesParkedMaxReached": {"placeholders": {"count": {"type": "int"}}},
+  "@quickSalesParkedMaxReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "quickSalesParkedSaleFallback": "Sale {index}",
-  "@quickSalesParkedSaleFallback": {"placeholders": {"index": {"type": "int"}}},
+  "@quickSalesParkedSaleFallback": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "quickSalesParkedSaleEmpty": "Empty",
   "quickSalesParkedSaleSubtitle": "{count} items · {amount}",
   "@quickSalesParkedSaleSubtitle": {
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "quickSalesParkedDiscardTooltip": "Discard this sale",
@@ -4898,7 +5099,9 @@
   "supportOperatorsRemoveOperatorConfirm": "Are you sure you want to revoke operator access for {email}?",
   "@supportOperatorsRemoveOperatorConfirm": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "supportOperatorsAccessRevokedSuccess": "Operator access revoked successfully",
@@ -4952,7 +5155,9 @@
   "serviceLogsRestartConfirmBody": "Service «{serviceName}» may be briefly unavailable. Type the exact service name to continue.",
   "@serviceLogsRestartConfirmBody": {
     "placeholders": {
-      "serviceName": {"type": "String"}
+      "serviceName": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsRestartTypeHint": "Service name",
@@ -4964,14 +5169,20 @@
   "serviceLogsLogCount": "Log lines: {count}",
   "@serviceLogsLogCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "serviceLogsFilteredCount": "Showing {shown} of {total}",
   "@serviceLogsFilteredCount": {
     "placeholders": {
-      "shown": {"type": "int"},
-      "total": {"type": "int"}
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "serviceLogsLegendError": "Error",
@@ -4980,13 +5191,17 @@
   "serviceLogsFetchError": "Failed to fetch logs: {error}",
   "@serviceLogsFetchError": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsRestartError": "Restart failed: {error}",
   "@serviceLogsRestartError": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsRestartSuccessDefault": "Service restarted successfully",
@@ -4996,13 +5211,17 @@
   "serviceLogsAllowedServicesFetchFailed": "Could not refresh the service list from the server; using defaults. {error}",
   "@serviceLogsAllowedServicesFetchFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsStatusLoadFailed": "Could not load service status: {error}",
   "@serviceLogsStatusLoadFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "settingsDatabaseBackup": "Database Backup",
@@ -5019,9 +5238,9 @@
   "warrantyStatus": "Warranty Status",
   "warrantyGenerated": "Generated",
   "warrantyActivated": "Activated",
-  "warrantyExpired": "Expired",
+  "warrantyExpired": "This warranty has expired",
   "warrantyUsed": "Used",
-  "warrantyRevoked": "Revoked",
+  "warrantyRevoked": "This warranty has been revoked",
   "warrantyDuration": "Warranty Duration",
   "warrantyDurationDays": "Warranty Duration (Days)",
   "warrantyExpiresAt": "Expires At",
@@ -5056,8 +5275,6 @@
   "warrantyCodeNotFound": "Warranty code not found",
   "warrantyInvalidSerial": "Invalid warranty serial",
   "warrantyAlreadyActivated": "This warranty has already been activated",
-  "warrantyExpired": "This warranty has expired",
-  "warrantyRevoked": "This warranty has been revoked",
   "warrantyActivationSuccess": "Warranty activated successfully",
   "warrantyActivationFailed": "Warranty activation failed",
   "warrantyTooManyAttempts": "Too many activation attempts",
@@ -5285,19 +5502,25 @@
   "customerClubPermissionManageSettings": "Manage club settings ({title})",
   "@customerClubPermissionManageSettings": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "customerClubPermissionAdjustManual": "Manual points adjustment ({title})",
   "@customerClubPermissionAdjustManual": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "customerClubPermissionRedeemInvoice": "Redeem points on sales invoice ({title})",
   "@customerClubPermissionRedeemInvoice": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "customerClubActionAdjust": "Adjust",
@@ -5306,8 +5529,12 @@
   "customerClubLedgerShowingCount": "Showing {shown} of {total}",
   "@customerClubLedgerShowingCount": {
     "placeholders": {
-      "shown": {"type": "int"},
-      "total": {"type": "int"}
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "customerClubSettingsSectionActivation": "Activation",
@@ -5321,7 +5548,9 @@
   "customerClubAdjustmentLargeDeltaBody": "Delta is {delta} points. Continue?",
   "@customerClubAdjustmentLargeDeltaBody": {
     "placeholders": {
-      "delta": {"type": "String"}
+      "delta": {
+        "type": "String"
+      }
     }
   },
   "customerClubSummaryInactive": "Customer club is disabled for this business.",
@@ -5334,9 +5563,15 @@
   "customerClubAnalyticsWindow": "Window: {start} to {end} ({months} mo)",
   "@customerClubAnalyticsWindow": {
     "placeholders": {
-      "start": {"type": "String"},
-      "end": {"type": "String"},
-      "months": {"type": "int"}
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
     }
   },
   "customerClubAnalyticsTotalPersons": "Customers in report",
@@ -5394,16 +5629,16 @@
   "customerClubAnalyticsCampaignTruncated": "Only {n} IDs returned; increase the API limit to fetch more.",
   "@customerClubAnalyticsCampaignTruncated": {
     "placeholders": {
-      "n": {"type": "int"}
+      "n": {
+        "type": "int"
+      }
     }
   },
   "customerClubAnalyticsRfmNormalized": "RFM normalized score (0–1)",
   "customerClubSortAsc": "Ascending",
   "customerClubSortDesc": "Descending",
-
   "identityInquiryTitle": "Identity Inquiry",
   "identityInquirySubtitle": "Please enter national ID and birth date",
-  "nationalId": "National ID",
   "nationalIdHint": "10-digit national ID",
   "nationalIdRequired": "National ID is required",
   "nationalIdInvalidLength": "National ID must be 10 digits",
@@ -5426,9 +5661,7 @@
   "deceased": "Deceased",
   "newInquiry": "New Inquiry",
   "identityInquiryDescription": "You can inquiry personal identity information by entering national ID and birth date",
-  "copied": "Copied",
   "noResultAvailable": "Error: No result available",
-  
   "accountSettingsTitle": "Account Settings",
   "accountSettingsSubtitle": "Manage and configure all aspects of your account",
   "accountSettingsMarketingDescription": "Manage referral links and marketing reports",
@@ -5464,15 +5697,21 @@
   "androidUpdateAvailableMessage": "Version {latest} is available. Your current version: {current}",
   "@androidUpdateAvailableMessage": {
     "placeholders": {
-      "latest": { "type": "String" },
-      "current": { "type": "String" }
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateChangelogTitle": "Release notes",
   "androidUpdateApkSizeHint": "Approximate file size: {size}",
   "@androidUpdateApkSizeHint": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateLater": "Later",
@@ -5482,16 +5721,24 @@
   "androidUpdateDownloadProgress": "{percent}% — {received} of {total}",
   "@androidUpdateDownloadProgress": {
     "placeholders": {
-      "percent": { "type": "int" },
-      "received": { "type": "String" },
-      "total": { "type": "String" }
+      "percent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateDownloadCancelled": "Download cancelled",
   "androidUpdateDownloadFailed": "Download failed: {error}",
   "@androidUpdateDownloadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateUpToDate": "You are on the latest version",
@@ -5503,7 +5750,9 @@
   "androidUpdateInstallFailed": "Could not start install: {error}",
   "@androidUpdateInstallFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateDownloadingSheetTitle": "Downloading new version",
@@ -5518,14 +5767,18 @@
   "androidUpdateDownloadCompleteMessage": "Version {version} downloaded successfully.",
   "@androidUpdateDownloadCompleteMessage": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateInstallNow": "Install now",
   "androidUpdateApkSizeHintBackground": "Approximate size: {size} — download continues in the background",
   "@androidUpdateApkSizeHintBackground": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "accountSettingsWindowsUpdateTitle": "App Update (Windows)",
@@ -5549,15 +5802,21 @@
   "windowsUpdateAvailableMessage": "Version {latest} is available. Your current version: {current}",
   "@windowsUpdateAvailableMessage": {
     "placeholders": {
-      "latest": { "type": "String" },
-      "current": { "type": "String" }
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
     }
   },
   "windowsUpdateChangelogTitle": "Release notes",
   "windowsUpdateInstallerSizeHint": "Approximate file size: {size}",
   "@windowsUpdateInstallerSizeHint": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "windowsExitConfirmTitle": "Close Aban Arc",
@@ -5571,16 +5830,24 @@
   "windowsUpdateDownloadProgress": "{percent}% — {received} of {total}",
   "@windowsUpdateDownloadProgress": {
     "placeholders": {
-      "percent": { "type": "int" },
-      "received": { "type": "String" },
-      "total": { "type": "String" }
+      "percent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "windowsUpdateDownloadCancelled": "Download cancelled",
   "windowsUpdateDownloadFailed": "Download failed: {error}",
   "@windowsUpdateDownloadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "windowsUpdateUpToDate": "You are on the latest version",
@@ -5592,7 +5859,9 @@
   "windowsUpdateInstallFailed": "Could not start install: {error}",
   "@windowsUpdateInstallFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "biometricOptInTitle": "Fingerprint Login",
@@ -5657,7 +5926,6 @@
   "notificationsInappRetentionSubtitle": "System announcements you have read will be automatically removed or hidden after the number of days you set.",
   "notificationsInappRetentionEnabled": "Enable automatic cleanup of read items",
   "notificationsInappRetentionDays": "Days after read before cleanup",
-
   "apiKeysPageTitle": "Manage API Keys",
   "apiKeyErrorLoadingKeys": "Error loading keys",
   "apiKeyErrorCreatingKey": "Error creating key",
@@ -5672,7 +5940,9 @@
   "apiKeyDeleteConfirmation": "Are you sure you want to delete the key \"{name}\"?\nThis action is irreversible.",
   "@apiKeyDeleteConfirmation": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "apiKeyDeletedSuccessfully": "Key deleted successfully",
@@ -5715,7 +5985,6 @@
   "dateLabel": "Date",
   "timeLabel": "Time",
   "clearButton": "Clear",
-  
   "sessionsPageTitle": "Manage Login Sessions",
   "sessionsErrorLoading": "Error loading sessions",
   "sessionsCannotDeleteCurrent": "Cannot delete current session",
@@ -5723,7 +5992,9 @@
   "sessionsDeleteConfirmation": "Are you sure you want to delete session \"{device}\"?\nThis action is irreversible.",
   "@sessionsDeleteConfirmation": {
     "placeholders": {
-      "device": {"type": "String"}
+      "device": {
+        "type": "String"
+      }
     }
   },
   "sessionsDeletedSuccessfully": "Session deleted successfully",
@@ -5733,14 +6004,18 @@
   "sessionsRevokeAllConfirmation": "Are you sure you want to delete {count} other sessions?\nThis will logout all other devices.\nYour current session will be preserved.",
   "@sessionsRevokeAllConfirmation": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sessionsDeleteAll": "Delete All",
   "sessionsDeleted": "{count} sessions deleted",
   "@sessionsDeleted": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sessionsNoActive": "No active sessions",
@@ -5752,19 +6027,25 @@
   "sessionsDaysAgo": "{days} days ago",
   "@sessionsDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "sessionsWeeksAgo": "{weeks} weeks ago",
   "@sessionsWeeksAgo": {
     "placeholders": {
-      "weeks": {"type": "int"}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "sessionsMonthsAgo": "{months} months ago",
   "@sessionsMonthsAgo": {
     "placeholders": {
-      "months": {"type": "int"}
+      "months": {
+        "type": "int"
+      }
     }
   },
   "invoiceWarehouseReleaseNone": "No warehouse document",
@@ -5788,10 +6069,6 @@
   "invoiceDefaultWarehouseFillHeaderSubtitle": "If the invoice header has no warehouse, set it to the same default (similar to choosing “invoice warehouse” manually).",
   "ftpBackupSettingsTitle": "FTP backup destination",
   "ftpBackupSettingsDescription": "Store connection details for optional backup upload to your FTP server.",
-  "ftpHost": "Host",
-  "ftpPort": "Port",
-  "ftpUsername": "Username",
-  "ftpPassword": "Password",
   "ftpPasswordLeaveEmptyHint": "Leave empty to keep the current password",
   "ftpRemotePath": "Remote folder",
   "ftpPassiveMode": "Passive mode (PASV)",
@@ -5813,7 +6090,9 @@
   "ftpTestResultSampleCount": "Directory listing sample: about {count} entries",
   "@ftpTestResultSampleCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "backupFtpUploaded": "Copy on your server",
@@ -5872,7 +6151,7 @@
   "crmNotesCommentHint": "Write a comment…",
   "crmNotesSendComment": "Send",
   "crmNotesAudit": "Change history",
-  "crmNotesAuditEmpty": "No audit entries",
+  "crmNotesAuditEmpty": "No history entries yet.",
   "crmNotesClose": "Close",
   "crmNotesEdit": "Edit",
   "crmNotesSearchLeads": "Search leads",
@@ -5907,7 +6186,6 @@
   "crmNotesNoLeadsFound": "No leads match your search.",
   "crmNotesLeadSearchInDialogHint": "Type name, code, phone, or email…",
   "crmNotesCommentsDisabledTab": "Comments are disabled for this note type or visibility.",
-  "crmNotesAuditEmpty": "No history entries yet.",
   "crmNotesNoteTypeCodeHelper": "Latin letters, numbers, and underscore only. Used internally.",
   "crmNotesNoteTypePreview": "Preview in current language",
   "crmNotesNoteTypeSectionIdentity": "Identity",
@@ -5917,7 +6195,9 @@
   "crmNotesAuditRecentLimit": "Showing the latest {count} entries",
   "@crmNotesAuditRecentLimit": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "crmNoteAuditCreated": "Created",
@@ -6191,7 +6471,9 @@
   "distributionVanStockAvailable": "Van stock: {qty}",
   "@distributionVanStockAvailable": {
     "placeholders": {
-      "qty": {"type": "String"}
+      "qty": {
+        "type": "String"
+      }
     }
   },
   "distributionDeleteStop": "Delete stop",
@@ -6346,20 +6628,41 @@
   "reportsWooStatWpVersion": "WordPress",
   "reportsWooStatPluginVersion": "ArcWOC plugin",
   "reportsWooOverviewChartCaption": "{title} — {subtitle}",
-  "@reportsWooOverviewChartCaption": {"placeholders": {"title": {"type": "String"}, "subtitle": {"type": "String"}}},
+  "@reportsWooOverviewChartCaption": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
   "reportsWooBridgeTableHint": "Technical values returned by the store bridge. Use them to verify versions and connectivity.",
   "wooBridgeFieldBridgeVersion": "Bridge software version",
   "wooBridgeFieldWcVersion": "WooCommerce version on the store",
   "wooBridgeFieldWpVersion": "WordPress version on the store",
   "wooBridgeFieldPluginVersion": "Aban ArcWOC plugin version",
   "wooBridgeFieldGenericTitle": "{key}",
-  "@wooBridgeFieldGenericTitle": {"placeholders": {"key": {"type": "String"}}},
+  "@wooBridgeFieldGenericTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "wooBridgeFieldGenericSubtitle": "Raw value from the bridge response.",
   "reportsWooRefreshTooltip": "Refresh",
   "reportsWooOrderStorageHpos": "High-performance order storage (HPOS)",
   "reportsWooOrderStoragePosts": "Classic storage (posts table)",
   "reportsWooOrderStorageUnknown": "{code}",
-  "@reportsWooOrderStorageUnknown": {"placeholders": {"code": {"type": "String"}}},
+  "@reportsWooOrderStorageUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "wooBridgeFieldSiteUrl": "Store site URL",
   "wooBridgeFieldBridgeEnabled": "Bridge REST enabled",
   "wooBridgeValueTrue": "Yes",
@@ -6377,7 +6680,13 @@
   "woocommerceOrderTypeShopOrder": "Order",
   "woocommerceOrderTypeShopOrderRefund": "Refund",
   "woocommerceOrderTypeUnknown": "{type}",
-  "@woocommerceOrderTypeUnknown": {"placeholders": {"type": {"type": "String"}}},
+  "@woocommerceOrderTypeUnknown": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceOrderStatusPending": "Pending payment",
   "woocommerceOrderStatusProcessing": "Processing",
   "woocommerceOrderStatusOnHold": "On hold",
@@ -6390,14 +6699,26 @@
   "woocommerceOrderStatusAutoDraft": "Auto draft",
   "woocommerceOrderStatusCheckoutDraft": "Checkout draft",
   "woocommerceOrderStatusUnknown": "{status}",
-  "@woocommerceOrderStatusUnknown": {"placeholders": {"status": {"type": "String"}}},
+  "@woocommerceOrderStatusUnknown": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceProductTypeSimple": "Simple product",
   "woocommerceProductTypeGrouped": "Grouped product",
   "woocommerceProductTypeExternal": "External product",
   "woocommerceProductTypeVariable": "Variable product",
   "woocommerceProductTypeVariation": "Variation",
   "woocommerceProductTypeUnknown": "{type}",
-  "@woocommerceProductTypeUnknown": {"placeholders": {"type": {"type": "String"}}},
+  "@woocommerceProductTypeUnknown": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceSettingsPageTitle": "WooCommerce & ArcWOC settings",
   "woocommerceSettingsPageSubtitle": "Bridge, store health, queue and ArcWOC plugin options.",
   "woocommerceOpenIntegrationHub": "Open WooCommerce hub",
@@ -6462,28 +6783,56 @@
   "woocommerceHubBulkEffectiveHint": "Each request sends up to {applied} items (plugin cap {bridge}; selected batch size {choice}).",
   "@woocommerceHubBulkEffectiveHint": {
     "placeholders": {
-      "applied": {"type": "String"},
-      "bridge": {"type": "String"},
-      "choice": {"type": "String"}
+      "applied": {
+        "type": "String"
+      },
+      "bridge": {
+        "type": "String"
+      },
+      "choice": {
+        "type": "String"
+      }
     }
   },
   "woocommerceHubBulkBatchSizeLabel": "Batch size (per request)",
   "woocommerceHubBulkSyncCurrentPage": "This table page",
   "woocommerceHubBulkSyncSelected": "Selected rows",
   "woocommerceHubBulkConfirmSelected": "Sync {count} selected row(s) from the table?",
-  "@woocommerceHubBulkConfirmSelected": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceHubBulkConfirmSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceHubBulkEmptySelection": "Select one or more rows using the checkboxes, then tap sync selected.",
   "woocommerceHubBulkSyncAllFiltered": "All with current filters",
   "woocommerceHubBulkConfirmCurrentPage": "Sync {count} item(s) on the current page?",
-  "@woocommerceHubBulkConfirmCurrentPage": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceHubBulkConfirmCurrentPage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceHubBulkConfirmAll": "Sync all {count} item(s) matching the current filters? This may run multiple requests.",
-  "@woocommerceHubBulkConfirmAll": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceHubBulkConfirmAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceHubBulkEmpty": "Nothing to sync in this view.",
   "woocommerceHubBulkFinishedOk": "Synced {processed} item(s) in {batches} request batch(es).",
   "@woocommerceHubBulkFinishedOk": {
     "placeholders": {
-      "processed": {"type": "String"},
-      "batches": {"type": "String"}
+      "processed": {
+        "type": "String"
+      },
+      "batches": {
+        "type": "String"
+      }
     }
   },
   "woocommerceHubBulkProgressLabel": "Request batch",
@@ -6530,7 +6879,13 @@
   "woocommerceSyncDone": "Sync completed",
   "woocommerceControlQueueTitle": "Background sync queue",
   "woocommerceControlQueueBatchHint": "Max rows per run (from plugin settings): {n}",
-  "@woocommerceControlQueueBatchHint": {"placeholders": {"n": {"type": "String"}}},
+  "@woocommerceControlQueueBatchHint": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceControlQueueProcessOnceButton": "Process one queue batch",
   "woocommerceControlPluginForceCheckButton": "Re-check version from repository",
   "woocommerceControlDebugModeTitle": "Plugin debug mode",
@@ -6541,13 +6896,31 @@
   "woocommerceControlStockPullNow": "Pull stock to WooCommerce",
   "woocommerceControlStockConflicts": "Check stock conflicts",
   "woocommerceControlStockPullDone": "Stock pull finished: {message}",
-  "@woocommerceControlStockPullDone": {"placeholders": {"message": {"type": "String"}}},
+  "@woocommerceControlStockPullDone": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceControlStockConflictsDone": "Conflicts found: {count}",
-  "@woocommerceControlStockConflictsDone": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceControlStockConflictsDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceSettingsPushStockOnWarehousePost": "After posting a warehouse document, push stock to WooCommerce",
   "woocommerceSettingsPushStockOnWarehousePostHelp": "Requires an active bridge and “accept remote push” in the plugin. Store source of truth should be Aban.",
   "woocommerceControlQueueProcessDone": "Processed one queue batch; about {delta} fewer pending row(s).",
-  "@woocommerceControlQueueProcessDone": {"placeholders": {"delta": {"type": "String"}}},
+  "@woocommerceControlQueueProcessDone": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceControlPluginCheckDone": "Repository version check refreshed",
   "woocommerceOrdersFiltersTitle": "Order filters",
   "woocommerceOrderStatusLabel": "Status (WC slug or comma-separated)",
@@ -6582,12 +6955,30 @@
   "woocommerceHideRawSettingsJson": "Hide raw JSON",
   "woocommerceStatsTotalLabel": "Total",
   "woocommerceControlBulkConfirmBody": "Run remote sync for {count} ID(s)?",
-  "@woocommerceControlBulkConfirmBody": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceControlBulkConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceSearchProductsLabel": "Search products",
   "woocommerceSearchCustomersLabel": "Search customers",
   "woocommerceNoData": "No data",
   "woocommercePagerLine": "Page {page} of {pages} (total {total})",
-  "@woocommercePagerLine": {"placeholders": {"page": {"type": "String"}, "pages": {"type": "String"}, "total": {"type": "String"}}},
+  "@woocommercePagerLine": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceColumnOrderId": "ID",
   "woocommerceColumnOrderNumber": "Number",
   "woocommerceColumnOrderStatus": "Status",
@@ -6617,15 +7008,36 @@
   "invoiceGlobalDiscountTypeAmount": "Amount",
   "invoiceGlobalDiscountValueLabel": "Invoice discount value",
   "invoiceGlobalDiscountLineDiscountHint": "Line discounts subtotal: {amount}",
-  "@invoiceGlobalDiscountLineDiscountHint": {"placeholders": {"amount": {"type": "String"}}},
+  "@invoiceGlobalDiscountLineDiscountHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "invoiceGlobalDiscountAmountComputedHint": "Applied invoice discount: {amount}",
-  "@invoiceGlobalDiscountAmountComputedHint": {"placeholders": {"amount": {"type": "String"}}},
+  "@invoiceGlobalDiscountAmountComputedHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "invoiceSummarySubtotal": "Subtotal",
   "invoiceSummaryDiscount": "Total discount",
   "invoiceSummaryTax": "Total tax",
   "invoiceSummaryTotal": "Grand total",
   "invoiceSummaryLinesAndQuantity": "Items: {lineCount} line(s), total quantity: {totalQuantity}",
-  "@invoiceSummaryLinesAndQuantity": {"placeholders": {"lineCount": {"type": "String"}, "totalQuantity": {"type": "String"}}},
+  "@invoiceSummaryLinesAndQuantity": {
+    "placeholders": {
+      "lineCount": {
+        "type": "String"
+      },
+      "totalQuantity": {
+        "type": "String"
+      }
+    }
+  },
   "businessSettingsInvoiceGlobalDiscountTitle": "Invoice-level discount (calculation)",
   "businessSettingsInvoiceGlobalDiscountBasisLabel": "Percent discount basis",
   "businessSettingsInvoiceGlobalDiscountBasisSubtotalAfterLines": "Net after line discounts (pre-tax)",
@@ -6638,7 +7050,6 @@
   "businessSettingsInvoiceGlobalDiscountMaxAmount": "Max amount (optional)",
   "editInvoiceTitle": "Edit invoice",
   "saveChangesTooltip": "Save changes",
-  "invoiceInfoTab": "Invoice info",
   "invoiceHeaderDescriptionLabel": "Invoice description",
   "invoiceHeaderDescriptionHint": "e.g. product sale or a short note for this invoice",
   "invoiceProductsTab": "Products & services",
@@ -6668,12 +7079,30 @@
   "fiscalYearRollbackWarningCard": "This removes all documents in the current fiscal year and makes the previous year current.",
   "fiscalYearRollbackCurrentYearLabel": "Current year (will be removed)",
   "fiscalYearRollbackYearIdSuffix": "ID {id}",
-  "@fiscalYearRollbackYearIdSuffix": {"placeholders": {"id": {"type": "String"}}},
+  "@fiscalYearRollbackYearIdSuffix": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackNextCurrentLabel": "Will become current",
   "fiscalYearRollbackDocCountLabel": "Documents in current year: {count}",
-  "@fiscalYearRollbackDocCountLabel": {"placeholders": {"count": {"type": "String"}}},
+  "@fiscalYearRollbackDocCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackClosingDocsToDelete": "Closing documents on the previous year to be removed: {count}",
-  "@fiscalYearRollbackClosingDocsToDelete": {"placeholders": {"count": {"type": "String"}}},
+  "@fiscalYearRollbackClosingDocsToDelete": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackBackupCheckboxTitle": "Take a full backup before removing the year",
   "fiscalYearRollbackBackupCheckboxSubtitle": "Same system backup (.hbx) as in settings, for restore if needed.",
   "fiscalYearRollbackOpenBackupPage": "Open backup page",
@@ -6682,7 +7111,13 @@
   "fiscalYearRollbackBlockedHint": "After fixing the items below, tap “Refresh preview”.",
   "fiscalYearRollbackRefreshPreview": "Refresh preview",
   "fiscalYearRollbackBackupProgressPrefix": "Backup: {detail}",
-  "@fiscalYearRollbackBackupProgressPrefix": {"placeholders": {"detail": {"type": "String"}}},
+  "@fiscalYearRollbackBackupProgressPrefix": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackPreviewFailed": "Fiscal rollback preview failed.",
   "fiscalYearRollbackNetworkUnreachable": "Could not reach the server. Check your connection and sign-in.",
   "fiscalYearRollbackExecuteFailed": "Fiscal rollback failed.",
@@ -6708,7 +7143,9 @@
   "fxAutoSyncEveryNHours": "Every {hours} hours",
   "@fxAutoSyncEveryNHours": {
     "placeholders": {
-      "hours": { "type": "int" }
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "fxAutoSyncAddTimeLabel": "Add time (HH:MM)",
@@ -6717,7 +7154,9 @@
   "fxAutoSyncTimezoneHint": "Times are evaluated in timezone: {tz}",
   "@fxAutoSyncTimezoneHint": {
     "placeholders": {
-      "tz": { "type": "String" }
+      "tz": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncOptionsTitle": "Safety options",
@@ -6749,25 +7188,33 @@
   "fxAutoSyncLoadError": "Failed to load auto-sync settings: {error}",
   "@fxAutoSyncLoadError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncSaveError": "Failed to save auto-sync settings: {error}",
   "@fxAutoSyncSaveError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncPreviewError": "Failed to load preview: {error}",
   "@fxAutoSyncPreviewError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncRunError": "Failed to run sync: {error}",
   "@fxAutoSyncRunError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxRevaluationSettingsTitle": "Invoice revaluation (policy)",
@@ -7135,7 +7582,13 @@
   "publicCatalogShowBaseSalesPriceSubtitle": "When disabled, base sales price is omitted from the public catalog API for published items.",
   "profileDashboardTitle": "Profile Dashboard",
   "profileDashboardLoadError": "Failed to load profile dashboard:\n{error}",
-  "@profileDashboardLoadError": {"placeholders": {"error": {"type": "String"}}},
+  "@profileDashboardLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileDashboardEditLayout": "Edit layout",
   "profileDashboardExitEdit": "Exit edit mode",
   "profileDashboardYourBusinesses": "Your businesses",
@@ -7150,7 +7603,13 @@
   "profileDashboardViewAllTickets": "View all",
   "profileDashboardHiddenWidgets": "Hidden widgets",
   "profileDashboardUnknownWidget": "Unknown widget: {key}",
-  "@profileDashboardUnknownWidget": {"placeholders": {"key": {"type": "String"}}},
+  "@profileDashboardUnknownWidget": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "profileDashboardWidgetNotRegistered": "This widget is not registered",
   "profileDashboardIncreaseWidth": "Increase width",
   "profileDashboardDecreaseWidth": "Decrease width",
@@ -7160,7 +7619,13 @@
   "profileDashboardMarkAsRead": "Mark as read",
   "profileDashboardMarkedAsRead": "Marked as read",
   "profileDashboardLayoutSaveFailed": "Failed to save layout: {error}",
-  "@profileDashboardLayoutSaveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@profileDashboardLayoutSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileDashboardEnterBusiness": "Open",
   "profileDashboardMemberRole": "Member",
   "profileDashboardCreateTicket": "Create ticket",
@@ -7362,28 +7827,74 @@
   "barcodeLabelPrinterEscPosSent": "ESC/POS sent to printer",
   "@barcodeLabelApplyPrinterSize": {
     "placeholders": {
-      "width": {"type": "String"},
-      "height": {"type": "String"}
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
     }
   },
   "@barcodeLabelPrinterSizeMatch": {
     "placeholders": {
-      "width": {"type": "String"},
-      "height": {"type": "String"}
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
     }
   },
   "@barcodeLabelPrinterSizeMismatch": {
     "placeholders": {
-      "pw": {"type": "String"},
-      "ph": {"type": "String"},
-      "dw": {"type": "String"},
-      "dh": {"type": "String"}
+      "pw": {
+        "type": "String"
+      },
+      "ph": {
+        "type": "String"
+      },
+      "dw": {
+        "type": "String"
+      },
+      "dh": {
+        "type": "String"
+      }
     }
   },
-  "@barcodeLabelPrintTotal": {"placeholders": {"count": {"type": "int"}}},
-  "@barcodeLabelExcelReady": {"placeholders": {"rows": {"type": "int"}, "labels": {"type": "int"}}},
-  "@barcodeLabelExcelRowError": {"placeholders": {"line": {"type": "int"}, "field": {"type": "String"}}},
-  "@barcodeLabelSerialPreview": {"placeholders": {"count": {"type": "int"}}},
+  "@barcodeLabelPrintTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@barcodeLabelExcelReady": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "labels": {
+        "type": "int"
+      }
+    }
+  },
+  "@barcodeLabelExcelRowError": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@barcodeLabelSerialPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "distributionVisitCompleteHint": "Record the visit outcome; pick an invoice or sell from van stock.",
   "distributionLinkInvoice": "Link sales invoice",
   "distributionSelectInvoice": "Select invoice",
@@ -7419,9 +7930,9 @@
   "distributionPodTitle": "Proof of delivery (POD)",
   "distributionPodHint": "If goods were delivered, record the recipient name.",
   "distributionPodConfirm": "Delivery confirmed",
-  "distributionPodSignerName": "Signer / recipient name",
+  "distributionPodSignerName": "Receiver name",
   "distributionPodNote": "Delivery note",
-  "distributionPodSignerRequired": "Recipient name is required for POD.",
+  "distributionPodSignerRequired": "Receiver name is required",
   "distributionLiveRefresh": "Live",
   "distributionLastUpdated": "Last updated",
   "distributionLiveAt": "Live location",
@@ -7504,9 +8015,6 @@
   "distributionStartTrip": "Start",
   "distributionDeliver": "Deliver",
   "distributionDeliveryPodTitle": "Proof of delivery",
-  "distributionPodSignerName": "Receiver name",
-  "distributionPodNote": "Delivery note",
-  "distributionPodSignerRequired": "Receiver name is required",
   "distributionMarkDelivered": "Mark delivered",
   "distributionMarkFailed": "Could not deliver",
   "distributionDeliveredOk": "Delivery recorded",
@@ -7709,5 +8217,188 @@
   "distributionNearExpiryDays": "Near-expiry horizon (days)",
   "distributionFefoHint": "Unload and sell by earliest expiry (FEFO)",
   "distributionUnitWeightKg": "Unit weight (kg)",
-  "distributionUnitVolumeM3": "Unit volume (m³)"
+  "distributionUnitVolumeM3": "Unit volume (m³)",
+  "fanavaAccountFailed": "Fanava account registration failed. Review the details and try again.",
+  "fanavaAccountPending": "Fanava registration is being checked. Refresh the connection later to avoid creating a duplicate account.",
+  "fanavaBirthDate": "Solar Hijri birth date (year/month/day)",
+  "fanavaConnected": "The Fanava account for this business is connected.",
+  "fanavaConnectedSuccess": "The business account was registered and connected with Fanava.",
+  "fanavaConsentCheckbox": "I authorize Aban to create a Fanava account for this business and use it to submit invoices.",
+  "fanavaConsentDescription": "If you continue, Aban will create a tax account in the Fanava broker using the owner details and tax profile saved for this business. Aban stores the generated login securely and uses the existing tax configuration to submit invoices.",
+  "fanavaConsentTitle": "Enable submission through Fanava",
+  "fanavaEnableButton": "Approve and connect Fanava",
+  "fanavaFatherName": "Father name",
+  "fanavaFirstName": "Owner first name",
+  "fanavaIdentificationNumber": "Identity document number",
+  "fanavaLastName": "Owner last name",
+  "fanavaNationalCode": "Owner/representative national code",
+  "fanavaNotConnected": "After your approval, the business account will be registered automatically with Fanava.",
+  "fanavaPhoneNumber": "Mobile number",
+  "fanavaRegistrationDataHint": "Existing Aban details are prefilled. Complete missing fields and verify the name and phone number before registration.",
+  "fanavaRegistrationDataTitle": "Owner details for automatic registration",
+  "fanavaSandboxUnavailable": "Fanava has no sandbox. Turn off sandbox mode to select Fanava.",
+  "fanavaSyncAccount": "Refresh connection",
+  "fanavaSyncSuccess": "Fanava connection details were refreshed.",
+  "fanavaUnavailable": "Fanava has not been configured by a system administrator yet.",
+  "motamedAsaActivate": "Allow sending through Motamed ASA",
+  "motamedAsaAdminDescription": "Enter the partner client ID and secret that Motamed ASA issued for Aban in its API partners section. Businesses then sign up on the Motamed ASA page, and their API key is handed to Aban after the owner agrees.",
+  "motamedAsaAdminTitle": "Motamed ASA connection",
+  "motamedAsaBaseUrl": "Motamed ASA API address",
+  "motamedAsaCheckConnection": "Check connection",
+  "motamedAsaClientId": "Client ID",
+  "motamedAsaClientIdInvalid": "The client ID looks like v2-customer-12345.",
+  "motamedAsaClientSecret": "Client secret",
+  "motamedAsaConnected": "This business is connected to Motamed ASA.",
+  "motamedAsaConnectedSuccess": "The business is connected to Motamed ASA and its invoices are sent through it.",
+  "motamedAsaConsentCheckbox": "I have read the above and agree that the data of this business is shared with Motamed ASA for sending invoices.",
+  "motamedAsaConsentDescription": "Motamed ASA is a trusted tax service provider. If you continue, the Motamed ASA sign-up page opens. There the business owner signs in with the one-time code of the tax system, accepts the Motamed ASA terms and allows the API key of this business to be handed to Aban.",
+  "motamedAsaConsentTitle": "Send invoices through Motamed ASA",
+  "motamedAsaContinueButton": "Continue on Motamed ASA",
+  "motamedAsaCredentialHandover": "API key handover",
+  "motamedAsaCredentialsDescription": "In the Motamed ASA panel, open Business settings › API v2 and copy the client ID and client secret of this business.",
+  "motamedAsaCredentialsRequired": "The API key of this business was not received. Enter the client ID and secret from the Motamed ASA panel.",
+  "motamedAsaCredentialsTitle": "Motamed ASA API key",
+  "motamedAsaDisabledHint": "Businesses cannot select Motamed ASA.",
+  "motamedAsaEnabledHint": "Businesses can select Motamed ASA as their sending method.",
+  "motamedAsaEnterCredentials": "Enter API key",
+  "motamedAsaHostedOnboarding": "Sign-up link",
+  "motamedAsaKeepSecretHint": "Leave empty to keep the saved value.",
+  "motamedAsaLinkCopyHint": "The page did not open. Open this link in your browser:",
+  "motamedAsaMemoryId": "Fiscal memory ID",
+  "motamedAsaNotConfigured": "The partner client ID and secret are not saved yet.",
+  "motamedAsaNotConnected": "This business is not connected to Motamed ASA.",
+  "motamedAsaOnboarding": "Sign-up on Motamed ASA is in progress. When it is finished there, check the connection.",
+  "motamedAsaOpenSignup": "Open the sign-up page",
+  "motamedAsaPartnerClientId": "Partner client ID",
+  "motamedAsaPartnerClientIdInvalid": "The partner client ID starts with v2-partner-.",
+  "motamedAsaPartnerClientSecret": "Partner client secret",
+  "motamedAsaPaymentAmount": "Amount paid (rial, including VAT)",
+  "motamedAsaPaymentAmountInvalid": "Enter a whole rial amount greater than zero.",
+  "motamedAsaPaymentDate": "Payment date",
+  "motamedAsaPaymentDateRequired": "Choose the payment date of every row.",
+  "motamedAsaPaymentDescription": "Description",
+  "motamedAsaPaymentDigitsInvalid": "Digits only, within the allowed length.",
+  "motamedAsaPaymentRegisteredAmount": "Registered amount",
+  "motamedAsaPaymentRemoveRow": "Remove row",
+  "motamedAsaPaymentStatusFailed": "Failed",
+  "motamedAsaPaymentStatusNotApplicable": "Not sent",
+  "motamedAsaPaymentStatusNotRegistered": "Goes with the invoice",
+  "motamedAsaPaymentStatusQueued": "Queued for registration",
+  "motamedAsaPaymentStatusRegistered": "Registered",
+  "motamedAsaPaymentStatusRejected": "Rejected",
+  "motamedAsaPaymentStatusSentWithInvoice": "Sent with the invoice",
+  "motamedAsaPaymentStatusUnknown": "Result unknown",
+  "motamedAsaPaymentTerminal": "Terminal number",
+  "motamedAsaPaymentTraceNo": "Trace number",
+  "motamedAsaPaymentType": "Payment method",
+  "motamedAsaPaymentTypeBarter": "Offset",
+  "motamedAsaPaymentTypeCard": "Card to card",
+  "motamedAsaPaymentTypeCash": "Cash",
+  "motamedAsaPaymentTypeCheque": "Cheque",
+  "motamedAsaPaymentTypeInternet": "Payment gateway",
+  "motamedAsaPaymentTypeOther": "Other",
+  "motamedAsaPaymentTypePos": "Card reader (POS)",
+  "motamedAsaPaymentTypeTransfer": "Bank transfer",
+  "motamedAsaPaymentsAction": "Payments in the tax workspace",
+  "motamedAsaPaymentsAddRow": "Add payment",
+  "motamedAsaPaymentsDescription": "Payments made after the invoice was sent are registered in the tax workspace through Motamed ASA. Enter the amount the buyer paid, including VAT; the tax workspace keeps the share without VAT. Rows held by the tax system cannot be edited or deleted.",
+  "motamedAsaPaymentsEmpty": "No payment row yet.",
+  "motamedAsaPaymentsNotEligible": "New payments cannot be registered on this invoice.",
+  "motamedAsaPaymentsRegister": "Register in tax workspace",
+  "motamedAsaPaymentsRegistered": "The payments were sent for registration in the tax workspace.",
+  "motamedAsaPaymentsResultUnknown": "The answer did not arrive. The rows below are what Motamed ASA holds now; check them before sending anything again.",
+  "motamedAsaPaymentsTitle": "Payment table of invoice",
+  "motamedAsaPrivacyLink": "Motamed ASA privacy policy",
+  "motamedAsaSandboxNote": "Sandbox mode is on: invoices go through Motamed ASA to the sandbox of the tax system and are not registered in the live tax system. The Sandbox fiscal memory ID of this business, issued in that sandbox, must be registered with Motamed ASA. Invoices registered in the live tax system are only inquired in this mode; correct, cancel or add payments to them after turning sandbox mode off.",
+  "motamedAsaSave": "Save Motamed ASA settings",
+  "motamedAsaSaveCredentials": "Connect",
+  "motamedAsaSaved": "Motamed ASA settings were saved.",
+  "motamedAsaSharedDataInvoices": "For every invoice you send: the data the tax system requires, including the buyer identifiers, items, amounts and payments.",
+  "motamedAsaSharedDataPurpose": "Motamed ASA uses this data to issue, send and follow up your invoices in the tax system, under its terms and privacy policy. Your choice is not limited: you can change the sending method at any time.",
+  "motamedAsaSharedDataSignup": "For sign-up: the economic code, the business name and the mobile number of the owner, to fill in the sign-up form.",
+  "motamedAsaSharedDataTitle": "What Aban shares with Motamed ASA",
+  "motamedAsaSignupOpened": "The Motamed ASA sign-up page was opened. After finishing there, select Check connection.",
+  "motamedAsaSyncSuccess": "The Motamed ASA connection status was updated.",
+  "motamedAsaTermsLink": "Motamed ASA terms",
+  "motamedAsaTestSuccess": "Aban signed in to Motamed ASA. No business or invoice was created.",
+  "motamedAsaUnavailable": "The Motamed ASA connection has not been set up by the system administrator yet.",
+  "settingsMotamedAsa": "Motamed ASA connection",
+  "settingsMotamedAsaDescription": "Partner credentials for the Motamed ASA trusted tax company",
+  "settingsTaxProviders": "Tax submission providers",
+  "settingsTaxProvidersDescription": "Configure tax brokers such as Hamrah Fanava",
+  "taxArticle6Column": "Article 6",
+  "taxArticle6NotViolated": "Within the limit",
+  "taxArticle6Violated": "Limit exceeded",
+  "taxProviderActivate": "Enable Fanava registration and submission",
+  "taxProviderActive": "Active",
+  "taxProviderActiveBrokerCount": "Active brokers",
+  "taxProviderActiveState": "Broker connection status",
+  "taxProviderAdminDescription": "Configure broker credentials once for the system. Businesses are registered automatically after they approve Fanava.",
+  "taxProviderAdminTitle": "Hamrah Fanava broker connection",
+  "taxProviderBaseUrl": "Fanava API URL",
+  "taxProviderBrokerCode": "Broker code",
+  "taxProviderBrokerCount": "Brokers",
+  "taxProviderBrokerPassword": "Broker password",
+  "taxProviderBrokerPasswordHint": "Leave blank to keep the saved password.",
+  "taxProviderBrokerUsername": "Broker username",
+  "taxProviderBrokerUsernameHint": "Leave blank to keep the saved username.",
+  "taxProviderContractDuration": "Default contract duration (days)",
+  "taxProviderContractRange": "Contract duration must be between 1 and 3650 days.",
+  "taxProviderDisabledHint": "The connection is disabled. Businesses cannot select Fanava.",
+  "taxProviderEnabledHint": "The connection is active. Businesses may register with Fanava after approval.",
+  "taxProviderInactive": "Inactive",
+  "taxProviderInvalidUrl": "Enter a valid HTTPS URL.",
+  "taxProviderNotConfigured": "Broker credentials have not been saved yet.",
+  "taxProviderNumericBrokerCode": "Broker code must be numeric.",
+  "taxProviderSave": "Save Fanava settings",
+  "taxProviderSaveBeforeTest": "Save the new broker credentials before testing the connection.",
+  "taxProviderSaved": "Fanava broker settings were saved.",
+  "taxProviderTest": "Test broker connection",
+  "taxProviderTestSuccess": "Login and broker list succeeded. No account or invoice was created.",
+  "taxSubmissionDirect": "Direct submission",
+  "taxSubmissionDirectDescription": "Use the direct Taxpayer System connection configured for this business",
+  "taxSubmissionFanava": "Submit through Hamrah Fanava",
+  "taxSubmissionFanavaDescription": "Automatically register and submit invoices through the Fanava broker using the tax configuration already saved in Aban",
+  "taxSubmissionMethodLabel": "Invoice submission method",
+  "taxSubmissionMotamedAsa": "Send through Motamed ASA",
+  "taxSubmissionMotamedAsaDescription": "Sign up on the Motamed ASA page; the trusted company signs and sends the invoices, so the business private key and memory ID are not needed here.",
+  "taxWorkspaceStatusApproved": "Approved by buyer",
+  "taxWorkspaceStatusAwaitingReaction": "Awaiting buyer reaction",
+  "taxWorkspaceStatusCanceled": "Cancelled",
+  "taxWorkspaceStatusColumn": "Workspace status",
+  "taxWorkspaceStatusImpossibleReaction": "Reaction not possible",
+  "taxWorkspaceStatusNoNeedReaction": "No reaction needed",
+  "taxWorkspaceStatusRejected": "Rejected by buyer",
+  "taxWorkspaceStatusSystemicApproved": "Systemically approved",
+  "taxWorkspaceStatusSystemicRejected": "Systemically rejected",
+  "aTaxProviderAdminPageTaxInvoiceProvider": "Tax invoice provider",
+  "motamedAsaEconomicCodeRequired": "Enter the 11 or 14 digit economic code of the business first.",
+  "taxSet13700101": "1370/01/01",
+  "taxSetConnectionTestErrorP0": "Connection test error: {p0}",
+  "@taxSetConnectionTestErrorP0": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxSetP0ItemsNeedCorrection": "{p0} items need correction",
+  "@taxSetP0ItemsNeedCorrection": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxSvcChangingTheTaxSubmissionMethodFailed": "Changing the tax submission method failed",
+  "taxSvcCouldNotLoadTheMotamedAsa": "Could not load the Motamed Asa registration link",
+  "taxSvcErrorGeneratingTheTaxAuthorityKey": "Error generating the tax authority key",
+  "taxSvcErrorLoadingTaxAuthoritySettings": "Error loading tax authority settings",
+  "taxSvcErrorLoadingTheDataQualityReport": "Error loading the data-quality report",
+  "taxSvcErrorSavingTaxAuthoritySettings": "Error saving tax authority settings",
+  "taxSvcErrorTestingTheTaxAuthorityConnection": "Error testing the tax authority connection",
+  "taxSvcFanavaConnectionCheckFailed": "Fanava connection check failed",
+  "taxSvcInvalidResponseFromTheServer": "Invalid response from the server",
+  "taxSvcMotamedAsaConnectionCheckFailed": "Motamed Asa connection check failed",
+  "taxSvcSavingTheMotamedAsaApiKey": "Saving the Motamed Asa API key failed"
 }

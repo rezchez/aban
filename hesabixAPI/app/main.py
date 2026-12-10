@@ -44,6 +44,7 @@ from adapters.api.v1.tax_product_codes import (
 )
 from adapters.api.v1.tax_settings import router as tax_settings_router
 from adapters.api.v1.tax_reports import router as tax_reports_router
+from adapters.api.v1.admin.tax_providers import router as admin_tax_providers_router
 from adapters.api.v1.support.tickets import router as support_tickets_router
 from adapters.api.v1.support.operator import router as support_operator_router
 from adapters.api.v1.support.attachments_user import router as support_attachments_user_router
@@ -1175,6 +1176,7 @@ def create_app() -> FastAPI:
     application.include_router(admin_document_monetization_router, prefix=settings.api_v1_prefix)
     application.include_router(admin_zohal_router, prefix=settings.api_v1_prefix)
     application.include_router(admin_marketplace_router, prefix=settings.api_v1_prefix)
+    application.include_router(admin_tax_providers_router, prefix=settings.api_v1_prefix)
     # AI endpoints
     from adapters.api.v1.admin.ai_settings import router as admin_ai_settings_router
     from adapters.api.v1.admin.ai_plans import router as admin_ai_plans_router

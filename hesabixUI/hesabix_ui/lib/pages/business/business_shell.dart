@@ -99,12 +99,7 @@ class _BusinessShellState extends State<BusinessShell> {
   static const double _kBizTabMaxWidth = 188;
 
   int _hoverIndex = -1;
-  bool _isProductsAndServicesExpanded = false;
-  bool _isBankingExpanded = false;
-  bool _isAccountingMenuExpanded = false;
-  bool _isWarehouseManagementExpanded = false;
-  bool _isAIExpanded = false;
-  bool _isCrmExpanded = false;
+  final Map<String, bool> _expandedGroupKeys = <String, bool>{};
   final BusinessDashboardService _businessService = BusinessDashboardService(ApiClient());
   final MarketplaceService _marketplaceService = MarketplaceService();
   List<Map<String, dynamic>> _businessPlugins = [];
@@ -121,6 +116,9 @@ class _BusinessShellState extends State<BusinessShell> {
 
   /// فقط زمانی که `NavigationRail`/ریل کناری برای دسکتاپ نشان داده می‌شود؛ موبایل از drawer استفاده می‌کند.
   bool _desktopRailVisible = true;
+  final TextEditingController _menuSearchController = TextEditingController();
+  final FocusNode _menuSearchFocusNode = FocusNode();
+  String _menuSearchQuery = '';
 
   void _onBusinessPanelUiChanged() {
     if (!mounted) return;
@@ -836,6 +834,8 @@ class _BusinessShellState extends State<BusinessShell> {
   void dispose() {
     BusinessPanelUiStore.instance.removeListener(_onBusinessPanelUiChanged);
     _dateTimeUpdateTimer?.cancel();
+    _menuSearchController.dispose();
+    _menuSearchFocusNode.dispose();
     super.dispose();
   }
 
@@ -1334,15 +1334,8 @@ class _BusinessShellState extends State<BusinessShell> {
   }
 
   bool _isMoadianPluginActive() {
-    try {
-      final plug = _businessPlugins.firstWhere(
-        (plugin) => plugin['plugin_code'] == 'moadian_tax_integration',
-        orElse: () => <String, dynamic>{},
-      );
-      return plug['is_active'] == true;
-    } catch (e) {
-      return false;
-    }
+    // ماژول سامانه مودیان در آبان به‌صورت پیش‌فرض و بدون محدودیت لایسنس فعال است.
+    return true;
   }
 
   void _openQuickAiChat(BuildContext context) {
@@ -1471,12 +1464,14 @@ class _BusinessShellState extends State<BusinessShell> {
     _maybeRefreshPluginsAfterMarketplace(location);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final workflowLabel = _workflowMenuLabel(t);
-    
-    // ساختار متمرکز منو
+    final bool isFa = t.localeName.startsWith('fa');
+    String lbl(String faText, String fallback) => isFa ? faText : fallback;
+
+    // ساختار حرفه‌ای و استاندارد منوی کسب‌وکار
     final allMenuItems = <_MenuItem>[
       _MenuItem(
         key: 'dashboard',
-        label: t.businessDashboard,
+        label: lbl('داشبورد مدیریت', t.businessDashboard),
         icon: Icons.dashboard_outlined,
         selectedIcon: Icons.dashboard,
         path: _bu('dashboard'),
@@ -1484,16 +1479,16 @@ class _BusinessShellState extends State<BusinessShell> {
       ),
       _MenuItem(
         key: 'sep_practical_tools',
-        label: t.practicalTools,
-        icon: Icons.category,
+        label: lbl('اطلاعات پایه', 'Master Data'),
+        icon: Icons.category_outlined,
         selectedIcon: Icons.category,
-        path: null, // آیتم جداکننده
+        path: null,
         type: _MenuItemType.separator,
       ),
       _MenuItem(
         key: 'persons',
-        label: t.people,
-        icon: Icons.people,
+        label: lbl('اشخاص و طرف‌حساب‌ها', t.people),
+        icon: Icons.people_outline,
         selectedIcon: Icons.people,
         path: _bu('persons'),
         type: _MenuItemType.simple,
@@ -1501,25 +1496,25 @@ class _BusinessShellState extends State<BusinessShell> {
       ),
       _MenuItem(
         key: 'group:products',
-        label: t.productsAndServices,
-        icon: Icons.inventory_2,
+        label: lbl('کالاها و خدمات', t.productsAndServices),
+        icon: Icons.inventory_2_outlined,
         selectedIcon: Icons.inventory_2,
-        path: null, // برای منوی بازشونده
+        path: null,
         type: _MenuItemType.expandable,
         children: [
           _MenuItem(
             key: 'products',
-            label: t.products,
-            icon: Icons.shopping_cart,
-            selectedIcon: Icons.shopping_cart,
+            label: lbl('کالاها و خدمات', t.products),
+            icon: Icons.shopping_bag_outlined,
+            selectedIcon: Icons.shopping_bag,
             path: _bu('products'),
             type: _MenuItemType.simple,
             hasAddButton: true,
           ),
           _MenuItem(
             key: 'categories',
-            label: t.categories,
-            icon: Icons.category,
+            label: lbl('گروه‌بندی کالاها', t.categories),
+            icon: Icons.category_outlined,
             selectedIcon: Icons.category,
             path: _bu('categories'),
             type: _MenuItemType.simple,
@@ -1527,7 +1522,7 @@ class _BusinessShellState extends State<BusinessShell> {
           ),
           _MenuItem(
             key: 'product-attributes',
-            label: t.productAttributes,
+            label: lbl('ویژگی‌های کالا', t.productAttributes),
             icon: Icons.tune,
             selectedIcon: Icons.tune,
             path: _bu('product-attributes'),
@@ -1536,7 +1531,7 @@ class _BusinessShellState extends State<BusinessShell> {
           ),
           _MenuItem(
             key: 'catalog-spec-fields',
-            label: 'قالب مشخصات تأمین',
+            label: lbl('قالب مشخصات تأمین', 'Catalog Spec Templates'),
             icon: Icons.view_list_outlined,
             selectedIcon: Icons.view_list,
             path: _bu('catalog-spec-fields'),
@@ -1556,71 +1551,62 @@ class _BusinessShellState extends State<BusinessShell> {
       ),
       _MenuItem(
         key: 'group:accounts',
-        label: t.banking,
-        icon: Icons.account_balance,
+        label: lbl('بانک، صندوق و تنخواه', t.banking),
+        icon: Icons.account_balance_outlined,
         selectedIcon: Icons.account_balance,
-        path: null, // برای منوی بازشونده
+        path: null,
         type: _MenuItemType.expandable,
         children: [
           _MenuItem(
             key: 'accounts',
-            label: t.accounts,
-            icon: Icons.account_balance_wallet,
+            label: lbl('حساب‌های بانکی', 'Bank Accounts'),
+            icon: Icons.account_balance_wallet_outlined,
             selectedIcon: Icons.account_balance_wallet,
             path: _bu('accounts'),
             type: _MenuItemType.simple,
             hasAddButton: true,
           ),
           _MenuItem(
-            key: 'petty-cash',
-            label: t.pettyCash,
-            icon: Icons.money,
-            selectedIcon: Icons.money,
-            path: _bu('petty-cash'),
-            type: _MenuItemType.simple,
-            hasAddButton: true,
-          ),
-          _MenuItem(
             key: 'cash-box',
-            label: t.cashBox,
-            icon: Icons.savings,
+            label: lbl('صندوق‌ها', t.cashBox),
+            icon: Icons.savings_outlined,
             selectedIcon: Icons.savings,
             path: _bu('cash-box'),
             type: _MenuItemType.simple,
             hasAddButton: true,
           ),
           _MenuItem(
-            key: 'wallet',
-            label: t.wallet,
-            icon: Icons.wallet,
-            selectedIcon: Icons.wallet,
-            path: _bu('wallet'),
+            key: 'petty-cash',
+            label: lbl('تنخواه‌گردان‌ها', t.pettyCash),
+            icon: Icons.payments_outlined,
+            selectedIcon: Icons.payments,
+            path: _bu('petty-cash'),
             type: _MenuItemType.simple,
             hasAddButton: true,
           ),
           _MenuItem(
-            key: 'loan-facilities',
-            label: t.loanFacilities,
-            icon: Icons.real_estate_agent_outlined,
-            selectedIcon: Icons.real_estate_agent,
-            path: _bu('loan-facilities'),
+            key: 'wallet',
+            label: t.wallet,
+            icon: Icons.wallet_outlined,
+            selectedIcon: Icons.wallet,
+            path: _bu('wallet'),
             type: _MenuItemType.simple,
             hasAddButton: true,
           ),
         ],
       ),
       _MenuItem(
-        key: 'sep_accounting',
-        label: t.accounting,
-        icon: Icons.calculate,
-        selectedIcon: Icons.calculate,
-        path: null, // آیتم جداکننده
+        key: 'sep_trade_inventory',
+        label: lbl('خرید، فروش و انبار', 'Trade & Inventory'),
+        icon: Icons.point_of_sale_outlined,
+        selectedIcon: Icons.point_of_sale,
+        path: null,
         type: _MenuItemType.separator,
       ),
       _MenuItem(
         key: 'quick-sales',
-        label: 'فروش سریع',
-        icon: Icons.point_of_sale,
+        label: lbl('فروش سریع (صندوق)', 'Quick Sales (POS)'),
+        icon: Icons.point_of_sale_outlined,
         selectedIcon: Icons.point_of_sale,
         path: _bu('quick-sales'),
         type: _MenuItemType.simple,
@@ -1628,179 +1614,25 @@ class _BusinessShellState extends State<BusinessShell> {
       ),
       _MenuItem(
         key: 'invoice',
-        label: t.invoice,
-        icon: Icons.receipt,
+        label: lbl('فاکتورهای خرید و فروش', t.invoice),
+        icon: Icons.receipt_outlined,
         selectedIcon: Icons.receipt,
         path: _bu('invoice'),
         type: _MenuItemType.simple,
         hasAddButton: true,
       ),
       _MenuItem(
-        key: 'receipts-payments',
-        label: t.receiptsAndPayments,
-        icon: Icons.account_balance_wallet,
-        selectedIcon: Icons.account_balance_wallet,
-        path: _bu('receipts-payments'),
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
-        key: 'expense-income',
-        label: t.expenseAndIncome,
-        icon: Icons.account_balance_wallet,
-        selectedIcon: Icons.account_balance_wallet,
-        path: _bu('expense-income'),
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
-        key: 'petty-cash-report',
-        label: 'ثبت روکش تنخواه',
-        icon: Icons.assignment_outlined,
-        selectedIcon: Icons.assignment,
-        path: '${_bu('expense-income')}?openAdd=petty_cash',
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
-        key: 'transfers',
-        label: t.transfers,
-        icon: Icons.swap_horiz,
-        selectedIcon: Icons.swap_horiz,
-        path: _bu('transfers'),
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
-        key: 'checks',
-        label: t.checks,
-        icon: Icons.receipt_long,
-        selectedIcon: Icons.receipt_long,
-        path: _bu('checks'),
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
-        key: 'documents',
-        label: t.documents,
-        icon: Icons.description,
-        selectedIcon: Icons.description,
-        path: _bu('documents'),
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
-        key: 'group:chart-of-accounts',
-        label: t.accountingMenu,
-        icon: Icons.calculate,
-        selectedIcon: Icons.calculate,
-        path: null, // برای منوی بازشونده
-        type: _MenuItemType.expandable,
-        children: [
-          _MenuItem(
-            key: 'chart-of-accounts',
-            label: t.chartOfAccounts,
-            icon: Icons.table_chart,
-            selectedIcon: Icons.table_chart,
-            path: _bu('chart-of-accounts'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-          _MenuItem(
-            key: 'opening-balance',
-            label: t.openingBalance,
-            icon: Icons.play_arrow,
-            selectedIcon: Icons.play_arrow,
-            path: _bu('opening-balance'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-          _MenuItem(
-            key: 'year-end-closing',
-            label: t.yearEndClosing,
-            icon: Icons.stop,
-            selectedIcon: Icons.stop,
-            path: _bu('year-end-closing'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-          if (widget.authStore.isMultiCurrency)
-          _MenuItem(
-            key: 'currency-revaluation',
-            label: t.currencyRevaluation,
-            icon: Icons.payments,
-            selectedIcon: Icons.payments,
-            path: _bu('currency-revaluation'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-        ],
-      ),
-      _MenuItem(
-        key: 'reports',
-        label: t.reports,
-        icon: Icons.assessment,
-        selectedIcon: Icons.assessment,
-        path: _bu('reports'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
-      ),
-      _MenuItem(
-        key: 'sep_services_plugins',
-        label: t.servicesAndPlugins,
-        icon: Icons.extension,
-        selectedIcon: Icons.extension,
-        path: null, // آیتم جداکننده
-        type: _MenuItemType.separator,
-      ),
-      _MenuItem(
-        key: 'basalam',
-        label: t.basalamIntegrationMenuTitle,
-        icon: Icons.storefront_outlined,
-        selectedIcon: Icons.storefront,
-        path: _bu('basalam'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
-      ),
-      _MenuItem(
-        key: 'woocommerce',
-        label: t.woocommerceIntegrationMenuTitle,
-        icon: Icons.shopping_cart_outlined,
-        selectedIcon: Icons.shopping_cart,
-        path: _bu('woocommerce'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
-      ),
-      _MenuItem(
-        key: 'plugin-marketplace',
-        label: t.pluginMarketplace,
-        icon: Icons.store,
-        selectedIcon: Icons.store,
-        path: _bu('plugin-marketplace'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
-      ),
-      _MenuItem(
-        key: 'hscript',
-        label: 'گزارش‌ساز اسکریپتی',
-        icon: Icons.code_outlined,
-        selectedIcon: Icons.code,
-        path: _bu('hscript'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
-      ),
-      _MenuItem(
         key: 'group:warehouses',
-        label: t.warehouseManagement,
-        icon: Icons.warehouse,
+        label: lbl('انبار و موجودی کالا', t.warehouseManagement),
+        icon: Icons.warehouse_outlined,
         selectedIcon: Icons.warehouse,
-        path: null, // برای منوی بازشونده
+        path: null,
         type: _MenuItemType.expandable,
         children: [
           _MenuItem(
             key: 'warehouses',
             label: t.warehouses,
-            icon: Icons.store,
+            icon: Icons.store_outlined,
             selectedIcon: Icons.store,
             path: _bu('warehouses'),
             type: _MenuItemType.simple,
@@ -1808,8 +1640,8 @@ class _BusinessShellState extends State<BusinessShell> {
           ),
           _MenuItem(
             key: 'warehouse-docs',
-            label: 'حواله‌های انبار',
-            icon: Icons.description,
+            label: lbl('اسناد و حواله‌های انبار', 'Warehouse Documents'),
+            icon: Icons.description_outlined,
             selectedIcon: Icons.description,
             path: _bu('warehouse-docs'),
             type: _MenuItemType.simple,
@@ -1817,16 +1649,16 @@ class _BusinessShellState extends State<BusinessShell> {
           ),
           _MenuItem(
             key: 'stock-count',
-            label: 'انبار گردانی',
-            icon: Icons.inventory,
-            selectedIcon: Icons.inventory,
+            label: lbl('انبارگردانی', 'Stock Count'),
+            icon: Icons.fact_check_outlined,
+            selectedIcon: Icons.fact_check,
             path: _bu('stock-count'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
           _MenuItem(
             key: 'goods-expense-income',
-            label: 'کالای هزینه/درآمد شده',
+            label: lbl('کالای مصرفی و درآمدی', 'Goods Expense/Income'),
             icon: Icons.inventory_2_outlined,
             selectedIcon: Icons.inventory_2,
             path: _bu('goods-expense-income'),
@@ -1836,96 +1668,220 @@ class _BusinessShellState extends State<BusinessShell> {
         ],
       ),
       _MenuItem(
-        key: 'storage-files',
-        label: t.storageSpace,
-        icon: Icons.storage,
-        selectedIcon: Icons.storage,
-        path: _bu('storage-files'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
+        key: 'sep_treasury',
+        label: lbl('خزانه‌داری', 'Treasury'),
+        icon: Icons.account_balance_wallet_outlined,
+        selectedIcon: Icons.account_balance_wallet,
+        path: null,
+        type: _MenuItemType.separator,
       ),
       _MenuItem(
-        key: 'tax-workspace',
-        label: t.taxpayers,
-        icon: Icons.account_balance,
-        selectedIcon: Icons.account_balance,
-        path: _bu('tax-workspace'),
+        key: 'receipts-payments',
+        label: t.receiptsAndPayments,
+        icon: Icons.swap_vert_circle_outlined,
+        selectedIcon: Icons.swap_vert_circle,
+        path: _bu('receipts-payments'),
         type: _MenuItemType.simple,
-        hasAddButton: false,
+        hasAddButton: true,
       ),
       _MenuItem(
-        key: 'group:ai',
-        label: 'هوش مصنوعی',
-        icon: Icons.smart_toy_outlined,
-        selectedIcon: Icons.smart_toy,
-        path: null, // برای منوی بازشونده
+        key: 'checks',
+        label: lbl('مدیریت چک‌ها', t.checks),
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long,
+        path: _bu('checks'),
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
+        key: 'transfers',
+        label: lbl('انتقال بین حساب‌ها', t.transfers),
+        icon: Icons.swap_horiz,
+        selectedIcon: Icons.swap_horiz,
+        path: _bu('transfers'),
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
+        key: 'loan-facilities',
+        label: lbl('تسهیلات دریافتی و اقساط', t.loanFacilities),
+        icon: Icons.real_estate_agent_outlined,
+        selectedIcon: Icons.real_estate_agent,
+        path: _bu('loan-facilities'),
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
+        key: 'expense-income',
+        label: lbl('هزینه‌ها و درآمدها', t.expenseAndIncome),
+        icon: Icons.trending_up_outlined,
+        selectedIcon: Icons.trending_up,
+        path: _bu('expense-income'),
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
+        key: 'petty-cash-report',
+        label: lbl('ثبت روکش تنخواه', 'Petty Cash Statement'),
+        icon: Icons.assignment_outlined,
+        selectedIcon: Icons.assignment,
+        path: '${_bu('expense-income')}?openAdd=petty_cash',
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
+        key: 'sep_accounting',
+        label: lbl('حسابداری و مالیات', t.accounting),
+        icon: Icons.calculate_outlined,
+        selectedIcon: Icons.calculate,
+        path: null,
+        type: _MenuItemType.separator,
+      ),
+      _MenuItem(
+        key: 'documents',
+        label: lbl('اسناد حسابداری', t.documents),
+        icon: Icons.description_outlined,
+        selectedIcon: Icons.description,
+        path: _bu('documents'),
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
+        key: 'group:chart-of-accounts',
+        label: lbl('دفاتر و عملیات مالی', t.accountingMenu),
+        icon: Icons.menu_book_outlined,
+        selectedIcon: Icons.menu_book,
+        path: null,
         type: _MenuItemType.expandable,
         children: [
           _MenuItem(
-            key: 'ai/chat',
-            label: 'دستیار هوشمند',
-            icon: Icons.chat_bubble_outline,
-            selectedIcon: Icons.chat_bubble,
-            path: _bu('ai/chat'),
+            key: 'chart-of-accounts',
+            label: lbl('کدینگ و سرفصل حساب‌ها', t.chartOfAccounts),
+            icon: Icons.account_tree_outlined,
+            selectedIcon: Icons.account_tree,
+            path: _bu('chart-of-accounts'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
           _MenuItem(
-            key: 'ai/subscription',
-            label: 'اشتراک AI',
-            icon: Icons.subscriptions_outlined,
-            selectedIcon: Icons.subscriptions,
-            path: _bu('ai/subscription'),
+            key: 'opening-balance',
+            label: lbl('سند افتتاحیه (اول دوره)', t.openingBalance),
+            icon: Icons.play_arrow_outlined,
+            selectedIcon: Icons.play_arrow,
+            path: _bu('opening-balance'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
           _MenuItem(
-            key: 'ai/usage',
-            label: 'آمار استفاده',
-            icon: Icons.bar_chart_outlined,
-            selectedIcon: Icons.bar_chart,
-            path: _bu('ai/usage'),
+            key: 'year-end-closing',
+            label: lbl('بستن سال مالی', t.yearEndClosing),
+            icon: Icons.lock_clock_outlined,
+            selectedIcon: Icons.lock_clock,
+            path: _bu('year-end-closing'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+          if (widget.authStore.isMultiCurrency)
+            _MenuItem(
+              key: 'currency-revaluation',
+              label: t.currencyRevaluation,
+              icon: Icons.currency_exchange,
+              selectedIcon: Icons.currency_exchange,
+              path: _bu('currency-revaluation'),
+              type: _MenuItemType.simple,
+              hasAddButton: false,
+            ),
+        ],
+      ),
+      _MenuItem(
+        key: 'reports',
+        label: lbl('گزارشات مالی', t.reports),
+        icon: Icons.assessment_outlined,
+        selectedIcon: Icons.assessment,
+        path: _bu('reports'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'reports/kardex',
+        label: lbl('کاردکس و گردش حساب‌ها', 'Cardex & Turnover'),
+        icon: Icons.view_timeline_outlined,
+        selectedIcon: Icons.view_timeline,
+        path: _bu('reports/kardex'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'group:moadian',
+        label: lbl('سامانه مودیان', t.taxpayers),
+        icon: Icons.gavel_outlined,
+        selectedIcon: Icons.gavel,
+        path: null,
+        type: _MenuItemType.expandable,
+        children: [
+          _MenuItem(
+            key: 'tax-workspace',
+            label: lbl('کارپوشه سامانه مودیان', t.taxWorkspaceTitle),
+            icon: Icons.receipt_long_outlined,
+            selectedIcon: Icons.receipt_long,
+            path: _bu('tax-workspace'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
           _MenuItem(
-            key: 'ai/skills/marketplace',
-            label: 'مارکت‌پلیس مهارت‌ها',
-            icon: Icons.storefront_outlined,
-            selectedIcon: Icons.storefront,
-            path: _bu('ai/skills/marketplace'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-          _MenuItem(
-            key: 'ai/skills/publisher',
-            label: 'درآمد مهارت‌ها',
-            icon: Icons.payments_outlined,
-            selectedIcon: Icons.payments,
-            path: _bu('ai/skills/publisher'),
+            key: 'tax-settings',
+            label: lbl('تنظیمات و شرکت‌های معتمد مودیان', t.taxIntegrationTitle),
+            icon: Icons.settings_applications_outlined,
+            selectedIcon: Icons.settings_applications,
+            path: _bu('settings/tax'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
         ],
       ),
       _MenuItem(
-        key: 'workflows',
-        label: workflowLabel,
-        icon: Icons.hub_outlined,
-        selectedIcon: Icons.hub,
-        path: _bu('workflows'),
+        key: 'hscript',
+        label: lbl('گزارش‌ساز پیشرفته', 'Advanced Script Reports'),
+        icon: Icons.code_outlined,
+        selectedIcon: Icons.code,
+        path: _bu('hscript'),
         type: _MenuItemType.simple,
         hasAddButton: false,
       ),
       _MenuItem(
+        key: 'sep_services_plugins',
+        label: lbl('ماژول‌ها و ابزارهای تکمیلی', t.servicesAndPlugins),
+        icon: Icons.extension_outlined,
+        selectedIcon: Icons.extension,
+        path: null,
+        type: _MenuItemType.separator,
+      ),
+      _MenuItem(
+        key: 'payroll',
+        label: t.payrollMenu,
+        icon: Icons.badge_outlined,
+        selectedIcon: Icons.badge,
+        path: _bu('payroll'),
+        type: _MenuItemType.simple,
+        hasAddButton: true,
+      ),
+      _MenuItem(
         key: 'group:crm',
-        label: 'CRM',
+        label: lbl('ارتباط با مشتری (CRM)', 'CRM'),
         icon: Icons.handshake_outlined,
         selectedIcon: Icons.handshake,
         path: _bu('crm/dashboard'),
         type: _MenuItemType.expandable,
         children: [
-          // کار روزانه
+          _MenuItem(
+            key: 'crm/dashboard',
+            label: lbl('داشبورد CRM', 'Dashboard'),
+            icon: Icons.dashboard_outlined,
+            selectedIcon: Icons.dashboard,
+            path: _bu('crm/dashboard'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
           _MenuItem(
             key: 'crm/tasks',
             label: 'صف کار',
@@ -1935,25 +1891,6 @@ class _BusinessShellState extends State<BusinessShell> {
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
-          _MenuItem(
-            key: 'crm/web-chat',
-            label: 'چت وب',
-            icon: Icons.chat_bubble_outline,
-            selectedIcon: Icons.chat_bubble,
-            path: _bu('crm/web-chat'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-          _MenuItem(
-            key: 'crm/notes-calendar',
-            label: t.crmMenuNotesCalendar,
-            icon: Icons.calendar_month_outlined,
-            selectedIcon: Icons.calendar_month,
-            path: _bu('crm/notes-calendar'),
-            type: _MenuItemType.simple,
-            hasAddButton: false,
-          ),
-          // قیف فروش
           _MenuItem(
             key: 'crm/leads',
             label: 'سرنخ‌ها',
@@ -1990,26 +1927,33 @@ class _BusinessShellState extends State<BusinessShell> {
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
-          // بینش
           _MenuItem(
-            key: 'crm/dashboard',
-            label: 'داشبورد',
-            icon: Icons.dashboard_outlined,
-            selectedIcon: Icons.dashboard,
-            path: _bu('crm/dashboard'),
+            key: 'crm/web-chat',
+            label: 'چت وب',
+            icon: Icons.chat_bubble_outline,
+            selectedIcon: Icons.chat_bubble,
+            path: _bu('crm/web-chat'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+          _MenuItem(
+            key: 'crm/notes-calendar',
+            label: t.crmMenuNotesCalendar,
+            icon: Icons.calendar_month_outlined,
+            selectedIcon: Icons.calendar_month,
+            path: _bu('crm/notes-calendar'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
           _MenuItem(
             key: 'crm/reports',
-            label: 'گزارشات',
+            label: 'گزارشات CRM',
             icon: Icons.assessment_outlined,
             selectedIcon: Icons.assessment,
             path: _bu('crm/reports'),
             type: _MenuItemType.simple,
             hasAddButton: false,
           ),
-          // پیکربندی
           _MenuItem(
             key: 'crm/process-definitions',
             label: 'فرایندها و مراحل قیف',
@@ -2031,9 +1975,91 @@ class _BusinessShellState extends State<BusinessShell> {
         ],
       ),
       _MenuItem(
+        key: 'group:ai',
+        label: 'هوش مصنوعی',
+        icon: Icons.smart_toy_outlined,
+        selectedIcon: Icons.smart_toy,
+        path: null,
+        type: _MenuItemType.expandable,
+        children: [
+          _MenuItem(
+            key: 'ai/chat',
+            label: 'دستیار هوشمند',
+            icon: Icons.chat_bubble_outline,
+            selectedIcon: Icons.chat_bubble,
+            path: _bu('ai/chat'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+          _MenuItem(
+            key: 'ai/subscription',
+            label: 'اشتراک AI',
+            icon: Icons.subscriptions_outlined,
+            selectedIcon: Icons.subscriptions,
+            path: _bu('ai/subscription'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+          _MenuItem(
+            key: 'ai/usage',
+            label: 'آمار استفاده',
+            icon: Icons.bar_chart_outlined,
+            selectedIcon: Icons.bar_chart,
+            path: _bu('ai/usage'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+          _MenuItem(
+            key: 'ai/skills/marketplace',
+            label: 'فروشگاه مهارت‌ها',
+            icon: Icons.storefront_outlined,
+            selectedIcon: Icons.storefront,
+            path: _bu('ai/skills/marketplace'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+          _MenuItem(
+            key: 'ai/skills/publisher',
+            label: 'درآمد مهارت‌ها',
+            icon: Icons.payments_outlined,
+            selectedIcon: Icons.payments,
+            path: _bu('ai/skills/publisher'),
+            type: _MenuItemType.simple,
+            hasAddButton: false,
+          ),
+        ],
+      ),
+      _MenuItem(
+        key: 'workflows',
+        label: workflowLabel,
+        icon: Icons.hub_outlined,
+        selectedIcon: Icons.hub,
+        path: _bu('workflows'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'distribution',
+        label: t.distributionMenu,
+        icon: Icons.local_shipping_outlined,
+        selectedIcon: Icons.local_shipping,
+        path: _bu('distribution'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'customer-club',
+        label: t.customerClubMenu,
+        icon: Icons.card_giftcard_outlined,
+        selectedIcon: Icons.card_giftcard,
+        path: _bu('customer-club'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
         key: 'warranty',
         label: t.warranty ?? 'گارانتی',
-        icon: Icons.verified_user,
+        icon: Icons.verified_user_outlined,
         selectedIcon: Icons.verified_user,
         path: _bu('warranty'),
         type: _MenuItemType.simple,
@@ -2049,24 +2075,6 @@ class _BusinessShellState extends State<BusinessShell> {
         hasAddButton: true,
       ),
       _MenuItem(
-        key: 'customer-club',
-        label: t.customerClubMenu,
-        icon: Icons.card_giftcard_outlined,
-        selectedIcon: Icons.card_giftcard,
-        path: _bu('customer-club'),
-        type: _MenuItemType.simple,
-        hasAddButton: false,
-      ),
-      _MenuItem(
-        key: 'payroll',
-        label: t.payrollMenu,
-        icon: Icons.payments_outlined,
-        selectedIcon: Icons.payments,
-        path: _bu('payroll'),
-        type: _MenuItemType.simple,
-        hasAddButton: true,
-      ),
-      _MenuItem(
         key: 'telephony',
         label: 'مرکز تماس',
         icon: Icons.phone_in_talk_outlined,
@@ -2076,17 +2084,35 @@ class _BusinessShellState extends State<BusinessShell> {
         hasAddButton: false,
       ),
       _MenuItem(
-        key: 'distribution',
-        label: t.distributionMenu,
-        icon: Icons.local_shipping_outlined,
-        selectedIcon: Icons.local_shipping,
-        path: _bu('distribution'),
+        key: 'basalam',
+        label: t.basalamIntegrationMenuTitle,
+        icon: Icons.storefront_outlined,
+        selectedIcon: Icons.storefront,
+        path: _bu('basalam'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'woocommerce',
+        label: t.woocommerceIntegrationMenuTitle,
+        icon: Icons.shopping_cart_outlined,
+        selectedIcon: Icons.shopping_cart,
+        path: _bu('woocommerce'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
+        key: 'storage-files',
+        label: lbl('بایگانی اسناد و فایل‌ها', t.storageSpace),
+        icon: Icons.folder_shared_outlined,
+        selectedIcon: Icons.folder_shared,
+        path: _bu('storage-files'),
         type: _MenuItemType.simple,
         hasAddButton: false,
       ),
       _MenuItem(
         key: 'zohal/inquiries',
-        label: 'استعلامات',
+        label: lbl('استعلامات رسمی', 'Inquiries'),
         icon: Icons.search_outlined,
         selectedIcon: Icons.search,
         path: _bu('zohal/inquiries'),
@@ -2094,33 +2120,43 @@ class _BusinessShellState extends State<BusinessShell> {
         hasAddButton: false,
       ),
       _MenuItem(
+        key: 'plugin-marketplace',
+        label: lbl('فروشگاه افزونه‌ها', t.pluginMarketplace),
+        icon: Icons.store_outlined,
+        selectedIcon: Icons.store,
+        path: _bu('plugin-marketplace'),
+        type: _MenuItemType.simple,
+        hasAddButton: false,
+      ),
+      _MenuItem(
         key: 'sep_others',
-        label: t.others,
-        icon: Icons.more_horiz,
-        selectedIcon: Icons.more_horiz,
-        path: null, // آیتم جداکننده
+        label: lbl('تنظیمات و چاپ', t.others),
+        icon: Icons.tune,
+        selectedIcon: Icons.tune,
+        path: null,
         type: _MenuItemType.separator,
       ),
       _MenuItem(
         key: 'settings',
-        label: t.settings,
-        icon: Icons.settings,
+        label: lbl('تنظیمات کسب‌وکار', t.settings),
+        icon: Icons.settings_outlined,
         selectedIcon: Icons.settings,
         path: _bu('settings'),
         type: _MenuItemType.simple,
       ),
       _MenuItem(
         key: 'report-templates',
-        label: t.templates,
-        icon: Icons.picture_as_pdf,
+        label: lbl('قالب‌های چاپ و خروجی', t.templates),
+        icon: Icons.picture_as_pdf_outlined,
         selectedIcon: Icons.picture_as_pdf,
         path: _bu('report-templates'),
         type: _MenuItemType.simple,
       ),
     ];
 
-    // فیلتر کردن منو بر اساس دسترسی‌ها
-    final menuItems = _applyMenuPreferences(_getFilteredMenuItems(allMenuItems));
+    // فیلتر کردن منو بر اساس دسترسی‌ها و جستجوی نوار کناری
+    final accessibleMenuItems = _applyMenuPreferences(_getFilteredMenuItems(allMenuItems));
+    final menuItems = _filterMenuItemsByQuery(accessibleMenuItems, _menuSearchQuery);
 
     int selectedIndex = 0;
     for (int i = 0; i < menuItems.length; i++) {
@@ -2137,13 +2173,10 @@ class _BusinessShellState extends State<BusinessShell> {
           if (child.path != null &&
               _businessMenuPathMatchesLocation(location, child.path!, widget.businessId)) {
             selectedIndex = i;
-            // تنظیم وضعیت باز بودن منو بر اساس برچسب آیتم
-            if (item.label == t.productsAndServices) _isProductsAndServicesExpanded = true;
-            if (item.label == t.banking) _isBankingExpanded = true;
-            if (item.label == t.accountingMenu) _isAccountingMenuExpanded = true;
-            if (item.label == t.warehouseManagement) _isWarehouseManagementExpanded = true;
-            if (item.label == 'هوش مصنوعی') _isAIExpanded = true;
-            if (item.label == 'CRM') _isCrmExpanded = true;
+            final gk = _menuKey(item);
+            if (!_expandedGroupKeys.containsKey(gk)) {
+              _expandedGroupKeys[gk] = true;
+            }
             break;
           }
         }
@@ -2184,7 +2217,7 @@ class _BusinessShellState extends State<BusinessShell> {
           if (!context.mounted) return;
           final ctx = context;
           if (GoRouterState.of(ctx).uri.toString() != item.path!) {
-            if (item.label == t.categories) {
+            if (item.key == 'categories' || item.label == t.categories) {
               // باز کردن دیالوگ دسته‌بندی‌ها به جای ناوبری
               if (widget.authStore.canReadSection('categories')) {
                 if (!ctx.mounted) return;
@@ -2204,7 +2237,7 @@ class _BusinessShellState extends State<BusinessShell> {
           // اگر GoRouterState در دسترس نیست، مستقیماً به مسیر برود
           if (!context.mounted) return;
           final ctx = context;
-            if (item.label == t.categories) {
+            if (item.key == 'categories' || item.label == t.categories) {
               if (widget.authStore.canReadSection('categories')) {
                 if (!ctx.mounted) return;
                 await showDialog<bool>(
@@ -2220,14 +2253,9 @@ class _BusinessShellState extends State<BusinessShell> {
             }
         }
       } else if (item.type == _MenuItemType.expandable) {
-        // تغییر وضعیت باز/بسته بودن منو
+        final gk = _menuKey(item);
         setState(() {
-          if (item.label == t.productsAndServices) _isProductsAndServicesExpanded = !_isProductsAndServicesExpanded;
-          if (item.label == t.banking) _isBankingExpanded = !_isBankingExpanded;
-          if (item.label == t.accountingMenu) _isAccountingMenuExpanded = !_isAccountingMenuExpanded;
-          if (item.label == t.warehouseManagement) _isWarehouseManagementExpanded = !_isWarehouseManagementExpanded;
-          if (item.label == 'هوش مصنوعی') _isAIExpanded = !_isAIExpanded;
-          if (item.label == 'CRM') _isCrmExpanded = !_isCrmExpanded;
+          _expandedGroupKeys[gk] = !(_expandedGroupKeys[gk] ?? false);
         });
       }
     }
@@ -2236,7 +2264,7 @@ class _BusinessShellState extends State<BusinessShell> {
       final parent = menuItems[parentIndex];
       if (parent.type == _MenuItemType.expandable && parent.children != null) {
         final child = parent.children![childIndex];
-        if (child.label == t.categories) {
+        if (child.key == 'categories' || child.label == t.categories) {
           if (widget.authStore.canReadSection('categories')) {
             await showDialog<bool>(
               context: context,
@@ -2472,14 +2500,83 @@ class _BusinessShellState extends State<BusinessShell> {
   }
 
 
+    void handleQuickAdd(_MenuItem targetItem) {
+      switch (targetItem.key) {
+        case 'persons':
+          showAddPersonDialog();
+          break;
+        case 'products':
+          showAddProductDialog();
+          break;
+        case 'accounts':
+          showAddBankAccountDialog();
+          break;
+        case 'petty-cash':
+          showAddPettyCashDialog();
+          break;
+        case 'cash-box':
+          showAddCashBoxDialog();
+          break;
+        case 'wallet':
+          showWalletTopUpDialog();
+          break;
+        case 'loan-facilities':
+          showLoanFacilityCreateDialog();
+          break;
+        case 'checks':
+          showAddCheckDialog();
+          break;
+        case 'invoice':
+          context.go(_bu('invoice/new'));
+          break;
+        case 'receipts-payments':
+          showAddReceiptPaymentDialog();
+          break;
+        case 'petty-cash-report':
+          showAddPettyCashReportDialog();
+          break;
+        case 'expense-income':
+          showAddExpenseIncomeDialog();
+          break;
+        case 'transfers':
+          showAddTransferDialog();
+          break;
+        case 'documents':
+          showAddDocumentDialog();
+          break;
+        case 'warehouses':
+          showAddWarehouseDialog();
+          break;
+        case 'warehouse-docs':
+          showAddWarehouseDocumentDialog();
+          break;
+        case 'goods-expense-income':
+          context.go(_bu('goods-expense-income'));
+          break;
+        case 'crm/process-definitions':
+          context.go('${_bu('crm/process-definitions')}?openAdd=1');
+          break;
+        case 'crm/leads':
+          context.go('${_bu('crm/leads')}?openAdd=1');
+          break;
+        case 'crm/deals':
+          context.go('${_bu('crm/deals')}?openAdd=1');
+          break;
+        case 'crm/activities':
+          context.go('${_bu('crm/activities')}?openAdd=1');
+          break;
+        case 'repair-shop':
+          context.go('${_bu('repair-shop')}?openAdd=1');
+          break;
+        case 'payroll':
+          context.go('${_bu('payroll')}?openAdd=1');
+          break;
+      }
+    }
+
     bool isExpanded(_MenuItem item) {
-      if (item.label == t.productsAndServices) return _isProductsAndServicesExpanded;
-      if (item.label == t.banking) return _isBankingExpanded;
-      if (item.label == t.accountingMenu) return _isAccountingMenuExpanded;
-      if (item.label == t.warehouseManagement) return _isWarehouseManagementExpanded;
-      if (item.label == 'هوش مصنوعی') return _isAIExpanded;
-      if (item.label == 'CRM') return _isCrmExpanded;
-      return false;
+      if (_menuSearchQuery.trim().isNotEmpty) return true;
+      return _expandedGroupKeys[_menuKey(item)] ?? false;
     }
 
     int getTotalMenuItemsCount() {
@@ -2870,7 +2967,24 @@ class _BusinessShellState extends State<BusinessShell> {
               width: railExtended ? 240 : 72,
               height: double.infinity,
               color: sideBg,
-              child: ListView.builder(
+              child: Column(
+                children: [
+                  _buildSidebarSearchHeader(
+                    context,
+                    sideFg: sideFg,
+                    compact: !railExtended,
+                    searchableMenus: accessibleMenuItems,
+                    onJumpToPath: (path) => _navigateMenuPath(
+                      context,
+                      path,
+                      desktopRail: useRail,
+                      reuseAcrossTabs: _reuseAcrossTabsForSidebarGesture(longPress: false),
+                    ),
+                  ),
+                  Expanded(
+                    child: menuItems.isEmpty && _menuSearchQuery.trim().isNotEmpty
+                        ? _buildSidebarEmptySearchState(context, sideFg: sideFg, compact: !railExtended)
+                        : ListView.builder(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 itemCount: getTotalMenuItemsCount(),
                 itemBuilder: (ctx, index) {
@@ -2979,54 +3093,9 @@ class _BusinessShellState extends State<BusinessShell> {
                                         ),
                                       ),
                                     ),
-                                    if (child.hasAddButton && _canAddForSection(_sectionForLabel(child.label, t)))
+                                    if (child.hasAddButton && _canAddForSection(_sectionForMenuItem(child, t)))
                                       GestureDetector(
-                                        onTap: () {
-                                          // Navigate to add new item
-                                          if (child.label == t.personsList) {
-                                            showAddPersonDialog();
-                                          } else if (child.label == t.products) {
-                                            showAddProductDialog();
-                                          } else if (child.label == t.categories) {
-                                            // Navigate to add category
-                                          } else if (child.label == t.productAttributes) {
-                                            // Navigate to add product attribute
-                                          } else if (child.label == t.accounts) {
-                                            showAddBankAccountDialog();
-                                          } else if (child.label == t.pettyCash) {
-                                            showAddPettyCashDialog();
-                                          } else if (child.label == t.cashBox) {
-                                            showAddCashBoxDialog();
-                                          } else if (child.label == t.wallet) {
-                                            showWalletTopUpDialog();
-                                          } else if (child.label == t.checks) {
-                                            showAddCheckDialog();
-                                          } else if (child.label == t.invoice) {
-                                            context.go(_bu('invoice/new'));
-                                          } else if (child.label == t.receiptsAndPayments) {
-                                            showAddReceiptPaymentDialog();
-                                          } else if (child.label == 'ثبت روکش تنخواه') {
-                                            showAddPettyCashReportDialog();
-                                          } else if (child.label == t.expenseAndIncome) {
-                                            showAddExpenseIncomeDialog();
-                                          } else if (child.label == t.warehouses) {
-                                            showAddWarehouseDialog();
-                                          } else if (child.label == 'حواله‌های انبار') {
-                                            showAddWarehouseDocumentDialog();
-                                          } else if (child.label == 'کالای هزینه/درآمد شده') {
-                                            context.go(_bu('goods-expense-income'));
-                                          } else if (child.label == 'فرایندها و مراحل قیف') {
-                                            context.go('${_bu('crm/process-definitions')}?openAdd=1');
-                                          } else if (child.label == 'سرنخ‌ها') {
-                                            context.go('${_bu('crm/leads')}?openAdd=1');
-                                          } else if (child.label == 'فرصت‌های فروش') {
-                                            context.go('${_bu('crm/deals')}?openAdd=1');
-                                          } else if (child.label == 'فعالیت‌ها') {
-                                            context.go('${_bu('crm/activities')}?openAdd=1');
-                                          } else if (child.label == t.loanFacilities) {
-                                            showLoanFacilityCreateDialog();
-                                          }
-                                        },
+                                        onTap: () => handleQuickAdd(child),
                                         child: Container(
                                           width: 22,
                                           height: 22,
@@ -3106,14 +3175,9 @@ class _BusinessShellState extends State<BusinessShell> {
                           borderRadius: br,
                           onTap: () {
                             if (item.type == _MenuItemType.expandable) {
-                              // در همه حالت‌ها (Rail و Extended) expand/collapse می‌کنیم
+                              final gk = _menuKey(item);
                               setState(() {
-                                if (item.label == t.productsAndServices) _isProductsAndServicesExpanded = !_isProductsAndServicesExpanded;
-                                if (item.label == t.banking) _isBankingExpanded = !_isBankingExpanded;
-                                if (item.label == t.accountingMenu) _isAccountingMenuExpanded = !_isAccountingMenuExpanded;
-                                if (item.label == t.warehouseManagement) _isWarehouseManagementExpanded = !_isWarehouseManagementExpanded;
-                                if (item.label == 'هوش مصنوعی') _isAIExpanded = !_isAIExpanded;
-                                if (item.label == 'CRM') _isCrmExpanded = !_isCrmExpanded;
+                                _expandedGroupKeys[gk] = !(_expandedGroupKeys[gk] ?? false);
                               });
                             } else {
                               onSelect(menuIndex, longPress: false);
@@ -3205,33 +3269,11 @@ class _BusinessShellState extends State<BusinessShell> {
                                     )
                                   else if (item.hasAddButton)
                                     Builder(builder: (ctx) {
-                                      final section = _sectionForLabel(item.label, t);
-                                      final canAdd = section != null && (widget.authStore.hasBusinessPermission(section, 'add'));
+                                      final section = _sectionForMenuItem(item, t);
+                                      final canAdd = _canAddForSection(section);
                                       if (!canAdd) return const SizedBox.shrink();
                                       return GestureDetector(
-                                        onTap: () {
-                                          if (item.label == t.people) {
-                                            showAddPersonDialog();
-                                          } else if (item.label == t.accounts) {
-                                            showAddBankAccountDialog();
-                                          } else if (item.label == t.cashBox) {
-                                            showAddCashBoxDialog();
-                                          } else if (item.label == t.invoice) {
-                                            context.go(_bu('invoice/new'));
-                                          } else if (item.label == t.receiptsAndPayments) {
-                                            showAddReceiptPaymentDialog();
-                                          } else if (item.label == 'ثبت روکش تنخواه') {
-                                            showAddPettyCashReportDialog();
-                                          } else if (item.label == t.expenseAndIncome) {
-                                            showAddExpenseIncomeDialog();
-                                          } else if (item.label == t.transfers) {
-                                            showAddTransferDialog();
-                                          } else if (item.label == t.checks) {
-                                            showAddCheckDialog();
-                                          } else if (item.label == t.documents) {
-                                            showAddDocumentDialog();
-                                          }
-                                        },
+                                        onTap: () => handleQuickAdd(item),
                                         child: Container(
                                           width: 24,
                                           height: 24,
@@ -3268,6 +3310,9 @@ class _BusinessShellState extends State<BusinessShell> {
                   }
                 },
               ),
+                  ),
+                ],
+              ),
             ),
             const VerticalDivider(thickness: 1, width: 1),
             ],
@@ -3287,7 +3332,27 @@ class _BusinessShellState extends State<BusinessShell> {
       drawer: Drawer(
         backgroundColor: sideBg,
         child: SafeArea(
-          child: ListView(
+          child: Column(
+            children: [
+              _buildSidebarSearchHeader(
+                context,
+                sideFg: sideFg,
+                compact: false,
+                searchableMenus: accessibleMenuItems,
+                onJumpToPath: (path) {
+                  context.pop();
+                  _navigateMenuPath(
+                    context,
+                    path,
+                    desktopRail: false,
+                    reuseAcrossTabs: false,
+                  );
+                },
+              ),
+              Expanded(
+                child: menuItems.isEmpty && _menuSearchQuery.trim().isNotEmpty
+                    ? _buildSidebarEmptySearchState(context, sideFg: sideFg, compact: false)
+                    : ListView(
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: [
               if (launcherHomePath != null) ...[
@@ -3342,8 +3407,8 @@ class _BusinessShellState extends State<BusinessShell> {
                       ),
                     );
                   } else if (item.type == _MenuItemType.simple) {
-                    final section = _sectionForLabel(item.label, t);
-                    final canAdd = section != null && (widget.authStore.hasBusinessPermission(section, 'add'));
+                    final section = _sectionForMenuItem(item, t);
+                    final canAdd = _canAddForSection(section);
                     return ListTile(
                       leading: _buildSidebarMenuIcon(
                         item,
@@ -3358,27 +3423,7 @@ class _BusinessShellState extends State<BusinessShell> {
                           ? GestureDetector(
                               onTap: () {
                                 context.pop();
-                                // در حال حاضر فقط اشخاص پشتیبانی می‌شود
-                                if (item.label == t.people) {
-                                  showAddPersonDialog();
-                                } else if (item.label == t.invoice) {
-                                  // Navigate to add invoice
-                                  context.go(_bu('invoice/new'));
-                                } else if (item.label == 'ثبت روکش تنخواه') {
-                                  showAddPettyCashReportDialog();
-                                } else if (item.label == t.expenseAndIncome) {
-                                  // Show add expense/income dialog
-                                  showAddExpenseIncomeDialog();
-                                } else if (item.label == t.transfers) {
-                                  // Show add transfer dialog
-                                  showAddTransferDialog();
-                                } else if (item.label == t.checks) {
-                                  // Show add check dialog
-                                  showAddCheckDialog();
-                                } else if (item.label == t.documents) {
-                                  // Show add document dialog
-                                  showAddDocumentDialog();
-                                }
+                                handleQuickAdd(item);
                               },
                               child: Container(
                                 width: 24,
@@ -3399,7 +3444,9 @@ class _BusinessShellState extends State<BusinessShell> {
                   } else if (item.type == _MenuItemType.expandable) {
                     // فیلتر کردن زیرآیتم‌ها بر اساس دسترسی
                     final visibleChildren = (item.children ?? []).where((child) => _hasAccessToMenuItem(child)).toList();
+                    final isSearchActive = _menuSearchQuery.trim().isNotEmpty;
                     return ExpansionTile(
+                      key: ValueKey('drawer_exp_${_menuKey(item)}_$isSearchActive'),
                       leading: _buildSidebarMenuIcon(
                         item,
                         color: sideFg,
@@ -3409,17 +3456,13 @@ class _BusinessShellState extends State<BusinessShell> {
                       title: Text(item.label, style: TextStyle(color: sideFg)),
                       initiallyExpanded: isExpanded(item),
                       onExpansionChanged: (expanded) {
+                        final gk = _menuKey(item);
                         setState(() {
-                          if (item.label == t.productsAndServices) _isProductsAndServicesExpanded = expanded;
-                          if (item.label == t.banking) _isBankingExpanded = expanded;
-                          if (item.label == t.accountingMenu) _isAccountingMenuExpanded = expanded;
-                          if (item.label == t.warehouseManagement) _isWarehouseManagementExpanded = expanded;
-                          if (item.label == 'هوش مصنوعی') _isAIExpanded = expanded;
-                          if (item.label == 'CRM') _isCrmExpanded = expanded;
+                          _expandedGroupKeys[gk] = expanded;
                         });
                       },
                       children: visibleChildren.map((child) {
-                        final childSection = _sectionForLabel(child.label, t);
+                        final childSection = _sectionForMenuItem(child, t);
                         final childCanAdd = child.hasAddButton && _canAddForSection(childSection);
                         return ListTile(
                         leading: const SizedBox(width: 24),
@@ -3427,56 +3470,7 @@ class _BusinessShellState extends State<BusinessShell> {
                         trailing: childCanAdd ? GestureDetector(
                           onTap: () {
                             context.pop();
-                            // Navigate to add new item
-                            if (child.label == t.products) {
-                              // Show add product dialog
-                              showAddProductDialog();
-                            } else if (child.label == t.categories) {
-                              // Navigate to add category
-                            } else if (child.label == t.productAttributes) {
-                              // Navigate to add product attribute
-                            } else if (child.label == t.accounts) {
-                              // Open add bank account dialog
-                              showAddBankAccountDialog();
-                            } else if (child.label == t.pettyCash) {
-                              // Open add petty cash dialog
-                              showAddPettyCashDialog();
-                            } else if (child.label == t.cashBox) {
-                              // Open add cash register dialog
-                              showAddCashBoxDialog();
-                            } else if (child.label == t.wallet) {
-                              // Show wallet top-up dialog
-                              showWalletTopUpDialog();
-                            } else if (child.label == t.checks) {
-                              // Navigate to add check
-                            } else if (child.label == t.invoice) {
-                              // Navigate to add invoice
-                              context.go(_bu('invoice/new'));
-                            } else if (child.label == t.receiptsAndPayments) {
-                              // Show add receipt payment dialog
-                              showAddReceiptPaymentDialog();
-                            } else if (child.label == 'ثبت روکش تنخواه') {
-                              showAddPettyCashReportDialog();
-                            } else if (child.label == t.expenseAndIncome) {
-                              // Show add expense/income dialog
-                              showAddExpenseIncomeDialog();
-                            } else if (child.label == t.warehouses) {
-                              // Show add warehouse dialog
-                              showAddWarehouseDialog();
-                            } else if (child.label == 'حواله‌های انبار') {
-                              // Show add warehouse document dialog
-                              showAddWarehouseDocumentDialog();
-                            } else if (child.label == 'فرایندها و مراحل قیف') {
-                              context.go('${_bu('crm/process-definitions')}?openAdd=1');
-                            } else if (child.label == 'سرنخ‌ها') {
-                              context.go('${_bu('crm/leads')}?openAdd=1');
-                            } else if (child.label == 'فرصت‌های فروش') {
-                              context.go('${_bu('crm/deals')}?openAdd=1');
-                            } else if (child.label == 'فعالیت‌ها') {
-                              context.go('${_bu('crm/activities')}?openAdd=1');
-                            } else if (child.label == t.loanFacilities) {
-                              showLoanFacilityCreateDialog();
-                            }
+                            handleQuickAdd(child);
                           },
                           child: Container(
                             width: 24,
@@ -3509,6 +3503,9 @@ class _BusinessShellState extends State<BusinessShell> {
                 leading: const Icon(Icons.logout),
                 title: Text(t.logout),
                 onTap: onLogout,
+              ),
+            ],
+          ),
               ),
             ],
           ),
@@ -3697,28 +3694,310 @@ class _BusinessShellState extends State<BusinessShell> {
     return out;
   }
 
-  // فیلتر کردن منو بر اساس دسترسی‌ها
-  List<_MenuItem> _getFilteredMenuItems(List<_MenuItem> allItems) {
-    
-    final filteredItems = allItems.where((item) {
+  String _normalizeMenuSearchText(String input) {
+    return input
+        .replaceAll('ي', 'ی')
+        .replaceAll('ى', 'ی')
+        .replaceAll('ك', 'ک')
+        .replaceAll('\u200C', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()
+        .toLowerCase();
+  }
+
+  bool _menuItemMatchesTokens(_MenuItem item, List<String> tokens, [String? parentLabel]) {
+    if (tokens.isEmpty) return true;
+    final haystack = _normalizeMenuSearchText(
+      '${parentLabel ?? ''} ${item.label} ${item.key ?? ''} ${item.path ?? ''}',
+    );
+    return tokens.every(haystack.contains);
+  }
+
+  List<_MenuItem> _pruneTrailingSeparators(List<_MenuItem> raw) {
+    final cleaned = <_MenuItem>[];
+    for (int i = 0; i < raw.length; i++) {
+      final cur = raw[i];
+      if (cur.type == _MenuItemType.separator) {
+        final hasVisibleBelow = i + 1 < raw.length && raw[i + 1].type != _MenuItemType.separator;
+        if (!hasVisibleBelow) continue;
+      }
+      cleaned.add(cur);
+    }
+    return cleaned;
+  }
+
+  List<_MenuItem> _filterMenuItemsByQuery(List<_MenuItem> items, String query) {
+    final normalized = _normalizeMenuSearchText(query);
+    if (normalized.isEmpty) return items;
+    final tokens = normalized.split(' ').where((w) => w.isNotEmpty).toList();
+    if (tokens.isEmpty) return items;
+
+    final filtered = <_MenuItem>[];
+    for (final item in items) {
       if (item.type == _MenuItemType.separator) {
-        return true;
+        filtered.add(item);
+        continue;
       }
-      
       if (item.type == _MenuItemType.simple) {
-        final hasAccess = _hasAccessToMenuItem(item);
-        return hasAccess;
+        if (_menuItemMatchesTokens(item, tokens)) {
+          filtered.add(item);
+        }
+        continue;
       }
-      
       if (item.type == _MenuItemType.expandable) {
-        final hasAccess = _hasAccessToExpandableMenuItem(item);
-        return hasAccess;
+        final accessibleChildren = (item.children ?? const <_MenuItem>[])
+            .where((child) => _hasAccessToMenuItem(child))
+            .toList();
+        if (_menuItemMatchesTokens(item, tokens)) {
+          filtered.add(item.copyWith(children: accessibleChildren));
+        } else {
+          final matchedChildren = accessibleChildren
+              .where((child) => _menuItemMatchesTokens(child, tokens, item.label))
+              .toList();
+          if (matchedChildren.isNotEmpty) {
+            filtered.add(item.copyWith(children: matchedChildren));
+          }
+        }
       }
-      
+    }
+    return _pruneTrailingSeparators(filtered);
+  }
+
+  Future<void> _showQuickMenuSearchDialog(
+    BuildContext context, {
+    required List<_MenuItem> searchableMenus,
+    required void Function(String path) onJumpToPath,
+  }) async {
+    final controller = TextEditingController(text: _menuSearchQuery);
+    final entries = <({String label, String? group, IconData icon, String path})>[];
+    for (final item in searchableMenus) {
+      if (item.type == _MenuItemType.simple && item.path != null) {
+        entries.add((
+          label: item.label,
+          group: null,
+          icon: item.icon,
+          path: item.path!,
+        ));
+      } else if (item.type == _MenuItemType.expandable) {
+        for (final child in item.children ?? const <_MenuItem>[]) {
+          if (!_hasAccessToMenuItem(child) || child.path == null) continue;
+          entries.add((
+            label: child.label,
+            group: item.label,
+            icon: child.icon,
+            path: child.path!,
+          ));
+        }
+      }
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            final q = _normalizeMenuSearchText(controller.text);
+            final tokens = q.isEmpty ? const <String>[] : q.split(' ').where((w) => w.isNotEmpty).toList();
+            final matched = tokens.isEmpty
+                ? entries
+                : entries.where((e) {
+                    final hay = _normalizeMenuSearchText('${e.group ?? ''} ${e.label} ${e.path}');
+                    return tokens.every(hay.contains);
+                  }).toList();
+            return AlertDialog(
+              title: const Text('جستجوی سریع منوها'),
+              content: SizedBox(
+                width: 420,
+                height: 400,
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      onChanged: (_) => setDialogState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'نام منو یا بخش را تایپ کنید...',
+                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        suffixIcon: controller.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                onPressed: () {
+                                  controller.clear();
+                                  setDialogState(() {});
+                                },
+                              )
+                            : null,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: matched.isEmpty
+                          ? const Center(child: Text('منویی با این عبارت یافت نشد'))
+                          : ListView.separated(
+                              itemCount: matched.length,
+                              separatorBuilder: (_, __) => const Divider(height: 1),
+                              itemBuilder: (_, idx) {
+                                final e = matched[idx];
+                                return ListTile(
+                                  dense: true,
+                                  leading: Icon(e.icon, size: 20),
+                                  title: Text(e.label),
+                                  subtitle: e.group != null ? Text(e.group!) : null,
+                                  onTap: () {
+                                    Navigator.of(dialogCtx).pop();
+                                    onJumpToPath(e.path);
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogCtx).pop(),
+                  child: const Text('بستن'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
+  Widget _buildSidebarSearchHeader(
+    BuildContext context, {
+    required Color sideFg,
+    required bool compact,
+    required List<_MenuItem> searchableMenus,
+    required void Function(String path) onJumpToPath,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+        child: Tooltip(
+          message: 'جستجوی منوها',
+          child: IconButton.filledTonal(
+            onPressed: () => _showQuickMenuSearchDialog(
+              context,
+              searchableMenus: searchableMenus,
+              onJumpToPath: onJumpToPath,
+            ),
+            icon: const Icon(Icons.search_rounded, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.surface.withValues(alpha: 0.72),
+              foregroundColor: sideFg,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+      child: TextField(
+        controller: _menuSearchController,
+        focusNode: _menuSearchFocusNode,
+        textInputAction: TextInputAction.search,
+        style: TextStyle(fontSize: 13, color: scheme.onSurface),
+        onChanged: (value) {
+          setState(() {
+            _menuSearchQuery = value;
+          });
+        },
+        decoration: InputDecoration(
+          hintText: 'جستجو در منوها...',
+          hintStyle: TextStyle(
+            fontSize: 12.5,
+            color: sideFg.withValues(alpha: 0.7),
+          ),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            size: 18,
+            color: sideFg.withValues(alpha: 0.8),
+          ),
+          prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+          suffixIcon: _menuSearchQuery.isNotEmpty
+              ? IconButton(
+                  tooltip: 'پاک کردن جستجو',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  icon: Icon(Icons.close_rounded, size: 17, color: sideFg),
+                  onPressed: () {
+                    _menuSearchController.clear();
+                    setState(() => _menuSearchQuery = '');
+                  },
+                )
+              : null,
+          filled: true,
+          fillColor: scheme.surface.withValues(alpha: 0.85),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.65)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.55)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: scheme.primary, width: 1.4),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSidebarEmptySearchState(
+    BuildContext context, {
+    required Color sideFg,
+    required bool compact,
+  }) {
+    if (compact) return const SizedBox.shrink();
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off_rounded, size: 32, color: sideFg.withValues(alpha: 0.55)),
+            const SizedBox(height: 8),
+            Text(
+              'منویی یافت نشد',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: sideFg.withValues(alpha: 0.85), fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () {
+                _menuSearchController.clear();
+                setState(() => _menuSearchQuery = '');
+              },
+              child: const Text('پاک کردن جستجو'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // فیلتر کردن منو بر اساس دسترسی‌ها و حذف سرتیترهای خالی
+  List<_MenuItem> _getFilteredMenuItems(List<_MenuItem> allItems) {
+    final raw = allItems.where((item) {
+      if (item.type == _MenuItemType.separator) return true;
+      if (item.type == _MenuItemType.simple) return _hasAccessToMenuItem(item);
+      if (item.type == _MenuItemType.expandable) return _hasAccessToExpandableMenuItem(item);
       return false;
     }).toList();
-    
-    return filteredItems;
+
+    return _pruneTrailingSeparators(raw);
   }
 
   bool _hasAccessToMenuItem(_MenuItem item) {
@@ -3823,16 +4102,14 @@ class _BusinessShellState extends State<BusinessShell> {
     
     // برای کاربران عضو، بررسی دسترسی
     // تنظیمات: نیازمند دسترسی join
-    if (section == 'settings' && item.label == AppLocalizations.of(context).settings) {
-      final hasJoin = widget.authStore.hasBusinessPermission('settings', 'join');
-      return hasJoin;
+    if (section == 'settings' && item.key == 'settings') {
+      return widget.authStore.hasBusinessPermission('settings', 'join');
     }
-    
+
     // استعلامات: نیازمند دسترسی read برای settings
-    if (section == 'settings' && (item.label == 'استعلامات' || item.label == 'Inquiries')) {
-      final hasRead = widget.authStore.hasBusinessPermission('settings', 'read') || 
-                      widget.authStore.hasBusinessPermission('settings', 'join');
-      return hasRead;
+    if (section == 'settings' && item.key == 'zohal/inquiries') {
+      return widget.authStore.hasBusinessPermission('settings', 'read') ||
+          widget.authStore.hasBusinessPermission('settings', 'join');
     }
 
     // سایر سکشن‌ها: بررسی دسترسی view
@@ -3868,8 +4145,60 @@ class _BusinessShellState extends State<BusinessShell> {
   // تبدیل کلید/برچسب منو به کلید سکشن دسترسی
   String? _sectionForMenuItem(_MenuItem item, AppLocalizations t) {
     switch (item.key) {
+      case 'persons':
+        return 'people';
+      case 'products':
+      case 'catalog-spec-fields':
+        return 'products';
+      case 'categories':
+        return 'categories';
+      case 'product-attributes':
+        return 'product_attributes';
+      case 'accounts':
+        return 'bank_accounts';
+      case 'petty-cash':
+        return 'petty_cash';
+      case 'cash-box':
+        return 'cash';
+      case 'wallet':
+        return 'wallet';
+      case 'loan-facilities':
+        return 'loan_facilities';
+      case 'quick-sales':
+      case 'invoice':
+        return 'invoices';
+      case 'receipts-payments':
+        return 'people_transactions';
+      case 'expense-income':
+      case 'petty-cash-report':
+        return 'expenses_income';
+      case 'transfers':
+        return 'transfers';
+      case 'checks':
+        return 'checks';
+      case 'documents':
+        return 'accounting_documents';
+      case 'chart-of-accounts':
+        return 'chart_of_accounts';
+      case 'opening-balance':
+        return 'opening_balance';
+      case 'year-end-closing':
+        return 'fiscal_years';
+      case 'currency-revaluation':
+        return 'currency_revaluation';
+      case 'reports':
       case 'hscript':
+      case 'report-templates':
         return 'reports';
+      case 'warehouses':
+        return 'warehouses';
+      case 'warehouse-docs':
+      case 'stock-count':
+        return 'warehouse_transfers';
+      case 'goods-expense-income':
+        return 'goods_expense_income';
+      case 'storage-files':
+        return 'storage';
       case 'payroll':
         return 'payroll';
       case 'barcode-labels':
@@ -3885,9 +4214,39 @@ class _BusinessShellState extends State<BusinessShell> {
       case 'distribution':
         return 'distribution';
       case 'tax-workspace':
+      case 'tax-settings':
+      case 'group:moadian':
         return 'moadian';
+      case 'reports/kardex':
+        return 'reports';
+      case 'basalam':
+        return 'basalam';
+      case 'woocommerce':
+        return 'woocommerce';
       case 'plugin-marketplace':
         return 'marketplace';
+      case 'settings':
+      case 'workflows':
+      case 'zohal/inquiries':
+        return 'settings';
+      case 'ai/chat':
+      case 'ai/subscription':
+      case 'ai/usage':
+      case 'ai/skills/marketplace':
+      case 'ai/skills/publisher':
+        return 'ai';
+      case 'crm/dashboard':
+      case 'crm/tasks':
+      case 'crm/leads':
+      case 'crm/deals':
+      case 'crm/activities':
+      case 'crm/customer-360':
+      case 'crm/web-chat':
+      case 'crm/notes-calendar':
+      case 'crm/reports':
+      case 'crm/process-definitions':
+      case 'crm/sequences':
+        return 'crm';
     }
     final path = item.path;
     if (path != null) {
@@ -3899,7 +4258,8 @@ class _BusinessShellState extends State<BusinessShell> {
       if (path.contains('/repair-shop')) return 'repair_shop';
       if (path.contains('/warranty')) return 'warranty';
       if (path.contains('/distribution')) return 'distribution';
-      if (path.contains('/tax-workspace')) return 'moadian';
+      if (path.contains('/tax-workspace') || path.contains('/settings/tax')) return 'moadian';
+      if (path.contains('/reports/kardex')) return 'reports';
     }
     return _sectionForLabel(item.label, t);
   }

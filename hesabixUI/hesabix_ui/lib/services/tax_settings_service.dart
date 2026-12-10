@@ -1,7 +1,16 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
 import '../models/tax_settings_model.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class TaxSettingsService {
   final ApiClient _apiClient;
@@ -19,7 +28,7 @@ class TaxSettingsService {
       }
       return TaxSettingsModel(businessId: businessId);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در دریافت تنظیمات سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorLoadingTaxAuthoritySettings);
     }
   }
 
@@ -38,7 +47,7 @@ class TaxSettingsService {
       }
       return settings;
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در ذخیره تنظیمات سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorSavingTaxAuthoritySettings);
     }
   }
 
@@ -65,9 +74,9 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return TaxGeneratedKeys.fromJson(data);
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در تولید کلید سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorGeneratingTheTaxAuthorityKey);
     }
   }
 
@@ -80,9 +89,9 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return TaxDataQualityReport.fromJson(data);
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در دریافت گزارش کیفیت داده');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorLoadingTheDataQualityReport);
     }
   }
 
@@ -99,9 +108,100 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return data;
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در تست اتصال به سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorTestingTheTaxAuthorityConnection);
+    }
+  }
+
+  Future<TaxSettingsModel> selectProvider({
+    required int businessId,
+    required String providerCode,
+    bool consent = false,
+    Map<String, dynamic>? enrollment,
+    String? economicCode,
+  }) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/tax-settings/business/$businessId/provider',
+        data: {
+          'provider_code': providerCode,
+          'consent': consent,
+          if (enrollment != null) 'enrollment': enrollment,
+          if (economicCode != null && economicCode.isNotEmpty) 'economic_code': economicCode,
+        },
+      );
+      final data = response.data?['data'];
+      if (data is Map<String, dynamic>) {
+        return TaxSettingsModel.fromJson(data);
+      }
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
+    } on DioException catch (e) {
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcChangingTheTaxSubmissionMethodFailed);
+    }
+  }
+
+  Future<Map<String, dynamic>> syncFanavaAccount(int businessId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/tax-settings/business/$businessId/fanava/sync',
+      );
+      final data = response.data?['data'];
+      if (data is Map<String, dynamic>) return data;
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
+    } on DioException catch (e) {
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcFanavaConnectionCheckFailed);
+    }
+  }
+
+  Future<Map<String, dynamic>> syncMotamedAsaAccount(int businessId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/tax-settings/business/$businessId/motamed-asa/sync',
+      );
+      final data = response.data?['data'];
+      if (data is Map<String, dynamic>) return data;
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
+    } on DioException catch (e) {
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcMotamedAsaConnectionCheckFailed);
+    }
+  }
+
+  /// A fresh sign-up link on Motamed ASA, under `motamed_asa_onboarding.url`.
+  Future<Map<String, dynamic>> renewMotamedAsaLink(int businessId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/tax-settings/business/$businessId/motamed-asa/link',
+      );
+      final data = response.data?['data'];
+      if (data is Map<String, dynamic>) return data;
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
+    } on DioException catch (e) {
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcCouldNotLoadTheMotamedAsa);
+    }
+  }
+
+  Future<Map<String, dynamic>> saveMotamedAsaCredentials({
+    required int businessId,
+    required String clientId,
+    required String clientSecret,
+    String? economicCode,
+  }) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/tax-settings/business/$businessId/motamed-asa/credentials',
+        data: {
+          'client_id': clientId,
+          'client_secret': clientSecret,
+          'consent': true,
+          if (economicCode != null && economicCode.isNotEmpty) 'economic_code': economicCode,
+        },
+      );
+      final data = response.data?['data'];
+      if (data is Map<String, dynamic>) return data;
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
+    } on DioException catch (e) {
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcSavingTheMotamedAsaApiKey);
     }
   }
 

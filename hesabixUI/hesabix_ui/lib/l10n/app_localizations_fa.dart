@@ -20143,4 +20143,581 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get distributionUnitVolumeM3 => 'حجم واحد (متر مکعب)';
+
+  @override
+  String get fanavaAccountFailed =>
+      'ثبت حساب فن‌آوا انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید.';
+
+  @override
+  String get fanavaAccountPending =>
+      'وضعیت ثبت در فن‌آوا در حال بررسی است. برای جلوگیری از ثبت تکراری، کمی بعد اتصال را بررسی کنید.';
+
+  @override
+  String get fanavaBirthDate => 'تاریخ تولد شمسی (سال/ماه/روز)';
+
+  @override
+  String get fanavaConnected => 'حساب این کسب‌وکار در فن‌آوا متصل است.';
+
+  @override
+  String get fanavaConnectedSuccess => 'حساب کسب‌وکار در فن‌آوا ثبت و متصل شد.';
+
+  @override
+  String get fanavaConsentCheckbox =>
+      'اجازه می‌دهم حساب این کسب‌وکار در فن‌آوا ساخته و برای ارسال صورت‌حساب استفاده شود.';
+
+  @override
+  String get fanavaConsentDescription =>
+      'با ادامه، حساب مالیاتی این کسب‌وکار با اطلاعات مالک و پرونده مالیاتی در بروکر فن‌آوا ساخته می‌شود. آبان اطلاعات ورود را امن نگه می‌دارد و از کلیدهای مالیاتی فعلی همین کسب‌وکار برای ارسال صورت‌حساب‌ها استفاده می‌کند.';
+
+  @override
+  String get fanavaConsentTitle => 'فعال‌سازی ارسال از طریق فن‌آوا';
+
+  @override
+  String get fanavaEnableButton => 'تأیید و اتصال فن‌آوا';
+
+  @override
+  String get fanavaFatherName => 'نام پدر';
+
+  @override
+  String get fanavaFirstName => 'نام مالک';
+
+  @override
+  String get fanavaIdentificationNumber => 'شماره شناسنامه';
+
+  @override
+  String get fanavaLastName => 'نام خانوادگی مالک';
+
+  @override
+  String get fanavaNationalCode => 'کد ملی مالک/نماینده';
+
+  @override
+  String get fanavaNotConnected =>
+      'برای استفاده از فن‌آوا، حساب کسب‌وکار پس از تأیید شما به‌صورت خودکار ثبت می‌شود.';
+
+  @override
+  String get fanavaPhoneNumber => 'شماره همراه';
+
+  @override
+  String get fanavaRegistrationDataHint =>
+      'اطلاعات موجود از آبان پر شده است. موارد خالی را تکمیل کنید؛ نام و شماره همراه را پیش از ثبت بررسی کنید.';
+
+  @override
+  String get fanavaRegistrationDataTitle => 'اطلاعات مالک برای ثبت خودکار';
+
+  @override
+  String get fanavaSandboxUnavailable =>
+      'فن‌آوا محیط آزمایشی ندارد. برای انتخاب فن‌آوا، حالت آزمایشی را خاموش کنید.';
+
+  @override
+  String get fanavaSyncAccount => 'بررسی دوباره اتصال';
+
+  @override
+  String get fanavaSyncSuccess => 'اطلاعات اتصال فن‌آوا به‌روز شد.';
+
+  @override
+  String get fanavaUnavailable =>
+      'اتصال فن‌آوا هنوز توسط مدیر سیستم راه‌اندازی نشده است.';
+
+  @override
+  String get motamedAsaActivate => 'فعال بودن ارسال از طریق معتمد آسا';
+
+  @override
+  String get motamedAsaAdminDescription =>
+      'شناسه و رمز کلاینت همکاری را که معتمد آسا در بخش «همکاران API» برای آبان صادر کرده است وارد کنید. کسب‌وکارها در صفحه معتمد آسا ثبت‌نام می‌کنند و کلید API آن‌ها پس از موافقت مالک به آبان تحویل می‌شود.';
+
+  @override
+  String get motamedAsaAdminTitle => 'اتصال معتمد آسا';
+
+  @override
+  String get motamedAsaBaseUrl => 'نشانی API معتمد آسا';
+
+  @override
+  String get motamedAsaCheckConnection => 'بررسی اتصال';
+
+  @override
+  String get motamedAsaClientId => 'شناسه کلاینت (Client ID)';
+
+  @override
+  String get motamedAsaClientIdInvalid =>
+      'شناسه کلاینت به شکل v2-customer-12345 است.';
+
+  @override
+  String get motamedAsaClientSecret => 'رمز کلاینت (Client Secret)';
+
+  @override
+  String get motamedAsaConnected => 'این کسب‌وکار به معتمد آسا متصل است.';
+
+  @override
+  String get motamedAsaConnectedSuccess =>
+      'کسب‌وکار به معتمد آسا متصل شد و صورت‌حساب‌ها از این راه ارسال می‌شوند.';
+
+  @override
+  String get motamedAsaConsentCheckbox =>
+      'توضیحات بالا را خواندم و موافقم اطلاعات این کسب‌وکار برای ارسال صورت‌حساب در اختیار معتمد آسا قرار گیرد.';
+
+  @override
+  String get motamedAsaConsentDescription =>
+      'معتمد آسا از شرکت‌های معتمد ارائه‌دهنده خدمات مالیاتی است. با ادامه، صفحه ثبت‌نام معتمد آسا باز می‌شود؛ مالک کسب‌وکار در آن صفحه با کد یک‌بارمصرف سامانه مودیان وارد می‌شود، قوانین معتمد آسا را می‌پذیرد و اجازه می‌دهد کلید API این کسب‌وکار به آبان تحویل شود.';
+
+  @override
+  String get motamedAsaConsentTitle => 'ارسال صورت‌حساب از طریق معتمد آسا';
+
+  @override
+  String get motamedAsaContinueButton => 'ادامه در معتمد آسا';
+
+  @override
+  String get motamedAsaCredentialHandover => 'تحویل کلید API';
+
+  @override
+  String get motamedAsaCredentialsDescription =>
+      'در پنل معتمد آسا به «تنظیمات کسب‌وکار › API نسخه ۲» بروید و شناسه و رمز کلاینت همین کسب‌وکار را کپی کنید.';
+
+  @override
+  String get motamedAsaCredentialsRequired =>
+      'کلید API این کسب‌وکار دریافت نشد. شناسه و رمز کلاینت را از پنل معتمد آسا وارد کنید.';
+
+  @override
+  String get motamedAsaCredentialsTitle => 'کلید API معتمد آسا';
+
+  @override
+  String get motamedAsaDisabledHint =>
+      'کسب‌وکارها نمی‌توانند معتمد آسا را انتخاب کنند.';
+
+  @override
+  String get motamedAsaEnabledHint =>
+      'کسب‌وکارها می‌توانند معتمد آسا را به‌عنوان روش ارسال انتخاب کنند.';
+
+  @override
+  String get motamedAsaEnterCredentials => 'ورود کلید API';
+
+  @override
+  String get motamedAsaHostedOnboarding => 'لینک ثبت‌نام';
+
+  @override
+  String get motamedAsaKeepSecretHint =>
+      'برای نگه‌داشتن مقدار ذخیره‌شده، این کادر را خالی بگذارید.';
+
+  @override
+  String get motamedAsaLinkCopyHint =>
+      'صفحه باز نشد. این لینک را در مرورگر باز کنید:';
+
+  @override
+  String get motamedAsaMemoryId => 'شناسه یکتای حافظه مالیاتی';
+
+  @override
+  String get motamedAsaNotConfigured =>
+      'شناسه و رمز کلاینت همکار هنوز ذخیره نشده است.';
+
+  @override
+  String get motamedAsaNotConnected => 'این کسب‌وکار به معتمد آسا متصل نیست.';
+
+  @override
+  String get motamedAsaOnboarding =>
+      'ثبت‌نام در معتمد آسا در جریان است. پس از پایان ثبت‌نام در آن صفحه، اتصال را بررسی کنید.';
+
+  @override
+  String get motamedAsaOpenSignup => 'باز کردن صفحه ثبت‌نام';
+
+  @override
+  String get motamedAsaPartnerClientId => 'شناسه کلاینت همکار';
+
+  @override
+  String get motamedAsaPartnerClientIdInvalid =>
+      'شناسه کلاینت همکار با v2-partner- شروع می‌شود.';
+
+  @override
+  String get motamedAsaPartnerClientSecret => 'رمز کلاینت همکار';
+
+  @override
+  String get motamedAsaPaymentAmount => 'مبلغ پرداختی (ریال، با مالیات)';
+
+  @override
+  String get motamedAsaPaymentAmountInvalid =>
+      'مبلغ را به ریال، عدد صحیح و بزرگ‌تر از صفر وارد کنید.';
+
+  @override
+  String get motamedAsaPaymentDate => 'تاریخ پرداخت';
+
+  @override
+  String get motamedAsaPaymentDateRequired =>
+      'تاریخ پرداخت همه ردیف‌ها را انتخاب کنید.';
+
+  @override
+  String get motamedAsaPaymentDescription => 'توضیح';
+
+  @override
+  String get motamedAsaPaymentDigitsInvalid =>
+      'فقط رقم و در حد طول مجاز وارد کنید.';
+
+  @override
+  String get motamedAsaPaymentRegisteredAmount => 'مبلغ ثبت‌شده';
+
+  @override
+  String get motamedAsaPaymentRemoveRow => 'حذف ردیف';
+
+  @override
+  String get motamedAsaPaymentStatusFailed => 'ناموفق';
+
+  @override
+  String get motamedAsaPaymentStatusNotApplicable => 'ارسال نمی‌شود';
+
+  @override
+  String get motamedAsaPaymentStatusNotRegistered =>
+      'همراه صورت‌حساب ارسال می‌شود';
+
+  @override
+  String get motamedAsaPaymentStatusQueued => 'در صف ثبت';
+
+  @override
+  String get motamedAsaPaymentStatusRegistered => 'ثبت شده';
+
+  @override
+  String get motamedAsaPaymentStatusRejected => 'رد شده';
+
+  @override
+  String get motamedAsaPaymentStatusSentWithInvoice =>
+      'همراه صورت‌حساب ارسال شده';
+
+  @override
+  String get motamedAsaPaymentStatusUnknown => 'نتیجه نامشخص';
+
+  @override
+  String get motamedAsaPaymentTerminal => 'شماره پایانه';
+
+  @override
+  String get motamedAsaPaymentTraceNo => 'شماره پیگیری';
+
+  @override
+  String get motamedAsaPaymentType => 'روش پرداخت';
+
+  @override
+  String get motamedAsaPaymentTypeBarter => 'تهاتر';
+
+  @override
+  String get motamedAsaPaymentTypeCard => 'کارت به کارت';
+
+  @override
+  String get motamedAsaPaymentTypeCash => 'نقد';
+
+  @override
+  String get motamedAsaPaymentTypeCheque => 'چک';
+
+  @override
+  String get motamedAsaPaymentTypeInternet => 'درگاه پرداخت اینترنتی';
+
+  @override
+  String get motamedAsaPaymentTypeOther => 'سایر';
+
+  @override
+  String get motamedAsaPaymentTypePos => 'کارت‌خوان';
+
+  @override
+  String get motamedAsaPaymentTypeTransfer => 'انتقال به حساب';
+
+  @override
+  String get motamedAsaPaymentsAction => 'پرداخت‌ها و ثبت در کارپوشه';
+
+  @override
+  String get motamedAsaPaymentsAddRow => 'افزودن پرداخت';
+
+  @override
+  String get motamedAsaPaymentsDescription =>
+      'پرداخت‌هایی که پس از ارسال صورت‌حساب انجام شده‌اند از طریق معتمد آسا در کارپوشه سامانه مودیان ثبت می‌شوند. مبلغی را که خریدار پرداخته است (با مالیات بر ارزش افزوده) وارد کنید؛ کارپوشه سهم بدون مالیات را نگه می‌دارد. ردیف‌هایی که نزد سازمان ثبت شده‌اند قابل ویرایش یا حذف نیستند.';
+
+  @override
+  String get motamedAsaPaymentsEmpty =>
+      'هنوز ردیف پرداختی برای این صورت‌حساب نیست.';
+
+  @override
+  String get motamedAsaPaymentsNotEligible =>
+      'ثبت پرداخت تازه روی این صورت‌حساب ممکن نیست.';
+
+  @override
+  String get motamedAsaPaymentsRegister => 'ثبت در کارپوشه';
+
+  @override
+  String get motamedAsaPaymentsRegistered =>
+      'پرداخت‌ها برای ثبت در کارپوشه ارسال شد.';
+
+  @override
+  String get motamedAsaPaymentsResultUnknown =>
+      'پاسخ ثبت نرسید. ردیف‌های زیر وضعیت فعلی نزد معتمد آسا است؛ پیش از ارسال دوباره آن‌ها را بررسی کنید.';
+
+  @override
+  String get motamedAsaPaymentsTitle => 'جدول پرداخت صورت‌حساب';
+
+  @override
+  String get motamedAsaPrivacyLink => 'حریم خصوصی معتمد آسا';
+
+  @override
+  String get motamedAsaSandboxNote =>
+      'حالت سندباکس روشن است: صورت‌حساب‌ها از طریق معتمد آسا به محیط آزمایشی سازمان امور مالیاتی فرستاده می‌شوند و در سامانه اصلی مودیان ثبت نمی‌شوند. برای این کار، شناسه یکتای حافظه مالیاتی Sandbox این کسب‌وکار که از محیط آزمایشی سازمان گرفته شده است باید در معتمد آسا ثبت شده باشد. صورت‌حساب‌هایی که در محیط اصلی ثبت شده‌اند در این حالت فقط استعلام می‌شوند؛ اصلاح، ابطال و ثبت پرداخت آن‌ها پس از خاموش کردن این حالت انجام می‌شود.';
+
+  @override
+  String get motamedAsaSave => 'ذخیره تنظیمات معتمد آسا';
+
+  @override
+  String get motamedAsaSaveCredentials => 'اتصال';
+
+  @override
+  String get motamedAsaSaved => 'تنظیمات معتمد آسا ذخیره شد.';
+
+  @override
+  String get motamedAsaSharedDataInvoices =>
+      'برای هر صورت‌حسابی که ارسال می‌کنید: اطلاعاتی که سامانه مودیان لازم دارد، از جمله شناسه خریدار، اقلام، مبالغ و پرداخت‌ها.';
+
+  @override
+  String get motamedAsaSharedDataPurpose =>
+      'معتمد آسا این اطلاعات را برای صدور، ارسال و پیگیری صورت‌حساب‌های شما در سامانه مودیان و طبق قوانین و سیاست حریم خصوصی خود به کار می‌برد. انتخاب شما محدود نمی‌شود و هر زمان بخواهید می‌توانید روش ارسال را تغییر دهید.';
+
+  @override
+  String get motamedAsaSharedDataSignup =>
+      'برای ثبت‌نام: کد اقتصادی، نام کسب‌وکار و شماره همراه مالک، برای پر کردن فرم ثبت‌نام.';
+
+  @override
+  String get motamedAsaSharedDataTitle =>
+      'اطلاعاتی که آبان در اختیار معتمد آسا می‌گذارد';
+
+  @override
+  String get motamedAsaSignupOpened =>
+      'صفحه ثبت‌نام معتمد آسا باز شد. پس از پایان ثبت‌نام، «بررسی اتصال» را بزنید.';
+
+  @override
+  String get motamedAsaSyncSuccess => 'وضعیت اتصال معتمد آسا به‌روز شد.';
+
+  @override
+  String get motamedAsaTermsLink => 'قوانین و مقررات معتمد آسا';
+
+  @override
+  String get motamedAsaTestSuccess =>
+      'آبان با موفقیت به معتمد آسا وارد شد. هیچ کسب‌وکار یا صورت‌حسابی ساخته نشد.';
+
+  @override
+  String get motamedAsaUnavailable =>
+      'اتصال معتمد آسا هنوز توسط مدیر سیستم راه‌اندازی نشده است.';
+
+  @override
+  String get settingsMotamedAsa => 'اتصال معتمد آسا';
+
+  @override
+  String get settingsMotamedAsaDescription =>
+      'اعتبارنامه همکاری با شرکت معتمد مالیاتی «معتمد آسا»';
+
+  @override
+  String get settingsTaxProviders => 'ارائه‌دهندگان ارسال مالیاتی';
+
+  @override
+  String get settingsTaxProvidersDescription =>
+      'تنظیم اتصال بروکرهای مالیاتی مانند همراه فن‌آوا';
+
+  @override
+  String get taxArticle6Column => 'ماده ۶';
+
+  @override
+  String get taxArticle6NotViolated => 'عدم عدول';
+
+  @override
+  String get taxArticle6Violated => 'عدول';
+
+  @override
+  String get taxProviderActivate => 'فعال بودن ثبت و ارسال از طریق فن‌آوا';
+
+  @override
+  String get taxProviderActive => 'فعال';
+
+  @override
+  String get taxProviderActiveBrokerCount => 'بروکرهای فعال';
+
+  @override
+  String get taxProviderActiveState => 'وضعیت اتصال بروکر';
+
+  @override
+  String get taxProviderAdminDescription =>
+      'اعتبارنامه بروکر را یک‌بار در سطح سیستم ثبت کنید تا کسب‌وکارها پس از رضایت، خودکار در فن‌آوا ساخته شوند.';
+
+  @override
+  String get taxProviderAdminTitle => 'اتصال بروکر همراه فن‌آوا';
+
+  @override
+  String get taxProviderBaseUrl => 'نشانی API فن‌آوا';
+
+  @override
+  String get taxProviderBrokerCode => 'کد بروکر';
+
+  @override
+  String get taxProviderBrokerCount => 'تعداد بروکرها';
+
+  @override
+  String get taxProviderBrokerPassword => 'رمز عبور بروکر';
+
+  @override
+  String get taxProviderBrokerPasswordHint =>
+      'برای نگه‌داشتن رمز ذخیره‌شده، این کادر را خالی بگذارید.';
+
+  @override
+  String get taxProviderBrokerUsername => 'نام کاربری بروکر';
+
+  @override
+  String get taxProviderBrokerUsernameHint =>
+      'برای نگه‌داشتن نام کاربری ذخیره‌شده، این کادر را خالی بگذارید.';
+
+  @override
+  String get taxProviderContractDuration => 'مدت قرارداد پیش‌فرض (روز)';
+
+  @override
+  String get taxProviderContractRange =>
+      'مدت قرارداد باید بین ۱ تا ۳۶۵۰ روز باشد.';
+
+  @override
+  String get taxProviderDisabledHint =>
+      'اتصال غیرفعال است و کسب‌وکارها نمی‌توانند فن‌آوا را انتخاب کنند.';
+
+  @override
+  String get taxProviderEnabledHint =>
+      'اتصال فعال است و کسب‌وکارها می‌توانند پس از تأیید، در فن‌آوا ثبت شوند.';
+
+  @override
+  String get taxProviderInactive => 'غیرفعال';
+
+  @override
+  String get taxProviderInvalidUrl => 'نشانی باید یک URL معتبر با HTTPS باشد.';
+
+  @override
+  String get taxProviderNotConfigured =>
+      'اعتبارنامه بروکر هنوز ذخیره نشده است.';
+
+  @override
+  String get taxProviderNumericBrokerCode => 'کد بروکر باید عددی باشد.';
+
+  @override
+  String get taxProviderSave => 'ذخیره تنظیمات فن‌آوا';
+
+  @override
+  String get taxProviderSaveBeforeTest =>
+      'ابتدا اعتبارنامه‌های جدید را ذخیره کنید؛ سپس اتصال را بررسی کنید.';
+
+  @override
+  String get taxProviderSaved => 'تنظیمات بروکر فن‌آوا ذخیره شد.';
+
+  @override
+  String get taxProviderTest => 'بررسی اتصال بروکر';
+
+  @override
+  String get taxProviderTestSuccess =>
+      'ورود به فن‌آوا و دریافت فهرست بروکرها موفق بود. هیچ حساب یا صورت‌حسابی ساخته نشد.';
+
+  @override
+  String get taxSubmissionDirect => 'ارسال مستقیم';
+
+  @override
+  String get taxSubmissionDirectDescription =>
+      'ارسال با اتصال مستقیم فعلی کسب‌وکار به سامانه مودیان';
+
+  @override
+  String get taxSubmissionFanava => 'ارسال از طریق همراه فن‌آوا';
+
+  @override
+  String get taxSubmissionFanavaDescription =>
+      'ثبت و ارسال خودکار از طریق بروکر فن‌آوا با همان کلیدهای مالیاتی کسب‌وکار';
+
+  @override
+  String get taxSubmissionMethodLabel => 'روش ارسال صورت‌حساب';
+
+  @override
+  String get taxSubmissionMotamedAsa => 'ارسال از طریق معتمد آسا';
+
+  @override
+  String get taxSubmissionMotamedAsaDescription =>
+      'ثبت‌نام در صفحه معتمد آسا و ارسال صورت‌حساب‌ها با امضای شرکت معتمد؛ کلید خصوصی و شناسه حافظه کسب‌وکار در اینجا لازم نیست.';
+
+  @override
+  String get taxWorkspaceStatusApproved => 'تأیید شده توسط خریدار';
+
+  @override
+  String get taxWorkspaceStatusAwaitingReaction => 'در انتظار واکنش خریدار';
+
+  @override
+  String get taxWorkspaceStatusCanceled => 'باطل شده';
+
+  @override
+  String get taxWorkspaceStatusColumn => 'وضعیت کارپوشه';
+
+  @override
+  String get taxWorkspaceStatusImpossibleReaction => 'عدم امکان واکنش';
+
+  @override
+  String get taxWorkspaceStatusNoNeedReaction => 'عدم نیاز به واکنش';
+
+  @override
+  String get taxWorkspaceStatusRejected => 'رد شده توسط خریدار';
+
+  @override
+  String get taxWorkspaceStatusSystemicApproved => 'تأیید سیستمی';
+
+  @override
+  String get taxWorkspaceStatusSystemicRejected => 'رد سیستمی';
+
+  @override
+  String get aTaxProviderAdminPageTaxInvoiceProvider =>
+      'ارائه‌دهندهٔ ارسال صورتحساب مالیاتی';
+
+  @override
+  String get motamedAsaEconomicCodeRequired =>
+      'ابتدا کد اقتصادی ۱۱ یا ۱۴ رقمی کسب‌وکار را وارد کنید.';
+
+  @override
+  String get taxSet13700101 => '۱۳۷۰/۰۱/۰۱';
+
+  @override
+  String taxSetConnectionTestErrorP0(String p0) {
+    return 'خطا در تست اتصال: $p0';
+  }
+
+  @override
+  String taxSetP0ItemsNeedCorrection(String p0) {
+    return '$p0 مورد نیازمند اصلاح';
+  }
+
+  @override
+  String get taxSvcChangingTheTaxSubmissionMethodFailed =>
+      'تغییر روش ارسال مالیاتی ناموفق بود';
+
+  @override
+  String get taxSvcCouldNotLoadTheMotamedAsa =>
+      'دریافت لینک ثبت‌نام معتمد آسا ناموفق بود';
+
+  @override
+  String get taxSvcErrorGeneratingTheTaxAuthorityKey =>
+      'خطا در تولید کلید سامانه مودیان';
+
+  @override
+  String get taxSvcErrorLoadingTaxAuthoritySettings =>
+      'خطا در دریافت تنظیمات سامانه مودیان';
+
+  @override
+  String get taxSvcErrorLoadingTheDataQualityReport =>
+      'خطا در دریافت گزارش کیفیت داده';
+
+  @override
+  String get taxSvcErrorSavingTaxAuthoritySettings =>
+      'خطا در ذخیره تنظیمات سامانه مودیان';
+
+  @override
+  String get taxSvcErrorTestingTheTaxAuthorityConnection =>
+      'خطا در تست اتصال به سامانه مودیان';
+
+  @override
+  String get taxSvcFanavaConnectionCheckFailed =>
+      'بررسی اتصال فن‌آوا ناموفق بود';
+
+  @override
+  String get taxSvcInvalidResponseFromTheServer => 'پاسخ نامعتبر از سرور';
+
+  @override
+  String get taxSvcMotamedAsaConnectionCheckFailed =>
+      'بررسی اتصال معتمد آسا ناموفق بود';
+
+  @override
+  String get taxSvcSavingTheMotamedAsaApiKey =>
+      'ثبت کلید API معتمد آسا ناموفق بود';
 }

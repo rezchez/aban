@@ -23,12 +23,24 @@
   "reportTemplatePickExport": "قالب را برای خروجی انتخاب کنید",
   "reportTemplateImportDoneOpenHtml": "فرم پر شد. با «قالب جدید — HTML» بررسی و ذخیره کنید.",
   "reportTemplatesLoadError": "بارگذاری قالب‌ها ناموفق: {error}",
-  "@reportTemplatesLoadError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplatesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePreviewTitle": "پیش‌نمایش قالب",
   "reportTemplatePreviewHtmlTab": "HTML",
   "reportTemplatePreviewPdfTab": "PDF",
   "reportTemplatePreviewPdfBytes": "حجم PDF تولیدشده: {bytes} بایت",
-  "@reportTemplatePreviewPdfBytes": {"placeholders": {"bytes": {"type": "String"}}},
+  "@reportTemplatePreviewPdfBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplateCopyPlaceholder": "کپی متغیر",
   "reportTemplateCopied": "در کلیپ‌بورد کپی شد",
   "reportTemplateStatusPublished": "منتشر شده",
@@ -47,21 +59,51 @@
   "reportTemplatePlaceholdersTitle": "متغیرهای قابل استفاده",
   "reportTemplateVariablesHelpButton": "راهنمای متغیرها",
   "reportTemplatesSchemaFetchError": "خطا در دریافت فهرست متغیرها: {error}",
-  "@reportTemplatesSchemaFetchError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplatesSchemaFetchError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatesEmptyList": "قالبی یافت نشد",
   "reportTemplateDeleteConfirmTitle": "حذف قالب",
   "reportTemplateDeleteConfirmMessage": "آیا از حذف این قالب مطمئن هستید؟ این عمل برگشت‌ناپذیر است.",
   "reportTemplateSetDefaultTitle": "تایید",
   "reportTemplateSetDefaultMessage": "این قالب به‌عنوان پیش‌فرض برای همین حوزه تنظیم شود؟",
   "reportTemplateEditSaveError": "ذخیرهٔ قالب ناموفق: {error}",
-  "@reportTemplateEditSaveError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplateEditSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePreviewError": "خطا در پیش‌نمایش: {error}",
-  "@reportTemplatePreviewError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplatePreviewError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplateInvalidJsonError": "JSON نامعتبر: {error}",
-  "@reportTemplateInvalidJsonError": {"placeholders": {"error": {"type": "String"}}},
+  "@reportTemplateInvalidJsonError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePdfDownloadStarted": "دانلود PDF آغاز شد",
   "reportTemplatePdfSavedToPath": "ذخیره شد: {path}",
-  "@reportTemplatePdfSavedToPath": {"placeholders": {"path": {"type": "String"}}},
+  "@reportTemplatePdfSavedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "reportTemplatePdfSavedGeneric": "فایل ذخیره شد",
   "reportTemplateDownload": "دانلود",
   "reportTemplateOpenInNewTab": "تب جدید",
@@ -224,7 +266,7 @@
   "firstName": "نام",
   "lastName": "نام خانوادگی",
   "email": "ایمیل",
-  "mobile": "شماره موبایل",
+  "mobile": "موبایل",
   "registerSuccess": "عضویت با موفقیت انجام شد.",
   "forgotSent": "لینک بازیابی به ایمیل ارسال شد.",
   "identifier": "ایمیل یا شماره موبایل",
@@ -238,9 +280,9 @@
   "themeTurquoiseSea": "دریای فیروزه",
   "themeEmeraldForest": "جنگل زمردی",
   "themeWarmCopper": "مسی گرم",
-  "system": "سیستمی",
+  "system": "سیستم",
   "light": "روشن",
-  "dark": "تیره",
+  "dark": "تاریک",
   "welcomeTitle": "حسابداری ابری آبان",
   "welcomeSubtitle": "حسابداری هوشمند، امن و همیشه در دسترس برای کسب‌وکار شما.",
   "brandTagline": "مدیریت مالی هرجا و هر زمان با اطمینان.",
@@ -264,23 +306,18 @@
   "authContinue": "ادامه",
   "authChannelUnavailable": "غیرفعال",
   "captcha": "کد امنیتی",
-  "refresh": "تازه‌سازی"
-  ,
-  "captchaRequired": "کد امنیتی الزامی است."
-  ,
+  "refresh": "به‌روزرسانی",
+  "captchaRequired": "کد امنیتی الزامی است.",
   "acceptTermsPrefix": "من با ",
   "acceptTermsSuffix": " موافقم",
   "privacyPolicy": "سیاست حفظ حریم خصوصی",
   "termsOfService": "قوانین ارائه خدمات",
   "and": "و",
   "acceptTermsRequired": "برای عضویت باید با سیاست حفظ حریم خصوصی و قوانین ارائه خدمات موافق باشید.",
-  "sendReset": "ارسال کد بازیابی"
-  ,
+  "sendReset": "ارسال کد بازیابی",
   "registerFailed": "عضویت ناموفق بود. لطفاً دوباره تلاش کنید.",
-  "resetFailed": "ارسال کد بازیابی ناموفق بود. لطفاً دوباره تلاش کنید."
-  ,
-  "fixFormErrors": "لطفاً خطاهای فرم را برطرف کنید."
-  ,
+  "resetFailed": "ارسال کد بازیابی ناموفق بود. لطفاً دوباره تلاش کنید.",
+  "fixFormErrors": "لطفاً خطاهای فرم را برطرف کنید.",
   "dashboard": "داشبورد",
   "profile": "پروفایل",
   "settings": "تنظیمات",
@@ -288,8 +325,7 @@
   "logoutDone": "خروج انجام شد",
   "logoutConfirmTitle": "تایید خروج",
   "logoutConfirmMessage": "آیا برای خروج مطمئن هستید؟",
-  "menu": "منو"
-  ,
+  "menu": "منو",
   "newBusiness": "کسب‌وکار جدید",
   "businesses": "کسب‌وکارها",
   "deleteBusiness": "حذف کسب و کار",
@@ -475,8 +511,7 @@
   "hidden": "مخفی",
   "resetToDefaults": "بازگردانی به پیش‌فرض",
   "save": "ذخیره",
-  "error": "خطا"
-  ,
+  "error": "خطا",
   "marketingReport": "گزارش بازاریابی",
   "today": "امروز",
   "thisMonth": "این ماه",
@@ -505,14 +540,13 @@
   "jalali": "شمسی",
   "calendarType": "نوع تقویم",
   "dataLoadingError": "خطا در بارگذاری داده‌ها",
-  "refresh": "بروزرسانی",
   "yourReferralLink": "لینک معرفی شما",
   "filtersAndSearch": "فیلترها و جستجو",
   "hideFilters": "مخفی کردن فیلترها",
   "showFilters": "نمایش فیلترها",
   "clear": "پاک کردن",
   "searchInNameEmail": "جستجو",
-  "recordsPerPage": "تعداد در صفحه",
+  "recordsPerPage": "سطر در هر صفحه",
   "records": "رکورد",
   "test": "تست",
   "user": "کاربر",
@@ -540,10 +574,7 @@
   "to": "تا",
   "ofText": "از",
   "results": "نتیجه",
-  "recordsPerPage": "سطر در هر صفحه",
   "firstPage": "صفحه اول",
-  "previousPage": "صفحه قبل",
-  "nextPage": "صفحه بعد",
   "lastPage": "صفحه آخر",
   "exportToExcel": "خروجی اکسل",
   "exportToPdf": "خروجی PDF",
@@ -566,8 +597,6 @@
   "export": "خروجی",
   "importFromExcel": "ایمپورت از اکسل",
   "rowNumber": "ردیف",
-  "firstName": "نام",
-  "lastName": "نام خانوادگی",
   "registrationDate": "تاریخ ثبت",
   "selectedRange": "بازه انتخابی",
   "page": "صفحه",
@@ -577,7 +606,6 @@
   "less_than": "کوچکتر از",
   "less_equal": "کوچکتر یا برابر",
   "not_equals": "مخالف",
-  "contains": "شامل",
   "starts_with": "شروع با",
   "ends_with": "پایان با",
   "in_list": "در لیست",
@@ -594,7 +622,6 @@
   "businessField": "زمینه فعالیت",
   "address": "آدرس",
   "phone": "تلفن ثابت",
-  "mobile": "موبایل",
   "postalCode": "کد پستی",
   "nationalId": "کد ملی",
   "registrationNumber": "شماره ثبت",
@@ -603,7 +630,6 @@
   "province": "استان",
   "city": "شهر",
   "step": "مرحله",
-  "ofText": "از",
   "previous": "قبلی",
   "next": "بعدی",
   "createBusiness": "ایجاد کسب و کار",
@@ -643,7 +669,9 @@
   "fiscalYearEndingTitle": "سال مالی منتهی به {date}",
   "@fiscalYearEndingTitle": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "newBusinessNameHint": "مثلاً شرکت بازرگانی آریا",
@@ -667,7 +695,9 @@
   "importBackupPartialSuccess": "ایمپورت انجام شد؛ برخی اسناد منتقل نشدند ({count} مورد)",
   "@importBackupPartialSuccess": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "importBackupFailed": "خطا در ایمپورت فایل پشتیبان",
@@ -688,7 +718,6 @@
   "other": "سایر",
   "owner": "مالک",
   "member": "عضو",
-  "support": "پشتیبانی",
   "newTicket": "تیکت جدید",
   "ticketTitle": "عنوان تیکت",
   "ticketDescription": "شرح مشکل",
@@ -710,7 +739,7 @@
   "supportTicketCopyRequest": "کپی درخواست اولیه",
   "ticketCreatedAt": "تاریخ ایجاد",
   "ticketUpdatedAt": "آخرین بروزرسانی",
-  "ticketLoadingError": "خطا در بارگذاری تیکت‌ها",
+  "ticketLoadingError": "خطا در بارگذاری تیکت",
   "ticketId": "شماره تیکت",
   "createdAt": "تاریخ ایجاد",
   "updatedAt": "تاریخ به‌روزرسانی",
@@ -728,7 +757,6 @@
   "featureRequest": "درخواست ویژگی",
   "question": "سوال",
   "complaint": "شکایت",
-  "other": "سایر",
   "operatorPanel": "پنل اپراتور",
   "allTickets": "تمام تیکت‌ها",
   "assignTicket": "تخصیص تیکت",
@@ -749,26 +777,17 @@
   "descriptionRequired": "شرح مشکل الزامی است",
   "descriptionMinLength": "شرح باید حداقل 10 کاراکتر باشد",
   "loadingData": "در حال بارگذاری...",
-  "dataLoadingError": "خطا در بارگذاری داده‌ها",
   "retry": "تلاش مجدد",
   "ticketCreatedSuccessfully": "تیکت با موفقیت ایجاد شد",
   "pleaseSelectCategoryAndPriority": "لطفاً دسته‌بندی و اولویت را انتخاب کنید",
-  "cancel": "لغو",
   "changeStatus": "تغییر وضعیت",
   "multiSelectFilter": "فیلتر چندتایی",
   "selectFilterOptions": "انتخاب گزینه‌های فیلتر",
   "noFilterOptionsAvailable": "هیچ گزینه فیلتری در دسترس نیست",
-  "marketing": "بازاریابی",
   "marketingDescription": "مدیریت معرفی‌ها و کدهای بازاریابی",
   "referralCode": "کد معرفی",
-  "referralList": "لیست معرفی‌ها",
-  "today": "امروز",
-  "thisMonth": "این ماه",
-  "total": "کل",
   "internalMessage": "پیام داخلی",
-  "user": "کاربر",
   "operator": "اپراتور",
-  "system": "سیستم",
   "ticketNumber": "تیکت #{number}",
   "ticketNotFound": "تیکت یافت نشد",
   "noMessagesFound": "هیچ پیامی یافت نشد",
@@ -777,10 +796,6 @@
   "sendingMessage": "در حال ارسال پیام...",
   "messageSentSuccessfully": "پیام با موفقیت ارسال شد",
   "errorSendingMessage": "خطا در ارسال پیام",
-  "ticketLoadingError": "خطا در بارگذاری تیکت",
-  "retry": "تلاش مجدد",
-  "refresh": "بروزرسانی",
-  "changeStatus": "تغییر وضعیت",
   "statusUpdatedSuccessfully": "وضعیت با موفقیت به‌روزرسانی شد",
   "errorUpdatingStatus": "خطا در به‌روزرسانی وضعیت",
   "ticketClosed": "تیکت بسته است",
@@ -789,12 +804,10 @@
   "hoursAgo": "{count} ساعت پیش",
   "minutesAgo": "{count} دقیقه پیش",
   "justNow": "همین الان",
-  "ticketDetails": "جزئیات تیکت",
   "conversation": "مکالمه",
   "ticketInfo": "اطلاعات تیکت",
   "createdBy": "ایجاد شده توسط",
   "creatorColumnTitle": "ایجاد کننده",
-  "assignedTo": "تخصیص یافته به",
   "lastUpdated": "آخرین بروزرسانی",
   "messageCount": "{count} پیام",
   "replyAsOperator": "پاسخ به عنوان اپراتور",
@@ -805,9 +818,6 @@
   "markAsPublic": "علامت‌گذاری به عنوان عمومی",
   "ticketDetailsDialog": "جزئیات تیکت",
   "close": "بستن",
-  "ticketInfo": "اطلاعات تیکت",
-  "conversation": "مکالمه",
-  "messageCount": "{count} پیام",
   "fileStorage": "مدیریت فایل",
   "fileStorageSettings": "تنظیمات فایل",
   "storageConfigurations": "پیکربندی‌های ذخیره‌سازی",
@@ -818,15 +828,13 @@
   "localStorage": "ذخیره‌سازی محلی",
   "ftpStorage": "ذخیره‌سازی FTP",
   "isDefault": "پیش‌فرض",
-  "isActive": "فعال",
   "configData": "داده‌های پیکربندی",
   "basePath": "مسیر پایه",
-  "ftpHost": "میزبان FTP",
-  "ftpPort": "پورت FTP",
-  "ftpUsername": "نام کاربری FTP",
-  "ftpPassword": "رمز عبور FTP",
+  "ftpHost": "میزبان",
+  "ftpPort": "پورت",
+  "ftpUsername": "نام کاربری",
+  "ftpPassword": "رمز عبور",
   "ftpDirectory": "پوشه FTP",
-  "testConnection": "تست اتصال",
   "connectionSuccessful": "اتصال موفقیت‌آمیز",
   "connectionFailed": "اتصال ناموفق",
   "setAsDefault": "تنظیم به عنوان پیش‌فرض",
@@ -855,7 +863,6 @@
   "testEmailSentSuccessfully": "ایمیل تست با موفقیت ارسال شد",
   "emailConfigDeletedSuccessfully": "تنظیمات حذف شد",
   "confirm": "تایید",
-  "cancel": "لغو",
   "fileStatistics": "آمار فایل‌ها",
   "totalFiles": "کل فایل‌ها",
   "totalSize": "حجم کل",
@@ -871,13 +878,12 @@
   "fileSize": "حجم فایل",
   "mimeType": "نوع فایل",
   "moduleContext": "زمینه ماژول",
-  "createdAt": "تاریخ ایجاد",
   "expiresAt": "تاریخ انقضا",
   "isTemporary": "موقت",
   "isVerified": "تایید شده",
   "forceDelete": "حذف اجباری",
   "restoreFile": "بازیابی فایل",
-  "deleteConfirm": "تایید حذف",
+  "deleteConfirm": "آیا از حذف \"{name}\" مطمئن هستید؟",
   "deleteConfirmMessage": "آیا از حذف این فایل مطمئن هستید؟",
   "restoreConfirm": "تایید بازیابی",
   "restoreConfirmMessage": "آیا از بازیابی این فایل مطمئن هستید؟",
@@ -897,20 +903,13 @@
   "uploadedBy": "آپلود شده توسط",
   "lastVerified": "آخرین تایید",
   "developerData": "داده‌های توسعه‌دهنده",
-  "save": "ذخیره",
-  "cancel": "لغو",
   "edit": "ویرایش",
-  "delete": "حذف",
   "actions": "عملیات",
   "search": "جستجو",
   "filter": "فیلتر",
-  "clear": "پاک کردن",
   "apply": "اعمال",
   "reset": "بازنشانی",
-  "page": "صفحه",
   "itemsPerPage": "آیتم در هر صفحه",
-  "previous": "قبلی",
-  "next": "بعدی",
   "first": "اول",
   "last": "آخر",
   "systemSettingsWelcome": "تنظیمات سیستم",
@@ -946,8 +945,8 @@
   "systemReportPeriodColumn": "دوره",
   "systemReportCountColumn": "تعداد عضویت",
   "systemReportTotalInRange": "جمع در بازه",
-  "systemLogs": "لاگ‌های سیستم",
-  "systemLogsDescription": "مشاهده لاگ‌های سیستم و نظارت",
+  "systemLogs": "گزارش‌های سیستم",
+  "systemLogsDescription": "مشاهده گزارش‌ها و لاگ‌های سیستم",
   "backToSettings": "بازگشت به تنظیمات",
   "settingsOverview": "نمای کلی تنظیمات",
   "availableSettings": "تنظیمات موجود",
@@ -1088,26 +1087,25 @@
   "receipts": "دریافت‌ها",
   "payments": "پرداخت‌ها",
   "receiptsAndPayments": "دریافت و پرداخت",
-  "productsAndServices": "کالا و خدمات",
-  "products": "کالاها",
+  "productsAndServices": "کالا/خدمت",
+  "products": "کالا‌ها و خدمات",
   "product": "کالا",
   "services": "خدمات",
   "priceLists": "لیست‌های قیمت",
   "categories": "دسته‌بندی‌ها",
-  "productAttributes": "ویژگی‌های کالا",
+  "productAttributes": "ویژگی‌های کالا و خدمات",
   "banking": "بانکداری",
   "accounts": "حساب‌ها",
-  "pettyCash": "تنخواه",
+  "pettyCash": "تنخواه گردان",
   "cashBox": "صندوق",
   "wallet": "کیف پول",
-  "checks": "چک‌ها",
-  "transfers": "انتقالات",
-  "accounting": "حسابداری",
+  "checks": "چک",
+  "transfers": "انتقال",
   "invoice": "فاکتور",
   "expenseAndIncome": "هزینه و درآمد",
   "accountingMenu": "حسابداری",
   "documents": "اسناد",
-  "chartOfAccounts": "جدول حساب",
+  "chartOfAccounts": "جدول حساب‌ها",
   "openingBalance": "تراز افتتاحیه",
   "yearEndClosing": "بستن سال مالی",
   "yearEndSplitSectionTitle": "تقطیع / پایان دورهٔ بستن",
@@ -1150,11 +1148,10 @@
     }
   },
   "currencyRevaluation": "تسعیر و نرخ ارز",
-  "reports": "گزارشات",
   "accountingSettings": "تنظیمات",
   "servicesAndPlugins": "سرویس‌ها و افزونه‌ها",
   "warehouseManagement": "انبارداری",
-  "warehouses": "انبارها",
+  "warehouses": "مدیریت انبارها",
   "inquiries": "استعلامات",
   "storageSpace": "فضای ذخیره‌سازی",
   "taxpayers": "مودیان مالیاتی",
@@ -1183,7 +1180,9 @@
   "pluginMarketplaceFreeTrialDays": "آزمایشی رایگان · {days} روز",
   "@pluginMarketplaceFreeTrialDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "pluginMarketplaceStartTrial": "شروع دوره آزمایشی",
@@ -1196,7 +1195,9 @@
   "pluginMarketplaceStatusTrialDays": "آزمایشی · {days} روز مانده",
   "@pluginMarketplaceStatusTrialDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "pluginMarketplaceStatusTrialExpired": "دوره آزمایشی پایان یافته",
@@ -1206,13 +1207,17 @@
   "pluginMarketplaceEquivalentMonthly": "معادل ~{amount} در ماه",
   "@pluginMarketplaceEquivalentMonthly": {
     "placeholders": {
-      "amount": {"type": "String"}
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceSavingsPercent": "{percent}٪ صرفه‌جویی نسبت به ماهانه",
   "@pluginMarketplaceSavingsPercent": {
     "placeholders": {
-      "percent": {"type": "int"}
+      "percent": {
+        "type": "int"
+      }
     }
   },
   "pluginMarketplaceConfirmPurchaseTitle": "تأیید خرید",
@@ -1225,9 +1230,15 @@
   "pluginMarketplaceInsufficientFundsBody": "مورد نیاز: {required} · موجودی: {available} · کسری: {shortfall}",
   "@pluginMarketplaceInsufficientFundsBody": {
     "placeholders": {
-      "required": {"type": "String"},
-      "available": {"type": "String"},
-      "shortfall": {"type": "String"}
+      "required": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "shortfall": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceGoToWallet": "رفتن به کیف‌پول",
@@ -1242,7 +1253,9 @@
   "pluginMarketplaceExpiresAt": "انقضا: {date}",
   "@pluginMarketplaceExpiresAt": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceTrialProgress": "پیشرفت دوره آزمایشی",
@@ -1251,7 +1264,9 @@
   "pluginMarketplacePluginCodeSupport": "کد پشتیبانی: {code}",
   "@pluginMarketplacePluginCodeSupport": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceRefresh": "بروزرسانی",
@@ -1260,14 +1275,18 @@
   "pluginMarketplaceFromPrice": "از {price}",
   "@pluginMarketplaceFromPrice": {
     "placeholders": {
-      "price": {"type": "String"}
+      "price": {
+        "type": "String"
+      }
     }
   },
   "pluginMarketplaceBuyDisabledTooltip": "برای خرید به دسترسی marketplace.buy نیاز دارید",
   "pluginMarketplaceActiveCount": "{count} فعال",
   "@pluginMarketplaceActiveCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "practicalTools": "ابزارهای کاربردی",
@@ -1284,7 +1303,9 @@
   "businessMembershipUntil": "عضویت تا {date}",
   "@businessMembershipUntil": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "businessMembershipExpired": "منقضی",
@@ -1317,12 +1338,9 @@
   "userRole": "نقش",
   "userAddedAt": "تاریخ افزودن",
   "lastActive": "آخرین فعالیت",
-  "active": "فعال",
   "inactive": "غیرفعال",
   "pending": "در انتظار",
-  "owner": "مالک",
   "admin": "مدیر",
-  "member": "عضو",
   "viewer": "مشاهده‌گر",
   "editPermissions": "ویرایش دسترسی‌ها",
   "savePermissions": "ذخیره دسترسی‌ها",
@@ -1334,11 +1352,15 @@
   "permissionsConfirmDisableAllBody": "تمام دسترسی‌های این کاربر خاموش می‌شود و تا زمان تغییر مجدد، به بخش‌های اصلی دسترسی نخواهد داشت. ادامه می‌دهید؟",
   "permissionsConfirmDisableCategoryTitle": "غیرفعال‌سازی این دسته؟",
   "permissionsConfirmDisableCategoryBody": "تمام دسترسی‌های زیرمجموعهٔ «{categoryName}» برای این کاربر خاموش می‌شود. ادامه می‌دهید؟",
-  "@permissionsConfirmDisableCategoryBody": {"placeholders": {"categoryName": {"type": "String"}}},
+  "@permissionsConfirmDisableCategoryBody": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
   "appLevelPermissionsConfirmEnableBody": "همهٔ دسترسی‌های سطح اپلیکیشنِ فهرست‌شده برای این کاربر روشن می‌شود. ادامه می‌دهید؟",
   "appLevelPermissionsConfirmDisableBody": "همهٔ دسترسی‌های سطح اپلیکیشنِ فهرست‌شده برای این کاربر خاموش می‌شود. ادامه می‌دهید؟",
-  "cancel": "لغو",
-  "loading": "در حال بارگذاری...",
   "noUsersFound": "هیچ کاربری یافت نشد",
   "searchUsers": "جستجوی کاربران...",
   "filterByStatus": "فیلتر بر اساس وضعیت",
@@ -1359,17 +1381,10 @@
   "alreadyAddedWarningTitle": "کاربر موجود",
   "version": "نسخه 1.0.23",
   "motto": "جهان با تعاون زیبا می‌شود",
-  "loadingLanguageSettings": "در حال بارگذاری تنظیمات زبان...",
-  "loadingCalendarSettings": "در حال بارگذاری تنظیمات تقویم...",
-  "loadingThemeSettings": "در حال بارگذاری تنظیمات تم...",
-  "loadingAuthentication": "در حال بارگذاری احراز هویت...",
-  "initializing": "در حال راه‌اندازی...",
   "add": "افزودن",
   "view": "مشاهده",
-  "edit": "ویرایش",
-  "delete": "حذف",
   "draft": "مدیریت پیش‌نویس‌ها",
-  "addPerson": "افزودن شخص جدید",
+  "addPerson": "افزودن شخص",
   "viewPeople": "مشاهده لیست اشخاص",
   "editPeople": "ویرایش اطلاعات اشخاص",
   "deletePeople": "حذف اشخاص",
@@ -1383,7 +1398,6 @@
   "editPayments": "ویرایش پرداخت‌ها",
   "deletePayments": "حذف پرداخت‌ها",
   "managePaymentDrafts": "مدیریت پیش‌نویس‌های پرداخت",
-  "products": "کالا‌ها و خدمات",
   "addProduct": "افزودن کالا یا خدمت",
   "@duplicateProduct": {},
   "duplicateProduct": "کپی کالا یا خدمت",
@@ -1392,33 +1406,26 @@
   "viewProducts": "مشاهده کالاها و خدمات",
   "editProducts": "ویرایش کالاها و خدمات",
   "deleteProducts": "حذف کالاها و خدمات",
-  "priceLists": "لیست‌های قیمت",
   "addPriceList": "افزودن لیست قیمت",
   "viewPriceLists": "مشاهده لیست‌های قیمت",
   "editPriceLists": "ویرایش لیست‌های قیمت",
   "deletePriceLists": "حذف لیست‌های قیمت",
-  "categories": "دسته‌بندی‌ها",
   "addCategory": "افزودن دسته‌بندی",
   "viewCategories": "مشاهده دسته‌بندی‌ها",
   "editCategories": "ویرایش دسته‌بندی‌ها",
   "deleteCategories": "حذف دسته‌بندی‌ها",
-  "inventory": "موجودی",
   "addInventory": "افزودن موجودی",
   "viewInventory": "مشاهده موجودی",
   "editInventory": "ویرایش موجودی",
   "deleteInventory": "حذف موجودی",
-  "reports": "گزارش‌ها",
   "viewReports": "مشاهده گزارش‌ها",
   "generateReports": "تولید گزارش‌ها",
   "exportReports": "خروجی گزارش‌ها",
-  "settings": "تنظیمات",
   "viewSettings": "مشاهده تنظیمات",
   "editSettings": "ویرایش تنظیمات",
   "users": "کاربران",
-  "viewUsers": "مشاهده کاربران",
   "manageUsers": "مدیریت کاربران",
   "print": "چاپ اسناد",
-  "printDocuments": "چاپ اسناد",
   "peopleReceipts": "دریافت از اشخاص",
   "peoplePayments": "پرداخت به اشخاص",
   "storageConfigUpdated": "تنظیمات ذخیره‌سازی به‌روزرسانی شد",
@@ -1460,21 +1467,12 @@
   "adminStorageCreateButton": "ایجاد",
   "adminStorageUpdateButton": "به‌روزرسانی",
   "passwordChangeError": "خطا در تغییر کلمه عبور",
-  "banking": "بانکداری",
   "bankAccounts": "حساب‌های بانکی",
   "cash": "صندوق",
-  "pettyCash": "تنخواه گردان",
-  "checks": "چک",
-  "wallet": "کیف پول",
-  "transfers": "انتقال",
   "invoices": "فاکتورها",
   "expensesIncome": "هزینه و درآمد",
-  "accounting": "حسابداری",
   "accountingDocuments": "اسناد حسابداری",
-  "chartOfAccounts": "جدول حساب‌ها",
-  "openingBalance": "تراز افتتاحیه",
   "warehouse": "انبارداری",
-  "warehouses": "مدیریت انبارها",
   "warehouseTransfers": "صدور حواله",
   "@permissionsWarehouseInventoryHint": {
     "description": "صفحهٔ دسترسی کاربران: توضیح تفاوت مدیریت انبار و مجوز حواله"
@@ -1525,18 +1523,8 @@
     "description": "خطای ذخیره فرم چک وقتی شناسه صیاد در همین کسب‌وکار تکراری است"
   },
   "checkFormDuplicateSayadCode": "این شناسه صیاد قبلاً برای چک دیگری در این کسب‌وکار ثبت شده است.",
-  "productAttributes": "ویژگی‌های کالا و خدمات",
   "title": "عنوان",
   "description": "توضیحات",
-  "actions": "عملیات",
-  "createdAt": "تاریخ ایجاد",
-  "active": "فعال",
-  "add": "افزودن",
-  "edit": "ویرایش",
-  "save": "ذخیره",
-  "cancel": "لغو",
-  "delete": "حذف",
-  "deleteConfirm": "آیا از حذف \"{name}\" مطمئن هستید؟",
   "addAttribute": "افزودن ویژگی",
   "viewAttributes": "مشاهده ویژگی‌ها",
   "editAttributes": "ویرایش ویژگی‌ها",
@@ -1549,10 +1537,10 @@
   "viewCash": "مشاهده صندوق‌ها",
   "editCash": "ویرایش صندوق‌ها",
   "deleteCash": "حذف صندوق‌ها",
-  "addPettyCash": "افزودن تنخواه",
-  "viewPettyCash": "مشاهده تنخواه‌ها",
-  "editPettyCash": "ویرایش تنخواه‌ها",
-  "deletePettyCash": "حذف تنخواه‌ها",
+  "addPettyCash": "افزودن تنخواه گردان",
+  "viewPettyCash": "مشاهده تنخواه گردان",
+  "editPettyCash": "ویرایش تنخواه گردان",
+  "deletePettyCash": "حذف تنخواه گردان",
   "addCheck": "افزودن چک",
   "viewChecks": "مشاهده چک‌ها",
   "editChecks": "ویرایش چک‌ها",
@@ -1599,25 +1587,19 @@
   "editWarehouseTransfers": "ویرایش حواله‌ها",
   "deleteWarehouseTransfers": "حذف حواله‌ها",
   "manageWarehouseTransferDrafts": "مدیریت پیش‌نویس‌های حواله",
-  "businessSettings": "تنظیمات کسب و کار",
   "printSettings": "تنظیمات چاپ اسناد",
   "eventHistory": "تاریخچه رویدادها",
-  "usersAndPermissions": "کاربران و دسترسی‌ها",
-  "storageSpace": "فضای ذخیره‌سازی",
-  "deleteFiles": "حذف فایل‌ها",
+  "deleteFiles": "فایل‌ها",
   "smsPanel": "پنل پیامک",
   "viewSmsHistory": "مشاهده تاریخچه پیامک‌ها",
   "manageSmsTemplates": "مدیریت قالب‌های پیامک",
   "marketplace": "بازار افزونه‌ها",
   "viewMarketplace": "مشاهده افزونه‌ها",
   "buyPlugins": "خرید افزونه‌ها",
-  "viewInvoices": "صورت حساب‌ها",
-  "generalSettings": "تنظیمات عمومی",
   "appearanceSettings": "تنظیمات ظاهری",
   "advancedSettings": "تنظیمات پیشرفته",
   "businessSettingsDescription": "مدیریت اطلاعات کسب و کار و تنظیمات اصلی",
   "usersAndPermissionsDescription": "مدیریت کاربران و تعیین سطح دسترسی",
-  "printDocuments": "چاپ اسناد",
   "printDocumentsDescription": "تنظیمات چاپ و قالب‌بندی اسناد",
   "languageDescription": "انتخاب زبان رابط کاربری",
   "themeDescription": "انتخاب تم روشن، تاریک یا سیستمی",
@@ -1705,17 +1687,12 @@
   "jobUpdatingBusinessInfo": "به‌روزرسانی اطلاعات کسب‌وکار",
   "jobPreparingBusinessData": "آماده‌سازی داده‌های کسب‌وکار",
   "jobRestoringData": "بازیابی داده‌ها",
-  "systemLogs": "گزارش‌های سیستم",
-  "systemLogsDescription": "مشاهده گزارش‌ها و لاگ‌های سیستم",
-  "close": "بستن",
-  "edit": "ویرایش",
   "manage": "مدیریت",
   "configure": "پیکربندی",
   "set": "تنظیم",
   "execute": "اجرا",
   "backup": "پشتیبان‌گیری",
   "restore": "بازیابی",
-  "view": "مشاهده",
   "businessSettingsDialogContent": "در این بخش می‌توانید اطلاعات کسب و کار، آدرس، شماره تماس و سایر جزئیات را مدیریت کنید.",
   "usersAndPermissionsDialogContent": "در این بخش می‌توانید کاربران جدید اضافه کنید، دسترسی‌ها را تعیین کنید و نقش‌ها را مدیریت کنید.",
   "printDocumentsDialogContent": "در این بخش می‌توانید قالب‌های چاپ، سربرگ‌ها و تنظیمات چاپگر را پیکربندی کنید.",
@@ -1730,8 +1707,6 @@
   "personGroupNone": "بدون گروه",
   "personGroupsManage": "مدیریت گروه‌های اشخاص",
   "personGroupColumn": "گروه",
-  "personCode": "کد شخص",
-  "addPerson": "افزودن شخص",
   "editPerson": "ویرایش شخص",
   "personDetails": "جزئیات شخص",
   "deletePerson": "حذف شخص",
@@ -1768,7 +1743,6 @@
   "addPersonSocialRow": "افزودن راه ارتباطی",
   "noPersonSocialRows": "راه ارتباطی ثبت نشده است.",
   "personBankAccounts": "حساب‌های بانکی",
-  "addBankAccount": "افزودن حساب بانکی",
   "editBankAccount": "ویرایش حساب بانکی",
   "deleteBankAccount": "حذف حساب بانکی",
   "bankName": "نام بانک",
@@ -1806,17 +1780,6 @@
   "collect": "وصول",
   "transfer": "انتقال",
   "charge": "شارژ",
-  "businessSettings": "تنظیمات کسب و کار",
-  "printSettings": "تنظیمات چاپ اسناد",
-  "eventHistory": "تاریخچه رویدادها",
-  "usersAndPermissions": "کاربران و دسترسی‌ها",
-  "storageSpace": "فضای ذخیره‌سازی",
-  "deleteFiles": "فایل‌ها",
-  "viewSmsHistory": "مشاهده تاریخچه پیامک‌ها",
-  "manageSmsTemplates": "مدیریت قالب‌های پیامک",
-  "viewMarketplace": "مشاهده افزونه‌ها",
-  "buyPlugins": "خرید افزونه‌ها",
-  "viewInvoices": "صورت حساب‌ها",
   "saving": "در حال ذخیره...",
   "userPermissionsTitle": "دسترسی‌های کاربر",
   "dialogClose": "بستن",
@@ -1853,7 +1816,7 @@
   "valid": "معتبر",
   "invalid": "نامعتبر",
   "inserted": "ایجاد شده",
-  "updated": "به‌روزرسانی",
+  "updated": "به‌روزرسانی شد",
   "skipped": "رد شده",
   "importSkippedApply": "ناموفق در ذخیره",
   "importPreviewInsert": "ایجاد (پیش‌نمایش)",
@@ -1893,12 +1856,10 @@
   "noBankAccountsAdded": "هیچ حساب بانکی اضافه نشده است",
   "commissionExcludeDiscounts": "عدم محاسبه تخفیف",
   "commissionExcludeAdditionsDeductions": "عدم محاسبه اضافات و کسورات فاکتور",
-  "commissionPostInInvoiceDocument": "ثبت پورسانت در سند حسابداری فاکتور"
-  ,
+  "commissionPostInInvoiceDocument": "ثبت پورسانت در سند حسابداری فاکتور",
   "manageCategories": "مدیریت دسته‌بندی‌ها",
   "categoriesDialogTitle": "مدیریت دسته‌بندی‌ها",
   "addRootCategory": "افزودن ریشه",
-  "addCategory": "افزودن دسته‌بندی",
   "addChildCategory": "افزودن زیرشاخه",
   "renameCategory": "تغییر نام",
   "deleteCategory": "حذف دسته‌بندی",
@@ -1916,7 +1877,6 @@
   "updateCategory": "به‌روزرسانی دسته‌بندی",
   "deleteCategorySuccess": "دسته‌بندی حذف شد",
   "operationFailed": "عملیات ناموفق بود",
-  
   "productGeneralInfo": "اطلاعات کلی",
   "pricingAndInventory": "قیمت و موجودی",
   "tax": "مالیات",
@@ -1978,7 +1938,6 @@
   "stockReportDate": "تاریخ گزارش",
   "showZeroStock": "نمایش موجودی صفر",
   "refreshStock": "به‌روزرسانی موجودی",
-  
   "inventoryControl": "کنترل موجودی",
   "inventoryControlHelpSubtitle": "روشن: رهگیری موجودی و درج این کالا در حواله‌های مرتبط با فاکتور. خاموش: این قلم در حوالهٔ خودکار فاکتور نمی‌آید.",
   "inventoryControlHelpDetail": "خاموش کردن این گزینه به‌معنای «اجازهٔ قطعی حواله با کمبود موجودی» نیست. اگر باید گاهی با موجودی کمتر از صفر حواله قطعی شود، در تنظیمات کسب‌وکار بخش «کنترل کسری / موجودی منفی» را بررسی کنید.",
@@ -1990,7 +1949,6 @@
   "warehouseRecharge": "شارژ انبار",
   "minOrderQty": "کمینه مقدار سفارش",
   "leadTimeDays": "زمان تحویل (روز)",
-  
   "pricing": "قیمت‌گذاری",
   "productName": "نام کالا",
   "barcode": "بارکد",
@@ -2029,27 +1987,22 @@
   "salesPriceNote": "توضیح قیمت فروش",
   "purchasePrice": "قیمت خرید",
   "purchasePriceNote": "توضیح قیمت خرید",
-  
   "pricesInPriceLists": "قیمت در لیست‌های قیمت",
   "addPrice": "افزودن قیمت",
   "price": "قیمت",
-  "currency": "ارز",
-  
+  "currency": "واحد پول",
   "noPriceListsTitle": "لیست قیمت موجود نیست",
   "noPriceListsMessage": "برای افزودن قیمت، ابتدا باید یک لیست قیمت ایجاد کنید.",
   "noPriceListsHint": "برای ایجاد لیست قیمت، از دکمه \"مدیریت لیست‌های قیمت\" در صفحه محصولات استفاده کنید.",
   "gotIt": "متوجه شدم",
-  
   "unitsTitle": "واحدها",
   "mainUnit": "واحد اصلی",
   "secondaryUnit": "واحد فرعی",
   "unitConversionFactor": "ضریب تبدیل واحد",
-  
   "itemType": "نوع",
   "type": "نوع",
   "productPhysicalDesc": "محصولات فیزیکی",
   "serviceDesc": "خدمات و سرویس‌ها",
-  
   "taxTitle": "مالیات",
   "taxCode": "کُد مالیاتی",
   "isSalesTaxable": "مشمول مالیات فروش",
@@ -2069,7 +2022,6 @@
     }
   },
   "taxVatUnknown": "نامشخص",
-  
   "bulkPriceUpdateTitle": "تغییر قیمت‌های گروهی",
   "bulkDefaultWarehouseTitle": "تغییر گروهی انبار پیش‌فرض",
   "bulkDefaultWarehouseAction": "تغییر انبار پیش‌فرض",
@@ -2082,18 +2034,69 @@
   "bulkDefaultWarehouseConfirmTitle": "اعمال تغییر",
   "bulkDefaultWarehouseConfirmMessage": "آیا از اعمال تغییر انبار پیش‌فرض برای کالاهای انتخاب‌شده مطمئن هستید؟",
   "bulkDefaultWarehouseApplySuccess": "انجام شد. تعداد تغییر: {count}",
-  "@bulkDefaultWarehouseApplySuccess": {"placeholders": {"count": {"type": "String"}}},
+  "@bulkDefaultWarehouseApplySuccess": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "bulkDefaultWarehouseSelectedCount": "تعداد کالاهای انتخاب‌شده: {count}",
-  "@bulkDefaultWarehouseSelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkDefaultWarehouseSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkDefaultWarehousePreviewSummary": "تعداد انتخاب: {total} | پیدا شده: {found} | قابل تغییر: {willUpdate}",
-  "@bulkDefaultWarehousePreviewSummary": {"placeholders": {"total": {"type": "String"}, "found": {"type": "String"}, "willUpdate": {"type": "String"}}},
+  "@bulkDefaultWarehousePreviewSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      },
+      "willUpdate": {
+        "type": "String"
+      }
+    }
+  },
   "bulkDefaultWarehouseSkippedCount": "نادیده گرفته‌شده: {count}",
-  "@bulkDefaultWarehouseSkippedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkDefaultWarehouseSkippedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkDefaultWarehouseNotesLabel": "یادداشت‌ها:",
   "bulkDefaultWarehouseForcedServiceNull": "خدماتی که انبار پیش‌فرض ندارند (به‌صورت خودکار): {count}",
-  "@bulkDefaultWarehouseForcedServiceNull": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkDefaultWarehouseForcedServiceNull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkDefaultWarehouseApplySummary": "تعداد انتخاب: {total} | پیدا شده: {found} | تغییر کرده: {updated} | نادیده: {skipped}",
-  "@bulkDefaultWarehouseApplySummary": {"placeholders": {"total": {"type": "String"}, "found": {"type": "String"}, "updated": {"type": "String"}, "skipped": {"type": "String"}}},
+  "@bulkDefaultWarehouseApplySummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      },
+      "updated": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
   "bulkDefaultWarehouseReasonAlreadySet": "از قبل همین‌طور تنظیم شده",
   "bulkDefaultWarehouseReasonScopeMismatch": "با دامنه انتخابی شما هم‌خوانی ندارد",
   "bulkDefaultWarehouseReasonNotFound": "پیدا نشد",
@@ -2109,7 +2112,13 @@
   "bulkPriceUpdatePriceListsHint": "بدون انتخاب، همهٔ لیست‌های قیمت (مطابق فیلتر ارز) اعمال می‌شود.",
   "bulkPriceUpdatePreviewListChanges": "لیست قیمت",
   "bulkPriceUpdatePreviewListRowsCount": "{count} ردیف",
-  "@bulkPriceUpdatePreviewListRowsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkPriceUpdatePreviewListRowsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkPriceUpdateSummaryListRows": "ردیف‌های لیست قیمت",
   "bulkPriceUpdateSummaryListDelta": "جمع تغییر قیمت لیست‌ها",
   "bulkProductPricesSheetTitle": "ویرایش گسترده قیمت‌ها",
@@ -2139,7 +2148,13 @@
   "bulkProductPricesSheetUnsavedMessage": "در این صفحه قیمت‌هایی ویرایش شده‌اند و هنوز ذخیره نشده‌اند. تغییرات دور ریخته شود؟",
   "bulkProductPricesSheetDiscardChanges": "نادیده گرفتن",
   "bulkProductPricesSheetDirtyCount": "{count} ذخیره‌نشده",
-  "@bulkProductPricesSheetDirtyCount": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkProductPricesSheetDirtyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkProductPricesSheetNoPriceLists": "هنوز لیست قیمتی نیست",
   "bulkProductPricesSheetHelpTooltip": "راهنمای ورود و خروج اکسل",
   "preview": "پیش‌نمایش",
@@ -2150,7 +2165,7 @@
   "filters": "فیلترها",
   "previewChanges": "پیش‌نمایش تغییرات",
   "percentage": "درصدی",
-  "amount": "مقداری",
+  "amount": "مبلغ",
   "samplePercent": "مثلاً 10٪",
   "sampleAmount": "مثلاً 1,000,000",
   "increase": "افزایش",
@@ -2176,12 +2191,9 @@
   "codeLabel": "کُد",
   "salesLabel": "فروش",
   "purchaseLabel": "خرید",
-  
   "managePriceLists": "مدیریت لیست‌های قیمت",
   "noProductsReadAccess": "دسترسی مشاهده کالا و خدمات را ندارید",
-  
   "productId": "شناسه کالا",
-  "invalid": "نامعتبر",
   "unit": "واحد",
   "minQty": "حداقل تعداد",
   "addPriceTitle": "افزودن قیمت",
@@ -2196,48 +2208,49 @@
   "bulkDeletePartialSnack": "{deleted} مورد حذف شد؛ {skipped} مورد حذف نشد",
   "@bulkDeletePartialSnack": {
     "placeholders": {
-      "deleted": {"type": "int"},
-      "skipped": {"type": "int"}
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
     }
   },
   "bulkDeleteFailedSnack": "هیچ موردی حذف نشد",
   "bulkDeletePartialWithSample": "{deleted} مورد حذف شد؛ {skipped} مورد حذف نشد: {sample}",
   "@bulkDeletePartialWithSample": {
     "placeholders": {
-      "deleted": {"type": "int"},
-      "skipped": {"type": "int"},
-      "sample": {"type": "String"}
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "sample": {
+        "type": "String"
+      }
     }
   },
   "bulkDeleteFailedWithSample": "هیچ موردی حذف نشد: {sample}",
   "@bulkDeleteFailedWithSample": {
     "placeholders": {
-      "sample": {"type": "String"}
+      "sample": {
+        "type": "String"
+      }
     }
   },
   "bulkDeleteAndMore": "... و {count} مورد دیگر",
   "@bulkDeleteAndMore": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noRowsSelectedError": "هیچ سطری انتخاب نشده است",
   "deleteSelected": "حذف انتخاب‌شده‌ها",
-  "deletedSuccessfully": "با موفقیت حذف شد",
   "comingSoon": "به‌زودی",
-  "code": "کد",
-  "currency": "واحد پول",
-  "isDefault": "پیش‌فرض",
-  "description": "توضیحات",
-  "actions": "عملیات",
-  "yes": "بله",
-  "no": "خیر",
-  "pettyCash": "تنخواه گردان",
   "pettyCashManagement": "مدیریت تنخواه گردان",
-  "addPettyCash": "افزودن تنخواه گردان",
-  "editPettyCash": "ویرایش تنخواه گردان",
-  "deletePettyCash": "حذف تنخواه گردان",
-  "viewPettyCash": "مشاهده تنخواه گردان",
   "pettyCashName": "نام تنخواه گردان",
   "pettyCashCode": "کد تنخواه گردان",
   "pettyCashDescription": "توضیحات تنخواه گردان",
@@ -2290,12 +2303,16 @@
   "notificationsBaleConnectedSince": "متصل از {date}",
   "@notificationsBaleConnectedSince": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "@notificationsBaleLinkInstructions": {
     "placeholders": {
-      "token": {"type": "String"}
+      "token": {
+        "type": "String"
+      }
     }
   },
   "notificationsBaleConnectionSuccess": "اتصال بله با موفقیت برقرار شد.",
@@ -2422,7 +2439,6 @@
   "previewPdf": "پیش‌نمایش PDF",
   "previewHtmlOutput": "پیش‌نمایش HTML (خروجی رندر)",
   "empty": "(خالی)",
-  "close": "بستن",
   "createTemplateBuilder": "ایجاد قالب (Builder)",
   "saveChanges": "ذخیره تغییرات",
   "createdWithId": "ایجاد شد (ID: {id})",
@@ -2433,8 +2449,6 @@
       }
     }
   },
-  "updated": "به‌روزرسانی شد",
-  "error": "خطا",
   "previewError": "خطا در پیش‌نمایش: {error}",
   "@previewError": {
     "placeholders": {
@@ -2457,7 +2471,6 @@
   "duplicate": "تکثیر",
   "up": "بالا",
   "down": "پایین",
-  "delete": "حذف",
   "alignment": "تراز",
   "left": "چپ",
   "center": "وسط",
@@ -2490,13 +2503,10 @@
   "marginBottom": "پایین (mm)",
   "marginLeft": "چپ (mm)",
   "templateName": "نام قالب",
-  "description": "توضیحات",
   "htmlContent": "HTML محتوا (Jinja2 variables allowed)",
   "optionalCss": "CSS اختیاری",
   "optionalHeader": "HTML هدر (اختیاری)",
   "optionalFooter": "HTML فوتر (اختیاری)",
-  "cancel": "انصراف",
-  "create": "ایجاد",
   "templateCreatedWithId": "قالب ایجاد شد (ID: {id})",
   "@templateCreatedWithId": {
     "placeholders": {
@@ -2559,18 +2569,41 @@
   "clearDateFilter": "پاک کردن فیلتر تاریخ",
   "deleteConfirmTitle": "تأیید حذف",
   "deleteInvoiceConfirm": "آیا از حذف فاکتور {code} اطمینان دارید؟ این عملیات غیرقابل بازگشت است.",
-  "@deleteInvoiceConfirm": {"placeholders": {"code": {"type": "String"}}},
+  "@deleteInvoiceConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "deletedInvoiceSuccess": "فاکتور {code} با موفقیت حذف شد",
-  "@deletedInvoiceSuccess": {"placeholders": {"code": {"type": "String"}}},
+  "@deletedInvoiceSuccess": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "deleteInvoiceError": "خطا در حذف فاکتور",
   "deleteInvoiceErrorWithMessage": "خطا در حذف فاکتور: {error}",
-  "@deleteInvoiceErrorWithMessage": {"placeholders": {"error": {"type": "String"}}},
+  "@deleteInvoiceErrorWithMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "deleteInvoiceTaxWorkspaceError": "این فاکتور در کارپوشه سامانه مودیان قرار دارد و قابل حذف نمی‌باشد",
   "deleteInvoiceReceiptPaymentsWarning": "اسناد دریافت/پرداخت مرتبط:",
   "deleteInvoiceWarehouseWarning": "حواله‌های انبار قطعی شده مرتبط:",
   "deleteInvoiceInstallmentsWarning": "این فاکتور دارای {count} قسط است که حذف خواهند شد",
-  "@deleteInvoiceInstallmentsWarning": {"placeholders": {"count": {"type": "String"}}}
-  ,
+  "@deleteInvoiceInstallmentsWarning": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "saveInvoice": "ذخیره فاکتور",
   "invoiceInfoTab": "اطلاعات فاکتور",
   "productsServicesTab": "کالاها و خدمات",
@@ -2578,12 +2611,16 @@
   "settingsTab": "تنظیمات",
   "invoiceCreatedSuccess": "فاکتور با موفقیت ثبت شد",
   "saveInvoiceErrorWithMessage": "خطا در ذخیره فاکتور: {error}",
-  "@saveInvoiceErrorWithMessage": {"placeholders": {"error": {"type": "String"}}}
-  ,
+  "@saveInvoiceErrorWithMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noRowsAdded": "ردیفی افزوده نشده است",
   "quantityUnit": "تعداد/واحد",
-  "unitPrice": "قیمت واحد"
-  ,
+  "unitPrice": "قیمت واحد",
   "installmentsReportTitle": "گزارش اقساط",
   "installmentsFiltersFiscalYear": "سال مالی",
   "installmentsFiltersStatus": "وضعیت",
@@ -2655,8 +2692,7 @@
   "installmentsDaysBased": "بر اساس روز",
   "installmentDaysLength": "طول هر قسط (روز)",
   "firstInstallmentDueDate": "تاریخ اولین سررسید",
-  "invalidInstallmentsCount": "تعداد اقساط معتبر نیست"
-  ,
+  "invalidInstallmentsCount": "تعداد اقساط معتبر نیست",
   "unitPricePickHint": "قیمت واحد (انتخاب از لیست یا ورود دستی)",
   "unitPriceReadOnlyFieldHint": "بدون مجوز تغییر فی: فقط انتخاب از آیکون لیست یا قیمت پایه کالا",
   "lineTotalAmount": "مبلغ کل این ردیف",
@@ -2670,13 +2706,10 @@
   "noUnitsDefined": "واحدی برای این محصول تعریف نشده است",
   "discountType": "نوع تخفیف",
   "percent": "درصد",
-  "amount": "مبلغ",
   "pricePickFromList": "انتخاب از لیست قیمت",
   "noPricesFound": "قیمتی برای نمایش یافت نشد",
   "baseEstimatedPrice": "قیمت پایه تخمینی",
   "priceListLabel": "لیست قیمت",
-  "productsAndServices": "کالا/خدمت"
-  ,
   "kardexDocuments": "کاردکس اسناد",
   "documentCode": "کد سند",
   "documentType": "نوع سند",
@@ -2703,11 +2736,29 @@
   "presetNameHint": "نام پریست را وارد کنید",
   "presetSaved": "پریست ذخیره شد",
   "presetSaveError": "خطا در ذخیره پریست: {error}",
-  "@presetSaveError": {"placeholders": {"error": {"type": "String"}}},
+  "@presetSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "presetDeleteError": "خطا در حذف پریست: {error}",
-  "@presetDeleteError": {"placeholders": {"error": {"type": "String"}}},
+  "@presetDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "presetApplyError": "خطا در اعمال پریست: {error}",
-  "@presetApplyError": {"placeholders": {"error": {"type": "String"}}},
+  "@presetApplyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYear": "سال مالی",
   "fiscalYears": "سال‌های مالی",
   "addFilterPersons": "افزودن فیلتر: اشخاص",
@@ -2818,7 +2869,13 @@
   "editPlan": "ویرایش",
   "deletePlan": "حذف",
   "deletePlanConfirm": "پلن «{name}» حذف شود؟",
-  "@deletePlanConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@deletePlanConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "installmentPlanCreateTitle": "پلن اقساط جدید",
   "installmentPlanEditTitle": "ویرایش پلن اقساط",
   "planName": "نام پلن",
@@ -2860,7 +2917,6 @@
   "creditTipText": "با خالی گذاشتن سقف اعتبار یا انتخاب حالت ارث‌بری، تنظیمات پیش‌فرض کسب‌وکار اعمال می‌شود.",
   "selectInstallmentPlan": "انتخاب پلن اقساط",
   "applyPlan": "اعمال پلن",
-
   "taxWorkspaceMenu": "کارپوشه مالیاتی",
   "taxWorkspaceTitle": "کارپوشه مودیان",
   "taxWorkspaceSubtitle": "فاکتورها را قبل از ارسال به سامانه مودیان بررسی و مدیریت کنید.",
@@ -2878,7 +2934,6 @@
   "taxConfigurationWarningsTitle": "هشدارهای پیکربندی مودیان",
   "taxIdentityCheckTitle": "بررسی هویت امضا",
   "taxSandboxModeActive": "حالت Sandbox فعال است",
-
   "taxIntegrationTitle": "سامانه مودیان مالیاتی",
   "taxIntegrationSubtitle": "اطلاعات اتصال و کلیدهای ارتباط با سامانه مودیان را مدیریت کنید.",
   "moadianPluginInactiveTitle": "افزونه مودیان فعال نیست",
@@ -3006,7 +3061,6 @@
   "taxValidationIssuesCategoryOther": "سایر مشکلات",
   "taxValidationIssuesEditInvoice": "ویرایش فاکتور",
   "taxValidationIssuesLineNumber": "ردیف",
-
   "taxSubmissionFailedTitle": "ارسال به سامانه مودیان ناموفق بود",
   "taxSubmissionFailedDescription": "سامانه مودیان فاکتور را نپذیرفته است. جزئیات خطا و پاسخ سامانه در زیر آمده است.",
   "taxViewFailureDetails": "مشاهده جزئیات خطا",
@@ -3015,13 +3069,14 @@
   "taxTechnicalDetailsTitle": "جزئیات فنی (پاسخ خام)",
   "taxNoErrorDetails": "جزئیات خطایی ثبت نشده است.",
   "taxErrorCodeLabel": "کد خطا",
-
   "taxCancelInModian": "ابطال در مودیان",
   "taxCancelInModianDialogTitle": "ابطال در سامانه مودیان",
   "taxCancelInModianDialogMessage": "فاکتور {code} در سامانه مودیان ابطال شود؟",
   "@taxCancelInModianDialogMessage": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "taxCancelInModianSuccess": "درخواست ابطال به سامانه مودیان ارسال شد.",
@@ -3030,7 +3085,9 @@
   "taxSendCorrectiveDialogMessage": "صورتحساب اصلاحی برای فاکتور {code} به مودیان ارسال شود؟",
   "@taxSendCorrectiveDialogMessage": {
     "placeholders": {
-      "code": {"type": "String"}
+      "code": {
+        "type": "String"
+      }
     }
   },
   "taxSendCorrectiveSuccess": "صورتحساب اصلاحی به سامانه مودیان ارسال شد.",
@@ -3040,10 +3097,8 @@
   "taxLinkReferenceEmpty": "فاکتور فروش ارسال‌شده‌ای برای انتخاب یافت نشد.",
   "taxReferenceInvoiceColumn": "فاکتور مرجع",
   "taxCancelledInModianBadge": "ابطال‌شده در مودیان",
-
   "taxAddToWorkspaceSingle": "افزودن به کارپوشه مالیاتی",
   "taxRemoveFromWorkspaceSingle": "حذف از کارپوشه مالیاتی",
-
   "taxStatus": "وضعیت مالیاتی",
   "taxInWorkspace": "در کارپوشه مالیاتی",
   "taxNotInWorkspace": "خارج از کارپوشه مالیاتی",
@@ -3067,7 +3122,6 @@
   "documentDetailsInstallmentDocCodeColumn": "سند",
   "documentDetailsInstallmentPaymentDateColumn": "تاریخ سند",
   "taxStatusNotSent": "ارسال نشده",
-
   "taxAddToWorkspaceNotAllowed": "این فاکتور قابل افزودن به کارپوشه مالیاتی نیست.",
   "taxAddToWorkspaceDialogTitle": "افزودن به کارپوشه مالیاتی",
   "taxAddToWorkspaceDialogMessage": "فاکتور {code} به کارپوشه مالیاتی اضافه شود؟",
@@ -3095,7 +3149,6 @@
       }
     }
   },
-
   "taxRemoveFromWorkspaceDialogTitle": "حذف از کارپوشه مالیاتی",
   "taxRemoveFromWorkspaceDialogMessage": "فاکتور {code} از کارپوشه مالیاتی حذف شود؟",
   "@taxRemoveFromWorkspaceDialogMessage": {
@@ -3115,11 +3168,9 @@
       }
     }
   },
-
   "taxWorkspaceEmpty": "هیچ فاکتوری در کارپوشه مالیاتی نیست.",
   "taxWorkspaceLoading": "در حال بارگذاری کارپوشه مالیاتی...",
   "taxWorkspaceError": "خطا در بارگذاری کارپوشه مالیاتی.",
-
   "taxSendSingle": "ارسال به سامانه مودیان",
   "taxTrackingCode": "کد رهگیری",
   "taxLastSendAt": "زمان آخرین ارسال",
@@ -3141,7 +3192,6 @@
       }
     }
   },
-
   "taxSendSelectedTooltip": "ارسال فاکتورهای انتخاب‌شده به سامانه مودیان",
   "taxSendSelectedButton": "ارسال انتخاب‌شده‌ها ({count})",
   "@taxSendSelectedButton": {
@@ -3160,7 +3210,6 @@
       }
     }
   },
-
   "taxSendSelectedDialogTitle": "ارسال انتخاب‌شده‌ها به سامانه مودیان",
   "taxSendSelectedDialogMessage": "{count} فاکتور انتخاب‌شده به سامانه مودیان ارسال شود؟",
   "@taxSendSelectedDialogMessage": {
@@ -3239,7 +3288,6 @@
   "taxInquiryResultTitle": "نتیجه استعلام وضعیت",
   "taxInquiryResultEmpty": "نتیجه‌ای برای نمایش وجود ندارد.",
   "taxInquiryStatusUnknown": "وضعیت نامشخص",
-
   "taxRemoveSelectedDialogTitle": "حذف انتخاب‌شده‌ها از کارپوشه",
   "taxRemoveSelectedDialogMessage": "{count} فاکتور انتخاب‌شده از کارپوشه مالیاتی حذف شوند؟",
   "@taxRemoveSelectedDialogMessage": {
@@ -3308,7 +3356,9 @@
   "taxStickySelected": "{count} انتخاب‌شده",
   "@taxStickySelected": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "taxStickySend": "ارسال",
@@ -3321,13 +3371,17 @@
   "taxPreflightIssues": "{count} فاکتور مشکل دارد و ارسال نمی‌شود مگر رفع شود.",
   "@taxPreflightIssues": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "taxPreflightContinueValid": "ارسال موارد معتبر ({count})",
   "@taxPreflightContinueValid": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "taxPreflightCancel": "انصراف",
@@ -3392,22 +3446,18 @@
     }
   },
   "taxCurrencyRial": "ریال",
-
   "documentMonetizationTitle": "پکیج‌ها و تعرفه‌ها",
   "documentMonetizationSubtitle": "پکیج‌ها، هزینه ثبت هر سند و تسویه حجمی",
   "subscriptionPackages": "پکیج‌های اشتراک",
   "noActivePackage": "هیچ پکیج فعالی برای این کسب‌وکار ثبت نشده است.",
   "noPackageAvailable": "در حال حاضر هیچ پکیجی برای خرید فعال نشده است.",
   "activePackage": "پکیج فعال",
-  "status": "وضعیت",
   "autoRenewActive": "تمدید خودکار فعال است",
   "periodAmount": "مبلغ دوره",
   "expiryDate": "تاریخ انقضا",
   "duration": "مدت",
   "month": "ماه",
-  "amount": "مبلغ",
   "free": "رایگان",
-  "active": "فعال",
   "activate": "فعال‌سازی",
   "activating": "در حال فعال‌سازی...",
   "activatePackage": "فعال‌سازی {name}",
@@ -3421,16 +3471,12 @@
   "packageDuration": "مدت پکیج",
   "packagePrice": "مبلغ",
   "autoRenewAtEnd": "تمدید خودکار در پایان دوره",
-  "cancel": "انصراف",
   "confirmAndActivate": "تأیید و فعال‌سازی",
   "invalidPackageId": "شناسه پکیج نامعتبر است",
   "packageActivatedSuccess": "پکیج با موفقیت فعال شد",
   "packageActivationError": "فعال‌سازی پکیج با خطا مواجه شد",
   "activePolicies": "سیاست‌های فعال",
   "noPolicyDefined": "سیاستی تعریف نشده است",
-  "type": "نوع",
-  "priority": "اولویت",
-  "invoices": "فاکتورها",
   "noInvoice": "صورتحسابی وجود ندارد",
   "chargeType": "نوع",
   "pay": "پرداخت",
@@ -3439,7 +3485,6 @@
   "finalizeVolume": "محاسبه دوره حجمی",
   "volumeFinalized": "محاسبات حجمی نهایی شد",
   "volumeFinalizeError": "محاسبه دوره حجمی با خطا مواجه شد",
-  "refresh": "به‌روزرسانی",
   "statusActive": "فعال",
   "statusPending": "در انتظار",
   "statusExpired": "منقضی شده",
@@ -3537,9 +3582,6 @@
   "settingsSavedSuccessfully": "تنظیمات با موفقیت ذخیره شد",
   "persian": "فارسی",
   "english": "English",
-  "system": "سیستم",
-  "light": "روشن",
-  "dark": "تاریک",
   "zeroMeansUnlimited": "0 = نامحدود",
   "otpLogin": "ورود با OTP",
   "otpLoginTitle": "ورود با کد یکبار مصرف",
@@ -3785,7 +3827,6 @@
   "workflowConnectionHelpTipsText": "• نودهای Trigger فقط نقطه خروجی دارند\n• نودهای Action هم ورودی و هم خروجی دارند\n• برای حذف اتصال: روی آن کلیک کرده و Delete بزنید",
   "workflowConnectionHelpGotIt": "متوجه شدم",
   "workflowEditNameDescription": "ویرایش نام و توضیحات",
-  "workflowExecutionHistory": "تاریخچه اجرا",
   "workflowNameRequired": "نام ورکفلو *",
   "workflowNameHint": "مثال: فرآیند تایید فاکتور",
   "workflowDescription": "توضیحات",
@@ -3802,18 +3843,42 @@
   "workflowTemplateName": "نام قالب",
   "workflowTemplateNameHint": "مثال: فرآیند فاکتور",
   "workflowTemplateSaved": "قالب \"{name}\" ذخیره شد",
-  "@workflowTemplateSaved": {"placeholders": {"name": {"type": "String"}}},
+  "@workflowTemplateSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "workflowTemplateLoaded": "قالب \"{name}\" بارگذاری شد",
-  "@workflowTemplateLoaded": {"placeholders": {"name": {"type": "String"}}},
+  "@workflowTemplateLoaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "workflowSelectTemplate": "انتخاب قالب",
   "workflowBuiltinTemplates": "قالب‌های آماده",
   "workflowSavedTemplates": "قالب‌های ذخیره شده",
   "workflowNoSavedTemplates": "هیچ قالب ذخیره شده‌ای وجود ندارد",
   "workflowTemplateDefault": "قالب",
   "workflowTemplateN": "قالب {n}",
-  "@workflowTemplateN": {"placeholders": {"n": {"type": "int"}}},
+  "@workflowTemplateN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "workflowCreatedAt": "ایجاد شده: {date}",
-  "@workflowCreatedAt": {"placeholders": {"date": {"type": "String"}}},
+  "@workflowCreatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "workflowErrorAddNode": "خطا در افزودن نود",
   "workflowErrorSaveTemplate": "خطا در ذخیره قالب",
   "workflowErrorLoadTemplate": "خطا در بارگذاری قالب",
@@ -3845,7 +3910,13 @@
   "workflowErrorLoadLogs": "خطا در بارگذاری لاگ‌ها",
   "workflowDeleteWorkflow": "حذف ورک‌فلو",
   "workflowDeleteConfirm": "آیا از حذف ورک‌فلو \"{name}\" اطمینان دارید؟",
-  "@workflowDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@workflowDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "workflowDeletedSuccess": "ورک‌فلو با موفقیت حذف شد",
   "workflowErrorDelete": "خطا در حذف ورک‌فلو",
   "workflowStatusActive": "فعال",
@@ -3869,7 +3940,13 @@
   "workflowValidationSuccess": "اعتبارسنجی موفق",
   "workflowAllNodesValid": "همه نودها معتبر هستند!",
   "workflowNodesWithErrors": "{count} نود دارای خطا",
-  "@workflowNodesWithErrors": {"placeholders": {"count": {"type": "int"}}},
+  "@workflowNodesWithErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workflowToolbarOpenPalette": "باز کردن پالت node ها",
   "workflowToolbarZoomOut": "بزرگنمایی کمتر",
   "workflowToolbarZoomIn": "بزرگنمایی بیشتر",
@@ -3901,7 +3978,13 @@
   "workflowToolbarConnections": "اتصالات",
   "workflowNoSuggestedFields": "فیلدهای پیشنهادی برای این نود موجود نیست",
   "workflowTypeFieldManually": "می‌توانید به صورت دستی فیلد مورد نظر را تایپ کنید: {nodeId}.field_name",
-  "@workflowTypeFieldManually": {"placeholders": {"nodeId": {"type": "String"}}},
+  "@workflowTypeFieldManually": {
+    "placeholders": {
+      "nodeId": {
+        "type": "String"
+      }
+    }
+  },
   "workflowFieldInvoiceId": "شناسه فاکتور",
   "workflowFieldDescInvoiceId": "شناسه عددی فاکتور",
   "workflowFieldInvoiceCode": "کد فاکتور",
@@ -4188,7 +4271,9 @@
   "aiStatusRunningTool": "در حال {toolName}…",
   "@aiStatusRunningTool": {
     "placeholders": {
-      "toolName": { "type": "String" }
+      "toolName": {
+        "type": "String"
+      }
     }
   },
   "aiVoiceStatusConnecting": "در حال برقراری مکالمه صوتی…",
@@ -4201,7 +4286,9 @@
   "aiChatSendFailed": "ارسال پیام ناموفق بود: {error}",
   "@aiChatSendFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatComposerHint": "پیام خود را بنویسید…",
@@ -4227,25 +4314,33 @@
   "aiChatFeedbackFailed": "ثبت بازخورد ناموفق: {error}",
   "@aiChatFeedbackFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatSessionsLoadFailed": "خطا در بارگذاری گفت‌وگوها: {error}",
   "@aiChatSessionsLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatStartConversationFailed": "خطا در آغاز گفت‌وگو: {error}",
   "@aiChatStartConversationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatMessagesLoadFailed": "خطا در دریافت پیام‌ها: {error}",
   "@aiChatMessagesLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatEmptyFile": "فایل خالی است یا قابل خواندن نیست",
@@ -4253,49 +4348,65 @@
   "aiChatAttachmentUploadFailed": "آپلود پیوست ناموفق: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatConversationDeleted": "گفت‌وگو حذف شد",
   "aiChatDeleteConversationFailed": "حذف گفت‌وگو با خطا مواجه شد: {error}",
   "@aiChatDeleteConversationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatMessageUpdated": "پیام به‌روزرسانی شد",
   "aiChatEditFailed": "ویرایش ناموفق: {error}",
   "@aiChatEditFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatForkOpened": "شاخهٔ گفت‌وگو باز شد",
   "aiChatForkFailed": "شاخه‌سازی ناموفق: {error}",
   "@aiChatForkFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatExportEmpty": "گفت‌وگو خالی است",
   "aiChatExportFailed": "خروجی ناموفق: {error}",
   "@aiChatExportFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatRegenerateNeedsAssistant": "آخرین پیام باید از دستیار باشد",
   "aiChatRegenerateFailed": "تولید مجدد ناموفق: {error}",
   "@aiChatRegenerateFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatActionFailed": "{label} ناموفق: {error}",
   "@aiChatActionFailed": {
     "placeholders": {
-      "label": { "type": "String" },
-      "error": { "type": "String" }
+      "label": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatErrorLabelReply": "پاسخ",
@@ -4306,14 +4417,18 @@
   "aiChatVoiceStartFailed": "خطا در شروع مکالمه صوتی: {error}",
   "@aiChatVoiceStartFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatVoiceTimeout": "جلسه صوتی به دلیل timeout بسته شد. لطفاً دوباره تلاش کنید.",
   "aiChatVoiceSttFailed": "خطا در تشخیص گفتار: {error}",
   "@aiChatVoiceSttFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatVoiceEmptyTranscript": "متن قابل تشخیص نیست. لطفاً دوباره تلاش کنید.",
@@ -4321,7 +4436,9 @@
   "aiChatVoiceError": "خطا: {error}",
   "@aiChatVoiceError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiVoiceFeedbackTitle": "کیفیت صدای AI",
@@ -4337,7 +4454,9 @@
   "aiMemoryUpdatedAt": "آخرین به‌روزرسانی: {when}",
   "@aiMemoryUpdatedAt": {
     "placeholders": {
-      "when": { "type": "String" }
+      "when": {
+        "type": "String"
+      }
     }
   },
   "aiMemoryInstructionsTitle": "دستورات همیشگی",
@@ -4346,7 +4465,9 @@
   "aiMemoryMaxChars": "حداکثر {count} کاراکتر",
   "@aiMemoryMaxChars": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiMemorySaveInstructions": "ذخیره دستورات",
@@ -4357,7 +4478,9 @@
   "aiMemoryLoadFailed": "خطا در بارگذاری حافظه: {error}",
   "@aiMemoryLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiMemorySaved": "دستورات ذخیره شد",
@@ -4367,7 +4490,9 @@
   "aiMemoryError": "خطا: {error}",
   "@aiMemoryError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiMemoryClearTitle": "پاک کردن حافظه",
@@ -4390,7 +4515,9 @@
   "aiMemoryLearnedCount": "{count} مورد به‌خاطر سپرده",
   "@aiMemoryLearnedCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiMemoryPinToMemory": "این را به خاطر بسپار",
@@ -4407,8 +4534,12 @@
   "aiKnowledgeReindexResult": "بازنمایه‌سازی: {documents} سند، {chunks} بخش",
   "@aiKnowledgeReindexResult": {
     "placeholders": {
-      "documents": { "type": "Object" },
-      "chunks": { "type": "Object" }
+      "documents": {
+        "type": "Object"
+      },
+      "chunks": {
+        "type": "Object"
+      }
     }
   },
   "aiKnowledgeEmpty": "هنوز سندی ثبت نشده است.",
@@ -4418,15 +4549,21 @@
   "aiKnowledgeDocSubtitle": "{chars} کاراکتر · {status}",
   "@aiKnowledgeDocSubtitle": {
     "placeholders": {
-      "chars": { "type": "int" },
-      "status": { "type": "String" }
+      "chars": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
     }
   },
   "aiKnowledgeSemantic": "جستجوی معنایی",
   "aiKnowledgeSemanticChunks": "جستجوی معنایی ({chunks} تکه)",
   "@aiKnowledgeSemanticChunks": {
     "placeholders": {
-      "chunks": { "type": "int" }
+      "chunks": {
+        "type": "int"
+      }
     }
   },
   "aiKnowledgeIndexFailed": "ایندکس ناموفق — جستجوی واژه‌ای",
@@ -4434,13 +4571,17 @@
   "aiKnowledgeKeywordChunks": "جستجوی واژه‌ای ({chunks} تکه)",
   "@aiKnowledgeKeywordChunks": {
     "placeholders": {
-      "chunks": { "type": "int" }
+      "chunks": {
+        "type": "int"
+      }
     }
   },
   "aiKnowledgeLoadFailed": "خطا: {error}",
   "@aiKnowledgeLoadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiChatApprovalTitle": "تأیید عملیات",
@@ -4453,7 +4594,9 @@
   "aiChatApprovalBodyMultiple": "{count} عملیات منتظر تأیید شماست.",
   "@aiChatApprovalBodyMultiple": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiVoiceDummyTtsWarning": "موتور TTS سرور روی حالت آزمایشی است؛ ممکن است صدای پاسخ شنیده نشود.",
@@ -4472,7 +4615,9 @@
   "aiVoiceDictationFailed": "تبدیل صدا به متن انجام نشد: {error}",
   "@aiVoiceDictationFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiVoiceListeningDictate": "در حال شنیدن… برای درج متن بزنید",
@@ -4515,13 +4660,17 @@
   "aiVoiceReadAloudFailed": "پخش صدا انجام نشد: {error}",
   "@aiVoiceReadAloudFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiStatusElapsed": "{seconds} ثانیه",
   "@aiStatusElapsed": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "aiToolGeneric": "اجرای ابزار",
@@ -4618,11 +4767,19 @@
   "aiToolListBasalamProductConflicts": "تعارض محصول باسلام",
   "aiTraceStepsHeader": "مراحل اجرا ({count})",
   "@aiTraceStepsHeader": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "aiTraceStepsActive": "{count} فعال",
   "@aiTraceStepsActive": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "aiActionCopy": "کپی",
   "aiActionRegenerate": "تولید مجدد",
@@ -4637,8 +4794,12 @@
   "aiStatusAgentProgress": "مرحله {iteration} از {max}",
   "@aiStatusAgentProgress": {
     "placeholders": {
-      "iteration": { "type": "int" },
-      "max": { "type": "int" }
+      "iteration": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "aiTracePlanningAction": "برنامه‌ریزی اقدام",
@@ -4646,8 +4807,12 @@
   "aiTraceRetrying": "تلاش مجدد ({attempt} از {max})…",
   "@aiTraceRetrying": {
     "placeholders": {
-      "attempt": { "type": "String" },
-      "max": { "type": "String" }
+      "attempt": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
     }
   },
   "aiTraceNeedMoreExploration": "نیاز به بررسی بیشتر قبل از پاسخ نهایی",
@@ -4671,7 +4836,9 @@
   "aiStreamAvailabilityCheckFailed": "الان نمی‌توان پیام فرستاد: {error}",
   "@aiStreamAvailabilityCheckFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "aiContinueAfterRefreshHint": "تحلیل قبلی ناتمام ماند. می‌توانید از همان نقطه ادامه دهید.",
@@ -4690,45 +4857,75 @@
   "aiTicketUseSuggestion": "استفاده از این پاسخ",
   "aiTicketSuggestFailed": "خطا در دریافت پیشنهاد: {error}",
   "@aiTicketSuggestFailed": {
-    "placeholders": { "error": { "type": "String" } }
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "aiConversationNavTitle": "فهرست پیام‌ها ({count})",
   "@aiConversationNavTitle": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiConversationNavUser": "پیام شما",
   "aiConversationNavAssistant": "پاسخ دستیار",
   "aiTraceRunningTool": "در حال {toolName}",
   "@aiTraceRunningTool": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceObservation": "نتیجه: {toolName}",
   "@aiTraceObservation": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceComposingAnswer": "نوشتن پاسخ نهایی",
   "aiTraceExploring": "در حال کاوش…",
   "aiTraceExploringDone": "کاوش انجام شد",
   "aiTraceExploringTarget": "کاوش: {target}",
   "@aiTraceExploringTarget": {
-    "placeholders": { "target": { "type": "String" } }
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceExploredTarget": "بررسی شد: {target}",
   "@aiTraceExploredTarget": {
-    "placeholders": { "target": { "type": "String" } }
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "aiTraceExplored": "بررسی شد · {title} ({count} منبع)",
   "@aiTraceExplored": {
     "placeholders": {
-      "title": { "type": "String" },
-      "count": { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
     }
   },
   "aiTraceThought": "یافته‌های کلیدی · {count} مورد",
   "@aiTraceThought": {
-    "placeholders": { "count": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "settingsCategoryExternalServices": "سرویس‌های خارجی",
   "settingsCategoryExternalServicesDescription": "ادغام‌های سرویس‌های خارجی",
@@ -4844,15 +5041,31 @@
   "quickSalesParkedNewSaleTooltip": "سبد فعلی را نگه می‌دارد و فروش دیگری شروع می‌کند (Ctrl+N)",
   "quickSalesParkedNewSaleAlreadyEmpty": "سبد فعلی خالی است. ابتدا کالا اضافه کنید یا مشتری را انتخاب کنید.",
   "quickSalesParkedMaxReached": "حداکثر {count} فروش باز می‌توانید داشته باشید. ابتدا یکی را ثبت یا حذف کنید.",
-  "@quickSalesParkedMaxReached": {"placeholders": {"count": {"type": "int"}}},
+  "@quickSalesParkedMaxReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "quickSalesParkedSaleFallback": "فروش {index}",
-  "@quickSalesParkedSaleFallback": {"placeholders": {"index": {"type": "int"}}},
+  "@quickSalesParkedSaleFallback": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "quickSalesParkedSaleEmpty": "خالی",
   "quickSalesParkedSaleSubtitle": "{count} قلم · {amount}",
   "@quickSalesParkedSaleSubtitle": {
     "placeholders": {
-      "count": {"type": "int"},
-      "amount": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "quickSalesParkedDiscardTooltip": "حذف این فروش",
@@ -4940,7 +5153,9 @@
   "supportOperatorsRemoveOperatorConfirm": "آیا مطمئن هستید که می‌خواهید دسترسی اپراتور را از {email} لغو کنید؟",
   "@supportOperatorsRemoveOperatorConfirm": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "supportOperatorsAccessRevokedSuccess": "دسترسی اپراتور با موفقیت لغو شد",
@@ -4994,7 +5209,9 @@
   "serviceLogsRestartConfirmBody": "سرویس «{serviceName}» موقتاً در دسترس نخواهد بود. برای ادامه نام سرویس را دقیقاً وارد کنید.",
   "@serviceLogsRestartConfirmBody": {
     "placeholders": {
-      "serviceName": {"type": "String"}
+      "serviceName": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsRestartTypeHint": "نام سرویس",
@@ -5006,14 +5223,20 @@
   "serviceLogsLogCount": "تعداد لاگ‌ها: {count}",
   "@serviceLogsLogCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "serviceLogsFilteredCount": "نمایش {shown} از {total}",
   "@serviceLogsFilteredCount": {
     "placeholders": {
-      "shown": {"type": "int"},
-      "total": {"type": "int"}
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "serviceLogsLegendError": "خطا",
@@ -5022,13 +5245,17 @@
   "serviceLogsFetchError": "خطا در دریافت لاگ‌ها: {error}",
   "@serviceLogsFetchError": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsRestartError": "خطا در راه‌اندازی مجدد: {error}",
   "@serviceLogsRestartError": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsRestartSuccessDefault": "سرویس با موفقیت راه‌اندازی مجدد شد",
@@ -5038,13 +5265,17 @@
   "serviceLogsAllowedServicesFetchFailed": "به‌روزرسانی لیست سرویس از سرور نشد؛ فهرست پیش‌فرض نمایش داده می‌شود. {error}",
   "@serviceLogsAllowedServicesFetchFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "serviceLogsStatusLoadFailed": "دریافت وضعیت سرویس ممکن نشد: {error}",
   "@serviceLogsStatusLoadFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "settingsDatabaseBackup": "بکاپ دیتابیس",
@@ -5061,9 +5292,9 @@
   "warrantyStatus": "وضعیت گارانتی",
   "warrantyGenerated": "تولید شده",
   "warrantyActivated": "فعال شده",
-  "warrantyExpired": "منقضی شده",
+  "warrantyExpired": "این گارانتی منقضی شده است",
   "warrantyUsed": "استفاده شده",
-  "warrantyRevoked": "لغو شده",
+  "warrantyRevoked": "این گارانتی لغو شده است",
   "warrantyDuration": "مدت گارانتی",
   "warrantyDurationDays": "مدت گارانتی (روز)",
   "warrantyExpiresAt": "تاریخ انقضا",
@@ -5098,8 +5329,6 @@
   "warrantyCodeNotFound": "کد گارانتی یافت نشد",
   "warrantyInvalidSerial": "سریال گارانتی معتبر نیست",
   "warrantyAlreadyActivated": "این گارانتی قبلاً فعال شده است",
-  "warrantyExpired": "این گارانتی منقضی شده است",
-  "warrantyRevoked": "این گارانتی لغو شده است",
   "warrantyActivationSuccess": "گارانتی با موفقیت فعال شد",
   "warrantyActivationFailed": "فعال‌سازی گارانتی ناموفق بود",
   "warrantyTooManyAttempts": "تعداد تلاش‌های شما بیش از حد مجاز است",
@@ -5327,19 +5556,25 @@
   "customerClubPermissionManageSettings": "مدیریت تنظیمات ({title})",
   "@customerClubPermissionManageSettings": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "customerClubPermissionAdjustManual": "اصلاح دستی امتیاز ({title})",
   "@customerClubPermissionAdjustManual": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "customerClubPermissionRedeemInvoice": "مصرف امتیاز در فاکتور فروش ({title})",
   "@customerClubPermissionRedeemInvoice": {
     "placeholders": {
-      "title": {"type": "String"}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "customerClubActionAdjust": "اصلاح",
@@ -5348,8 +5583,12 @@
   "customerClubLedgerShowingCount": "نمایش {shown} از {total}",
   "@customerClubLedgerShowingCount": {
     "placeholders": {
-      "shown": {"type": "int"},
-      "total": {"type": "int"}
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "customerClubSettingsSectionActivation": "فعال‌سازی",
@@ -5363,7 +5602,9 @@
   "customerClubAdjustmentLargeDeltaBody": "مقدار دلتا «{delta}» امتیاز است. ثبت می‌کنید؟",
   "@customerClubAdjustmentLargeDeltaBody": {
     "placeholders": {
-      "delta": {"type": "String"}
+      "delta": {
+        "type": "String"
+      }
     }
   },
   "customerClubSummaryInactive": "باشگاه در این کسب‌وکار غیرفعال است.",
@@ -5376,9 +5617,15 @@
   "customerClubAnalyticsWindow": "پنجره: {start} تا {end} ({months} ماه)",
   "@customerClubAnalyticsWindow": {
     "placeholders": {
-      "start": {"type": "String"},
-      "end": {"type": "String"},
-      "months": {"type": "int"}
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
     }
   },
   "customerClubAnalyticsTotalPersons": "مشتریان در گزارش",
@@ -5436,16 +5683,16 @@
   "customerClubAnalyticsCampaignTruncated": "فقط {n} شناسه برگردانده شد؛ برای همه، محدودیت را در API بالا ببرید.",
   "@customerClubAnalyticsCampaignTruncated": {
     "placeholders": {
-      "n": {"type": "int"}
+      "n": {
+        "type": "int"
+      }
     }
   },
   "customerClubAnalyticsRfmNormalized": "نمره نرمال RFM (۰–۱)",
   "customerClubSortAsc": "صعودی",
   "customerClubSortDesc": "نزولی",
-
   "identityInquiryTitle": "استعلام اطلاعات هویتی",
   "identityInquirySubtitle": "لطفاً کد ملی و تاریخ تولد را وارد کنید",
-  "nationalId": "کد ملی",
   "nationalIdHint": "کد ملی 10 رقمی",
   "nationalIdRequired": "کد ملی الزامی است",
   "nationalIdInvalidLength": "کد ملی باید 10 رقم باشد",
@@ -5468,9 +5715,7 @@
   "deceased": "فوت شده",
   "newInquiry": "استعلام جدید",
   "identityInquiryDescription": "با وارد کردن کد ملی و تاریخ تولد می‌توانید اطلاعات هویتی فرد را استعلام کنید",
-  "copied": "کپی شد",
   "noResultAvailable": "خطا: نتیجه‌ای وجود ندارد",
-  
   "accountSettingsTitle": "تنظیمات حساب کاربری",
   "accountSettingsSubtitle": "مدیریت و تنظیم تمام بخش‌های حساب کاربری شما",
   "accountSettingsMarketingDescription": "مدیریت لینک معرفی و گزارش‌های بازاریابی",
@@ -5506,15 +5751,21 @@
   "androidUpdateAvailableMessage": "نسخه {latest} در دسترس است. نسخه فعلی شما: {current}",
   "@androidUpdateAvailableMessage": {
     "placeholders": {
-      "latest": { "type": "String" },
-      "current": { "type": "String" }
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateChangelogTitle": "تغییرات این نسخه",
   "androidUpdateApkSizeHint": "حجم تقریبی فایل: {size}",
   "@androidUpdateApkSizeHint": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateLater": "بعداً",
@@ -5524,16 +5775,24 @@
   "androidUpdateDownloadProgress": "{percent}% — {received} از {total}",
   "@androidUpdateDownloadProgress": {
     "placeholders": {
-      "percent": { "type": "int" },
-      "received": { "type": "String" },
-      "total": { "type": "String" }
+      "percent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateDownloadCancelled": "دانلود لغو شد",
   "androidUpdateDownloadFailed": "دانلود ناموفق بود: {error}",
   "@androidUpdateDownloadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateUpToDate": "شما از آخرین نسخه استفاده می‌کنید",
@@ -5545,7 +5804,9 @@
   "androidUpdateInstallFailed": "شروع نصب ناموفق بود: {error}",
   "@androidUpdateInstallFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateDownloadingSheetTitle": "در حال دریافت نسخه جدید",
@@ -5560,14 +5821,18 @@
   "androidUpdateDownloadCompleteMessage": "نسخه {version} با موفقیت دانلود شد.",
   "@androidUpdateDownloadCompleteMessage": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "androidUpdateInstallNow": "نصب اکنون",
   "androidUpdateApkSizeHintBackground": "حجم تقریبی: {size} — دانلود در پس‌زمینه ادامه می‌یابد",
   "@androidUpdateApkSizeHintBackground": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "accountSettingsWindowsUpdateTitle": "به‌روزرسانی برنامه (ویندوز)",
@@ -5591,15 +5856,21 @@
   "windowsUpdateAvailableMessage": "نسخه {latest} در دسترس است. نسخه فعلی شما: {current}",
   "@windowsUpdateAvailableMessage": {
     "placeholders": {
-      "latest": { "type": "String" },
-      "current": { "type": "String" }
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
     }
   },
   "windowsUpdateChangelogTitle": "تغییرات این نسخه",
   "windowsUpdateInstallerSizeHint": "حجم تقریبی فایل: {size}",
   "@windowsUpdateInstallerSizeHint": {
     "placeholders": {
-      "size": { "type": "String" }
+      "size": {
+        "type": "String"
+      }
     }
   },
   "windowsExitConfirmTitle": "بستن Aban Arc",
@@ -5613,16 +5884,24 @@
   "windowsUpdateDownloadProgress": "{percent}% — {received} از {total}",
   "@windowsUpdateDownloadProgress": {
     "placeholders": {
-      "percent": { "type": "int" },
-      "received": { "type": "String" },
-      "total": { "type": "String" }
+      "percent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "windowsUpdateDownloadCancelled": "دانلود لغو شد",
   "windowsUpdateDownloadFailed": "دانلود ناموفق بود: {error}",
   "@windowsUpdateDownloadFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "windowsUpdateUpToDate": "شما از آخرین نسخه استفاده می‌کنید",
@@ -5634,7 +5913,9 @@
   "windowsUpdateInstallFailed": "شروع نصب ناموفق بود: {error}",
   "@windowsUpdateInstallFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "biometricOptInTitle": "ورود با اثر انگشت",
@@ -5699,7 +5980,6 @@
   "notificationsInappRetentionSubtitle": "اعلان سیستمی که خوانده شده‌اند بعد از تعداد روز تعیین‌شده به‌طور خودکار حذف یا پنهان می‌شوند.",
   "notificationsInappRetentionEnabled": "فعال‌سازی حذف خودکار خوانده‌شده‌ها",
   "notificationsInappRetentionDays": "تعداد روز بعد از خوانده شدن",
-
   "apiKeysPageTitle": "مدیریت کلیدهای API",
   "apiKeyErrorLoadingKeys": "خطا در بارگذاری کلیدها",
   "apiKeyErrorCreatingKey": "خطا در ایجاد کلید",
@@ -5714,7 +5994,9 @@
   "apiKeyDeleteConfirmation": "آیا از حذف کلید \"{name}\" اطمینان دارید؟\nاین عمل غیرقابل بازگشت است.",
   "@apiKeyDeleteConfirmation": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "apiKeyDeletedSuccessfully": "کلید با موفقیت حذف شد",
@@ -5757,7 +6039,6 @@
   "dateLabel": "تاریخ",
   "timeLabel": "زمان",
   "clearButton": "پاک کردن",
-  
   "sessionsPageTitle": "مدیریت سشن‌های ورود",
   "sessionsErrorLoading": "خطا در بارگذاری سشن‌ها",
   "sessionsCannotDeleteCurrent": "نمی‌توانید session فعلی را حذف کنید",
@@ -5765,7 +6046,9 @@
   "sessionsDeleteConfirmation": "آیا از حذف session \"{device}\" اطمینان دارید؟\nاین عمل غیرقابل بازگشت است.",
   "@sessionsDeleteConfirmation": {
     "placeholders": {
-      "device": {"type": "String"}
+      "device": {
+        "type": "String"
+      }
     }
   },
   "sessionsDeletedSuccessfully": "Session با موفقیت حذف شد",
@@ -5775,14 +6058,18 @@
   "sessionsRevokeAllConfirmation": "آیا از حذف {count} session دیگر اطمینان دارید؟\nاین عمل باعث خروج از تمام دستگاه‌های دیگر می‌شود.\nSession فعلی شما حفظ خواهد شد.",
   "@sessionsRevokeAllConfirmation": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sessionsDeleteAll": "حذف همه",
   "sessionsDeleted": "{count} session حذف شد",
   "@sessionsDeleted": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sessionsNoActive": "هیچ session فعالی وجود ندارد",
@@ -5794,19 +6081,25 @@
   "sessionsDaysAgo": "{days} روز پیش",
   "@sessionsDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "sessionsWeeksAgo": "{weeks} هفته پیش",
   "@sessionsWeeksAgo": {
     "placeholders": {
-      "weeks": {"type": "int"}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "sessionsMonthsAgo": "{months} ماه پیش",
   "@sessionsMonthsAgo": {
     "placeholders": {
-      "months": {"type": "int"}
+      "months": {
+        "type": "int"
+      }
     }
   },
   "invoiceWarehouseReleaseNone": "بدون حواله",
@@ -5830,10 +6123,6 @@
   "invoiceDefaultWarehouseFillHeaderSubtitle": "اگر در سربرگ فاکتور انباری نبود، همان انبار پیش‌فرض روی فاکتور هم ثبت شود (مشابه انتخاب دستی «انبار فاکتور»).",
   "ftpBackupSettingsTitle": "مقصد FTP بکاپ",
   "ftpBackupSettingsDescription": "اتصال به سرور FTP برای ارسال خودکار یا دستی فایل‌های پشتیبان.",
-  "ftpHost": "میزبان",
-  "ftpPort": "پورت",
-  "ftpUsername": "نام کاربری",
-  "ftpPassword": "رمز عبور",
   "ftpPasswordLeaveEmptyHint": "برای حفظ رمز فعلی خالی بگذارید",
   "ftpRemotePath": "پوشه روی سرور",
   "ftpPassiveMode": "حالت غیرفعال (PASV)",
@@ -5855,7 +6144,9 @@
   "ftpTestResultSampleCount": "نمونه فهرست: حدود {count} مورد",
   "@ftpTestResultSampleCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "backupFtpUploaded": "کپی روی سرور شما",
@@ -5914,7 +6205,7 @@
   "crmNotesCommentHint": "نظر خود را بنویسید…",
   "crmNotesSendComment": "ارسال",
   "crmNotesAudit": "تاریخچه تغییرات",
-  "crmNotesAuditEmpty": "رویدادی نیست",
+  "crmNotesAuditEmpty": "هنوز رویدادی ثبت نشده است.",
   "crmNotesClose": "بستن",
   "crmNotesEdit": "ویرایش",
   "crmNotesSearchLeads": "جستجوی سرنخ",
@@ -5949,7 +6240,6 @@
   "crmNotesNoLeadsFound": "سرنخی با این جستجو یافت نشد.",
   "crmNotesLeadSearchInDialogHint": "نام، کد، موبایل یا ایمیل…",
   "crmNotesCommentsDisabledTab": "برای این نوع یا سطح دسترسی، کامنت غیرفعال است.",
-  "crmNotesAuditEmpty": "هنوز رویدادی ثبت نشده است.",
   "crmNotesNoteTypeCodeHelper": "فقط حروف لاتین، عدد و زیرخط؛ برای استفاده داخلی و گزارش‌ها.",
   "crmNotesNoteTypePreview": "پیش‌نمایش با زبان فعلی رابط",
   "crmNotesNoteTypeSectionIdentity": "شناسه",
@@ -5959,7 +6249,9 @@
   "crmNotesAuditRecentLimit": "نمایش {count} رویداد اخیر",
   "@crmNotesAuditRecentLimit": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "crmNoteAuditCreated": "ایجاد",
@@ -6233,7 +6525,9 @@
   "distributionVanStockAvailable": "موجودی ون: {qty}",
   "@distributionVanStockAvailable": {
     "placeholders": {
-      "qty": {"type": "String"}
+      "qty": {
+        "type": "String"
+      }
     }
   },
   "distributionDeleteStop": "حذف توقف",
@@ -6388,20 +6682,41 @@
   "reportsWooStatWpVersion": "وردپرس",
   "reportsWooStatPluginVersion": "افزونهٔ ArcWOC",
   "reportsWooOverviewChartCaption": "{title} — {subtitle}",
-  "@reportsWooOverviewChartCaption": {"placeholders": {"title": {"type": "String"}, "subtitle": {"type": "String"}}},
+  "@reportsWooOverviewChartCaption": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
   "reportsWooBridgeTableHint": "مقادیر فنی برگشتی از پل فروشگاه؛ برای اطمینان از نسخه‌ها و اتصال استفاده کنید.",
   "wooBridgeFieldBridgeVersion": "نسخهٔ نرم‌افزار پل",
   "wooBridgeFieldWcVersion": "نسخهٔ ووکامرس در فروشگاه",
   "wooBridgeFieldWpVersion": "نسخهٔ وردپرس در فروشگاه",
   "wooBridgeFieldPluginVersion": "نسخهٔ افزونهٔ Aban ArcWOC",
   "wooBridgeFieldGenericTitle": "{key}",
-  "@wooBridgeFieldGenericTitle": {"placeholders": {"key": {"type": "String"}}},
+  "@wooBridgeFieldGenericTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "wooBridgeFieldGenericSubtitle": "مقدار خام پاسخ پل.",
   "reportsWooRefreshTooltip": "به‌روزرسانی",
   "reportsWooOrderStorageHpos": "ذخیرهٔ سفارش با جداول اختصاصی (HPOS)",
   "reportsWooOrderStoragePosts": "ذخیرهٔ سفارش کلاسیک (جدول نوشته‌ها)",
   "reportsWooOrderStorageUnknown": "{code}",
-  "@reportsWooOrderStorageUnknown": {"placeholders": {"code": {"type": "String"}}},
+  "@reportsWooOrderStorageUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "wooBridgeFieldSiteUrl": "آدرس سایت فروشگاه",
   "wooBridgeFieldBridgeEnabled": "پل REST فعال است",
   "wooBridgeValueTrue": "بله",
@@ -6419,7 +6734,13 @@
   "woocommerceOrderTypeShopOrder": "سفارش فروشگاه",
   "woocommerceOrderTypeShopOrderRefund": "سفارش برگشت وجه",
   "woocommerceOrderTypeUnknown": "{type}",
-  "@woocommerceOrderTypeUnknown": {"placeholders": {"type": {"type": "String"}}},
+  "@woocommerceOrderTypeUnknown": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceOrderStatusPending": "در انتظار پرداخت",
   "woocommerceOrderStatusProcessing": "در حال انجام",
   "woocommerceOrderStatusOnHold": "معلق",
@@ -6432,14 +6753,26 @@
   "woocommerceOrderStatusAutoDraft": "پیش‌نویس خودکار",
   "woocommerceOrderStatusCheckoutDraft": "پیش‌نویس تسویه",
   "woocommerceOrderStatusUnknown": "{status}",
-  "@woocommerceOrderStatusUnknown": {"placeholders": {"status": {"type": "String"}}},
+  "@woocommerceOrderStatusUnknown": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceProductTypeSimple": "محصول ساده",
   "woocommerceProductTypeGrouped": "محصول گروهی",
   "woocommerceProductTypeExternal": "محصول بیرونی",
   "woocommerceProductTypeVariable": "محصول متغیر",
   "woocommerceProductTypeVariation": "تنوع",
   "woocommerceProductTypeUnknown": "{type}",
-  "@woocommerceProductTypeUnknown": {"placeholders": {"type": {"type": "String"}}},
+  "@woocommerceProductTypeUnknown": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceSettingsPageTitle": "تنظیمات ووکامرس و ArcWOC",
   "woocommerceSettingsPageSubtitle": "اتصال پل، سلامت فروشگاه، صف و تنظیمات افزونهٔ ArcWOC.",
   "woocommerceOpenIntegrationHub": "مرکز عملیات ووکامرس",
@@ -6504,28 +6837,56 @@
   "woocommerceHubBulkEffectiveHint": "در هر درخواست حداکثر {applied} مورد ارسال می‌شود (سقف افزونه {bridge}؛ اندازهٔ دستهٔ انتخابی شما {choice}).",
   "@woocommerceHubBulkEffectiveHint": {
     "placeholders": {
-      "applied": {"type": "String"},
-      "bridge": {"type": "String"},
-      "choice": {"type": "String"}
+      "applied": {
+        "type": "String"
+      },
+      "bridge": {
+        "type": "String"
+      },
+      "choice": {
+        "type": "String"
+      }
     }
   },
   "woocommerceHubBulkBatchSizeLabel": "اندازهٔ دسته در هر درخواست",
   "woocommerceHubBulkSyncCurrentPage": "همگام این صفحهٔ جدول",
   "woocommerceHubBulkSyncSelected": "همگام ردیف‌های انتخاب‌شده",
   "woocommerceHubBulkConfirmSelected": "همگام‌سازی {count} ردیف انتخاب‌شده در جدول؟",
-  "@woocommerceHubBulkConfirmSelected": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceHubBulkConfirmSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceHubBulkEmptySelection": "با چک‌باکس، یک یا چند ردیف در جدول انتخاب کنید؛ سپس دکمهٔ همگام ردیف‌های انتخاب‌شده را بزنید.",
   "woocommerceHubBulkSyncAllFiltered": "همگام همه با فیلتر فعلی",
   "woocommerceHubBulkConfirmCurrentPage": "همگام‌سازی {count} مورد در صفحهٔ فعلی جدول؟",
-  "@woocommerceHubBulkConfirmCurrentPage": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceHubBulkConfirmCurrentPage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceHubBulkConfirmAll": "همگام‌سازی همهٔ {count} مورد مطابق فیلتر فعلی؟ ممکن است چند درخواست پشت‌سرهم اجرا شود.",
-  "@woocommerceHubBulkConfirmAll": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceHubBulkConfirmAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceHubBulkEmpty": "در این نما موردی برای همگام‌سازی نیست.",
   "woocommerceHubBulkFinishedOk": "{processed} مورد در {batches} دستهٔ درخواست همگام شد.",
   "@woocommerceHubBulkFinishedOk": {
     "placeholders": {
-      "processed": {"type": "String"},
-      "batches": {"type": "String"}
+      "processed": {
+        "type": "String"
+      },
+      "batches": {
+        "type": "String"
+      }
     }
   },
   "woocommerceHubBulkProgressLabel": "دستهٔ درخواست",
@@ -6572,7 +6933,13 @@
   "woocommerceSyncDone": "همگام‌سازی انجام شد",
   "woocommerceControlQueueTitle": "صف همگام‌سازی پس‌زمینه",
   "woocommerceControlQueueBatchHint": "حداکثر ردیف در هر اجرا (از تنظیمات افزونه): {n}",
-  "@woocommerceControlQueueBatchHint": {"placeholders": {"n": {"type": "String"}}},
+  "@woocommerceControlQueueBatchHint": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceControlQueueProcessOnceButton": "پردازش یک دسته از صف",
   "woocommerceControlPluginForceCheckButton": "بررسی مجدد نسخه از مخزن",
   "woocommerceControlDebugModeTitle": "حالت دیباگ افزونه",
@@ -6583,13 +6950,31 @@
   "woocommerceControlStockPullNow": "کشش موجودی به ووکامرس",
   "woocommerceControlStockConflicts": "بررسی اختلاف موجودی",
   "woocommerceControlStockPullDone": "کشش موجودی انجام شد: {message}",
-  "@woocommerceControlStockPullDone": {"placeholders": {"message": {"type": "String"}}},
+  "@woocommerceControlStockPullDone": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceControlStockConflictsDone": "تعداد اختلاف‌ها: {count}",
-  "@woocommerceControlStockConflictsDone": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceControlStockConflictsDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceSettingsPushStockOnWarehousePost": "پس از قطعی‌شدن حواله انبار، موجودی را به ووکامرس بفرست",
   "woocommerceSettingsPushStockOnWarehousePostHelp": "نیاز به پل فعال و تنظیم «پذیرش پوش» در افزونه دارد. منبع حقیقت فروشگاه باید آبان باشد.",
   "woocommerceControlQueueProcessDone": "یک مرحله از صف اجرا شد؛ حدود {delta} ردیف کمتر در وضعیت «در انتظار».",
-  "@woocommerceControlQueueProcessDone": {"placeholders": {"delta": {"type": "String"}}},
+  "@woocommerceControlQueueProcessDone": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceControlPluginCheckDone": "بررسی نسخهٔ مخزن به‌روز شد",
   "woocommerceOrdersFiltersTitle": "فیلتر سفارشات",
   "woocommerceOrderStatusLabel": "وضعیت (wc) یا چندتایی با کاما",
@@ -6624,12 +7009,30 @@
   "woocommerceHideRawSettingsJson": "پنهان کردن JSON خام",
   "woocommerceStatsTotalLabel": "جمع",
   "woocommerceControlBulkConfirmBody": "همگام‌سازی از راه دور برای {count} شناسه انجام شود؟",
-  "@woocommerceControlBulkConfirmBody": {"placeholders": {"count": {"type": "String"}}},
+  "@woocommerceControlBulkConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceSearchProductsLabel": "جستجوی محصول",
   "woocommerceSearchCustomersLabel": "جستجوی مشتری",
   "woocommerceNoData": "داده‌ای نیست",
   "woocommercePagerLine": "صفحه {page} از {pages} (مجموع {total})",
-  "@woocommercePagerLine": {"placeholders": {"page": {"type": "String"}, "pages": {"type": "String"}, "total": {"type": "String"}}},
+  "@woocommercePagerLine": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "woocommerceColumnOrderId": "شناسه",
   "woocommerceColumnOrderNumber": "شماره",
   "woocommerceColumnOrderStatus": "وضعیت",
@@ -6659,15 +7062,36 @@
   "invoiceGlobalDiscountTypeAmount": "مبلغ",
   "invoiceGlobalDiscountValueLabel": "مقدار تخفیف کلی",
   "invoiceGlobalDiscountLineDiscountHint": "جمع تخفیف ردیف‌ها: {amount}",
-  "@invoiceGlobalDiscountLineDiscountHint": {"placeholders": {"amount": {"type": "String"}}},
+  "@invoiceGlobalDiscountLineDiscountHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "invoiceGlobalDiscountAmountComputedHint": "تخفیف کلی اعمال‌شده: {amount}",
-  "@invoiceGlobalDiscountAmountComputedHint": {"placeholders": {"amount": {"type": "String"}}},
+  "@invoiceGlobalDiscountAmountComputedHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "invoiceSummarySubtotal": "جمع مبلغ",
   "invoiceSummaryDiscount": "جمع تخفیف",
   "invoiceSummaryTax": "جمع مالیات",
   "invoiceSummaryTotal": "جمع کل",
   "invoiceSummaryLinesAndQuantity": "تعداد اقلام: {lineCount} قلم، جمع مقدار: {totalQuantity}",
-  "@invoiceSummaryLinesAndQuantity": {"placeholders": {"lineCount": {"type": "String"}, "totalQuantity": {"type": "String"}}},
+  "@invoiceSummaryLinesAndQuantity": {
+    "placeholders": {
+      "lineCount": {
+        "type": "String"
+      },
+      "totalQuantity": {
+        "type": "String"
+      }
+    }
+  },
   "businessSettingsInvoiceGlobalDiscountTitle": "تخفیف کلی فاکتور (محاسبه)",
   "businessSettingsInvoiceGlobalDiscountBasisLabel": "مبنای درصد تخفیف کلی",
   "businessSettingsInvoiceGlobalDiscountBasisSubtotalAfterLines": "جمع خالص پس از تخفیف ردیف (پیش از مالیات)",
@@ -6680,7 +7104,6 @@
   "businessSettingsInvoiceGlobalDiscountMaxAmount": "سقف مبلغ (اختیاری)",
   "editInvoiceTitle": "ویرایش فاکتور",
   "saveChangesTooltip": "ذخیره تغییرات",
-  "invoiceInfoTab": "اطلاعات فاکتور",
   "invoiceHeaderDescriptionLabel": "شرح فاکتور",
   "invoiceHeaderDescriptionHint": "مثال: فروش محصولات یا توضیح کوتاه برای این فاکتور",
   "invoiceProductsTab": "کالاها و خدمات",
@@ -6710,12 +7133,30 @@
   "fiscalYearRollbackWarningCard": "این عملیات تمام اسناد سال مالی جاری را حذف می‌کند و سال قبل را دوباره «جاری» می‌کند.",
   "fiscalYearRollbackCurrentYearLabel": "سال جاری (حذف می‌شود)",
   "fiscalYearRollbackYearIdSuffix": "شناسه {id}",
-  "@fiscalYearRollbackYearIdSuffix": {"placeholders": {"id": {"type": "String"}}},
+  "@fiscalYearRollbackYearIdSuffix": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackNextCurrentLabel": "سال بعدی جاری",
   "fiscalYearRollbackDocCountLabel": "تعداد اسناد سال جاری: {count}",
-  "@fiscalYearRollbackDocCountLabel": {"placeholders": {"count": {"type": "String"}}},
+  "@fiscalYearRollbackDocCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackClosingDocsToDelete": "اسناد بستن سال روی سال قبل که حذف می‌شوند: {count}",
-  "@fiscalYearRollbackClosingDocsToDelete": {"placeholders": {"count": {"type": "String"}}},
+  "@fiscalYearRollbackClosingDocsToDelete": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackBackupCheckboxTitle": "قبل از حذف سال، پشتیبان کامل بگیرم",
   "fiscalYearRollbackBackupCheckboxSubtitle": "همان پشتیبان سیستمی (.hbx) از بخش تنظیمات؛ برای بازیابی در صورت نیاز.",
   "fiscalYearRollbackOpenBackupPage": "باز کردن صفحهٔ پشتیبان‌گیری",
@@ -6724,7 +7165,13 @@
   "fiscalYearRollbackBlockedHint": "پس از رفع موارد زیر، دکمهٔ «به‌روزرسانی پیش‌نمایش» را بزنید.",
   "fiscalYearRollbackRefreshPreview": "به‌روزرسانی پیش‌نمایش",
   "fiscalYearRollbackBackupProgressPrefix": "پشتیبان: {detail}",
-  "@fiscalYearRollbackBackupProgressPrefix": {"placeholders": {"detail": {"type": "String"}}},
+  "@fiscalYearRollbackBackupProgressPrefix": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "fiscalYearRollbackPreviewFailed": "پیش‌نمایش برگشت از سال مالی ناموفق بود.",
   "fiscalYearRollbackNetworkUnreachable": "ارتباط با سرور برقرار نشد. اینترنت و وضعیت ورود را بررسی کنید.",
   "fiscalYearRollbackExecuteFailed": "اجرای برگشت از سال مالی ناموفق بود.",
@@ -6750,7 +7197,9 @@
   "fxAutoSyncEveryNHours": "هر {hours} ساعت",
   "@fxAutoSyncEveryNHours": {
     "placeholders": {
-      "hours": { "type": "int" }
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "fxAutoSyncAddTimeLabel": "افزودن ساعت (HH:MM)",
@@ -6759,7 +7208,9 @@
   "fxAutoSyncTimezoneHint": "ساعات بر اساس منطقه زمانی: {tz}",
   "@fxAutoSyncTimezoneHint": {
     "placeholders": {
-      "tz": { "type": "String" }
+      "tz": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncOptionsTitle": "گزینه‌های ایمنی",
@@ -6791,25 +7242,33 @@
   "fxAutoSyncLoadError": "بارگذاری تنظیمات خودکار ناموفق: {error}",
   "@fxAutoSyncLoadError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncSaveError": "ذخیره تنظیمات خودکار ناموفق: {error}",
   "@fxAutoSyncSaveError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncPreviewError": "بارگذاری پیش‌نمایش ناموفق: {error}",
   "@fxAutoSyncPreviewError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxAutoSyncRunError": "اجرای همگام‌سازی ناموفق: {error}",
   "@fxAutoSyncRunError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "fxRevaluationSettingsTitle": "تسعیر فاکتور (سیاست)",
@@ -7177,7 +7636,13 @@
   "publicCatalogShowBaseSalesPriceSubtitle": "در صورت خاموش بودن، فیلد قیمت فروش پایه در API عمومی کاتالوگ برای کالاهای منتشرشده برگردانده نمی‌شود.",
   "profileDashboardTitle": "داشبورد پروفایل",
   "profileDashboardLoadError": "خطا در بارگذاری داشبورد پروفایل:\n{error}",
-  "@profileDashboardLoadError": {"placeholders": {"error": {"type": "String"}}},
+  "@profileDashboardLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileDashboardEditLayout": "ویرایش چیدمان",
   "profileDashboardExitEdit": "خروج از ویرایش",
   "profileDashboardYourBusinesses": "کسب‌وکارهای شما",
@@ -7192,7 +7657,13 @@
   "profileDashboardViewAllTickets": "مشاهده همه",
   "profileDashboardHiddenWidgets": "ویجت‌های پنهان",
   "profileDashboardUnknownWidget": "ویجت ناشناخته: {key}",
-  "@profileDashboardUnknownWidget": {"placeholders": {"key": {"type": "String"}}},
+  "@profileDashboardUnknownWidget": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "profileDashboardWidgetNotRegistered": "این ویجت ثبت نشده است",
   "profileDashboardIncreaseWidth": "افزایش عرض",
   "profileDashboardDecreaseWidth": "کاهش عرض",
@@ -7202,7 +7673,13 @@
   "profileDashboardMarkAsRead": "خوانده شد",
   "profileDashboardMarkedAsRead": "به‌عنوان خوانده‌شده علامت خورد",
   "profileDashboardLayoutSaveFailed": "ذخیره چیدمان ناموفق: {error}",
-  "@profileDashboardLayoutSaveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@profileDashboardLayoutSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileDashboardEnterBusiness": "ورود",
   "profileDashboardMemberRole": "عضو",
   "profileDashboardCreateTicket": "ایجاد تیکت",
@@ -7404,28 +7881,74 @@
   "barcodeLabelPrinterEscPosSent": "دستور ESC/POS به چاپگر ارسال شد",
   "@barcodeLabelApplyPrinterSize": {
     "placeholders": {
-      "width": {"type": "String"},
-      "height": {"type": "String"}
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
     }
   },
   "@barcodeLabelPrinterSizeMatch": {
     "placeholders": {
-      "width": {"type": "String"},
-      "height": {"type": "String"}
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
     }
   },
   "@barcodeLabelPrinterSizeMismatch": {
     "placeholders": {
-      "pw": {"type": "String"},
-      "ph": {"type": "String"},
-      "dw": {"type": "String"},
-      "dh": {"type": "String"}
+      "pw": {
+        "type": "String"
+      },
+      "ph": {
+        "type": "String"
+      },
+      "dw": {
+        "type": "String"
+      },
+      "dh": {
+        "type": "String"
+      }
     }
   },
-  "@barcodeLabelPrintTotal": {"placeholders": {"count": {"type": "int"}}},
-  "@barcodeLabelExcelReady": {"placeholders": {"rows": {"type": "int"}, "labels": {"type": "int"}}},
-  "@barcodeLabelExcelRowError": {"placeholders": {"line": {"type": "int"}, "field": {"type": "String"}}},
-  "@barcodeLabelSerialPreview": {"placeholders": {"count": {"type": "int"}}},
+  "@barcodeLabelPrintTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@barcodeLabelExcelReady": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "labels": {
+        "type": "int"
+      }
+    }
+  },
+  "@barcodeLabelExcelRowError": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@barcodeLabelSerialPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "distributionVisitCompleteHint": "نتیجه ویزیت را ثبت کنید؛ فاکتور را از لیست انتخاب کنید یا از موجودی ون بفروشید.",
   "distributionLinkInvoice": "لینک فاکتور فروش",
   "distributionSelectInvoice": "انتخاب فاکتور",
@@ -7461,9 +7984,9 @@
   "distributionPodTitle": "تأیید تحویل (POD)",
   "distributionPodHint": "در صورت تحویل کالا، نام گیرنده را ثبت کنید.",
   "distributionPodConfirm": "تحویل تأیید شد",
-  "distributionPodSignerName": "نام امضاکننده / گیرنده",
+  "distributionPodSignerName": "نام گیرنده",
   "distributionPodNote": "یادداشت تحویل",
-  "distributionPodSignerRequired": "نام گیرنده برای تأیید تحویل الزامی است.",
+  "distributionPodSignerRequired": "نام گیرنده الزامی است",
   "distributionLiveRefresh": "زنده",
   "distributionLastUpdated": "آخرین به‌روزرسانی",
   "distributionLiveAt": "موقعیت زنده",
@@ -7546,9 +8069,6 @@
   "distributionStartTrip": "شروع",
   "distributionDeliver": "تحویل",
   "distributionDeliveryPodTitle": "تأیید تحویل",
-  "distributionPodSignerName": "نام گیرنده",
-  "distributionPodNote": "یادداشت تحویل",
-  "distributionPodSignerRequired": "نام گیرنده الزامی است",
   "distributionMarkDelivered": "ثبت تحویل",
   "distributionMarkFailed": "عدم تحویل",
   "distributionDeliveredOk": "تحویل ثبت شد",
@@ -7751,5 +8271,188 @@
   "distributionNearExpiryDays": "آستانه نزدیک‌به‌انقضا (روز)",
   "distributionFefoHint": "تخلیه و فروش از نزدیک‌ترین انقضا (FEFO)",
   "distributionUnitWeightKg": "وزن واحد (کیلو)",
-  "distributionUnitVolumeM3": "حجم واحد (متر مکعب)"
+  "distributionUnitVolumeM3": "حجم واحد (متر مکعب)",
+  "fanavaAccountFailed": "ثبت حساب فن‌آوا انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید.",
+  "fanavaAccountPending": "وضعیت ثبت در فن‌آوا در حال بررسی است. برای جلوگیری از ثبت تکراری، کمی بعد اتصال را بررسی کنید.",
+  "fanavaBirthDate": "تاریخ تولد شمسی (سال/ماه/روز)",
+  "fanavaConnected": "حساب این کسب‌وکار در فن‌آوا متصل است.",
+  "fanavaConnectedSuccess": "حساب کسب‌وکار در فن‌آوا ثبت و متصل شد.",
+  "fanavaConsentCheckbox": "اجازه می‌دهم حساب این کسب‌وکار در فن‌آوا ساخته و برای ارسال صورت‌حساب استفاده شود.",
+  "fanavaConsentDescription": "با ادامه، حساب مالیاتی این کسب‌وکار با اطلاعات مالک و پرونده مالیاتی در بروکر فن‌آوا ساخته می‌شود. آبان اطلاعات ورود را امن نگه می‌دارد و از کلیدهای مالیاتی فعلی همین کسب‌وکار برای ارسال صورت‌حساب‌ها استفاده می‌کند.",
+  "fanavaConsentTitle": "فعال‌سازی ارسال از طریق فن‌آوا",
+  "fanavaEnableButton": "تأیید و اتصال فن‌آوا",
+  "fanavaFatherName": "نام پدر",
+  "fanavaFirstName": "نام مالک",
+  "fanavaIdentificationNumber": "شماره شناسنامه",
+  "fanavaLastName": "نام خانوادگی مالک",
+  "fanavaNationalCode": "کد ملی مالک/نماینده",
+  "fanavaNotConnected": "برای استفاده از فن‌آوا، حساب کسب‌وکار پس از تأیید شما به‌صورت خودکار ثبت می‌شود.",
+  "fanavaPhoneNumber": "شماره همراه",
+  "fanavaRegistrationDataHint": "اطلاعات موجود از آبان پر شده است. موارد خالی را تکمیل کنید؛ نام و شماره همراه را پیش از ثبت بررسی کنید.",
+  "fanavaRegistrationDataTitle": "اطلاعات مالک برای ثبت خودکار",
+  "fanavaSandboxUnavailable": "فن‌آوا محیط آزمایشی ندارد. برای انتخاب فن‌آوا، حالت آزمایشی را خاموش کنید.",
+  "fanavaSyncAccount": "بررسی دوباره اتصال",
+  "fanavaSyncSuccess": "اطلاعات اتصال فن‌آوا به‌روز شد.",
+  "fanavaUnavailable": "اتصال فن‌آوا هنوز توسط مدیر سیستم راه‌اندازی نشده است.",
+  "motamedAsaActivate": "فعال بودن ارسال از طریق معتمد آسا",
+  "motamedAsaAdminDescription": "شناسه و رمز کلاینت همکاری را که معتمد آسا در بخش «همکاران API» برای آبان صادر کرده است وارد کنید. کسب‌وکارها در صفحه معتمد آسا ثبت‌نام می‌کنند و کلید API آن‌ها پس از موافقت مالک به آبان تحویل می‌شود.",
+  "motamedAsaAdminTitle": "اتصال معتمد آسا",
+  "motamedAsaBaseUrl": "نشانی API معتمد آسا",
+  "motamedAsaCheckConnection": "بررسی اتصال",
+  "motamedAsaClientId": "شناسه کلاینت (Client ID)",
+  "motamedAsaClientIdInvalid": "شناسه کلاینت به شکل v2-customer-12345 است.",
+  "motamedAsaClientSecret": "رمز کلاینت (Client Secret)",
+  "motamedAsaConnected": "این کسب‌وکار به معتمد آسا متصل است.",
+  "motamedAsaConnectedSuccess": "کسب‌وکار به معتمد آسا متصل شد و صورت‌حساب‌ها از این راه ارسال می‌شوند.",
+  "motamedAsaConsentCheckbox": "توضیحات بالا را خواندم و موافقم اطلاعات این کسب‌وکار برای ارسال صورت‌حساب در اختیار معتمد آسا قرار گیرد.",
+  "motamedAsaConsentDescription": "معتمد آسا از شرکت‌های معتمد ارائه‌دهنده خدمات مالیاتی است. با ادامه، صفحه ثبت‌نام معتمد آسا باز می‌شود؛ مالک کسب‌وکار در آن صفحه با کد یک‌بارمصرف سامانه مودیان وارد می‌شود، قوانین معتمد آسا را می‌پذیرد و اجازه می‌دهد کلید API این کسب‌وکار به آبان تحویل شود.",
+  "motamedAsaConsentTitle": "ارسال صورت‌حساب از طریق معتمد آسا",
+  "motamedAsaContinueButton": "ادامه در معتمد آسا",
+  "motamedAsaCredentialHandover": "تحویل کلید API",
+  "motamedAsaCredentialsDescription": "در پنل معتمد آسا به «تنظیمات کسب‌وکار › API نسخه ۲» بروید و شناسه و رمز کلاینت همین کسب‌وکار را کپی کنید.",
+  "motamedAsaCredentialsRequired": "کلید API این کسب‌وکار دریافت نشد. شناسه و رمز کلاینت را از پنل معتمد آسا وارد کنید.",
+  "motamedAsaCredentialsTitle": "کلید API معتمد آسا",
+  "motamedAsaDisabledHint": "کسب‌وکارها نمی‌توانند معتمد آسا را انتخاب کنند.",
+  "motamedAsaEnabledHint": "کسب‌وکارها می‌توانند معتمد آسا را به‌عنوان روش ارسال انتخاب کنند.",
+  "motamedAsaEnterCredentials": "ورود کلید API",
+  "motamedAsaHostedOnboarding": "لینک ثبت‌نام",
+  "motamedAsaKeepSecretHint": "برای نگه‌داشتن مقدار ذخیره‌شده، این کادر را خالی بگذارید.",
+  "motamedAsaLinkCopyHint": "صفحه باز نشد. این لینک را در مرورگر باز کنید:",
+  "motamedAsaMemoryId": "شناسه یکتای حافظه مالیاتی",
+  "motamedAsaNotConfigured": "شناسه و رمز کلاینت همکار هنوز ذخیره نشده است.",
+  "motamedAsaNotConnected": "این کسب‌وکار به معتمد آسا متصل نیست.",
+  "motamedAsaOnboarding": "ثبت‌نام در معتمد آسا در جریان است. پس از پایان ثبت‌نام در آن صفحه، اتصال را بررسی کنید.",
+  "motamedAsaOpenSignup": "باز کردن صفحه ثبت‌نام",
+  "motamedAsaPartnerClientId": "شناسه کلاینت همکار",
+  "motamedAsaPartnerClientIdInvalid": "شناسه کلاینت همکار با v2-partner- شروع می‌شود.",
+  "motamedAsaPartnerClientSecret": "رمز کلاینت همکار",
+  "motamedAsaPaymentAmount": "مبلغ پرداختی (ریال، با مالیات)",
+  "motamedAsaPaymentAmountInvalid": "مبلغ را به ریال، عدد صحیح و بزرگ‌تر از صفر وارد کنید.",
+  "motamedAsaPaymentDate": "تاریخ پرداخت",
+  "motamedAsaPaymentDateRequired": "تاریخ پرداخت همه ردیف‌ها را انتخاب کنید.",
+  "motamedAsaPaymentDescription": "توضیح",
+  "motamedAsaPaymentDigitsInvalid": "فقط رقم و در حد طول مجاز وارد کنید.",
+  "motamedAsaPaymentRegisteredAmount": "مبلغ ثبت‌شده",
+  "motamedAsaPaymentRemoveRow": "حذف ردیف",
+  "motamedAsaPaymentStatusFailed": "ناموفق",
+  "motamedAsaPaymentStatusNotApplicable": "ارسال نمی‌شود",
+  "motamedAsaPaymentStatusNotRegistered": "همراه صورت‌حساب ارسال می‌شود",
+  "motamedAsaPaymentStatusQueued": "در صف ثبت",
+  "motamedAsaPaymentStatusRegistered": "ثبت شده",
+  "motamedAsaPaymentStatusRejected": "رد شده",
+  "motamedAsaPaymentStatusSentWithInvoice": "همراه صورت‌حساب ارسال شده",
+  "motamedAsaPaymentStatusUnknown": "نتیجه نامشخص",
+  "motamedAsaPaymentTerminal": "شماره پایانه",
+  "motamedAsaPaymentTraceNo": "شماره پیگیری",
+  "motamedAsaPaymentType": "روش پرداخت",
+  "motamedAsaPaymentTypeBarter": "تهاتر",
+  "motamedAsaPaymentTypeCard": "کارت به کارت",
+  "motamedAsaPaymentTypeCash": "نقد",
+  "motamedAsaPaymentTypeCheque": "چک",
+  "motamedAsaPaymentTypeInternet": "درگاه پرداخت اینترنتی",
+  "motamedAsaPaymentTypeOther": "سایر",
+  "motamedAsaPaymentTypePos": "کارت‌خوان",
+  "motamedAsaPaymentTypeTransfer": "انتقال به حساب",
+  "motamedAsaPaymentsAction": "پرداخت‌ها و ثبت در کارپوشه",
+  "motamedAsaPaymentsAddRow": "افزودن پرداخت",
+  "motamedAsaPaymentsDescription": "پرداخت‌هایی که پس از ارسال صورت‌حساب انجام شده‌اند از طریق معتمد آسا در کارپوشه سامانه مودیان ثبت می‌شوند. مبلغی را که خریدار پرداخته است (با مالیات بر ارزش افزوده) وارد کنید؛ کارپوشه سهم بدون مالیات را نگه می‌دارد. ردیف‌هایی که نزد سازمان ثبت شده‌اند قابل ویرایش یا حذف نیستند.",
+  "motamedAsaPaymentsEmpty": "هنوز ردیف پرداختی برای این صورت‌حساب نیست.",
+  "motamedAsaPaymentsNotEligible": "ثبت پرداخت تازه روی این صورت‌حساب ممکن نیست.",
+  "motamedAsaPaymentsRegister": "ثبت در کارپوشه",
+  "motamedAsaPaymentsRegistered": "پرداخت‌ها برای ثبت در کارپوشه ارسال شد.",
+  "motamedAsaPaymentsResultUnknown": "پاسخ ثبت نرسید. ردیف‌های زیر وضعیت فعلی نزد معتمد آسا است؛ پیش از ارسال دوباره آن‌ها را بررسی کنید.",
+  "motamedAsaPaymentsTitle": "جدول پرداخت صورت‌حساب",
+  "motamedAsaPrivacyLink": "حریم خصوصی معتمد آسا",
+  "motamedAsaSandboxNote": "حالت سندباکس روشن است: صورت‌حساب‌ها از طریق معتمد آسا به محیط آزمایشی سازمان امور مالیاتی فرستاده می‌شوند و در سامانه اصلی مودیان ثبت نمی‌شوند. برای این کار، شناسه یکتای حافظه مالیاتی Sandbox این کسب‌وکار که از محیط آزمایشی سازمان گرفته شده است باید در معتمد آسا ثبت شده باشد. صورت‌حساب‌هایی که در محیط اصلی ثبت شده‌اند در این حالت فقط استعلام می‌شوند؛ اصلاح، ابطال و ثبت پرداخت آن‌ها پس از خاموش کردن این حالت انجام می‌شود.",
+  "motamedAsaSave": "ذخیره تنظیمات معتمد آسا",
+  "motamedAsaSaveCredentials": "اتصال",
+  "motamedAsaSaved": "تنظیمات معتمد آسا ذخیره شد.",
+  "motamedAsaSharedDataInvoices": "برای هر صورت‌حسابی که ارسال می‌کنید: اطلاعاتی که سامانه مودیان لازم دارد، از جمله شناسه خریدار، اقلام، مبالغ و پرداخت‌ها.",
+  "motamedAsaSharedDataPurpose": "معتمد آسا این اطلاعات را برای صدور، ارسال و پیگیری صورت‌حساب‌های شما در سامانه مودیان و طبق قوانین و سیاست حریم خصوصی خود به کار می‌برد. انتخاب شما محدود نمی‌شود و هر زمان بخواهید می‌توانید روش ارسال را تغییر دهید.",
+  "motamedAsaSharedDataSignup": "برای ثبت‌نام: کد اقتصادی، نام کسب‌وکار و شماره همراه مالک، برای پر کردن فرم ثبت‌نام.",
+  "motamedAsaSharedDataTitle": "اطلاعاتی که آبان در اختیار معتمد آسا می‌گذارد",
+  "motamedAsaSignupOpened": "صفحه ثبت‌نام معتمد آسا باز شد. پس از پایان ثبت‌نام، «بررسی اتصال» را بزنید.",
+  "motamedAsaSyncSuccess": "وضعیت اتصال معتمد آسا به‌روز شد.",
+  "motamedAsaTermsLink": "قوانین و مقررات معتمد آسا",
+  "motamedAsaTestSuccess": "آبان با موفقیت به معتمد آسا وارد شد. هیچ کسب‌وکار یا صورت‌حسابی ساخته نشد.",
+  "motamedAsaUnavailable": "اتصال معتمد آسا هنوز توسط مدیر سیستم راه‌اندازی نشده است.",
+  "settingsMotamedAsa": "اتصال معتمد آسا",
+  "settingsMotamedAsaDescription": "اعتبارنامه همکاری با شرکت معتمد مالیاتی «معتمد آسا»",
+  "settingsTaxProviders": "ارائه‌دهندگان ارسال مالیاتی",
+  "settingsTaxProvidersDescription": "تنظیم اتصال بروکرهای مالیاتی مانند همراه فن‌آوا",
+  "taxArticle6Column": "ماده ۶",
+  "taxArticle6NotViolated": "عدم عدول",
+  "taxArticle6Violated": "عدول",
+  "taxProviderActivate": "فعال بودن ثبت و ارسال از طریق فن‌آوا",
+  "taxProviderActive": "فعال",
+  "taxProviderActiveBrokerCount": "بروکرهای فعال",
+  "taxProviderActiveState": "وضعیت اتصال بروکر",
+  "taxProviderAdminDescription": "اعتبارنامه بروکر را یک‌بار در سطح سیستم ثبت کنید تا کسب‌وکارها پس از رضایت، خودکار در فن‌آوا ساخته شوند.",
+  "taxProviderAdminTitle": "اتصال بروکر همراه فن‌آوا",
+  "taxProviderBaseUrl": "نشانی API فن‌آوا",
+  "taxProviderBrokerCode": "کد بروکر",
+  "taxProviderBrokerCount": "تعداد بروکرها",
+  "taxProviderBrokerPassword": "رمز عبور بروکر",
+  "taxProviderBrokerPasswordHint": "برای نگه‌داشتن رمز ذخیره‌شده، این کادر را خالی بگذارید.",
+  "taxProviderBrokerUsername": "نام کاربری بروکر",
+  "taxProviderBrokerUsernameHint": "برای نگه‌داشتن نام کاربری ذخیره‌شده، این کادر را خالی بگذارید.",
+  "taxProviderContractDuration": "مدت قرارداد پیش‌فرض (روز)",
+  "taxProviderContractRange": "مدت قرارداد باید بین ۱ تا ۳۶۵۰ روز باشد.",
+  "taxProviderDisabledHint": "اتصال غیرفعال است و کسب‌وکارها نمی‌توانند فن‌آوا را انتخاب کنند.",
+  "taxProviderEnabledHint": "اتصال فعال است و کسب‌وکارها می‌توانند پس از تأیید، در فن‌آوا ثبت شوند.",
+  "taxProviderInactive": "غیرفعال",
+  "taxProviderInvalidUrl": "نشانی باید یک URL معتبر با HTTPS باشد.",
+  "taxProviderNotConfigured": "اعتبارنامه بروکر هنوز ذخیره نشده است.",
+  "taxProviderNumericBrokerCode": "کد بروکر باید عددی باشد.",
+  "taxProviderSave": "ذخیره تنظیمات فن‌آوا",
+  "taxProviderSaveBeforeTest": "ابتدا اعتبارنامه‌های جدید را ذخیره کنید؛ سپس اتصال را بررسی کنید.",
+  "taxProviderSaved": "تنظیمات بروکر فن‌آوا ذخیره شد.",
+  "taxProviderTest": "بررسی اتصال بروکر",
+  "taxProviderTestSuccess": "ورود به فن‌آوا و دریافت فهرست بروکرها موفق بود. هیچ حساب یا صورت‌حسابی ساخته نشد.",
+  "taxSubmissionDirect": "ارسال مستقیم",
+  "taxSubmissionDirectDescription": "ارسال با اتصال مستقیم فعلی کسب‌وکار به سامانه مودیان",
+  "taxSubmissionFanava": "ارسال از طریق همراه فن‌آوا",
+  "taxSubmissionFanavaDescription": "ثبت و ارسال خودکار از طریق بروکر فن‌آوا با همان کلیدهای مالیاتی کسب‌وکار",
+  "taxSubmissionMethodLabel": "روش ارسال صورت‌حساب",
+  "taxSubmissionMotamedAsa": "ارسال از طریق معتمد آسا",
+  "taxSubmissionMotamedAsaDescription": "ثبت‌نام در صفحه معتمد آسا و ارسال صورت‌حساب‌ها با امضای شرکت معتمد؛ کلید خصوصی و شناسه حافظه کسب‌وکار در اینجا لازم نیست.",
+  "taxWorkspaceStatusApproved": "تأیید شده توسط خریدار",
+  "taxWorkspaceStatusAwaitingReaction": "در انتظار واکنش خریدار",
+  "taxWorkspaceStatusCanceled": "باطل شده",
+  "taxWorkspaceStatusColumn": "وضعیت کارپوشه",
+  "taxWorkspaceStatusImpossibleReaction": "عدم امکان واکنش",
+  "taxWorkspaceStatusNoNeedReaction": "عدم نیاز به واکنش",
+  "taxWorkspaceStatusRejected": "رد شده توسط خریدار",
+  "taxWorkspaceStatusSystemicApproved": "تأیید سیستمی",
+  "taxWorkspaceStatusSystemicRejected": "رد سیستمی",
+  "aTaxProviderAdminPageTaxInvoiceProvider": "ارائه‌دهندهٔ ارسال صورتحساب مالیاتی",
+  "motamedAsaEconomicCodeRequired": "ابتدا کد اقتصادی ۱۱ یا ۱۴ رقمی کسب‌وکار را وارد کنید.",
+  "taxSet13700101": "۱۳۷۰/۰۱/۰۱",
+  "taxSetConnectionTestErrorP0": "خطا در تست اتصال: {p0}",
+  "@taxSetConnectionTestErrorP0": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxSetP0ItemsNeedCorrection": "{p0} مورد نیازمند اصلاح",
+  "@taxSetP0ItemsNeedCorrection": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "taxSvcChangingTheTaxSubmissionMethodFailed": "تغییر روش ارسال مالیاتی ناموفق بود",
+  "taxSvcCouldNotLoadTheMotamedAsa": "دریافت لینک ثبت‌نام معتمد آسا ناموفق بود",
+  "taxSvcErrorGeneratingTheTaxAuthorityKey": "خطا در تولید کلید سامانه مودیان",
+  "taxSvcErrorLoadingTaxAuthoritySettings": "خطا در دریافت تنظیمات سامانه مودیان",
+  "taxSvcErrorLoadingTheDataQualityReport": "خطا در دریافت گزارش کیفیت داده",
+  "taxSvcErrorSavingTaxAuthoritySettings": "خطا در ذخیره تنظیمات سامانه مودیان",
+  "taxSvcErrorTestingTheTaxAuthorityConnection": "خطا در تست اتصال به سامانه مودیان",
+  "taxSvcFanavaConnectionCheckFailed": "بررسی اتصال فن‌آوا ناموفق بود",
+  "taxSvcInvalidResponseFromTheServer": "پاسخ نامعتبر از سرور",
+  "taxSvcMotamedAsaConnectionCheckFailed": "بررسی اتصال معتمد آسا ناموفق بود",
+  "taxSvcSavingTheMotamedAsaApiKey": "ثبت کلید API معتمد آسا ناموفق بود"
 }

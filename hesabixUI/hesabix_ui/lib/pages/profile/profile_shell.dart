@@ -47,11 +47,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
 
   String? _hoverKey;
   bool _supportTicketsEnabledForUsers = true;
-  final Map<String, bool> _expandedGroups = {
-    'businesses': true,
-    'support_dashboard': true,
-    'settings': true,
-  };
+  final Map<String, bool> _expandedGroups = <String, bool>{};
 
   @override
   void initState() {
@@ -103,16 +99,25 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     return false;
   }
 
-  void _navigateTo(BuildContext context, String path, {String? expandKey}) {
-    if (expandKey != null) {
-      setState(() => _expandedGroups[expandKey] = true);
-    }
+  void _navigateTo(BuildContext context, String path) {
     try {
       if (GoRouterState.of(context).uri.toString() != path) {
         context.go(path);
       }
     } catch (_) {
       context.go(path);
+    }
+  }
+
+  void _onParentTapped(BuildContext context, _ProfileNavItem item, bool isExpanded, bool groupSelected) {
+    if (item.children.isEmpty) {
+      _navigateTo(context, item.path);
+      return;
+    }
+    final nextExpanded = !isExpanded;
+    setState(() => _expandedGroups[item.keyId] = nextExpanded);
+    if (nextExpanded && !groupSelected) {
+      _navigateTo(context, item.path);
     }
   }
 
@@ -447,7 +452,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     final groupSelected = isItemActive(item);
     final anyChildSelected = hasChildren && item.children.any(isItemActive);
     final parentHighlighted = groupSelected && (!hasChildren || !anyChildSelected);
-    final isExpanded = hasChildren && (_expandedGroups[item.keyId] ?? groupSelected);
+    final isExpanded = hasChildren && (_expandedGroups[item.keyId] ?? false);
     final isHovered = _hoverKey == item.keyId;
 
     if (!railExtended) {
@@ -486,11 +491,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
           onEnter: (_) => setState(() => _hoverKey = item.keyId),
           onExit: (_) => setState(() => _hoverKey = null),
           child: InkWell(
-            onTap: () => _navigateTo(
-              context,
-              item.path,
-              expandKey: hasChildren ? item.keyId : null,
-            ),
+            onTap: () => _onParentTapped(context, item, isExpanded, groupSelected),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               color: parentBg,
@@ -609,7 +610,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     final groupSelected = isItemActive(item);
     final anyChildSelected = hasChildren && item.children.any(isItemActive);
     final parentHighlighted = groupSelected && (!hasChildren || !anyChildSelected);
-    final isExpanded = hasChildren && (_expandedGroups[item.keyId] ?? groupSelected);
+    final isExpanded = hasChildren && (_expandedGroups[item.keyId] ?? false);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -635,8 +636,12 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
                 )
               : null,
           onTap: () {
-            context.pop();
-            _navigateTo(context, item.path, expandKey: hasChildren ? item.keyId : null);
+            if (hasChildren) {
+              setState(() => _expandedGroups[item.keyId] = !isExpanded);
+            } else {
+              context.pop();
+              _navigateTo(context, item.path);
+            }
           },
         ),
         if (hasChildren && isExpanded)

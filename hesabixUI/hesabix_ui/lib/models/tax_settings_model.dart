@@ -12,6 +12,14 @@ class TaxSettingsModel {
   final List<TaxConfigurationWarning> configurationWarnings;
   final TaxIdentityCheck? identityCheck;
   final String? suggestedPersonType;
+  final String submissionProvider;
+  final bool fanavaAvailable;
+  final Map<String, dynamic>? fanavaAccount;
+  final Map<String, dynamic> enrollmentPrefill;
+  final bool motamedAsaAvailable;
+  final Map<String, dynamic>? motamedAsaAccount;
+  /// The sign-up link on Motamed ASA; only in the answer that issued it.
+  final Map<String, dynamic>? motamedAsaOnboarding;
 
   const TaxSettingsModel({
     required this.businessId,
@@ -27,7 +35,19 @@ class TaxSettingsModel {
     this.configurationWarnings = const [],
     this.identityCheck,
     this.suggestedPersonType,
+    this.submissionProvider = 'moadian_direct',
+    this.fanavaAvailable = false,
+    this.fanavaAccount,
+    this.enrollmentPrefill = const {},
+    this.motamedAsaAvailable = false,
+    this.motamedAsaAccount,
+    this.motamedAsaOnboarding,
   });
+
+  String? get motamedAsaOnboardingUrl {
+    final url = motamedAsaOnboarding?['url']?.toString();
+    return url == null || url.isEmpty ? null : url;
+  }
 
   factory TaxSettingsModel.fromJson(Map<String, dynamic> json) {
     return TaxSettingsModel(
@@ -50,6 +70,21 @@ class TaxSettingsModel {
           ? TaxIdentityCheck.fromJson(json['identity_check'] as Map<String, dynamic>)
           : null,
       suggestedPersonType: json['suggested_person_type']?.toString(),
+      submissionProvider: json['submission_provider']?.toString() ?? 'moadian_direct',
+      fanavaAvailable: json['fanava_available'] == true,
+      fanavaAccount: json['fanava_account'] is Map
+          ? Map<String, dynamic>.from(json['fanava_account'] as Map)
+          : null,
+      enrollmentPrefill: json['enrollment_prefill'] is Map
+          ? Map<String, dynamic>.from(json['enrollment_prefill'] as Map)
+          : const {},
+      motamedAsaAvailable: json['motamed_asa_available'] == true,
+      motamedAsaAccount: json['motamed_asa_account'] is Map
+          ? Map<String, dynamic>.from(json['motamed_asa_account'] as Map)
+          : null,
+      motamedAsaOnboarding: json['motamed_asa_onboarding'] is Map
+          ? Map<String, dynamic>.from(json['motamed_asa_onboarding'] as Map)
+          : null,
     );
   }
 
@@ -86,6 +121,12 @@ class TaxSettingsModel {
     List<TaxConfigurationWarning>? configurationWarnings,
     TaxIdentityCheck? identityCheck,
     String? suggestedPersonType,
+    String? submissionProvider,
+    bool? fanavaAvailable,
+    Map<String, dynamic>? fanavaAccount,
+    Map<String, dynamic>? enrollmentPrefill,
+    bool? motamedAsaAvailable,
+    Map<String, dynamic>? motamedAsaAccount,
   }) {
     return TaxSettingsModel(
       businessId: businessId,
@@ -101,6 +142,12 @@ class TaxSettingsModel {
       configurationWarnings: configurationWarnings ?? this.configurationWarnings,
       identityCheck: identityCheck ?? this.identityCheck,
       suggestedPersonType: suggestedPersonType ?? this.suggestedPersonType,
+      submissionProvider: submissionProvider ?? this.submissionProvider,
+      fanavaAvailable: fanavaAvailable ?? this.fanavaAvailable,
+      fanavaAccount: fanavaAccount ?? this.fanavaAccount,
+      enrollmentPrefill: enrollmentPrefill ?? this.enrollmentPrefill,
+      motamedAsaAvailable: motamedAsaAvailable ?? this.motamedAsaAvailable,
+      motamedAsaAccount: motamedAsaAccount ?? this.motamedAsaAccount,
     );
   }
 }
