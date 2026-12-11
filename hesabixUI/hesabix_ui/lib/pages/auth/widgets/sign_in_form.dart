@@ -18,6 +18,8 @@ class SignInForm extends StatelessWidget {
   final TextEditingController passwordController;
   final TextEditingController captchaController;
   final Uint8List? captchaImage;
+  final bool captchaLoading;
+  final String? captchaError;
   final String captchaMode;
   final List<TextInputFormatter> captchaFormatters;
   final bool loading;
@@ -35,6 +37,8 @@ class SignInForm extends StatelessWidget {
     required this.passwordController,
     required this.captchaController,
     required this.captchaImage,
+    this.captchaLoading = false,
+    this.captchaError,
     required this.captchaMode,
     required this.captchaFormatters,
     required this.loading,
@@ -97,7 +101,8 @@ class SignInForm extends StatelessWidget {
           AuthCaptchaField(
             controller: captchaController,
             imageBytes: captchaImage,
-            loading: captchaImage == null,
+            loading: captchaLoading,
+            errorText: captchaError,
             captchaMode: captchaMode,
             inputFormatters: captchaFormatters,
             onRefresh: onRefreshCaptcha,
@@ -107,7 +112,7 @@ class SignInForm extends StatelessWidget {
               if (!loading) onSubmit();
             },
           ),
-          if (captchaImage == null) ...[
+          if (!captchaLoading && captchaImage == null) ...[
             const SizedBox(height: 8),
             InkWell(
               borderRadius: BorderRadius.circular(8),

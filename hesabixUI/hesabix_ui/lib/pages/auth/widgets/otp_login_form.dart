@@ -15,6 +15,8 @@ class OtpLoginForm extends StatelessWidget {
   final TextEditingController captchaController;
   final FocusNode captchaFocusNode;
   final Uint8List? captchaImage;
+  final bool captchaLoading;
+  final String? captchaError;
   final String captchaMode;
   final List<TextInputFormatter> captchaFormatters;
   final List<String> allChannels;
@@ -38,6 +40,8 @@ class OtpLoginForm extends StatelessWidget {
     required this.captchaController,
     required this.captchaFocusNode,
     required this.captchaImage,
+    this.captchaLoading = false,
+    this.captchaError,
     required this.captchaMode,
     required this.captchaFormatters,
     required this.allChannels,
@@ -119,7 +123,8 @@ class OtpLoginForm extends StatelessWidget {
             AuthCaptchaField(
               controller: captchaController,
               imageBytes: captchaImage,
-              loading: captchaImage == null,
+              loading: captchaLoading,
+              errorText: captchaError,
               captchaMode: captchaMode,
               inputFormatters: captchaFormatters,
               focusNode: captchaFocusNode,

@@ -11,6 +11,7 @@ class AuthCaptchaField extends StatelessWidget {
   final TextEditingController controller;
   final Uint8List? imageBytes;
   final bool loading;
+  final String? errorText;
   final String captchaMode;
   final List<TextInputFormatter> inputFormatters;
   final VoidCallback onRefresh;
@@ -23,6 +24,7 @@ class AuthCaptchaField extends StatelessWidget {
     required this.controller,
     required this.imageBytes,
     required this.loading,
+    this.errorText,
     required this.captchaMode,
     required this.inputFormatters,
     required this.onRefresh,
@@ -35,6 +37,7 @@ class AuthCaptchaField extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final hasError = !loading && imageBytes == null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,7 +54,11 @@ class AuthCaptchaField extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.7)),
+            border: Border.all(
+              color: hasError
+                  ? scheme.error.withValues(alpha: 0.5)
+                  : scheme.outlineVariant.withValues(alpha: 0.7),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -76,11 +83,20 @@ class AuthCaptchaField extends StatelessWidget {
                 bytes: imageBytes,
                 loading: loading,
                 onRefresh: onRefresh,
-                refreshTooltip: t.refresh,
+                refreshTooltip: hasError ? t.retry : t.refresh,
               ),
             ],
           ),
         ),
+        if (hasError && errorText != null && errorText!.trim().isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            errorText!,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: scheme.error,
+                ),
+          ),
+        ],
       ],
     );
   }
@@ -102,33 +118,49 @@ class _CaptchaImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final hasError = !loading && bytes == null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: Container(
-            width: 128,
-            height: 48,
+          child: Material(
             color: scheme.surface,
-            alignment: Alignment.center,
-            child: bytes != null
-                ? Image.memory(bytes!, fit: BoxFit.contain)
-                : loading
+            child: InkWell(
+              onTap: loading ? null : onRefresh,
+              child: Container(
+                width: 128,
+                height: 48,
+                alignment: Alignment.center,
+                child: loading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Icon(Icons.image_not_supported_outlined, color: scheme.outline),
+                    : bytes != null
+                        ? Image.memory(bytes!, fit: BoxFit.contain)
+                        : Icon(
+                            Icons.broken_image_outlined,
+                            color: scheme.error.withValues(alpha: 0.8),
+                          ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 4),
         TextButton.icon(
           onPressed: loading ? null : onRefresh,
-          icon: const Icon(Icons.refresh_rounded, size: 18),
-          label: Text(refreshTooltip),
+          icon: Icon(
+            Icons.refresh_rounded,
+            size: 18,
+            color: hasError ? scheme.error : null,
+          ),
+          label: Text(
+            refreshTooltip,
+            style: hasError ? TextStyle(color: scheme.error) : null,
+          ),
           style: TextButton.styleFrom(
             visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.symmetric(horizontal: 8),

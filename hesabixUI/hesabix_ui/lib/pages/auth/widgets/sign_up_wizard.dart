@@ -22,6 +22,8 @@ class SignUpWizard extends StatefulWidget {
   final TextEditingController passwordController;
   final TextEditingController captchaController;
   final Uint8List? captchaImage;
+  final bool captchaLoading;
+  final String? captchaError;
   final String captchaMode;
   final List<TextInputFormatter> captchaFormatters;
   final bool loading;
@@ -43,6 +45,8 @@ class SignUpWizard extends StatefulWidget {
     required this.passwordController,
     required this.captchaController,
     required this.captchaImage,
+    this.captchaLoading = false,
+    this.captchaError,
     required this.captchaMode,
     required this.captchaFormatters,
     required this.loading,
@@ -285,7 +289,8 @@ class SignUpWizardState extends State<SignUpWizard> {
         AuthCaptchaField(
           controller: widget.captchaController,
           imageBytes: widget.captchaImage,
-          loading: widget.captchaImage == null,
+          loading: widget.captchaLoading,
+          errorText: widget.captchaError,
           captchaMode: widget.captchaMode,
           inputFormatters: widget.captchaFormatters,
           onRefresh: widget.onRefreshCaptcha,

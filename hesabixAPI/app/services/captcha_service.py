@@ -5,7 +5,7 @@ import io
 import secrets
 from datetime import datetime, timedelta
 
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, PngImagePlugin
 from sqlalchemy.orm import Session
 
 from adapters.db.models.captcha import Captcha

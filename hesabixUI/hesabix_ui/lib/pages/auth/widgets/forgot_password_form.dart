@@ -13,6 +13,8 @@ class ForgotPasswordForm extends StatelessWidget {
   final TextEditingController identifierController;
   final TextEditingController captchaController;
   final Uint8List? captchaImage;
+  final bool captchaLoading;
+  final String? captchaError;
   final String captchaMode;
   final List<TextInputFormatter> captchaFormatters;
   final bool loading;
@@ -26,6 +28,8 @@ class ForgotPasswordForm extends StatelessWidget {
     required this.identifierController,
     required this.captchaController,
     required this.captchaImage,
+    this.captchaLoading = false,
+    this.captchaError,
     required this.captchaMode,
     required this.captchaFormatters,
     required this.loading,
@@ -77,7 +81,8 @@ class ForgotPasswordForm extends StatelessWidget {
           AuthCaptchaField(
             controller: captchaController,
             imageBytes: captchaImage,
-            loading: captchaImage == null,
+            loading: captchaLoading,
+            errorText: captchaError,
             captchaMode: captchaMode,
             inputFormatters: captchaFormatters,
             onRefresh: onRefreshCaptcha,

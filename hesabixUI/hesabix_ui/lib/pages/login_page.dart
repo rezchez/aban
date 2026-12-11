@@ -35,6 +35,20 @@ int? _parseUserId(dynamic raw) {
   return int.tryParse(raw.toString());
 }
 
+class _CaptchaSlot {
+  String? id;
+  Uint8List? image;
+  bool loading = false;
+  String? error;
+  Timer? timer;
+  int requestSeq = 0;
+
+  void dispose() {
+    timer?.cancel();
+    timer = null;
+  }
+}
+
 
 class LoginPage extends StatefulWidget {
   final LocaleController localeController;
@@ -48,14 +62,29 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final Map<String, _CaptchaSlot> _captchaSlots = {
+    'login': _CaptchaSlot(),
+    'register': _CaptchaSlot(),
+    'forgot': _CaptchaSlot(),
+    'otpLogin': _CaptchaSlot(),
+  };
+
+  _CaptchaSlot _slot(String scope) => _captchaSlots[scope]!;
+
+  String? get _loginCaptchaId => _slot('login').id;
+  Uint8List? get _loginCaptchaImage => _slot('login').image;
+  String? get _registerCaptchaId => _slot('register').id;
+  Uint8List? get _registerCaptchaImage => _slot('register').image;
+  String? get _forgotCaptchaId => _slot('forgot').id;
+  Uint8List? get _forgotCaptchaImage => _slot('forgot').image;
+  String? get _otpLoginCaptchaId => _slot('otpLogin').id;
+  Uint8List? get _otpLoginCaptchaImage => _slot('otpLogin').image;
+
   // Login
   final _formKey = GlobalKey<FormState>();
   final _identifierCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _loginCaptchaCtrl = TextEditingController();
-  String? _loginCaptchaId;
-  Uint8List? _loginCaptchaImage;
-  Timer? _loginCaptchaTimer;
   bool _loadingLogin = false;
 
   // Register
@@ -67,10 +96,7 @@ class _LoginPageState extends State<LoginPage> {
   final _mobileCtrl = TextEditingController();
   final _registerPasswordCtrl = TextEditingController();
   final _registerCaptchaCtrl = TextEditingController();
-  String? _registerCaptchaId;
-  Uint8List? _registerCaptchaImage;
   bool _loadingRegister = false;
-  Timer? _registerCaptchaTimer;
   // Terms acceptance
   bool _acceptedTerms = false;
   final TapGestureRecognizer _privacyTapRecognizer = TapGestureRecognizer();
@@ -80,10 +106,7 @@ class _LoginPageState extends State<LoginPage> {
   final _forgotKey = GlobalKey<FormState>();
   final _forgotIdentifierCtrl = TextEditingController();
   final _forgotCaptchaCtrl = TextEditingController();
-  String? _forgotCaptchaId;
-  Uint8List? _forgotCaptchaImage;
   bool _loadingForgot = false;
-  Timer? _forgotCaptchaTimer;
 
   /// دیپ‌لینک: /login?reset_token=...
   bool _resetDeepLinkScheduled = false;
@@ -92,9 +115,6 @@ class _LoginPageState extends State<LoginPage> {
   final _otpLoginKey = GlobalKey<FormState>();
   final _otpLoginIdentifierCtrl = TextEditingController();
   final _otpLoginCaptchaCtrl = TextEditingController();
-  String? _otpLoginCaptchaId;
-  Uint8List? _otpLoginCaptchaImage;
-  Timer? _otpLoginCaptchaTimer;
   final FocusNode _otpLoginCaptchaFocus = FocusNode();
   String? _otpLoginSessionId;
   String? _selectedChannel;
@@ -135,98 +155,149 @@ class _LoginPageState extends State<LoginPage> {
     _forgotIdentifierCtrl.dispose();
     _loginCaptchaCtrl.dispose();
     _forgotCaptchaCtrl.dispose();
-    _loginCaptchaTimer?.cancel();
-    _registerCaptchaTimer?.cancel();
-    _forgotCaptchaTimer?.cancel();
     _otpLoginIdentifierCtrl.dispose();
     _otpLoginCaptchaCtrl.dispose();
-    _otpLoginCaptchaTimer?.cancel();
     _otpLoginCaptchaFocus.dispose();
+    for (final slot in _captchaSlots.values) {
+      slot.dispose();
+    }
     _privacyTapRecognizer.dispose();
     _termsTapRecognizer.dispose();
     super.dispose();
   }
 
+  String _scopeForFlow(AuthFlow flow) {
+    switch (flow) {
+      case AuthFlow.signIn:
+        return 'login';
+      case AuthFlow.signUp:
+        return 'register';
+      case AuthFlow.forgotPassword:
+        return 'forgot';
+      case AuthFlow.otpLogin:
+        return 'otpLogin';
+    }
+  }
+
   void _goToFlow(AuthFlow flow) {
     if (_flow == flow) return;
     setState(() => _flow = flow);
+    final scope = _scopeForFlow(flow);
+    final slot = _slot(scope);
+    if (slot.image == null && !slot.loading) {
+      unawaited(_refreshCaptcha(scope));
+    }
   }
 
-  Future<void> _refreshCaptcha(String scope, {bool clearOtpChannels = true}) async {
+  bool _isTransientCaptchaError(Object e) {
+    if (e is DioException) {
+      final status = e.response?.statusCode;
+      if (status == 429) return false;
+      if (status != null && status >= 400 && status < 500) return false;
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.unknown) {
+        return true;
+      }
+      if (status != null && status >= 500) return true;
+    }
+    return false;
+  }
+
+  Future<void> _refreshCaptcha(
+    String scope, {
+    bool clearOtpChannels = true,
+    int attempt = 0,
+  }) async {
+    final slot = _slot(scope);
+    if (attempt == 0) {
+      slot.requestSeq++;
+      slot.timer?.cancel();
+      slot.loading = true;
+      slot.error = null;
+      if (mounted) {
+        setState(() {});
+      }
+    }
+    final seq = slot.requestSeq;
+
     try {
       final api = ApiClient();
       final res = await api.post<Map<String, dynamic>>('/api/v1/auth/captcha');
+      if (!mounted || seq != slot.requestSeq) return;
       final body = res.data;
-      if (body is! Map<String, dynamic>) return;
-      final data = body['data'];
-      if (data is! Map<String, dynamic>) return;
-      final String? id = data['captcha_id']?.toString();
-      final String? imgB64 = data['image_base64']?.toString();
-      final int? ttl = (data['ttl_seconds'] as num?)?.toInt();
-      if (id == null || imgB64 == null) return;
-      Uint8List bytes;
-      try {
-        bytes = base64Decode(imgB64);
-      } catch (_) {
-        return;
+      if (body is! Map<String, dynamic>) {
+        throw const FormatException('Invalid captcha response');
       }
-      if (!mounted) return;
+      final data = body['data'];
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Missing captcha data');
+      }
+      final String? id = data['captcha_id']?.toString();
+      final String? rawImgB64 = data['image_base64']?.toString();
+      final int? ttl = (data['ttl_seconds'] as num?)?.toInt();
+      if (id == null || id.isEmpty || rawImgB64 == null || rawImgB64.isEmpty) {
+        throw const FormatException('Empty captcha payload');
+      }
+      final imgB64 = rawImgB64.contains(',') ? rawImgB64.split(',').last : rawImgB64;
+      final bytes = base64Decode(imgB64.trim());
+      if (bytes.isEmpty) {
+        throw const FormatException('Empty captcha image');
+      }
+      if (!mounted || seq != slot.requestSeq) return;
       final m = data['captcha_mode']?.toString();
       setState(() {
         if (m == 'alphanumeric' || m == 'numeric') {
           _captchaMode = m!;
         }
-        if (scope == 'login') _loginCaptchaId = id;
-        if (scope == 'register') _registerCaptchaId = id;
-        if (scope == 'forgot') _forgotCaptchaId = id;
+        slot.id = id;
+        slot.image = bytes;
+        slot.loading = false;
+        slot.error = null;
         if (scope == 'otpLogin') {
-          _otpLoginCaptchaId = id;
           _otpLoginCaptchaCtrl.clear();
           if (clearOtpChannels) {
             _availableChannels = [];
             _selectedChannel = null;
           }
         }
-        if (scope == 'login') _loginCaptchaImage = bytes;
-        if (scope == 'register') _registerCaptchaImage = bytes;
-        if (scope == 'forgot') _forgotCaptchaImage = bytes;
-        if (scope == 'otpLogin') _otpLoginCaptchaImage = bytes;
       });
       if (ttl != null && ttl > 0) {
-        final delay = Duration(seconds: ttl);
-        if (scope == 'login') {
-          _loginCaptchaTimer?.cancel();
-          _loginCaptchaTimer = Timer(delay, () => _refreshCaptcha('login'));
-        } else if (scope == 'register') {
-          _registerCaptchaTimer?.cancel();
-          _registerCaptchaTimer = Timer(delay, () => _refreshCaptcha('register'));
-        } else         if (scope == 'forgot') {
-          _forgotCaptchaTimer?.cancel();
-          _forgotCaptchaTimer = Timer(delay, () => _refreshCaptcha('forgot'));
-        } else if (scope == 'otpLogin') {
-          _otpLoginCaptchaTimer?.cancel();
-          _otpLoginCaptchaTimer = Timer(delay, () => _refreshCaptcha('otpLogin', clearOtpChannels: true));
-        }
+        slot.timer?.cancel();
+        slot.timer = Timer(
+          Duration(seconds: ttl),
+          () => _refreshCaptcha(scope, clearOtpChannels: scope == 'otpLogin'),
+        );
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          if (scope == 'login') _loginCaptchaImage = null;
-          if (scope == 'register') _registerCaptchaImage = null;
-          if (scope == 'forgot') _forgotCaptchaImage = null;
-          if (scope == 'otpLogin') _otpLoginCaptchaImage = null;
-        });
+    } catch (e) {
+      if (!mounted || seq != slot.requestSeq) return;
+      if (_isTransientCaptchaError(e) && attempt < 2) {
+        final delayMs = attempt == 0 ? 800 : 2000;
+        await Future<void>.delayed(Duration(milliseconds: delayMs));
+        if (!mounted || seq != slot.requestSeq) return;
+        return _refreshCaptcha(
+          scope,
+          clearOtpChannels: clearOtpChannels,
+          attempt: attempt + 1,
+        );
       }
+      final t = AppLocalizations.of(context);
+      final errMsg = _extractErrorMessage(e, t);
+      setState(() {
+        slot.id = null;
+        slot.image = null;
+        slot.loading = false;
+        slot.error = errMsg.trim().isNotEmpty ? errMsg : t.otpCaptchaError;
+      });
     }
   }
 
   @override
   void initState() {
     super.initState();
-    _refreshCaptcha('login');
-    _refreshCaptcha('register');
-    _refreshCaptcha('forgot');
-    _refreshCaptcha('otpLogin');
+    unawaited(_refreshCaptcha('login'));
     unawaited(_loadOtpChannelStatus());
     unawaited(ReferralStore.captureFromCurrentUrl());
     unawaited(_loadPublicAuthSettings());
@@ -718,6 +789,7 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       _loadingLogin = true;
     });
+    var loginSucceeded = false;
 
     try {
       final api = ApiClient();
@@ -792,6 +864,7 @@ class _LoginPageState extends State<LoginPage> {
         widget.authStore.endPostLoginFlow();
         return;
       }
+      loginSucceeded = true;
       _showSnack(t.homeWelcome);
       // بعد از login موفق، به صفحه قبلی یا dashboard برود
       try {
@@ -828,7 +901,9 @@ class _LoginPageState extends State<LoginPage> {
           _loadingLogin = false;
         });
       }
-      _refreshCaptcha('login');
+      if (!loginSucceeded && mounted) {
+        unawaited(_refreshCaptcha('login'));
+      }
     }
   }
 
@@ -1369,6 +1444,8 @@ class _LoginPageState extends State<LoginPage> {
           passwordController: _passwordCtrl,
           captchaController: _loginCaptchaCtrl,
           captchaImage: _loginCaptchaImage,
+          captchaLoading: _slot('login').loading,
+          captchaError: _slot('login').error,
           captchaMode: _captchaMode,
           captchaFormatters: _captchaInputFormatters,
           loading: _loadingLogin,
@@ -1390,6 +1467,8 @@ class _LoginPageState extends State<LoginPage> {
           passwordController: _registerPasswordCtrl,
           captchaController: _registerCaptchaCtrl,
           captchaImage: _registerCaptchaImage,
+          captchaLoading: _slot('register').loading,
+          captchaError: _slot('register').error,
           captchaMode: _captchaMode,
           captchaFormatters: _captchaInputFormatters,
           loading: _loadingRegister,
@@ -1407,6 +1486,8 @@ class _LoginPageState extends State<LoginPage> {
           identifierController: _forgotIdentifierCtrl,
           captchaController: _forgotCaptchaCtrl,
           captchaImage: _forgotCaptchaImage,
+          captchaLoading: _slot('forgot').loading,
+          captchaError: _slot('forgot').error,
           captchaMode: _captchaMode,
           captchaFormatters: _captchaInputFormatters,
           loading: _loadingForgot,
@@ -1421,6 +1502,8 @@ class _LoginPageState extends State<LoginPage> {
           captchaController: _otpLoginCaptchaCtrl,
           captchaFocusNode: _otpLoginCaptchaFocus,
           captchaImage: _otpLoginCaptchaImage,
+          captchaLoading: _slot('otpLogin').loading,
+          captchaError: _slot('otpLogin').error,
           captchaMode: _captchaMode,
           captchaFormatters: _captchaInputFormatters,
           allChannels: _otpAllChannels,
