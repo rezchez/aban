@@ -27,7 +27,24 @@ export interface UserBusinessItem {
   business_type?: string;
   business_field?: string;
   role?: string;
+  is_owner?: boolean;
   member_count?: number;
+  is_deleted?: boolean;
+  is_deletion_pending?: boolean;
+  auto_delete_at?: string | null;
+  created_at?: string;
+}
+
+export interface BusinessesPagination {
+  total?: number;
+  has_next?: boolean;
+  skip?: number;
+  take?: number;
+}
+
+export interface PaginatedBusinessesResponse {
+  items: UserBusinessItem[];
+  pagination?: BusinessesPagination;
 }
 
 export const authApi = {
@@ -81,22 +98,43 @@ export const authApi = {
     });
   },
 
-  getUserBusinesses() {
-    return apiRequest<UserBusinessItem[] | { items?: UserBusinessItem[]; businesses?: UserBusinessItem[] }>(
-      "/api/v1/businesses/list",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          take: 100,
-          skip: 0,
-          sort_by: "created_at",
-          sort_desc: true,
-          search: null,
-        }),
+  getUserBusinessesPaginated(params: {
+    take?: number;
+    skip?: number;
+    sort_by?: string;
+    sort_desc?: boolean;
+    search?: string | null;
+  } = {}): Promise<PaginatedBusinessesResponse> {
+    return apiRequest<
+      | UserBusinessItem[]
+      | {
+          items?: UserBusinessItem[];
+          businesses?: UserBusinessItem[];
+          pagination?: BusinessesPagination;
+        }
+    >("/api/v1/businesses/list", {
+      method: "POST",
+      body: JSON.stringify({
+        take: params.take ?? 24,
+        skip: params.skip ?? 0,
+        sort_by: params.sort_by ?? "created_at",
+        sort_desc: params.sort_desc ?? true,
+        search: params.search ?? null,
+      }),
+    }).then((data) => {
+      if (Array.isArray(data)) {
+        return { items: data };
       }
-    ).then((data) => {
-      if (Array.isArray(data)) return data;
-      return data.businesses ?? data.items ?? [];
+      return {
+        items: data.businesses ?? data.items ?? [],
+        pagination: data.pagination,
+      };
     });
+  },
+
+  getUserBusinesses() {
+    return this.getUserBusinessesPaginated({ take: 100, skip: 0 }).then(
+      (res) => res.items
+    );
   },
 };
