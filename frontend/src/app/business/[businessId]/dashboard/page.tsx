@@ -1,50 +1,124 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  LayoutGrid,
+  Loader2,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { KpiCards } from "@/components/dashboard/KpiCards";
-import { QuickLinksWidget } from "@/components/dashboard/QuickLinksWidget";
-import { ChecksSummaryWidget } from "@/components/dashboard/ChecksSummaryWidget";
-import { TopProductsWidget } from "@/components/dashboard/TopProductsWidget";
+import { DashboardWidgetCard } from "@/components/dashboard/DashboardWidgetCard";
 import { RecentActivitiesWidget } from "@/components/dashboard/RecentActivitiesWidget";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { dashboardApi } from "@/lib/api/dashboard";
 import type {
   BusinessDashboardResponse,
-  CheckSummary,
-  TopProductItem,
+  DashboardLayoutItem,
+  DashboardWidgetDefinition,
 } from "@/types/dashboard";
+
+const HEAVY_WIDGET_KEYS = new Set(["top_selling_products", "sales_bar_chart"]);
+
+const FALLBACK_LAYOUT_ITEMS: DashboardLayoutItem[] = [
+  { widget_key: "quick_links", col_span: 4, order: 0, visible: true },
+  { widget_key: "sales_bar_chart", col_span: 2, order: 1, visible: true },
+  { widget_key: "top_selling_products", col_span: 2, order: 2, visible: true },
+  { widget_key: "latest_sales_invoices", col_span: 2, order: 3, visible: true },
+  { widget_key: "latest_receipts_payments", col_span: 2, order: 4, visible: true },
+  { widget_key: "checks_today", col_span: 2, order: 5, visible: true },
+  { widget_key: "pnl_summary", col_span: 2, order: 6, visible: true },
+];
 
 export default function BusinessDashboardPage() {
   const { businessId, selectedFiscalYearId, businessName, reload } = useBusiness();
+
   const [dashboard, setDashboard] = useState<BusinessDashboardResponse | null>(null);
-  const [checksSummary, setChecksSummary] = useState<CheckSummary | null>(null);
-  const [topProducts, setTopProducts] = useState<TopProductItem[]>([]);
+  const [definitions, setDefinitions] = useState<DashboardWidgetDefinition[]>([]);
+  const [layoutItems, setLayoutItems] = useState<DashboardLayoutItem[]>([]);
+  const [widgetData, setWidgetData] = useState<Record<string, unknown>>({});
+
   const [isLoading, setIsLoading] = useState(true);
+  const [widgetsLoading, setWidgetsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [editMode, setEditMode] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [salesChartType, setSalesChartType] = useState<"bar" | "line">("bar");
+  const [salesChartGroup, setSalesChartGroup] = useState<"day" | "week" | "month">("day");
+  const [crmMonthOffset, setCrmMonthOffset] = useState(0);
+
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const definitionMap = useMemo(() => {
+    const map: Record<string, DashboardWidgetDefinition> = {};
+    for (const d of definitions) {
+      map[d.key] = d;
+    }
+    return map;
+  }, [definitions]);
+
+  const loadWidgetData = useCallback(
+    async (items: DashboardLayoutItem[], group: string, monthOffset: number) => {
+      const keys = items.filter((i) => i.visible !== false).map((i) => i.widget_key);
+      if (keys.length === 0) return;
+
+      setWidgetsLoading(true);
+      const filters: Record<string, unknown> = { group };
+      if (monthOffset !== 0) {
+        filters.crm_calendar_month_offset = monthOffset;
+      }
+
+      const lightKeys = keys.filter((k) => !HEAVY_WIDGET_KEYS.has(k));
+      const heavyKeys = keys.filter((k) => HEAVY_WIDGET_KEYS.has(k));
+
+      try {
+        await Promise.all([
+          lightKeys.length > 0
+            ? dashboardApi
+                .getWidgetsData(businessId, lightKeys, filters, selectedFiscalYearId)
+                .then((res) => setWidgetData((prev) => ({ ...prev, ...res })))
+                .catch(() => undefined)
+            : Promise.resolve(),
+          heavyKeys.length > 0
+            ? dashboardApi
+                .getWidgetsData(businessId, heavyKeys, filters, selectedFiscalYearId)
+                .then((res) => setWidgetData((prev) => ({ ...prev, ...res })))
+                .catch(() => undefined)
+            : Promise.resolve(),
+        ]);
+      } finally {
+        setWidgetsLoading(false);
+      }
+    },
+    [businessId, selectedFiscalYearId]
+  );
 
   const loadDashboard = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [dashData, batch] = await Promise.all([
+      const [dashData, defsRes, layoutRes] = await Promise.all([
         dashboardApi.getDashboard(businessId, selectedFiscalYearId),
-        dashboardApi
-          .getWidgetsBatchData(
-            businessId,
-            ["checks_summary", "top_products"],
-            selectedFiscalYearId
-          )
-          .catch(() => ({} as Record<string, unknown>)),
+        dashboardApi.getWidgetDefinitions(businessId).catch(() => ({ widgets: [] })),
+        dashboardApi.getLayoutProfile(businessId, "lg").catch(() => ({ breakpoint: "lg", items: [] })),
       ]);
+
       setDashboard(dashData);
-      if (batch.checks_summary) {
-        setChecksSummary(batch.checks_summary as CheckSummary);
-      }
-      if (Array.isArray(batch.top_products)) {
-        setTopProducts(batch.top_products as TopProductItem[]);
-      }
+      const defs = defsRes?.widgets ?? [];
+      setDefinitions(defs);
+
+      const items =
+        layoutRes?.items && layoutRes.items.length > 0
+          ? [...layoutRes.items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          : FALLBACK_LAYOUT_ITEMS;
+
+      setLayoutItems(items);
+      void loadWidgetData(items, salesChartGroup, crmMonthOffset);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "خطا در دریافت اطلاعات داشبورد"
@@ -52,16 +126,102 @@ export default function BusinessDashboardPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [businessId, selectedFiscalYearId]);
+  }, [businessId, selectedFiscalYearId, loadWidgetData, salesChartGroup, crmMonthOffset]);
 
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
 
+  const persistLayout = useCallback(
+    (nextItems: DashboardLayoutItem[]) => {
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = setTimeout(() => {
+        const normalized = nextItems.map((item, idx) => ({
+          ...item,
+          order: idx,
+        }));
+        void dashboardApi.putLayoutProfile(businessId, "lg", normalized).catch(() => undefined);
+      }, 450);
+    },
+    [businessId]
+  );
+
+  const handleMoveWidget = (widgetKey: string, direction: -1 | 1) => {
+    setLayoutItems((prev) => {
+      const idx = prev.findIndex((i) => i.widget_key === widgetKey);
+      if (idx < 0) return prev;
+      const target = idx + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(target, 0, moved);
+      persistLayout(copy);
+      return copy;
+    });
+  };
+
+  const handleResizeWidget = (widgetKey: string, colSpan: number) => {
+    setLayoutItems((prev) => {
+      const next = prev.map((i) =>
+        i.widget_key === widgetKey ? { ...i, col_span: colSpan } : i
+      );
+      persistLayout(next);
+      return next;
+    });
+  };
+
+  const handleRemoveWidget = (widgetKey: string) => {
+    setLayoutItems((prev) => {
+      const next = prev.filter((i) => i.widget_key !== widgetKey);
+      persistLayout(next);
+      return next;
+    });
+  };
+
+  const handleAddWidget = (def: DashboardWidgetDefinition) => {
+    setLayoutItems((prev) => {
+      if (prev.some((i) => i.widget_key === def.key)) return prev;
+      const next: DashboardLayoutItem[] = [
+        ...prev,
+        {
+          widget_key: def.key,
+          col_span: Math.min(4, Math.max(1, def.default_col_span ?? 2)),
+          order: prev.length,
+          visible: true,
+        },
+      ];
+      persistLayout(next);
+      void loadWidgetData([next[next.length - 1]], salesChartGroup, crmMonthOffset);
+      return next;
+    });
+    setShowAddModal(false);
+  };
+
+  const handleResetLayout = async () => {
+    try {
+      const defLayout = await dashboardApi.getDefaultLayout(businessId, "lg");
+      const items =
+        defLayout?.items && defLayout.items.length > 0
+          ? defLayout.items
+          : FALLBACK_LAYOUT_ITEMS;
+      setLayoutItems(items);
+      persistLayout(items);
+      void loadWidgetData(items, salesChartGroup, crmMonthOffset);
+    } catch {
+      setLayoutItems(FALLBACK_LAYOUT_ITEMS);
+      persistLayout(FALLBACK_LAYOUT_ITEMS);
+    }
+  };
+
   const handleRefresh = () => {
     void reload();
     void loadDashboard();
   };
+
+  const availableToAdd = useMemo(() => {
+    const activeKeys = new Set(layoutItems.map((i) => i.widget_key));
+    return definitions.filter((d) => !activeKeys.has(d.key));
+  }, [definitions, layoutItems]);
 
   const currencySymbol = dashboard?.statistics?.currency?.symbol || "ریال";
 
@@ -72,6 +232,59 @@ export default function BusinessDashboardPage() {
       isLoading={isLoading}
     >
       <div className="space-y-6">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <LayoutGrid className="h-4 w-4 text-primary" />
+            <span>نمای کلی عملکرد {businessName || "کسب‌وکار"}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {editMode && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  افزودن ویجت
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetLayout}
+                  className="inline-flex items-center gap-1.5 rounded-xl border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  بازنشانی پیش‌فرض
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setEditMode((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                editMode
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
+                  : "bg-card hover:bg-muted"
+              }`}
+            >
+              {editMode ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  اتمام ویرایش
+                </>
+              ) : (
+                <>
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  ویرایش چیدمان
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
         {error && (
           <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700">
             {error}
@@ -86,21 +299,45 @@ export default function BusinessDashboardPage() {
           <>
             <KpiCards statistics={dashboard.statistics} />
 
-            <QuickLinksWidget />
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {checksSummary && (
-                <ChecksSummaryWidget
-                  summary={checksSummary}
-                  currencySymbol={currencySymbol}
-                />
-              )}
-              {topProducts.length > 0 && (
-                <TopProductsWidget
-                  products={topProducts}
-                  currencySymbol={currencySymbol}
-                />
-              )}
+            {/* Dynamic Widget Grid */}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {layoutItems
+                .filter((item) => item.visible !== false)
+                .map((item, idx) => (
+                  <DashboardWidgetCard
+                    key={item.widget_key ? `${item.widget_key}-${idx}` : `widget-${idx}`}
+                    item={item}
+                    definition={definitionMap[item.widget_key]}
+                    data={widgetData[item.widget_key]}
+                    isLoading={widgetsLoading}
+                    editMode={editMode}
+                    businessId={businessId}
+                    currencySymbol={currencySymbol}
+                    salesChartType={salesChartType}
+                    salesChartGroup={salesChartGroup}
+                    onChangeSalesChartType={setSalesChartType}
+                    onChangeSalesChartGroup={(g) => {
+                      setSalesChartGroup(g);
+                      void loadWidgetData(
+                        layoutItems.filter((i) => i.widget_key === "sales_bar_chart"),
+                        g,
+                        crmMonthOffset
+                      );
+                    }}
+                    onMove={handleMoveWidget}
+                    onResize={handleResizeWidget}
+                    onRemove={handleRemoveWidget}
+                    onCrmMonthChange={(delta) => {
+                      const nextOffset = crmMonthOffset + delta;
+                      setCrmMonthOffset(nextOffset);
+                      void loadWidgetData(
+                        layoutItems.filter((i) => i.widget_key === "crm_calendar"),
+                        salesChartGroup,
+                        nextOffset
+                      );
+                    }}
+                  />
+                ))}
             </div>
 
             <RecentActivitiesWidget
@@ -113,6 +350,50 @@ export default function BusinessDashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Add Widget Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl border bg-card p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-sm font-semibold">افزودن ویجت به داشبورد</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 max-h-80 space-y-2 overflow-y-auto">
+              {availableToAdd.length === 0 ? (
+                <p className="py-8 text-center text-xs text-muted-foreground">
+                  همه ویجت‌های موجود در داشبورد اضافه شده‌اند.
+                </p>
+              ) : (
+                availableToAdd.map((def) => (
+                  <button
+                    key={def.key}
+                    type="button"
+                    onClick={() => handleAddWidget(def)}
+                    className="flex w-full items-center justify-between rounded-xl border p-3 text-right transition-colors hover:bg-muted/60"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold">{def.title}</p>
+                      {def.description && (
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          {def.description}
+                        </p>
+                      )}
+                    </div>
+                    <Plus className="h-4 w-4 shrink-0 text-primary" />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

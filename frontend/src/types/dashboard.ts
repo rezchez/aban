@@ -73,3 +73,30 @@ export interface CheckSummary {
   payable_amount: number;
   due_soon_count: number;
 }
+
+export interface DashboardWidgetDefinition {
+  key: string;
+  title: string;
+  description?: string;
+  category?: string;
+  default_col_span?: number;
+  min_col_span?: number;
+  max_col_span?: number;
+  icon?: string;
+}
+
+export interface DashboardLayoutItem {
+  widget_key: string;
+  col_span: number;
+  order: number;
+  visible?: boolean;
+}
+
+export interface DashboardLayoutProfile {
+  breakpoint: string;
+  items: DashboardLayoutItem[];
+}
+
+export interface DashboardDefinitionsResponse {
+  widgets: DashboardWidgetDefinition[];
+}

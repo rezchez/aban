@@ -1,5 +1,8 @@
 import type {
   BusinessDashboardResponse,
+  DashboardDefinitionsResponse,
+  DashboardLayoutItem,
+  DashboardLayoutProfile,
   FiscalYear,
 } from "@/types/dashboard";
 import { apiRequest } from "@/lib/api/client";
@@ -17,6 +20,66 @@ export interface BusinessInfoWithPermissions {
   role?: string;
   has_access: boolean;
   currencies?: unknown[];
+}
+
+async function pollJobResult(
+  jobId: string,
+  maxAttempts = 40
+): Promise<Record<string, unknown>> {
+  const delays = [200, 350, 500, 750, 1000];
+  for (let i = 0; i < maxAttempts; i++) {
+    const delay = i < delays.length ? delays[i] : 1000;
+    await new Promise((r) => setTimeout(r, delay));
+    try {
+      const res = await apiRequest<Record<string, unknown>>(
+        `/api/v1/jobs/${jobId}`,
+        { method: "GET" }
+      );
+      if (res && typeof res === "object") {
+        const state = typeof res.state === "string" ? res.state.toLowerCase() : undefined;
+        if (state === "finished" || state === "success" || state === "completed") {
+          return (res.result as Record<string, unknown>) ?? res;
+        }
+        if (state === "failed" || state === "failure") {
+          return {};
+        }
+        if (!("state" in res) && !("id" in res)) {
+          return res;
+        }
+      }
+    } catch {
+      // continue polling
+    }
+  }
+  return {};
+}
+
+function normalizeLayoutItem(raw: Record<string, unknown>, index: number): DashboardLayoutItem {
+  const widgetKey = String(raw.widget_key ?? raw.key ?? "");
+  const colSpan = Number(raw.col_span ?? raw.colSpan ?? 1);
+  const order = Number(raw.order ?? index);
+  const visible =
+    typeof raw.visible === "boolean"
+      ? raw.visible
+      : typeof raw.hidden === "boolean"
+      ? !raw.hidden
+      : true;
+  return {
+    widget_key: widgetKey,
+    col_span: Number.isFinite(colSpan) && colSpan > 0 ? colSpan : 1,
+    order: Number.isFinite(order) ? order : index,
+    visible,
+  };
+}
+
+function normalizeLayoutProfile(res: DashboardLayoutProfile): DashboardLayoutProfile {
+  const rawItems = Array.isArray(res?.items) ? res.items : [];
+  return {
+    ...res,
+    items: rawItems
+      .map((item, idx) => normalizeLayoutItem(item as unknown as Record<string, unknown>, idx))
+      .filter((item) => item.widget_key.length > 0 && item.widget_key !== "None"),
+  };
 }
 
 export const dashboardApi = {
@@ -46,6 +109,84 @@ export const dashboardApi = {
       `/api/v1/business/${businessId}/fiscal-years/current`,
       { method: "GET" }
     ).catch(() => null);
+  },
+
+  getWidgetDefinitions(businessId: number) {
+    return apiRequest<DashboardDefinitionsResponse>(
+      `/api/v1/business/${businessId}/dashboard/widgets/definitions`,
+      { method: "GET" }
+    );
+  },
+
+
+  getLayoutProfile(businessId: number, breakpoint = "lg") {
+    return apiRequest<DashboardLayoutProfile>(
+      `/api/v1/business/${businessId}/dashboard/layout?breakpoint=${encodeURIComponent(
+        breakpoint
+      )}`,
+      { method: "GET" }
+    ).then(normalizeLayoutProfile);
+  },
+
+  putLayoutProfile(
+    businessId: number,
+    breakpoint: string,
+    items: DashboardLayoutItem[]
+  ) {
+    const payloadItems = items.map((item, idx) => ({
+      key: item.widget_key,
+      order: item.order ?? idx,
+      colSpan: item.col_span ?? 1,
+      rowSpan: 1,
+      hidden: item.visible === false,
+    }));
+    return apiRequest<DashboardLayoutProfile>(
+      `/api/v1/business/${businessId}/dashboard/layout`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ breakpoint, items: payloadItems }),
+      }
+    ).then(normalizeLayoutProfile);
+  },
+
+  getDefaultLayout(businessId: number, breakpoint = "lg") {
+    return apiRequest<DashboardLayoutProfile>(
+      `/api/v1/business/${businessId}/dashboard/layout/default?breakpoint=${encodeURIComponent(
+        breakpoint
+      )}`,
+      { method: "GET" }
+    ).then(normalizeLayoutProfile);
+  },
+
+  async getWidgetsData(
+    businessId: number,
+    widgetKeys: string[],
+    filters: Record<string, unknown> = {},
+    fiscalYearId?: number | null
+  ): Promise<Record<string, unknown>> {
+    if (widgetKeys.length === 0) return {};
+    const res = await apiRequest<Record<string, unknown>>(
+      `/api/v1/business/${businessId}/dashboard/data`,
+      {
+        method: "POST",
+        body: JSON.stringify({ widget_keys: widgetKeys, filters }),
+        fiscalYearId,
+      }
+    );
+
+    if (
+      res &&
+      typeof res === "object" &&
+      typeof res.job_id === "string" &&
+      res.status === "queued"
+    ) {
+      return pollJobResult(res.job_id);
+    }
+
+    if (res && typeof res === "object" && "data" in res && typeof res.data === "object") {
+      return (res.data as Record<string, unknown>) ?? {};
+    }
+    return res ?? {};
   },
 
   getWidgetsBatchData(
