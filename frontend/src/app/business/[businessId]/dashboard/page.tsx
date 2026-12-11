@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { KpiCards } from "@/components/dashboard/KpiCards";
 import { DashboardWidgetCard } from "@/components/dashboard/DashboardWidgetCard";
 import { RecentActivitiesWidget } from "@/components/dashboard/RecentActivitiesWidget";
 import { useBusiness } from "@/components/business/BusinessContext";
@@ -297,7 +296,6 @@ export default function BusinessDashboardPage() {
           </div>
         ) : dashboard ? (
           <>
-            <KpiCards statistics={dashboard.statistics} />
 
             {/* Dynamic Widget Grid */}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">

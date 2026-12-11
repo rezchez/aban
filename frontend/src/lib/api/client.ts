@@ -64,7 +64,7 @@ export async function apiRequest<T>(
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-    ...(fiscalYearId != null
+    ...(fiscalYearId != null && fiscalYearId > 0
       ? { "X-Fiscal-Year-ID": String(fiscalYearId) }
       : {}),
     ...((fetchOptions.headers as Record<string, string>) || {}),

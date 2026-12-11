@@ -50,12 +50,12 @@ export function KpiCards({ statistics }: KpiCardsProps) {
         const Icon = item.icon;
         return (
           <Card key={item.title} className="transition-shadow hover:shadow-md">
-            <CardContent className="flex items-center justify-between p-5">
-              <div className="space-y-1.5">
+            <CardContent className="flex items-center justify-between gap-2 p-5">
+              <div className="min-w-0 space-y-1.5">
                 <p className="text-sm text-muted-foreground">{item.title}</p>
-                <p className="text-xl font-bold tracking-tight">{item.value}</p>
+                <p className="break-words text-lg font-bold tracking-tight tabular-nums sm:text-xl">{item.value}</p>
               </div>
-              <div className={`rounded-xl p-3 ${item.color}`}>
+              <div className={`shrink-0 rounded-xl p-3 ${item.color}`}>
                 <Icon className="h-5 w-5" />
               </div>
             </CardContent>

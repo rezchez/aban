@@ -38,7 +38,17 @@ async function pollJobResult(
       if (res && typeof res === "object") {
         const state = typeof res.state === "string" ? res.state.toLowerCase() : undefined;
         if (state === "finished" || state === "success" || state === "completed") {
-          return (res.result as Record<string, unknown>) ?? res;
+          const result = (res.result as Record<string, unknown>) ?? res;
+          if (
+            result &&
+            typeof result === "object" &&
+            "data" in result &&
+            result.data &&
+            typeof result.data === "object"
+          ) {
+            return result.data as Record<string, unknown>;
+          }
+          return result;
         }
         if (state === "failed" || state === "failure") {
           return {};

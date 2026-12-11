@@ -338,36 +338,47 @@ function renderWidgetBody({
   }
 
   if (key === "pnl_summary") {
-    const obj = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
-    const revenue = Number(obj.revenue ?? obj.total_income ?? obj.sales ?? 0);
-    const expense = Number(obj.expense ?? obj.total_expense ?? obj.cost ?? 0);
-    const net = Number(obj.net_profit ?? obj.net ?? revenue - expense);
+    const raw = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
+    const obj = (
+      raw.summary && typeof raw.summary === "object" ? raw.summary : raw
+    ) as Record<string, unknown>;
+    const revenue = Number(
+      obj.total_revenue ?? obj.revenue ?? obj.total_income ?? obj.sales ?? 0
+    );
+    const expense = Number(obj.total_expense ?? obj.expense ?? obj.cost ?? 0);
+    const net = Number(
+      obj.net_profit_loss ??
+        obj.net_profit_after_tax ??
+        obj.net_profit ??
+        obj.net ??
+        revenue - expense
+    );
     return (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border bg-emerald-500/5 p-3">
+        <div className="min-w-0 rounded-xl border bg-emerald-500/5 p-3">
           <div className="flex items-center gap-1.5 text-xs text-emerald-700">
-            <TrendingUp className="h-4 w-4" />
+            <TrendingUp className="h-4 w-4 shrink-0" />
             <span>درآمد</span>
           </div>
-          <p className="mt-1.5 text-sm font-bold text-emerald-800">
+          <p className="mt-1.5 break-words text-xs font-bold tabular-nums text-emerald-800 sm:text-[13px]">
             {formatMoney(revenue, currencySymbol)}
           </p>
         </div>
-        <div className="rounded-xl border bg-rose-500/5 p-3">
+        <div className="min-w-0 rounded-xl border bg-rose-500/5 p-3">
           <div className="flex items-center gap-1.5 text-xs text-rose-700">
-            <TrendingDown className="h-4 w-4" />
+            <TrendingDown className="h-4 w-4 shrink-0" />
             <span>هزینه</span>
           </div>
-          <p className="mt-1.5 text-sm font-bold text-rose-800">
+          <p className="mt-1.5 break-words text-xs font-bold tabular-nums text-rose-800 sm:text-[13px]">
             {formatMoney(expense, currencySymbol)}
           </p>
         </div>
-        <div className="rounded-xl border bg-primary/5 p-3">
+        <div className="min-w-0 rounded-xl border bg-primary/5 p-3">
           <div className="flex items-center gap-1.5 text-xs text-primary">
-            <Wallet className="h-4 w-4" />
+            <Wallet className="h-4 w-4 shrink-0" />
             <span>سود / زیان خالص</span>
           </div>
-          <p className="mt-1.5 text-sm font-bold">
+          <p className="mt-1.5 break-words text-xs font-bold tabular-nums sm:text-[13px]">
             {formatMoney(net, currencySymbol)}
           </p>
         </div>
@@ -437,7 +448,19 @@ function renderWidgetBody({
       <div className="divide-y">
         {items.slice(0, 6).map((row, idx) => {
           const isReceipt =
-            row.type === "receipt" || row.kind === "receipt" || row.is_receipt === true;
+            row.document_type === "receipt" ||
+            row.type === "receipt" ||
+            row.kind === "receipt" ||
+            row.is_receipt === true;
+          const title =
+            (row.person_names && row.person_names !== "نامشخص" ? row.person_names : null) ??
+            row.person_name ??
+            row.title ??
+            row.description ??
+            row.code ??
+            "تراکنش";
+          const dateVal = row.jalali_date ?? row.date ?? row.document_date ?? "";
+          const amountVal = row.total_amount ?? row.amount ?? 0;
           return (
             <div
               key={String(row.id ?? idx)}
@@ -459,15 +482,15 @@ function renderWidgetBody({
                 </div>
                 <div className="min-w-0">
                   <p className="truncate font-medium">
-                    {String(row.person_name ?? row.title ?? row.description ?? "تراکنش")}
+                    {String(title)}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {isReceipt ? "دریافت" : "پرداخت"} • {String(row.date ?? row.jalali_date ?? "")}
+                    {isReceipt ? "دریافت" : "پرداخت"} • {String(dateVal)}
                   </p>
                 </div>
               </div>
               <span className="shrink-0 font-semibold">
-                {formatMoney(row.amount, currencySymbol)}
+                {formatMoney(amountVal, currencySymbol)}
               </span>
             </div>
           );
