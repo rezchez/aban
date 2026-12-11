@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Vazirmatn } from "next/font/google";
+import { AuthGuard } from "@/components/auth/AuthGuard";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -21,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body className="font-sans min-h-screen bg-background text-foreground">
-        {children}
+        <AuthGuard>{children}</AuthGuard>
       </body>
     </html>
   );

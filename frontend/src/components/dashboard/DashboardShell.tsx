@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useSidebarState } from "@/lib/use-sidebar-state";
 import { useOptionalBusiness } from "@/components/business/BusinessContext";
 import { buildBusinessPath, parseBusinessId } from "@/lib/business-route";
+import { authApi, type LoginResponse } from "@/lib/api/auth";
+import { getAuthToken } from "@/lib/auth";
 import {
   LayoutDashboard,
   FileText,
@@ -22,6 +25,7 @@ import {
   RefreshCw,
   Building2,
   LogIn,
+  User,
 } from "lucide-react";
 import type { FiscalYear } from "@/types/dashboard";
 
@@ -76,6 +80,41 @@ export function DashboardShell({
   const pathname = usePathname();
   const params = useParams();
   const businessCtx = useOptionalBusiness();
+  const [currentUser, setCurrentUser] = useState<LoginResponse["user"] | null>(null);
+
+  useEffect(() => {
+    const token = getAuthToken();
+    if (!token) {
+      setCurrentUser(null);
+      return;
+    }
+    let cancelled = false;
+    authApi
+      .getMe()
+      .then((user) => {
+        if (!cancelled && user) {
+          setCurrentUser(user);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCurrentUser(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const userDisplayName = currentUser
+    ? [currentUser.first_name, currentUser.last_name]
+        .filter(Boolean)
+        .join(" ")
+        .trim() ||
+      currentUser.mobile ||
+      currentUser.email ||
+      "حساب کاربری"
+    : null;
 
   const businessId =
     businessCtx?.businessId ?? parseBusinessId(params?.businessId);
@@ -225,14 +264,25 @@ export function DashboardShell({
               <span className="hidden sm:inline">کسب‌وکارها</span>
             </Link>
 
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary"
-              title="ورود به حساب"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">ورود</span>
-            </Link>
+            {userDisplayName ? (
+              <Link
+                href="/user/profile/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary"
+                title="پروفایل کاربری"
+              >
+                <User className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{userDisplayName}</span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary"
+                title="ورود به حساب"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">ورود</span>
+              </Link>
+            )}
 
             <button
               type="button"
