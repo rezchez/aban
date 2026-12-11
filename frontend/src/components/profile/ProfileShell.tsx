@@ -24,6 +24,8 @@ import {
   Menu,
   X,
   RefreshCw,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
 import { clearAuthSession } from "@/lib/auth";
 import { useSidebarState } from "@/lib/use-sidebar-state";
@@ -142,15 +144,15 @@ export function ProfileShell({
 
       <aside
         id="profile-sidebar"
-        className={`fixed inset-y-0 right-0 z-50 flex w-64 flex-col border-l bg-card transition-[width,transform,opacity] duration-200 lg:static lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-56 flex-col border-l bg-card transition-[width,transform,opacity] duration-200 lg:static lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "translate-x-full"
         } ${
           desktopSidebarOpen
-            ? "lg:w-64 lg:border-l lg:opacity-100 lg:visible"
+            ? "lg:w-56 lg:border-l lg:opacity-100 lg:visible"
             : "lg:w-0 lg:border-l-0 lg:opacity-0 lg:pointer-events-none lg:invisible"
         }`}
       >
-        <div className="flex h-full w-64 shrink-0 flex-col">
+        <div className="flex h-full w-56 shrink-0 flex-col">
         <div className="flex h-16 items-center justify-between border-b px-5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold">
@@ -273,12 +275,17 @@ export function ProfileShell({
             <button
               type="button"
               onClick={toggleDesktopSidebar}
-              className="hidden rounded-lg p-2 text-muted-foreground hover:bg-muted lg:inline-flex"
+              title={desktopSidebarOpen ? "بستن منو" : "باز کردن منو"}
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-border/60 bg-background/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
               aria-label={desktopSidebarOpen ? "بستن نوار کناری" : "باز کردن نوار کناری"}
               aria-expanded={desktopSidebarOpen}
               aria-controls="profile-sidebar"
             >
-              {desktopSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {desktopSidebarOpen ? (
+                <PanelRightClose className="h-4 w-4" />
+              ) : (
+                <PanelRightOpen className="h-4 w-4" />
+              )}
             </button>
             <h1 className="text-base font-bold sm:text-lg">{title}</h1>
           </div>

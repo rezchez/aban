@@ -370,7 +370,11 @@ export default function BusinessesPage() {
   const canAdd = !loading && !error && (businesses.length > 0 || isSearching);
 
   return (
-    <ProfileShell>
+    <ProfileShell
+      title="کسب‌وکارها"
+      onRefresh={() => fetchBusinesses({ reset: true, soft: businesses.length > 0 })}
+      isLoading={loading || softRefreshing}
+    >
       {/* Main Centered Content (max-w-[560px] like Flutter _contentMaxWidth) */}
       <div className="mx-auto max-w-[560px] px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
         {/* Header */}

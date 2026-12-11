@@ -10,6 +10,8 @@ import {
   KeyRound,
   ShieldCheck,
   ChevronLeft,
+  Megaphone,
+  History,
 } from "lucide-react";
 import { ProfileShell } from "@/components/profile/ProfileShell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,6 +30,13 @@ const ACCOUNT_CARDS = [
     href: "/user/profile/notifications",
     icon: Bell,
     color: "text-sky-600 bg-sky-500/10",
+  },
+  {
+    title: "تاریخچه اعلان‌ها",
+    description: "مشاهده گزارش و وضعیت اعلان‌های ارسال‌شده",
+    href: "/user/profile/notification-history",
+    icon: History,
+    color: "text-cyan-600 bg-cyan-500/10",
   },
   {
     title: "امضای دیجیتال",
@@ -63,6 +72,13 @@ const ACCOUNT_CARDS = [
     href: "/user/profile/verification",
     icon: ShieldCheck,
     color: "text-teal-600 bg-teal-500/10",
+  },
+  {
+    title: "بازاریابی",
+    description: "مدیریت لینک دعوت، زیرمجموعه‌ها و درآمد بازاریابی",
+    href: "/user/profile/marketing",
+    icon: Megaphone,
+    color: "text-rose-600 bg-rose-500/10",
   },
 ];
 
