@@ -32,13 +32,23 @@ class AppThemeDefinition {
       locale.languageCode.toLowerCase() == 'fa' ? labelFa : labelEn;
 }
 
-/// شناسه تم پیش‌فرض سخت‌کد (Classic Blue فعلی سیستم).
-const String kDefaultThemeId = 'classic_blue';
+/// شناسه تم پیش‌فرض آبان (مدرن ایندیگو).
+const String kDefaultThemeId = 'aban_modern';
 
 /// فهرست تم‌های مجاز — باید با بک‌اند هم‌تراز بماند.
 const List<AppThemeDefinition> kAppThemeCatalog = [
   AppThemeDefinition(
     id: kDefaultThemeId,
+    labelFa: 'آبان مدرن (نیلی)',
+    labelEn: 'Aban Modern Indigo',
+    primary: Color(0xFF4F46E5),
+    secondary: Color(0xFF334155),
+    positive: Color(0xFF10B981),
+    negative: Color(0xFFEF4444),
+    warning: Color(0xFFF59E0B),
+  ),
+  AppThemeDefinition(
+    id: 'classic_blue',
     labelFa: 'آبی کلاسیک',
     labelEn: 'Classic Blue',
     primary: Color(0xFF0F4C81),

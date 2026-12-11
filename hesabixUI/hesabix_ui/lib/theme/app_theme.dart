@@ -40,7 +40,7 @@ class AppTheme {
       fontFamilyFallback: fontFallback,
       textTheme: textTheme,
       primaryTextTheme: textTheme,
-      visualDensity: VisualDensity.compact,
+      visualDensity: VisualDensity.standard,
       scaffoldBackgroundColor: isDark ? scheme.surface : scheme.surfaceContainerLowest,
       inputDecorationTheme: appInputDecorationTheme(scheme, radii, textTheme),
       elevatedButtonTheme: appElevatedButtonTheme(scheme, radii, textTheme),
