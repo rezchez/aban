@@ -29,6 +29,7 @@ class SignInForm extends StatelessWidget {
   final VoidCallback onForgotPassword;
   final VoidCallback onOtpLogin;
   final VoidCallback? onSignUp;
+  final VoidCallback? onOpenNewVersion;
 
   const SignInForm({
     super.key,
@@ -48,6 +49,7 @@ class SignInForm extends StatelessWidget {
     required this.onForgotPassword,
     required this.onOtpLogin,
     this.onSignUp,
+    this.onOpenNewVersion,
   });
 
   @override
@@ -164,6 +166,21 @@ class SignInForm extends StatelessWidget {
               label: Text(t.otpLogin),
             ),
           ),
+          if (onOpenNewVersion != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton.tonalIcon(
+                onPressed: loading ? null : onOpenNewVersion,
+                style: FilledButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('ورود به نسخه جدید'),
+              ),
+            ),
+          ],
           if (registrationEnabled && onSignUp != null) ...[
             const SizedBox(height: 20),
             Row(

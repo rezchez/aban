@@ -115,39 +115,46 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
     const kDesktopLoose = 900.0;
     final isDesktopLoose = width >= kDesktopLoose;
     final pagePadding = isDesktopLoose
-        ? const EdgeInsets.fromLTRB(8, 8, 8, 12)
+        ? const EdgeInsets.symmetric(horizontal: 20, vertical: 20)
         : const EdgeInsets.all(16);
-    final sectionGap =
-        isDesktopLoose ? 12.0 : 20.0;
+    final sectionGap = isDesktopLoose ? 16.0 : 20.0;
     final innerGap = isDesktopLoose ? 12.0 : 16.0;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: SingleChildScrollView(
         padding: pagePadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildWelcomeSection(theme, colorScheme, t, width),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1160),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildWelcomeSection(theme, colorScheme, t, width),
 
-            SizedBox(height: sectionGap),
+                SizedBox(height: sectionGap),
 
-            SettingsSearchBar(
-              onSearchChanged: _onSearchChanged,
-              initialQuery: _searchQuery,
-              dense: isDesktopLoose,
+                SettingsSearchBar(
+                  onSearchChanged: _onSearchChanged,
+                  initialQuery: _searchQuery,
+                  dense: isDesktopLoose,
+                ),
+
+                if (!_isSearching) ...[
+                  const SizedBox(height: 8),
+                  _buildControlButtons(theme, colorScheme, t),
+                ],
+
+                SizedBox(height: innerGap),
+
+                _isSearching
+                    ? _buildSearchResults(theme, colorScheme, t, isDesktopLoose)
+                    : _buildCategoriesList(theme, colorScheme, t, isDesktopLoose),
+
+                SizedBox(height: isDesktopLoose ? 12 : 20),
+              ],
             ),
-
-            if (!_isSearching) _buildControlButtons(theme, colorScheme, t),
-
-            SizedBox(height: innerGap),
-
-            _isSearching
-                ? _buildSearchResults(theme, colorScheme, t, isDesktopLoose)
-                : _buildCategoriesList(theme, colorScheme, t, isDesktopLoose),
-
-            SizedBox(height: isDesktopLoose ? 12 : 20),
-          ],
+          ),
         ),
       ),
     );
@@ -171,22 +178,56 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
       color: colorScheme.onSurface.withValues(alpha: 0.6),
     );
 
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final statsBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+        ),
+      ),
+      child: Text(
+        statsText,
+        style: statsStyle?.copyWith(fontWeight: FontWeight.w500),
+      ),
+    );
+
+    final titleBlock = Row(
       children: [
-        Text(
-          t.systemAdministration,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-            fontSize: 24,
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            Icons.admin_panel_settings_outlined,
+            color: colorScheme.onPrimaryContainer,
+            size: 24,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          t.systemSettingsDescription,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: 0.7),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.systemAdministration,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                t.systemSettingsDescription,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -198,23 +239,17 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
         children: [
           titleBlock,
           const SizedBox(height: 10),
-          Text(statsText, style: statsStyle),
+          statsBadge,
         ],
       );
     }
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(child: titleBlock),
         const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            statsText,
-            style: statsStyle,
-            textAlign: TextAlign.end,
-          ),
-        ),
+        statsBadge,
       ],
     );
   }

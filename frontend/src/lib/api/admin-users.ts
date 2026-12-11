@@ -1,0 +1,259 @@
+import { settingsRequest } from "@/lib/api/profile-settings";
+
+export interface AdminUserItem {
+  id: number;
+  email?: string;
+  mobile?: string;
+  first_name?: string;
+  last_name?: string;
+  full_name?: string;
+  is_active?: boolean;
+  is_suspended?: boolean;
+  is_superadmin?: boolean;
+  active?: boolean;
+  suspended?: boolean;
+  created_at?: string;
+  last_login_at?: string;
+  workgroups?: { id?: number; name?: string; slug?: string }[];
+}
+
+export interface AdminUsersListResponse {
+  items: AdminUserItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface AuditLogItem {
+  id?: number;
+  category?: string;
+  action?: string;
+  actor_user_id?: number;
+  target_user_id?: number;
+  business_id?: number;
+  details?: unknown;
+  created_at?: string;
+}
+
+export interface RoleItem {
+  id: number;
+  name: string;
+  slug?: string;
+  description?: string;
+  permissions?: string[];
+  is_system?: boolean;
+}
+
+export const adminUsersApi = {
+  async listUsers(params: {
+    page?: number;
+    limit?: number;
+    q?: string;
+  }): Promise<AdminUsersListResponse> {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.q?.trim()) query.set("q", params.q.trim());
+
+    const res = await settingsRequest<
+      AdminUserItem[] | { items?: AdminUserItem[]; total?: number; page?: number; limit?: number }
+    >(`/api/v1/admin/general-manager/users?${query.toString()}`);
+
+    if (Array.isArray(res)) {
+      return {
+        items: res,
+        total: res.length,
+        page: params.page ?? 1,
+        limit: params.limit ?? 20,
+      };
+    }
+    return {
+      items: res?.items ?? [],
+      total: res?.total ?? res?.items?.length ?? 0,
+      page: res?.page ?? params.page ?? 1,
+      limit: res?.limit ?? params.limit ?? 20,
+    };
+  },
+
+  getUserDetail(userId: number) {
+    return settingsRequest<Record<string, unknown>>(
+      `/api/v1/admin/general-manager/users/${userId}`
+    );
+  },
+
+  createUser(payload: {
+    full_name?: string;
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    mobile?: string;
+    password: string;
+    is_superadmin?: boolean;
+  }) {
+    return settingsRequest<AdminUserItem>("/api/v1/admin/general-manager/users", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateUser(
+    userId: number,
+    payload: {
+      full_name?: string;
+      first_name?: string;
+      last_name?: string;
+      email?: string;
+      mobile?: string;
+      is_superadmin?: boolean;
+      is_active?: boolean;
+    }
+  ) {
+    return settingsRequest<AdminUserItem>(
+      `/api/v1/admin/general-manager/users/${userId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async getOnlineCount(windowMinutes = 5): Promise<number | null> {
+    try {
+      const res = await settingsRequest<{ recently_active_count?: number }>(
+        `/api/v1/users/stats/online?window_minutes=${windowMinutes}`
+      );
+      return typeof res?.recently_active_count === "number"
+        ? res.recently_active_count
+        : null;
+    } catch {
+      return null;
+    }
+  },
+
+  suspendUser(userId: number, reason = "تعلیق توسط مدیر سیستم") {
+    return settingsRequest(`/api/v1/admin/general-manager/users/${userId}/suspend`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  activateUser(userId: number) {
+    return settingsRequest(`/api/v1/admin/general-manager/users/${userId}/activate`, {
+      method: "POST",
+    });
+  },
+
+  setUserPassword(
+    userId: number,
+    newPassword: string,
+    revokeExistingSessions = true
+  ) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/users/${userId}/set-password`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          new_password: newPassword,
+          revoke_existing_sessions: revokeExistingSessions,
+        }),
+      }
+    );
+  },
+
+  impersonateUser(userId: number, durationHours = 24) {
+    return settingsRequest<{ api_key?: string; token?: string; access_token?: string }>(
+      `/api/v1/admin/general-manager/users/${userId}/impersonate`,
+      {
+        method: "POST",
+        body: JSON.stringify({ duration_hours: durationHours }),
+      }
+    );
+  },
+
+  terminateSessions(userId: number) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/users/${userId}/terminate-sessions`,
+      {
+        method: "POST",
+      }
+    );
+  },
+
+  deleteUser(userId: number, force = false) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/users/${userId}?force=${force ? "true" : "false"}`,
+      {
+        method: "DELETE",
+      }
+    );
+  },
+
+  getEffectiveAppPermissions(userId: number) {
+    return settingsRequest<Record<string, unknown>>(
+      `/api/v1/admin/general-manager/users/${userId}/effective-app-permissions`
+    );
+  },
+
+  async listWorkgroups(): Promise<Record<string, unknown>[]> {
+    const res = await settingsRequest<
+      Record<string, unknown>[] | { items?: Record<string, unknown>[] }
+    >("/api/v1/admin/general-manager/workgroups?include_members=true");
+    if (Array.isArray(res)) return res;
+    return res?.items ?? [];
+  },
+
+  createWorkgroup(payload: { name: string; slug: string; description?: string }) {
+    return settingsRequest("/api/v1/admin/general-manager/workgroups", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteWorkgroup(workgroupId: number) {
+    return settingsRequest(`/api/v1/admin/general-manager/workgroups/${workgroupId}`, {
+      method: "DELETE",
+    });
+  },
+
+  cloneWorkgroup(workgroupId: number) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/workgroups/${workgroupId}/clone`,
+      { method: "POST" }
+    );
+  },
+
+  async listRoles(): Promise<RoleItem[]> {
+    const res = await settingsRequest<RoleItem[] | { items?: RoleItem[] }>(
+      "/api/v1/admin/general-manager/roles"
+    );
+    if (Array.isArray(res)) return res;
+    return res?.items ?? [];
+  },
+
+  resetDefaultRoles() {
+    return settingsRequest("/api/v1/admin/general-manager/roles/reset-defaults", {
+      method: "POST",
+    });
+  },
+
+  async listAuditLogs(params: {
+    category?: string;
+    action?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{ items: AuditLogItem[]; total: number }> {
+    const query = new URLSearchParams();
+    if (params.category?.trim()) query.set("category", params.category.trim());
+    if (params.action?.trim()) query.set("action", params.action.trim());
+    query.set("page", String(params.page ?? 1));
+    query.set("limit", String(params.limit ?? 50));
+
+    const res = await settingsRequest<{ items?: AuditLogItem[]; total?: number }>(
+      `/api/v1/admin/general-manager/audit-logs?${query.toString()}`
+    );
+    return {
+      items: res?.items ?? [],
+      total: res?.total ?? res?.items?.length ?? 0,
+    };
+  },
+};

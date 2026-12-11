@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Flutter Aban Modern Indigo (aban_modern) - Light */
+    --background: 248 67% 98%;
+    --foreground: 240 10% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 12%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 246 40% 96%;
+    --secondary-foreground: 215 25% 27%;
+    --muted: 246 30% 95%;
+    --muted-foreground: 240 6% 40%;
+    --border: 246 24% 90%;
+    --positive: 160 84% 39%;
+    --negative: 0 84% 60%;
+    --warning: 38 92% 50%;
+    --topbar: 243 75% 59%;
+    --topbar-foreground: 0 0% 100%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* Flutter Aban Modern Indigo (aban_modern) - Dark */
+    --background: 240 11% 8%;
+    --foreground: 260 18% 90%;
+    --card: 240 9% 13%;
+    --card-foreground: 260 18% 90%;
+    --primary: 243 75% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 245 12% 19%;
+    --secondary-foreground: 215 15% 80%;
+    --muted: 245 10% 17%;
+    --muted-foreground: 250 13% 70%;
+    --border: 240 8% 24%;
+    --positive: 160 72% 46%;
+    --negative: 0 84% 64%;
+    --warning: 38 92% 55%;
+    --topbar: 242 38% 26%;
+    --topbar-foreground: 0 0% 100%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

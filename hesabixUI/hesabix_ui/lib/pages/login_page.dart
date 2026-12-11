@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import '../config/app_config.dart';
 import '../core/api_client.dart';
 import '../core/calendar_controller.dart';
 import '../core/auth_store.dart';
@@ -1435,6 +1438,17 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  Future<void> _openNewVersion() async {
+    final targetUri = kIsWeb
+        ? Uri.base.resolve('/next')
+        : Uri.parse(AppConfig.apiBaseUrl).resolve('/next');
+    await launchUrl(
+      targetUri,
+      mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
+      webOnlyWindowName: '_self',
+    );
+  }
+
   Widget _buildFlowContent() {
     switch (_flow) {
       case AuthFlow.signIn:
@@ -1455,6 +1469,7 @@ class _LoginPageState extends State<LoginPage> {
           onForgotPassword: () => _goToFlow(AuthFlow.forgotPassword),
           onOtpLogin: () => _goToFlow(AuthFlow.otpLogin),
           onSignUp: _registrationEnabled ? () => _goToFlow(AuthFlow.signUp) : null,
+          onOpenNewVersion: _openNewVersion,
         );
       case AuthFlow.signUp:
         return SignUpWizard(
