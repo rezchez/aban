@@ -307,7 +307,7 @@ export default function BusinessDashboardPage() {
                     item={item}
                     definition={definitionMap[item.widget_key]}
                     data={widgetData[item.widget_key]}
-                    isLoading={widgetsLoading}
+                    isLoading={widgetsLoading && widgetData[item.widget_key] === undefined}
                     editMode={editMode}
                     businessId={businessId}
                     currencySymbol={currencySymbol}

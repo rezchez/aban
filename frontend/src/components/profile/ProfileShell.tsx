@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AbanLogo } from "@/components/ui/AbanLogo";
 import {
   LayoutDashboard,
   Building2,
@@ -155,9 +156,7 @@ export function ProfileShell({
         <div className="flex h-full w-56 shrink-0 flex-col">
         <div className="flex h-16 items-center justify-between border-b px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold">
-              آ
-            </div>
+            <AbanLogo className="h-9 w-9 shrink-0" />
             <div>
               <p className="text-sm font-bold">آبان</p>
               <p className="text-xs text-muted-foreground">پروفایل کاربری</p>

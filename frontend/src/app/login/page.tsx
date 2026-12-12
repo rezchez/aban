@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { AbanLogo } from "@/components/ui/AbanLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authApi, type CaptchaData } from "@/lib/api/auth";
 import { setAuthToken } from "@/lib/auth";
@@ -130,9 +131,7 @@ export default function LoginPage() {
       {/* Brand Panel (inspired by Flutter auth_brand_panel.dart) */}
       <div className="hidden flex-col justify-between bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 p-10 text-white lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold backdrop-blur">
-            آ
-          </div>
+          <AbanLogo className="h-11 w-11 shrink-0 shadow-sm" />
           <div>
             <p className="text-lg font-bold">آبان</p>
             <p className="text-xs text-blue-200">سامانه یکپارچه حسابداری و مدیریت</p>

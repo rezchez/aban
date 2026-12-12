@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AbanLogo } from "@/components/ui/AbanLogo";
 import {
   ArrowRight,
   Plus,
@@ -548,6 +549,7 @@ export default function NewInvoicePage() {
               <PanelRightOpen className="h-5 w-5" />
             )}
           </Button>
+          <AbanLogo className="h-7 w-7 shrink-0" />
           <span className="text-base font-bold tracking-tight">آبان</span>
         </div>
         <div className="text-xs text-white/80">
