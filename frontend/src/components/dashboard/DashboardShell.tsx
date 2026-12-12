@@ -1030,9 +1030,11 @@ export function DashboardShell({
                 <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                 <select
                   value={selectedFiscalYearId ?? ""}
-                  onChange={(e) =>
-                    onSelectFiscalYear(e.target.value ? Number(e.target.value) : null)
-                  }
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      onSelectFiscalYear(Number(e.target.value));
+                    }
+                  }}
                   className="bg-transparent font-medium outline-none"
                 >
                   {fiscalYears.map((fy) => (
