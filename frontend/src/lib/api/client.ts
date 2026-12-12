@@ -17,6 +17,10 @@ export interface ApiEnvelope<T> {
   message?: string;
   data?: T;
   detail?: unknown;
+  error?: {
+    code?: string;
+    message?: string;
+  };
 }
 
 export interface ApiRequestOptions extends RequestInit {
@@ -36,6 +40,9 @@ function extractErrorMessage(
   }
   if (status === 404) {
     return "منبع یا مسیر درخواستی یافت نشد.";
+  }
+  if (json?.error?.message && typeof json.error.message === "string") {
+    return json.error.message;
   }
   if (json?.message && typeof json.message === "string") {
     return json.message;
