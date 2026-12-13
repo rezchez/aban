@@ -48,7 +48,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { invoicesApi } from "@/lib/api/invoices";
 import { personsApi } from "@/lib/api/persons";
 import { productsApi } from "@/lib/api/products";
-import { warehousesApi, type Warehouse } from "@/lib/api/warehouses";
+import { warehousesApi, type Warehouse as WarehouseRecord } from "@/lib/api/warehouses";
 import { getSelectedBusinessId } from "@/lib/auth";
 import { cn, formatCurrency, formatNumber } from "@/lib/utils";
 import type { PersonRecord } from "@/types/person";
@@ -163,7 +163,7 @@ export default function NewInvoicePage() {
   // Reference data
   const [persons, setPersons] = useState<PersonRecord[]>([]);
   const [products, setProducts] = useState<ProductRecord[]>([]);
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const [warehouses, setWarehouses] = useState<WarehouseRecord[]>([]);
   const [loadingRefs, setLoadingRefs] = useState(true);
 
   // Tab 1: Invoice Info
@@ -886,7 +886,7 @@ export default function NewInvoicePage() {
                               type="button"
                               onClick={() => {
                                 setSelectedPersonId(p.id);
-                                setPersonSearch(p.nikename || p.name);
+                                setPersonSearch(p.nikename || p.name || "");
                                 setShowPersonDropdown(false);
                               }}
                               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-sm hover:bg-slate-100"
