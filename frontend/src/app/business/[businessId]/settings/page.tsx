@@ -1,94 +1,278 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  Bot,
+  Building2,
+  Calendar,
+  Coins,
+  CreditCard,
+  FileDigit,
+  HardDrive,
+  Percent,
+  Plug,
+  Search,
+  Settings,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
-import { integrationsApi, type BusinessSettings } from "@/lib/api/integrations";
+
+type SettingsCategory = "business" | "accounting" | "automation" | "integrations";
+
+interface SettingItem {
+  id: string;
+  title: string;
+  description: string;
+  category: SettingsCategory;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
 
 export default function BusinessSettingsPage() {
   const businessId = useRequiredBusinessId();
-  const [settings, setSettings] = useState<BusinessSettings | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
 
-  useEffect(() => {
-    if (businessId == null) return;
-    setLoading(true);
-    integrationsApi
-      .getBusinessSettings(businessId)
-      .then(setSettings)
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "خطا در دریافت تنظیمات کسب‌وکار")
-      )
-      .finally(() => setLoading(false));
-  }, [businessId]);
+  const items: SettingItem[] = useMemo(
+    () => [
+      {
+        id: "business-info",
+        title: "اطلاعات کسب‌وکار",
+        description: "نام، شناسه ملی، کد اقتصادی، آدرس، لوگو و اطلاعات تماس کسب‌وکار",
+        category: "business",
+        href: "settings/business-info",
+        icon: Building2,
+      },
+      {
+        id: "fiscal-year",
+        title: "سال‌های مالی",
+        description: "تعریف، ویرایش و انتخاب سال مالی فعال کسب‌وکار",
+        category: "business",
+        href: "settings/fiscal-year",
+        icon: Calendar,
+      },
+      {
+        id: "currencies",
+        title: "ارزهای کسب‌وکار",
+        description: "مدیریت ارز پایه، ارزهای فرعی و نرخ تبدیل ارز",
+        category: "business",
+        href: "settings/currencies",
+        icon: Coins,
+      },
+      {
+        id: "users-permissions",
+        title: "کاربران و دسترسی‌ها",
+        description: "دعوت همکاران و تعیین سطح دسترسی به بخش‌های مختلف",
+        category: "business",
+        href: "settings/users",
+        icon: Users,
+      },
+      {
+        id: "document-numbering",
+        title: "شماره‌گذاری اسناد",
+        description: "تنظیم الگو، پیشوند و شماره شروع اسناد و فاکتورها",
+        category: "accounting",
+        href: "settings/document-numbering",
+        icon: FileDigit,
+      },
+      {
+        id: "tax",
+        title: "تنظیمات مالیات و مودیان",
+        description: "نرخ مالیات بر ارزش افزوده و تنظیمات سامانه مودیان",
+        category: "accounting",
+        href: "settings/tax",
+        icon: Percent,
+      },
+      {
+        id: "fx-revaluation",
+        title: "تسعیر ارز",
+        description: "تنظیم حساب‌های سود و زیان تسعیر ارز",
+        category: "accounting",
+        href: "settings/fx-revaluation",
+        icon: Coins,
+      },
+      {
+        id: "fx-auto-sync",
+        title: "همگام‌سازی خودکار نرخ ارز",
+        description: "به‌روزرسانی خودکار نرخ ارزها از منابع معتبر",
+        category: "accounting",
+        href: "settings/fx-auto-sync",
+        icon: Sparkles,
+      },
+      {
+        id: "credit",
+        title: "تنظیمات اعتبار مشتریان",
+        description: "مدیریت سقف اعتبار و کنترل مانده حساب مشتریان",
+        category: "accounting",
+        href: "settings/credit",
+        icon: CreditCard,
+      },
+      {
+        id: "warranty",
+        title: "تنظیمات گارانتی و خدمات",
+        description: "پیکربندی شرایط گارانتی کالاها و خدمات پس از فروش",
+        category: "business",
+        href: "settings/warranty",
+        icon: ShieldCheck,
+      },
+      {
+        id: "ai-provider",
+        title: "تنظیمات هوش مصنوعی",
+        description: "انتخاب سرویس‌دهنده و کلید API دستیار هوشمند حسابداری",
+        category: "automation",
+        href: "settings/ai-provider",
+        icon: Bot,
+      },
+      {
+        id: "sms-bank",
+        title: "دستیار پیامک بانکی",
+        description: "تبدیل خودکار پیامک‌های واریز و برداشت بانکی به سند",
+        category: "automation",
+        href: "settings/sms-bank",
+        icon: Smartphone,
+      },
+      {
+        id: "ftp-backup",
+        title: "پشتیبان‌گیری خودکار (FTP)",
+        description: "ارسال زمان‌بندی‌شده نسخه پشتیبان به سرور FTP",
+        category: "automation",
+        href: "settings/ftp-backup",
+        icon: HardDrive,
+      },
+      {
+        id: "woocommerce",
+        title: "اتصال به ووکامرس",
+        description: "همگام‌سازی محصولات، موجودی و سفارش‌ها با فروشگاه ووکامرس",
+        category: "integrations",
+        href: "settings/woocommerce",
+        icon: Plug,
+      },
+      {
+        id: "basalam",
+        title: "اتصال به باسلام",
+        description: "مدیریت غرفه و همگام‌سازی سفارش‌های باسلام",
+        category: "integrations",
+        href: "settings/basalam",
+        icon: Plug,
+      },
+      {
+        id: "crm-settings",
+        title: "تنظیمات CRM و باشگاه مشتریان",
+        description: "پیکربندی قیف فروش، امتیازدهی و باشگاه مشتریان",
+        category: "integrations",
+        href: "settings/crm",
+        icon: Users,
+      },
+    ],
+    []
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      if (activeCategory !== "all" && item.category !== activeCategory) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q)
+      );
+    });
+  }, [items, search, activeCategory]);
 
   if (businessId == null) return null;
 
+  const categories = [
+    { key: "all", label: `همه تنظیمات (${items.length.toLocaleString("fa-IR")})` },
+    { key: "business", label: "کسب‌وکار" },
+    { key: "accounting", label: "حسابداری و مالی" },
+    { key: "automation", label: "اتوماسیون و هوش مصنوعی" },
+    { key: "integrations", label: "اتصال‌ها و افزونه‌ها" },
+  ];
+
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-slate-900">تنظیمات کسب‌وکار</h1>
-          <div className="flex gap-2">
-            <Link
-              href={buildBusinessPath(businessId, "storage-files")}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-            >
-              بایگانی فایل‌ها
-            </Link>
-            <Link
-              href={buildBusinessPath(businessId, "dashboard")}
-              className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-300"
-            >
-              داشبورد
-            </Link>
+    <DashboardShell pageTitle="تنظیمات کسب‌وکار">
+      <div dir="rtl" className="mx-auto max-w-[1440px] space-y-5">
+        {/* Header */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+              <Settings className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">تنظیمات کسب‌وکار</h1>
+              <p className="mt-0.5 text-xs text-slate-500">
+                پیکربندی اطلاعات پایه، حسابداری، مالیات، هوش مصنوعی و اتصال‌های خارجی
+              </p>
+            </div>
+          </div>
+
+          <div className="relative w-full md:w-80">
+            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="جستجو در تنظیمات..."
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-9 pl-3 text-sm outline-none transition focus:border-slate-500 focus:bg-white"
+            />
           </div>
         </div>
 
-        {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        {/* Category Tabs */}
+        <div className="flex flex-wrap items-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => setActiveCategory(cat.key)}
+              className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                activeCategory === cat.key
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          {loading ? (
-            <div className="text-center text-sm text-slate-500">
-              در حال بارگذاری...
-            </div>
-          ) : settings ? (
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
-              <div>
-                <dt className="text-slate-500">نام کسب‌وکار</dt>
-                <dd className="mt-1 font-medium text-slate-900">{settings.name}</dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">نام قانونی</dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {settings.legal_name || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">کد اقتصادی</dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {settings.economic_code || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">ارز پایه</dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {settings.currency_code || "IRR"}
-                </dd>
-              </div>
-            </dl>
-          ) : (
-            <div className="text-center text-sm text-slate-500">
-              اطلاعاتی یافت نشد.
-            </div>
-          )}
+        {/* Settings Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.id}
+                href={buildBusinessPath(businessId, item.href)}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-400 hover:shadow-md"
+              >
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition group-hover:bg-slate-900 group-hover:text-white">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h2 className="mt-4 text-sm font-bold text-slate-900">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1.5 text-xs leading-5 text-slate-500">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex items-center gap-1 text-xs font-medium text-slate-700 group-hover:text-slate-900">
+                  <span>ورود به بخش</span>
+                  <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

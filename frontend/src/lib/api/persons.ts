@@ -41,6 +41,52 @@ export const personsApi = {
     );
   },
 
+  listPersonsPaginated(
+    businessId: number,
+    params: {
+      search?: string;
+      page?: number;
+      page_size?: number;
+      is_active?: boolean;
+    } = {}
+  ) {
+    const page = params.page ?? 1;
+    const pageSize = params.page_size ?? 20;
+    return apiRequest<{
+      items?: PersonRecord[];
+      persons?: PersonRecord[];
+      total?: number;
+    }>(`/api/v1/persons/businesses/${businessId}/persons`, {
+      method: "POST",
+      body: JSON.stringify({
+        page,
+        page_size: pageSize,
+        take: pageSize,
+        skip: (page - 1) * pageSize,
+        search: params.search || null,
+        ...(params.is_active !== undefined ? { is_active: params.is_active } : {}),
+      }),
+    }).then((d) => {
+      const items = d.items ?? d.persons ?? [];
+      return {
+        items,
+        total: d.total ?? items.length,
+        page,
+        page_size: pageSize,
+      };
+    });
+  },
+
+  bulkDeletePersons(businessId: number, ids: number[]) {
+    return apiRequest<{ success?: boolean }>(
+      `/api/v1/persons/businesses/${businessId}/persons/bulk-delete`,
+      {
+        method: "POST",
+        body: JSON.stringify({ ids }),
+      }
+    );
+  },
+
   deletePerson(personId: number) {
     return apiRequest<unknown>(`/api/v1/persons/persons/${personId}`, {
       method: "DELETE",
