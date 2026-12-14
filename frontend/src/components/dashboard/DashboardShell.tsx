@@ -9,6 +9,11 @@ import { buildBusinessPath, parseBusinessId } from "@/lib/business-route";
 import { authApi, type LoginResponse } from "@/lib/api/auth";
 import { getAuthToken } from "@/lib/auth";
 import { AbanLogo } from "@/components/ui/AbanLogo";
+import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
+import {
+  DashboardSidebar,
+  type BusinessNavEntry,
+} from "@/components/dashboard/DashboardSidebar";
 import {
   LayoutDashboard,
   FileText,
@@ -279,51 +284,54 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
     ],
   },
   {
-    type: "separator",
-    key: "sep_treasury",
-    label: "خزانه‌داری",
-  },
-  {
-    type: "simple",
-    key: "receipts-payments",
-    label: "دریافت و پرداخت",
-    icon: ArrowUpDown,
-    tail: "receipts-payments",
-  },
-  {
-    type: "simple",
-    key: "checks",
-    label: "مدیریت چک‌ها",
-    icon: FileSpreadsheet,
-    tail: "checks",
-  },
-  {
-    type: "simple",
-    key: "transfers",
-    label: "انتقال بین حساب‌ها",
-    icon: ArrowLeftRight,
-    tail: "transfers",
-  },
-  {
-    type: "simple",
-    key: "loan-facilities",
-    label: "تسهیلات دریافتی و اقساط",
+    type: "group",
+    key: "group:treasury",
+    label: "خزانه‌داری و عملیات نقدی",
     icon: Landmark,
-    tail: "loan-facilities",
-  },
-  {
-    type: "simple",
-    key: "expense-income",
-    label: "هزینه‌ها و درآمدها",
-    icon: TrendingUp,
-    tail: "expense-income",
-  },
-  {
-    type: "simple",
-    key: "petty-cash-report",
-    label: "ثبت روکش تنخواه",
-    icon: ClipboardList,
-    tail: "expense-income?openAdd=petty_cash",
+    children: [
+      {
+        type: "simple",
+        key: "receipts-payments",
+        label: "دریافت و پرداخت",
+        icon: ArrowUpDown,
+        tail: "receipts-payments",
+      },
+      {
+        type: "simple",
+        key: "checks",
+        label: "مدیریت چک‌ها",
+        icon: FileSpreadsheet,
+        tail: "checks",
+      },
+      {
+        type: "simple",
+        key: "transfers",
+        label: "انتقال بین حساب‌ها",
+        icon: ArrowLeftRight,
+        tail: "transfers",
+      },
+      {
+        type: "simple",
+        key: "loan-facilities",
+        label: "تسهیلات دریافتی و اقساط",
+        icon: Landmark,
+        tail: "loan-facilities",
+      },
+      {
+        type: "simple",
+        key: "expense-income",
+        label: "هزینه‌ها و درآمدها",
+        icon: TrendingUp,
+        tail: "expense-income",
+      },
+      {
+        type: "simple",
+        key: "petty-cash-report",
+        label: "ثبت روکش تنخواه",
+        icon: ClipboardList,
+        tail: "expense-income?openAdd=petty_cash",
+      },
+    ],
   },
   {
     type: "separator",
@@ -381,20 +389,36 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
     ],
   },
   {
-    type: "simple",
-    key: "reports",
-    label: "گزارشات مالی",
+    type: "group",
+    key: "group:reports",
+    label: "گزارشات و تحلیل مالی",
     icon: BarChart3,
-    tail: "reports",
-    section: "reports",
-  },
-  {
-    type: "simple",
-    key: "reports/kardex",
-    label: "کاردکس و گردش حساب‌ها",
-    icon: History,
-    tail: "reports/kardex",
-    section: "reports",
+    children: [
+      {
+        type: "simple",
+        key: "reports",
+        label: "گزارشات مالی",
+        icon: BarChart3,
+        tail: "reports",
+        section: "reports",
+      },
+      {
+        type: "simple",
+        key: "reports/kardex",
+        label: "کاردکس و گردش حساب‌ها",
+        icon: History,
+        tail: "reports/kardex",
+        section: "reports",
+      },
+      {
+        type: "simple",
+        key: "hscript",
+        label: "گزارش‌ساز پیشرفته",
+        icon: Code,
+        tail: "hscript",
+        section: "reports",
+      },
+    ],
   },
   {
     type: "simple",
@@ -424,14 +448,6 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
         tail: "settings/tax",
       },
     ],
-  },
-  {
-    type: "simple",
-    key: "hscript",
-    label: "گزارش‌ساز پیشرفته",
-    icon: Code,
-    tail: "hscript",
-    section: "reports",
   },
   {
     type: "separator",
@@ -593,74 +609,98 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
     ],
   },
   {
-    type: "simple",
-    key: "workflows",
-    label: "گردش کارها",
+    type: "group",
+    key: "group:automation",
+    label: "اتوماسیون و اسناد",
     icon: Workflow,
-    tail: "workflows",
+    children: [
+      {
+        type: "simple",
+        key: "workflows",
+        label: "گردش کارها",
+        icon: Workflow,
+        tail: "workflows",
+      },
+      {
+        type: "simple",
+        key: "storage-files",
+        label: "بایگانی اسناد و فایل‌ها",
+        icon: FolderOpen,
+        tail: "storage-files",
+      },
+      {
+        type: "simple",
+        key: "zohal/inquiries",
+        label: "استعلامات رسمی",
+        icon: Search,
+        tail: "zohal/inquiries",
+      },
+    ],
   },
   {
-    type: "simple",
-    key: "distribution",
-    label: "پخش و توزیع",
+    type: "group",
+    key: "group:operations",
+    label: "ماژول‌های تخصصی",
     icon: Truck,
-    tail: "distribution",
+    children: [
+      {
+        type: "simple",
+        key: "distribution",
+        label: "پخش و توزیع",
+        icon: Truck,
+        tail: "distribution",
+      },
+      {
+        type: "simple",
+        key: "customer-club",
+        label: "باشگاه مشتریان",
+        icon: Gift,
+        tail: "customer-club",
+      },
+      {
+        type: "simple",
+        key: "warranty",
+        label: "گارانتی",
+        icon: ShieldCheck,
+        tail: "warranty",
+      },
+      {
+        type: "simple",
+        key: "repair-shop",
+        label: "تعمیرگاه",
+        icon: Wrench,
+        tail: "repair-shop",
+      },
+    ],
   },
   {
-    type: "simple",
-    key: "customer-club",
-    label: "باشگاه مشتریان",
-    icon: Gift,
-    tail: "customer-club",
-  },
-  {
-    type: "simple",
-    key: "warranty",
-    label: "گارانتی",
-    icon: ShieldCheck,
-    tail: "warranty",
-  },
-  {
-    type: "simple",
-    key: "repair-shop",
-    label: "تعمیرگاه",
-    icon: Wrench,
-    tail: "repair-shop",
-  },
-  {
-    type: "simple",
-    key: "telephony",
-    label: "مرکز تماس",
-    icon: PhoneCall,
-    tail: "telephony",
-  },
-  {
-    type: "simple",
-    key: "basalam",
-    label: "باسلام",
+    type: "group",
+    key: "group:integrations",
+    label: "کانال‌های فروش و ارتباط",
     icon: Store,
-    tail: "basalam",
-  },
-  {
-    type: "simple",
-    key: "woocommerce",
-    label: "ووکامرس",
-    icon: ShoppingCart,
-    tail: "woocommerce",
-  },
-  {
-    type: "simple",
-    key: "storage-files",
-    label: "بایگانی اسناد و فایل‌ها",
-    icon: FolderOpen,
-    tail: "storage-files",
-  },
-  {
-    type: "simple",
-    key: "zohal/inquiries",
-    label: "استعلامات رسمی",
-    icon: Search,
-    tail: "zohal/inquiries",
+    children: [
+      {
+        type: "simple",
+        key: "telephony",
+        label: "مرکز تماس",
+        icon: PhoneCall,
+        tail: "telephony",
+      },
+      {
+        type: "simple",
+        key: "basalam",
+        label: "باسلام",
+        icon: Store,
+        tail: "basalam",
+      },
+      {
+        type: "simple",
+        key: "woocommerce",
+        label: "ووکامرس",
+        icon: ShoppingCart,
+        tail: "woocommerce",
+      },
+    ],
   },
   {
     type: "simple",
@@ -710,14 +750,17 @@ export function DashboardShell({
   const params = useParams();
   const businessCtx = useOptionalBusiness();
   const [currentUser, setCurrentUser] = useState<LoginResponse["user"] | null>(null);
+  const [isUserLoading, setIsUserLoading] = useState(true);
 
   useEffect(() => {
     const token = getAuthToken();
     if (!token) {
       setCurrentUser(null);
+      setIsUserLoading(false);
       return;
     }
     let cancelled = false;
+    setIsUserLoading(true);
     authApi
       .getMe()
       .then((user) => {
@@ -728,6 +771,11 @@ export function DashboardShell({
       .catch(() => {
         if (!cancelled) {
           setCurrentUser(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsUserLoading(false);
         }
       });
     return () => {
@@ -833,260 +881,35 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen bg-background">
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      <aside
-        id="dashboard-sidebar"
-        className={`fixed inset-y-0 right-0 z-50 flex w-64 flex-col border-l bg-card transition-[width,transform,opacity] duration-200 lg:static lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "translate-x-full"
-        } ${
-          desktopSidebarOpen
-            ? "lg:w-64 lg:border-l lg:opacity-100 lg:visible"
-            : "lg:w-0 lg:border-l-0 lg:opacity-0 lg:pointer-events-none lg:invisible"
-        }`}
-      >
-        <div className="flex h-full w-64 shrink-0 flex-col">
-          <div className="flex h-16 items-center justify-between border-b px-5">
-            <div className="flex items-center gap-2.5">
-              <AbanLogo className="h-9 w-9 shrink-0" />
-              <div>
-                <p className="text-sm font-bold">آبان</p>
-                <p className="text-xs text-muted-foreground truncate max-w-[140px]">
-                  {businessName}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="lg:hidden text-muted-foreground"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="border-b px-3 py-2.5">
-            <div className="relative">
-              <Search className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                value={menuSearch}
-                onChange={(e) => setMenuSearch(e.target.value)}
-                placeholder="جستجو در منو..."
-                className="w-full rounded-lg border bg-background py-1.5 pr-8 pl-7 text-xs outline-none focus:border-primary"
-              />
-              {menuSearch && (
-                <button
-                  type="button"
-                  onClick={() => setMenuSearch("")}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label="پاک کردن جستجو"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-            {visibleEntries.length === 0 ? (
-              <p className="px-3 py-4 text-center text-xs text-muted-foreground">
-                موردی یافت نشد
-              </p>
-            ) : (
-              visibleEntries.map((entry) => {
-                if (entry.type === "separator") {
-                  return (
-                    <div
-                      key={entry.key}
-                      className="px-3 pt-3 pb-1 text-[11px] font-semibold text-muted-foreground/80"
-                    >
-                      {entry.label}
-                    </div>
-                  );
-                }
-
-                if (entry.type === "group") {
-                  const Icon = entry.icon;
-                  const isSearching = menuSearch.trim().length > 0;
-                  const isExpanded = isSearching || Boolean(expandedGroups[entry.key]);
-                  const hasActiveChild = entry.children.some((c) => isTailActive(c.tail));
-
-                  return (
-                    <div key={entry.key} className="space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleGroup(entry.key)}
-                        className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                          hasActiveChild
-                            ? "bg-primary/10 text-primary"
-                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                        }`}
-                      >
-                        <span className="flex items-center gap-3 min-w-0">
-                          <Icon className="h-4 w-4 shrink-0" />
-                          <span className="truncate">{entry.label}</span>
-                        </span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-                            isExpanded ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-
-                      {isExpanded && (
-                        <div className="mr-3 space-y-0.5 border-r pr-2.5">
-                          {entry.children.map((child) => {
-                            const ChildIcon = child.icon;
-                            const href =
-                              businessId != null
-                                ? buildBusinessPath(businessId, child.tail)
-                                : "/businesses";
-                            const isActive = isTailActive(child.tail);
-                            return (
-                              <Link
-                                key={child.key}
-                                href={href}
-                                onClick={() => setSidebarOpen(false)}
-                                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-                                  isActive
-                                    ? "bg-primary text-primary-foreground"
-                                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                                }`}
-                              >
-                                <ChildIcon className="h-3.5 w-3.5 shrink-0" />
-                                <span className="truncate">{child.label}</span>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-
-                const Icon = entry.icon;
-                const href =
-                  businessId != null
-                    ? buildBusinessPath(businessId, entry.tail)
-                    : "/businesses";
-                const isActive = isTailActive(entry.tail);
-                return (
-                  <Link
-                    key={entry.key}
-                    href={href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{entry.label}</span>
-                  </Link>
-                );
-              })
-            )}
-          </nav>
-        </div>
-      </aside>
+      <DashboardSidebar
+        businessId={businessId}
+        businessName={businessName}
+        sidebarOpen={sidebarOpen}
+        onCloseMobileSidebar={() => setSidebarOpen(false)}
+        desktopSidebarOpen={desktopSidebarOpen}
+        menuSearch={menuSearch}
+        onMenuSearchChange={setMenuSearch}
+        visibleEntries={visibleEntries}
+        expandedGroups={expandedGroups}
+        onToggleGroup={toggleGroup}
+        isTailActive={isTailActive}
+      />
 
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-card/80 px-4 backdrop-blur lg:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="rounded-lg p-2 text-muted-foreground hover:bg-secondary lg:hidden"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="باز کردن نوار کناری"
-              aria-expanded={sidebarOpen}
-              aria-controls="dashboard-sidebar"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              className="hidden rounded-lg p-2 text-muted-foreground hover:bg-secondary lg:inline-flex"
-              onClick={toggleDesktopSidebar}
-              aria-label={desktopSidebarOpen ? "بستن نوار کناری" : "باز کردن نوار کناری"}
-              aria-expanded={desktopSidebarOpen}
-              aria-controls="dashboard-sidebar"
-            >
-              {desktopSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <h1 className="text-lg font-bold">{pageTitle}</h1>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {fiscalYears.length > 0 && (
-              <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-1.5 text-xs">
-                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                <select
-                  value={selectedFiscalYearId ?? ""}
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      onSelectFiscalYear(Number(e.target.value));
-                    }
-                  }}
-                  className="bg-transparent font-medium outline-none"
-                >
-                  {fiscalYears.map((fy) => (
-                    <option key={fy.id} value={fy.id}>
-                      {fy.title || fy.name || `سال مالی ${fy.id}`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <Link
-              href="/businesses"
-              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary"
-              title="تغییر کسب‌وکار"
-            >
-              <Building2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">کسب‌وکارها</span>
-            </Link>
-
-            {userDisplayName ? (
-              <Link
-                href="/user/profile/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary"
-                title="پروفایل کاربری"
-              >
-                <User className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{userDisplayName}</span>
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary"
-                title="ورود به حساب"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">ورود</span>
-              </Link>
-            )}
-
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={isLoading}
-              className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-medium hover:bg-secondary disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
-              />
-              <span className="hidden sm:inline">بروزرسانی</span>
-            </button>
-          </div>
-        </header>
+        <DashboardTopBar
+          pageTitle={pageTitle}
+          sidebarOpen={sidebarOpen}
+          onOpenMobileSidebar={() => setSidebarOpen(true)}
+          desktopSidebarOpen={desktopSidebarOpen}
+          onToggleDesktopSidebar={toggleDesktopSidebar}
+          fiscalYears={fiscalYears}
+          selectedFiscalYearId={selectedFiscalYearId}
+          onSelectFiscalYear={onSelectFiscalYear}
+          userDisplayName={userDisplayName}
+          isUserLoading={isUserLoading}
+          onRefresh={onRefresh}
+          isLoading={isLoading}
+        />
 
         <main className="flex-1 p-4 lg:p-6">{children}</main>
       </div>

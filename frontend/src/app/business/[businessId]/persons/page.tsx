@@ -1,227 +1,557 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  CheckCircle2,
+  ArrowRight,
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Columns3,
+  Download,
+  FilePlus2,
   FileSpreadsheet,
   FileText,
+  HelpCircle,
+  Layers,
+  Loader2,
+  MoreVertical,
+  Network,
   Plus,
-  RefreshCw,
   Search,
+  Settings,
+  SlidersHorizontal,
+  Square,
+  CheckSquare,
   Trash2,
-  Users,
-  X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
+import { PersonGroupsModal } from "@/components/persons/PersonGroupsModal";
 import { personsApi } from "@/lib/api/persons";
 import { buildBusinessPath } from "@/lib/business-route";
-import type { PersonRecord } from "@/types/person";
+import { formatCurrency, formatNumber } from "@/lib/utils";
+import type {
+  PersonGroupRecord,
+  PersonRecord,
+  PersonsPagination,
+} from "@/types/person";
 
-function formatBalance(val: number | null | undefined): string {
-  if (val == null || Number.isNaN(val)) return "—";
-  return Math.abs(val).toLocaleString("fa-IR", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+interface ColumnDef {
+  key: string;
+  label: string;
+  sortField?: string;
+  render: (person: PersonRecord) => React.ReactNode;
+}
+
+function getPersonTypeLabel(type?: string): string {
+  if (!type) return "-";
+  switch (type.toLowerCase()) {
+    case "customer":
+      return "مشتری";
+    case "supplier":
+      return "تامین‌کننده";
+    case "both":
+      return "مشتری و تامین‌کننده";
+    default:
+      return type;
+  }
+}
+
+function getLegalTypeLabel(type?: string): string {
+  if (!type) return "حقیقی";
+  switch (type.toLowerCase()) {
+    case "natural":
+    case "individual":
+    case "real":
+      return "حقیقی";
+    case "legal":
+    case "company":
+      return "حقوقی";
+    default:
+      return type;
+  }
+}
+
+function getGroupLabel(person: PersonRecord): string {
+  if (person.group_name) return person.group_name;
+  if (typeof person.group === "string" && person.group) return person.group;
+  if (person.group && typeof person.group === "object") {
+    return person.group.name ?? person.group.title ?? "-";
+  }
+  if (person.groups && person.groups.length > 0) {
+    return person.groups.map((g) => g.name ?? g.title).filter(Boolean).join("، ");
+  }
+  return "-";
+}
+
+function getBalanceStatus(balance?: number): {
+  label: string;
+  className: string;
+} {
+  const val = Number(balance ?? 0);
+  if (val > 0) {
+    return {
+      label: "بستانکار",
+      className:
+        "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    };
+  }
+  if (val < 0) {
+    return {
+      label: "بدهکار",
+      className:
+        "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/20",
+    };
+  }
+  return {
+    label: "بدون تراکنش",
+    className: "bg-muted text-muted-foreground border-border",
+  };
 }
 
 export default function BusinessPersonsPage() {
+  const router = useRouter();
   const { businessId, canAddSection } = useBusiness();
 
+
   const [persons, setPersons] = useState<PersonRecord[]>([]);
-  const [total, setTotal] = useState(0);
+  const [groups, setGroups] = useState<PersonGroupRecord[]>([]);
+  const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
+
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [perPage, setPerPage] = useState(20);
+  const [pagination, setPagination] = useState<PersonsPagination>({
+    total: 0,
+    page: 1,
+    per_page: 20,
+    total_pages: 1,
+    has_next: false,
+    has_prev: false,
+  });
+
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDesc, setSortDesc] = useState(false);
+
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [openRowMenuId, setOpenRowMenuId] = useState<number | null>(null);
+  const [showOverflowMenu, setShowOverflowMenu] = useState(false);
+  const [showGroupsModal, setShowGroupsModal] = useState(false);
+  const [compactMode, setCompactMode] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  // Search & filters
-  const [searchInput, setSearchInput] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState<"all" | "true" | "false">("all");
-
-  // Selection
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-
-  // Delete modals
-  const [deleteTarget, setDeleteTarget] = useState<PersonRecord | null>(null);
-  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      setDebouncedSearch(search);
       setPage(1);
-      setSearchQuery(searchInput.trim());
-    }, 350);
+    }, 300);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [search]);
+
+  useEffect(() => {
+    void personsApi.listPersonGroups(businessId).then(setGroups);
+  }, [businessId]);
 
   const loadPersons = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await personsApi.listPersonsPaginated(businessId, {
+      const res = await personsApi.listPersons(businessId, {
+        search: debouncedSearch,
         page,
-        page_size: pageSize,
-        search: searchQuery || undefined,
-        is_active: activeFilter === "all" ? undefined : activeFilter === "true",
+        limit: perPage,
+        groupId: selectedGroupId,
+        sortBy,
+        sortDesc,
       });
       setPersons(res.items);
-      setTotal(res.total);
+      setPagination(res.pagination);
       setSelectedIds([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در دریافت لیست اشخاص");
     } finally {
       setLoading(false);
     }
-  }, [businessId, page, pageSize, searchQuery, activeFilter]);
+  }, [businessId, debouncedSearch, page, perPage, selectedGroupId, sortBy, sortDesc]);
 
   useEffect(() => {
     void loadPersons();
   }, [loadPersons]);
 
-  const showSuccess = (msg: string) => {
-    setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(null), 3500);
-  };
-
-  const handleDeleteSingle = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
+  async function handleDelete(id: number) {
+    setDeletingId(id);
+    setError(null);
+    setOpenRowMenuId(null);
     try {
-      await personsApi.deletePerson(deleteTarget.id);
-      setDeleteTarget(null);
-      showSuccess("شخص با موفقیت حذف شد.");
+      await personsApi.deletePerson(id);
       await loadPersons();
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در حذف شخص");
       setDeleteTarget(null);
     } finally {
-      setDeleting(false);
+      setDeletingId(null);
     }
-  };
+  }
 
-  const handleBulkDelete = async () => {
+  async function handleBulkDelete() {
     if (selectedIds.length === 0) return;
-    setDeleting(true);
+    setLoading(true);
+    setError(null);
+    setShowOverflowMenu(false);
     try {
       await personsApi.bulkDeletePersons(businessId, selectedIds);
-      setBulkDeleteOpen(false);
-      showSuccess(`${selectedIds.length.toLocaleString("fa-IR")} شخص حذف شد.`);
       await loadPersons();
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در حذف گروهی اشخاص");
-      setBulkDeleteOpen(false);
-    } finally {
-      setDeleting(false);
+      setLoading(false);
     }
-  };
+  }
 
-  const handleExport = (type: "excel" | "pdf") => {
-    const url = `/api/v1/persons/businesses/${businessId}/persons/export/${type}?business_id=${businessId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
+  function handleSort(field?: string) {
+    if (!field) return;
+    if (sortBy === field) {
+      setSortDesc((prev) => !prev);
+    } else {
+      setSortBy(field);
+      setSortDesc(false);
+    }
+    setPage(1);
+  }
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const totalBalance = useMemo(
-    () => persons.reduce((sum, p) => sum + (p.balance ?? 0), 0),
-    [persons]
+  const allSelected =
+    persons.length > 0 && selectedIds.length === persons.length;
+
+  function toggleSelectAll() {
+    if (allSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(persons.map((p) => p.id));
+    }
+  }
+
+  function toggleSelectRow(id: number) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  const columns: ColumnDef[] = useMemo(
+    () => [
+      {
+        key: "code",
+        label: "کد شخص",
+        sortField: "code",
+        render: (p) => {
+          const code = p.person_code ?? p.code ?? p.id;
+          return (
+            <span className="font-medium text-primary underline underline-offset-4 cursor-pointer">
+              {formatNumber(Number(code) || 0)}
+            </span>
+          );
+        },
+      },
+      {
+        key: "nikename",
+        label: "نام مستعار",
+        sortField: "nikename",
+        render: (p) => p.alias_name || p.nikename || p.name || "-",
+      },
+      {
+        key: "first_name",
+        label: "نام",
+        sortField: "first_name",
+        render: (p) => p.first_name || "-",
+      },
+      {
+        key: "last_name",
+        label: "نام خانوادگی",
+        sortField: "last_name",
+        render: (p) => p.last_name || "-",
+      },
+      {
+        key: "group",
+        label: "گروه",
+        render: (p) => getGroupLabel(p),
+      },
+      {
+        key: "person_type",
+        label: "نوع شخص",
+        sortField: "person_type",
+        render: (p) => getPersonTypeLabel(p.person_type),
+      },
+      {
+        key: "company_name",
+        label: "نام شرکت",
+        sortField: "company_name",
+        render: (p) => p.company_name || p.company || "-",
+      },
+      {
+        key: "prefix",
+        label: "پیشوند",
+        render: (p) => p.prefix || "-",
+      },
+      {
+        key: "legal_type",
+        label: "نوع حقوقی",
+        render: (p) => getLegalTypeLabel(p.legal_type),
+      },
+      {
+        key: "mobile",
+        label: "موبایل",
+        sortField: "mobile",
+        render: (p) => (
+          <span dir="ltr" className="inline-block">
+            {p.mobile || "-"}
+          </span>
+        ),
+      },
+      {
+        key: "mobile2",
+        label: "موبایل ۲",
+        render: (p) => (
+          <span dir="ltr" className="inline-block">
+            {p.mobile2 || "-"}
+          </span>
+        ),
+      },
+      {
+        key: "mobile3",
+        label: "موبایل ۳",
+        render: (p) => (
+          <span dir="ltr" className="inline-block">
+            {p.mobile3 || "-"}
+          </span>
+        ),
+      },
+      {
+        key: "email",
+        label: "پست الکترونیکی",
+        render: (p) => p.email || "-",
+      },
+      {
+        key: "national_id",
+        label: "شناسه ملی",
+        render: (p) => p.national_id || p.national_code || "-",
+      },
+      {
+        key: "shares_count",
+        label: "تعداد سهام",
+        render: (p) =>
+          p.shares_count != null ? formatNumber(Number(p.shares_count)) : "-",
+      },
+      {
+        key: "sales_commission_percent",
+        label: "درصد پورسانت فروش",
+        render: (p) =>
+          p.sales_commission_percent != null
+            ? `${formatNumber(p.sales_commission_percent)}٪`
+            : "-",
+      },
+      {
+        key: "sales_return_commission_percent",
+        label: "درصد پورسانت برگشت از فروش",
+        render: (p) =>
+          p.sales_return_commission_percent != null
+            ? `${formatNumber(p.sales_return_commission_percent)}٪`
+            : "-",
+      },
+      {
+        key: "sales_commission_amount",
+        label: "مبلغ پورسانت فروش",
+        render: (p) =>
+          p.sales_commission_amount != null
+            ? formatCurrency(p.sales_commission_amount)
+            : "-",
+      },
+      {
+        key: "sales_return_commission_amount",
+        label: "مبلغ پورسانت برگشت از فروش",
+        render: (p) =>
+          p.sales_return_commission_amount != null
+            ? formatCurrency(p.sales_return_commission_amount)
+            : "-",
+      },
+      {
+        key: "payment_id",
+        label: "شناسه پرداخت",
+        render: (p) => p.payment_id || "-",
+      },
+      {
+        key: "registration_number",
+        label: "شماره ثبت",
+        render: (p) => p.registration_number || "-",
+      },
+      {
+        key: "economic_code",
+        label: "شناسه اقتصادی",
+        render: (p) => p.economic_code || "-",
+      },
+      {
+        key: "country",
+        label: "کشور",
+        render: (p) => p.country || "-",
+      },
+      {
+        key: "province",
+        label: "استان",
+        render: (p) => p.province || "-",
+      },
+      {
+        key: "city",
+        label: "شهرستان",
+        render: (p) => p.city || "-",
+      },
+      {
+        key: "address",
+        label: "آدرس",
+        render: (p) => (
+          <span className="max-w-[200px] truncate inline-block" title={p.address}>
+            {p.address || "-"}
+          </span>
+        ),
+      },
+      {
+        key: "postal_code",
+        label: "کد پستی",
+        render: (p) => p.postal_code || "-",
+      },
+      {
+        key: "phone",
+        label: "تلفن",
+        render: (p) => (
+          <span dir="ltr" className="inline-block">
+            {p.phone || p.tel || "-"}
+          </span>
+        ),
+      },
+      {
+        key: "fax",
+        label: "فکس",
+        render: (p) => p.fax || "-",
+      },
+      {
+        key: "website",
+        label: "وب‌سایت",
+        render: (p) => p.website || "-",
+      },
+      {
+        key: "balance",
+        label: "تراز",
+        sortField: "balance",
+        render: (p) => {
+          const val = Number(p.balance ?? 0);
+          return (
+            <span
+              className={
+                val > 0
+                  ? "font-semibold text-emerald-600 dark:text-emerald-400"
+                  : val < 0
+                    ? "font-semibold text-rose-600 dark:text-rose-400"
+                    : "text-muted-foreground"
+              }
+            >
+              {formatCurrency(val)}
+            </span>
+          );
+        },
+      },
+      {
+        key: "status",
+        label: "وضعیت",
+        render: (p) => {
+          const status = getBalanceStatus(p.balance);
+          return (
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${status.className}`}
+            >
+              {status.label}
+            </span>
+          );
+        },
+      },
+    ],
+    []
   );
+
+  const startIndex =
+    pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.per_page + 1;
+  const endIndex = Math.min(
+    pagination.page * pagination.per_page,
+    pagination.total
+  );
+
+  const pageNumbers = useMemo(() => {
+    const total = Math.max(1, pagination.total_pages);
+    const current = pagination.page;
+    const pages: (number | "ellipsis")[] = [];
+
+    if (total <= 6) {
+      for (let i = 1; i <= total; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (current > 3) pages.push("ellipsis");
+      const start = Math.max(2, current - 1);
+      const end = Math.min(total - 1, current + 1);
+      for (let i = start; i <= end; i++) pages.push(i);
+      if (current < total - 2) pages.push("ellipsis");
+      pages.push(total);
+    }
+    return pages;
+  }, [pagination.page, pagination.total_pages]);
 
   return (
     <DashboardShell
-      pageTitle="اشخاص و طرف‌حساب‌ها"
+      pageTitle="لیست اشخاص"
       onRefresh={() => void loadPersons()}
       isLoading={loading}
     >
-      <div dir="rtl" className="mx-auto max-w-[1440px] space-y-5">
-        {/* Top Header */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Users className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900">اشخاص و طرف‌حساب‌ها</h1>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                  {total.toLocaleString("fa-IR")} مورد
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs text-slate-500">
-                مدیریت مشتریان، تامین‌کنندگان، اطلاعات تماس و مانده حساب اشخاص
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-4">
+        {/* Group Filter Bar */}
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card px-4 py-2.5 shadow-sm">
+          <span className="text-xs font-medium text-muted-foreground ml-2">
+            گروه اشخاص
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedGroupId(null);
+              setPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+              selectedGroupId === null
+                ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30"
+                : "border bg-background text-muted-foreground hover:bg-muted/60"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            همه
+          </button>
+          {groups.map((g) => (
             <button
+              key={g.id}
               type="button"
-              onClick={() => handleExport("excel")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
+              onClick={() => {
+                setSelectedGroupId(g.id);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                selectedGroupId === g.id
+                  ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30"
+                  : "border bg-background text-muted-foreground hover:bg-muted/60"
+              }`}
             >
-              <FileSpreadsheet className="h-4 w-4" />
-              اکسل
+              {g.name || g.title || `گروه ${g.id}`}
             </button>
-            <button
-              type="button"
-              onClick={() => handleExport("pdf")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
-            >
-              <FileText className="h-4 w-4" />
-              PDF
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadPersons()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-              بروزرسانی
-            </button>
-
-            {selectedIds.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setBulkDeleteOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-red-700"
-              >
-                <Trash2 className="h-4 w-4" />
-                حذف انتخاب‌شده‌ها ({selectedIds.length.toLocaleString("fa-IR")})
-              </button>
-            )}
-
-            {canAddSection("people") && (
-              <Link
-                href={buildBusinessPath(businessId, "persons/new")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-              >
-                <Plus className="h-4 w-4" />
-                ثبت شخص جدید
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xs text-slate-500">تعداد کل اشخاص</div>
-            <div className="mt-1 text-2xl font-bold text-slate-900">
-              {total.toLocaleString("fa-IR")}
-            </div>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xs text-slate-500">خالص مانده (در این صفحه)</div>
-            <div className="mt-1 text-2xl font-bold text-slate-900">
-              {formatBalance(totalBalance)}
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Alerts */}
@@ -232,269 +562,440 @@ export default function BusinessPersonsPage() {
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{error}</span>
-            <button type="button" onClick={() => setError(null)}>
-              <X className="h-4 w-4" />
-            </button>
+          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-400">
+            {error}
           </div>
         )}
 
-        {/* Search & Filters */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="جستجو بر اساس نام، نام مستعار، کد، موبایل، تلفن یا کد ملی..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-9 pl-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white"
-            />
+        {/* Main Card */}
+        <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+          {/* Card Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => router.back()}
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                title="بازگشت"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <h2 className="text-sm font-semibold text-foreground">لیست اشخاص</h2>
+            </div>
+
+            {/* Action Toolbar */}
+            <div className="flex items-center gap-1.5">
+              {canAddSection("people") && (
+                <Link
+                  href={buildBusinessPath(businessId, "persons/new")}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                  title="ثبت شخص جدید"
+                >
+                  <Plus className="h-4 w-4" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowGroupsModal(true)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                title="گروه‌های اشخاص"
+              >
+                <Network className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                title="فیلتر و ستون‌ها"
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                title="ورود از اکسل"
+              >
+                <FilePlus2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                title="خروجی"
+              >
+                <Download className="h-4 w-4" />
+              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowOverflowMenu((prev) => !prev)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                  title="سایر عملیات"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </button>
+                {showOverflowMenu && (
+                  <div className="absolute left-0 top-9 z-30 w-56 rounded-xl border bg-card p-1.5 shadow-lg">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowOverflowMenu(false);
+                        window.open(
+                          `/api/v1/persons/businesses/${businessId}/persons/export/excel`,
+                          "_blank"
+                        );
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                    >
+                      <FileSpreadsheet className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span>خروجی اکسل (خروجی همه)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowOverflowMenu(false);
+                        window.open(
+                          `/api/v1/persons/businesses/${businessId}/persons/export/pdf`,
+                          "_blank"
+                        );
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                    >
+                      <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                      <span>خروجی PDF (خروجی همه)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowOverflowMenu(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted text-right"
+                    >
+                      <Settings className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <div className="flex flex-col">
+                        <span>خروجی</span>
+                        <span className="text-[10px] text-muted-foreground">
+                          گزینه‌های بیشتر
+                        </span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowOverflowMenu(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                    >
+                      <Columns3 className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <span>تنظیمات ستون‌ها</span>
+                    </button>
+                    <div className="my-1 border-t" />
+                    <button
+                      type="button"
+                      onClick={() => setCompactMode((prev) => !prev)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                    >
+                      {compactMode ? (
+                        <CheckSquare className="h-4 w-4 text-primary shrink-0" />
+                      ) : (
+                        <Square className="h-4 w-4 text-muted-foreground shrink-0" />
+                      )}
+                      <span>حالت فشرده</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowOverflowMenu(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                    >
+                      <HelpCircle className="h-4 w-4 text-sky-600 shrink-0" />
+                      <span>راهنما</span>
+                    </button>
+                    {selectedIds.length > 0 && (
+                      <>
+                        <div className="my-1 border-t" />
+                        <button
+                          type="button"
+                          onClick={() => void handleBulkDelete()}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-rose-600 hover:bg-rose-500/10"
+                        >
+                          <Trash2 className="h-4 w-4 shrink-0" />
+                          <span>
+                            حذف انتخاب‌شده‌ها ({formatNumber(selectedIds.length)})
+                          </span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          <select
-            value={activeFilter}
-            onChange={(e) => {
-              setPage(1);
-              setActiveFilter(e.target.value as "all" | "true" | "false");
-            }}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-indigo-500"
-          >
-            <option value="all">وضعیت: همه</option>
-            <option value="true">فقط فعال</option>
-            <option value="false">فقط غیرفعال</option>
-          </select>
-        </div>
+          {/* Search Input */}
+          <div className="p-4 pb-3">
+            <div className="relative w-full">
+              <Search className="absolute right-3.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="جستجو"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-xl border bg-background py-2 pr-10 pl-4 text-xs outline-none transition-colors focus:border-primary"
+              />
+            </div>
+          </div>
 
-        {/* Data Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-slate-500">
-              <RefreshCw className="h-6 w-6 animate-spin text-indigo-600" />
-              <span>در حال بارگذاری اشخاص...</span>
-            </div>
-          ) : persons.length === 0 ? (
-            <div className="py-16 text-center text-sm text-slate-500">
-              هیچ شخصی یافت نشد.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[950px] text-right text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="w-10 px-3 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={persons.length > 0 && selectedIds.length === persons.length}
-                        onChange={() =>
-                          setSelectedIds(
-                            selectedIds.length === persons.length
-                              ? []
-                              : persons.map((p) => p.id)
-                          )
-                        }
-                        className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                      />
+          {/* Data Table */}
+          <div className="overflow-x-auto border-t">
+            <table className="w-full text-right text-xs">
+              <thead className="bg-muted/40 text-muted-foreground border-b">
+                <tr>
+                  <th className="w-10 px-3 py-3 text-center">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={toggleSelectAll}
+                      className="h-3.5 w-3.5 rounded border-muted-foreground/40 accent-primary"
+                      aria-label="انتخاب همه"
+                    />
+                  </th>
+                  <th className="w-12 px-3 py-3 font-medium whitespace-nowrap">#</th>
+                  <th className="w-16 px-3 py-3 font-medium whitespace-nowrap text-center">
+                    عملیات
+                  </th>
+                  {columns.map((col) => (
+                    <th
+                      key={col.key}
+                      onClick={() => handleSort(col.sortField)}
+                      className={`px-3 py-3 font-medium whitespace-nowrap ${
+                        col.sortField ? "cursor-pointer select-none hover:text-foreground" : ""
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        {col.label}
+                        <ArrowUpDown className="h-3 w-3 opacity-50" />
+                      </span>
                     </th>
-                    <th className="w-12 px-2 py-3 text-center">ردیف</th>
-                    <th className="px-3 py-3 text-center">کد</th>
-                    <th className="px-3 py-3">نام / عنوان</th>
-                    <th className="px-3 py-3">موبایل</th>
-                    <th className="px-3 py-3">تلفن</th>
-                    <th className="px-3 py-3">ایمیل</th>
-                    <th className="px-3 py-3 text-left">مانده حساب</th>
-                    <th className="px-3 py-3 text-center">عملیات</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {loading && persons.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={columns.length + 3}
+                      className="py-12 text-center text-muted-foreground"
+                    >
+                      <div className="inline-flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        در حال دریافت لیست اشخاص...
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {persons.map((p, idx) => {
-                    const rowNumber = (page - 1) * pageSize + idx + 1;
-                    const isSelected = selectedIds.includes(p.id);
-                    const displayName =
-                      p.alias_name || p.nikename || p.name || `شخص #${p.id}`;
-                    const balance = p.balance ?? 0;
+                ) : persons.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={columns.length + 3}
+                      className="py-12 text-center text-muted-foreground"
+                    >
+                      شخصی یافت نشد.
+                    </td>
+                  </tr>
+                ) : (
+                  persons.map((person, index) => {
+                    const rowNumber =
+                      (pagination.page - 1) * pagination.per_page + index + 1;
+                    const isSelected = selectedIds.includes(person.id);
 
                     return (
                       <tr
-                        key={p.id}
-                        className={`transition hover:bg-slate-50/80 ${
-                          isSelected ? "bg-indigo-50/40" : ""
+                        key={person.id}
+                        className={`transition-colors hover:bg-muted/30 ${
+                          isSelected ? "bg-primary/5" : ""
                         }`}
                       >
-                        <td className="px-3 py-3 text-center">
+                        <td className="px-3 py-2.5 text-center">
                           <input
                             type="checkbox"
                             checked={isSelected}
-                            onChange={() =>
-                              setSelectedIds((prev) =>
-                                prev.includes(p.id)
-                                  ? prev.filter((x) => x !== p.id)
-                                  : [...prev, p.id]
-                              )
-                            }
-                            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                            onChange={() => toggleSelectRow(person.id)}
+                            className="h-3.5 w-3.5 rounded border-muted-foreground/40 accent-primary"
+                            aria-label={`انتخاب ${person.alias_name || person.nikename || person.id}`}
                           />
                         </td>
-                        <td className="px-2 py-3 text-center text-slate-500">
-                          {rowNumber.toLocaleString("fa-IR")}
+                        <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">
+                          {formatNumber(rowNumber)}
                         </td>
-                        <td className="px-3 py-3 text-center font-mono text-slate-600">
-                          {p.code || "—"}
-                        </td>
-                        <td className="px-3 py-3 font-medium">
-                          <Link
-                            href={buildBusinessPath(
-                              businessId,
-                              `reports/kardex?person_ids=${p.id}`
-                            )}
-                            className="text-blue-600 underline decoration-blue-300 underline-offset-4 hover:text-blue-800"
-                          >
-                            {displayName}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-3 font-mono text-slate-700" dir="ltr">
-                          {p.mobile || "—"}
-                        </td>
-                        <td className="px-3 py-3 font-mono text-slate-700" dir="ltr">
-                          {p.phone || p.tel || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-slate-600">{p.email || "—"}</td>
-                        <td className="px-3 py-3 text-left font-mono">
-                          <span
-                            className={`font-semibold ${
-                              balance > 0
-                                ? "text-emerald-700"
-                                : balance < 0
-                                ? "text-rose-700"
-                                : "text-slate-700"
-                            }`}
-                          >
-                            {formatBalance(balance)}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-center">
+                        <td className="relative px-3 py-2.5 text-center">
                           <button
                             type="button"
-                            onClick={() => setDeleteTarget(p)}
-                            title="حذف"
-                            className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                            onClick={() =>
+                              setOpenRowMenuId((prev) =>
+                                prev === person.id ? null : person.id
+                              )
+                            }
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                            aria-label="عملیات"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            {deletingId === person.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <MoreVertical className="h-3.5 w-3.5" />
+                            )}
                           </button>
+                          {openRowMenuId === person.id && (
+                            <div className="absolute right-8 top-8 z-20 w-40 rounded-xl border bg-card p-1 shadow-lg text-right">
+                              <Link
+                                href={buildBusinessPath(
+                                  businessId,
+                                  `persons/${person.id}`
+                                )}
+                                onClick={() => setOpenRowMenuId(null)}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted"
+                              >
+                                مشاهده جزئیات
+                              </Link>
+                              <Link
+                                href={buildBusinessPath(
+                                  businessId,
+                                  `persons/${person.id}/edit`
+                                )}
+                                onClick={() => setOpenRowMenuId(null)}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted"
+                              >
+                                ویرایش
+                              </Link>
+                              <div className="my-1 border-t" />
+                              <button
+                                type="button"
+                                onClick={() => void handleDelete(person.id)}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-rose-600 hover:bg-rose-500/10"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                حذف
+                              </button>
+                            </div>
+                          )}
                         </td>
+                        {columns.map((col) => (
+                          <td
+                            key={col.key}
+                            className={`px-3 whitespace-nowrap text-foreground ${
+                              compactMode ? "py-1.5" : "py-2.5"
+                            }`}
+                          >
+                            {col.render(person)}
+                          </td>
+                        ))}
                       </tr>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
-          {/* Pagination */}
-          {!loading && total > 0 && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 sm:flex-row">
-              <div className="flex items-center gap-2">
-                <span>تعداد در صفحه:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPage(1);
-                    setPageSize(Number(e.target.value));
-                  }}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs outline-none"
-                >
-                  <option value={20}>۲۰</option>
-                  <option value={50}>۵۰</option>
-                  <option value={100}>۱۰۰</option>
-                </select>
-                <span>
-                  صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                  قبلی
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  بعدی
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-              </div>
+          {/* Pagination Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t bg-muted/20 px-4 py-3 text-xs text-muted-foreground">
+            <div>
+              نمایش {formatNumber(startIndex)} تا {formatNumber(endIndex)} از{" "}
+              {formatNumber(pagination.total)} نتیجه
             </div>
-          )}
+
+            <div className="flex items-center gap-2">
+              <span>سطر در هر صفحه</span>
+              <select
+                value={perPage}
+                onChange={(e) => {
+                  setPerPage(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="rounded-lg border bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
+              >
+                {[10, 20, 50, 100].map((size) => (
+                  <option key={size} value={size}>
+                    {formatNumber(size)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={pagination.page <= 1}
+                onClick={() => setPage(1)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-background hover:bg-muted disabled:opacity-40"
+                title="صفحه اول"
+              >
+                <ChevronsRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={!pagination.has_prev && pagination.page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-background hover:bg-muted disabled:opacity-40"
+                title="صفحه قبل"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+
+              {pageNumbers.map((num, idx) =>
+                num === "ellipsis" ? (
+                  <span key={`e-${idx}`} className="px-1.5">
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setPage(num)}
+                    className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors ${
+                      num === pagination.page
+                        ? "bg-primary text-primary-foreground"
+                        : "border bg-background hover:bg-muted text-foreground"
+                    }`}
+                  >
+                    {formatNumber(num)}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                disabled={!pagination.has_next && pagination.page >= pagination.total_pages}
+                onClick={() =>
+                  setPage((p) => Math.min(pagination.total_pages, p + 1))
+                }
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-background hover:bg-muted disabled:opacity-40"
+                title="صفحه بعد"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={pagination.page >= pagination.total_pages}
+                onClick={() => setPage(pagination.total_pages)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-background hover:bg-muted disabled:opacity-40"
+                title="صفحه آخر"
+              >
+                <ChevronsLeft className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Single Delete Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">حذف شخص</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              آیا از حذف <span className="font-semibold text-slate-900">«{deleteTarget.alias_name || deleteTarget.nikename || deleteTarget.name}»</span> اطمینان دارید؟
-            </p>
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleDeleteSingle}
-                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? "در حال حذف..." : "حذف"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Bulk Delete Modal */}
-      {bulkDeleteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">حذف گروهی اشخاص</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              آیا از حذف {selectedIds.length.toLocaleString("fa-IR")} شخص انتخاب‌شده اطمینان دارید؟
-            </p>
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setBulkDeleteOpen(false)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleBulkDelete}
-                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? "در حال حذف..." : "حذف همه"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <PersonGroupsModal
+        open={showGroupsModal}
+        businessId={businessId}
+        groups={groups}
+        onClose={() => setShowGroupsModal(false)}
+        onUpdated={async () => {
+          const updated = await personsApi.listPersonGroups(businessId);
+          setGroups(updated);
+          if (
+            selectedGroupId != null &&
+            !updated.some((g) => g.id === selectedGroupId)
+          ) {
+            setSelectedGroupId(null);
+          }
+        }}
+      />
     </DashboardShell>
   );
 }
