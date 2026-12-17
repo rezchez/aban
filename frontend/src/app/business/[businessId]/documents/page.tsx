@@ -1,14 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useBusiness } from "@/components/business/BusinessContext";
 import {
+  Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
   FileText,
+  Info,
+  Landmark,
   Layers,
+  Paperclip,
   RefreshCw,
   Search,
   Trash2,
@@ -55,6 +61,7 @@ function formatMoney(val: number | null | undefined): string {
 export default function DocumentsPage() {
   const businessId = useRequiredBusinessId();
 
+  const { selectedFiscalYearId } = useBusiness();
   const [items, setItems] = useState<AccountingDocument[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -92,6 +99,107 @@ export default function DocumentsPage() {
     }>
   >([]);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailTab, setDetailTab] = useState<"info" | "accounts" | "files">("info");
+  const [editDoc, setEditDoc] = useState<AccountingDocument | null>(null);
+  const [editCode, setEditCode] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editIsProforma, setEditIsProforma] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const openEditModal = (doc: AccountingDocument) => {
+    setEditDoc(doc);
+    setEditCode(doc.code != null ? String(doc.code) : "");
+    setEditDate(doc.document_date_raw || doc.document_date || "");
+    setEditDescription(doc.description || "");
+    setEditIsProforma(doc.status === "proforma" || doc.status === "پیش‌فاکتور");
+    setEditError(null);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editDoc) return;
+    setEditSaving(true);
+    setEditError(null);
+    try {
+      await apiRequest(`/api/v1/documents/${editDoc.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          code: editCode.trim() || undefined,
+          document_date: editDate.trim() || undefined,
+          description: editDescription.trim(),
+          is_proforma: editIsProforma,
+        }),
+      });
+      setEditDoc(null);
+      setDetailDoc(null);
+      void loadDocuments();
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : "خطا در ویرایش سند");
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const searchParams = useSearchParams();
+  const docIdParam = searchParams.get("docId");
+  const editParam = searchParams.get("edit") === "1";
+  const autoOpenedDocIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const autoKey = `${docIdParam || ""}:${editParam ? "1" : "0"}`;
+    if (businessId == null || !docIdParam || autoOpenedDocIdRef.current === autoKey) {
+      return;
+    }
+    const parsedId = Number(docIdParam);
+    if (!Number.isFinite(parsedId) || parsedId <= 0) return;
+    autoOpenedDocIdRef.current = autoKey;
+
+    setDetailDoc({ id: parsedId });
+    setDetailLines([]);
+    setDetailLoading(true);
+    apiRequest<
+      AccountingDocument & {
+        lines?: Array<{
+          id?: number;
+          account_code?: string;
+          account_name?: string;
+          tafsil_name?: string;
+          person_name?: string;
+          description?: string;
+          debit?: number;
+          credit?: number;
+        }>;
+        items?: Array<{
+          id?: number;
+          account_code?: string;
+          account_name?: string;
+          tafsil_name?: string;
+          person_name?: string;
+          description?: string;
+          debit?: number;
+          credit?: number;
+        }>;
+      }
+    >(`/api/v1/documents/${parsedId}`, {
+      method: "GET",
+    })
+      .then((res) => {
+        const merged = { id: res.id ?? parsedId, ...res };
+        setDetailDoc((prev) => ({ ...(prev ?? { id: parsedId }), ...merged }));
+        setDetailLines(res.lines ?? res.items ?? []);
+        if (editParam) {
+          openEditModal(merged);
+        }
+      })
+      .catch(() => {
+        setDetailLines([]);
+      })
+      .finally(() => {
+        setDetailLoading(false);
+      });
+  }, [businessId, docIdParam, editParam]);
 
   const openDocumentDetails = async (doc: AccountingDocument) => {
     if (businessId == null) return;
@@ -120,7 +228,7 @@ export default function DocumentsPage() {
           debit?: number;
           credit?: number;
         }>;
-      }>(`/api/v1/businesses/${businessId}/documents/${doc.id}`, {
+      }>(`/api/v1/documents/${doc.id}`, {
         method: "GET",
       });
       setDetailLines(res.lines ?? res.items ?? []);
@@ -156,6 +264,7 @@ export default function DocumentsPage() {
             ...(searchQuery ? { search: searchQuery } : {}),
             ...(fromDate ? { from_date: fromDate } : {}),
             ...(toDate ? { to_date: toDate } : {}),
+            ...(selectedFiscalYearId ? { fiscal_year_id: selectedFiscalYearId } : {}),
           }),
         }
       );
@@ -168,7 +277,7 @@ export default function DocumentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [businessId, page, pageSize, searchQuery, fromDate, toDate]);
+  }, [businessId, page, pageSize, searchQuery, fromDate, toDate, selectedFiscalYearId]);
 
   useEffect(() => {
     void loadDocuments();
@@ -545,92 +654,292 @@ export default function DocumentsPage() {
 
       {/* Document Details Modal */}
       {detailDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  جزئیات سند حسابداری #{detailDoc.document_code ?? detailDoc.code ?? detailDoc.id}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  تاریخ: {detailDoc.document_date || detailDoc.document_date_raw || "—"} | نوع:{" "}
-                  {detailDoc.document_type_name || detailDoc.document_type || "—"}
-                </p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setDetailDoc(null)}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between border-b border-slate-200 bg-slate-100/80 px-6 py-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-100 font-mono text-base font-bold text-indigo-700">
+                  {detailDoc.code ?? detailDoc.document_code ?? detailDoc.id}
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-800">
+                    {detailDoc.code ?? detailDoc.document_code ?? detailDoc.id}
+                  </h2>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
+                      {detailDoc.document_type_name || detailDoc.document_type || "سند حسابداری"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
+                      <Calendar className="h-3.5 w-3.5 text-slate-500" />
+                      تاریخ: {detailDoc.document_date || detailDoc.document_date_raw || "—"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      وضعیت: قطعی
+                    </span>
+                  </div>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailDoc(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {detailDoc.description && (
-              <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                <span className="font-semibold">توضیحات: </span>
-                {detailDoc.description}
-              </div>
-            )}
+            {/* Modal Tabs */}
+            <div className="flex items-center gap-6 border-b border-slate-200 bg-slate-50 px-6">
+              <button
+                type="button"
+                onClick={() => setDetailTab("info")}
+                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
+                  detailTab === "info"
+                    ? "border-slate-800 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Info className="h-4 w-4" />
+                اطلاعات سند
+              </button>
+              <button
+                type="button"
+                onClick={() => setDetailTab("accounts")}
+                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
+                  detailTab === "accounts"
+                    ? "border-slate-800 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Landmark className="h-4 w-4" />
+                حساب‌ها
+              </button>
+              <button
+                type="button"
+                onClick={() => setDetailTab("files")}
+                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
+                  detailTab === "files"
+                    ? "border-slate-800 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Paperclip className="h-4 w-4" />
+                فایل‌ها
+              </button>
+            </div>
 
-            <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-6">
               {detailLoading ? (
-                <div className="flex items-center justify-center gap-2 py-10 text-xs text-slate-500">
+                <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-500">
                   <RefreshCw className="h-4 w-4 animate-spin text-blue-600" />
-                  <span>در حال بارگذاری آرتیکل‌های سند...</span>
+                  <span>در حال بارگذاری اطلاعات سند...</span>
                 </div>
-              ) : detailLines.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-500">
-                  آرتیکلی برای این سند ثبت نشده است.
+              ) : detailTab === "info" ? (
+                <div>
+                  <h4 className="mb-3 text-sm font-bold text-slate-800">مشخصات پایه</h4>
+                  <div className="flex flex-wrap gap-3">
+                    <div className="min-w-[100px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">شماره سند</div>
+                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
+                        {detailDoc.code ?? detailDoc.document_code ?? detailDoc.id}
+                      </div>
+                    </div>
+                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">نوع سند</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {detailDoc.document_type_name || detailDoc.document_type || "—"}
+                      </div>
+                    </div>
+                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">تاریخ سند</div>
+                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
+                        {detailDoc.document_date || detailDoc.document_date_raw || "—"}
+                      </div>
+                    </div>
+                    <div className="min-w-[180px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">توضیحات</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {detailDoc.description || "—"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : detailTab === "accounts" ? (
+                <div className="space-y-4">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    {detailLines.length === 0 ? (
+                      <div className="py-10 text-center text-xs text-slate-500">
+                        آرتیکلی برای این سند ثبت نشده است.
+                      </div>
+                    ) : (
+                      <table className="w-full text-right text-xs">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                          <tr>
+                            <th className="px-3 py-2.5 text-center">ردیف</th>
+                            <th className="px-3 py-2.5">حساب</th>
+                            <th className="px-3 py-2.5">تفصیل</th>
+                            <th className="px-3 py-2.5 text-left">بدهکار</th>
+                            <th className="px-3 py-2.5 text-left">بستانکار</th>
+                            <th className="px-3 py-2.5">شرح</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {detailLines.map((line, i) => (
+                            <tr key={line.id ?? i} className="hover:bg-slate-50/70">
+                              <td className="px-3 py-2.5 text-center text-slate-500">
+                                {(i + 1).toLocaleString("fa-IR")}
+                              </td>
+                              <td className="px-3 py-2.5 font-medium text-slate-800">
+                                {line.account_code ? `${line.account_code} - ` : ""}
+                                {line.account_name || "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-slate-600">
+                                {line.tafsil_name || line.person_name || "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-left font-mono text-rose-600">
+                                {line.debit ? formatMoney(line.debit) : "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-left font-mono text-emerald-600">
+                                {line.credit ? formatMoney(line.credit) : "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-slate-600">{line.description || "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+
+                  {(() => {
+                    const sumDebit = detailLines.reduce((acc, l) => acc + (Number(l.debit) || 0), 0);
+                    const sumCredit = detailLines.reduce((acc, l) => acc + (Number(l.credit) || 0), 0);
+                    return (
+                      <div className="grid grid-cols-3 divide-x divide-x-reverse divide-slate-300 rounded-xl bg-slate-200/80 py-3 text-center">
+                        <div>
+                          <div className="text-[11px] text-slate-500">جمع بدهکار</div>
+                          <div className="mt-1 font-mono text-sm font-bold text-rose-600">
+                            {formatMoney(sumDebit)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">جمع بستانکار</div>
+                          <div className="mt-1 font-mono text-sm font-bold text-emerald-600">
+                            {formatMoney(sumCredit)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">تعداد سطرها</div>
+                          <div className="mt-1 font-mono text-sm font-bold text-indigo-600">
+                            {detailLines.length.toLocaleString("fa-IR")}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : (
-                <table className="w-full text-right text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                    <tr>
-                      <th className="px-3 py-2.5 text-center">ردیف</th>
-                      <th className="px-3 py-2.5">حساب</th>
-                      <th className="px-3 py-2.5">تفصیلی</th>
-                      <th className="px-3 py-2.5">شرح</th>
-                      <th className="px-3 py-2.5 text-left">بدهکار</th>
-                      <th className="px-3 py-2.5 text-left">بستانکار</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {detailLines.map((line, i) => (
-                      <tr key={line.id ?? i} className="hover:bg-slate-50/70">
-                        <td className="px-3 py-2.5 text-center text-slate-500">
-                          {(i + 1).toLocaleString("fa-IR")}
-                        </td>
-                        <td className="px-3 py-2.5 font-medium text-slate-800">
-                          {line.account_code ? `${line.account_code} - ` : ""}
-                          {line.account_name || "—"}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600">
-                          {line.tafsil_name || line.person_name || "—"}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600">{line.description || "—"}</td>
-                        <td className="px-3 py-2.5 text-left font-mono text-emerald-700">
-                          {line.debit ? formatMoney(line.debit) : "—"}
-                        </td>
-                        <td className="px-3 py-2.5 text-left font-mono text-rose-700">
-                          {line.credit ? formatMoney(line.credit) : "—"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="py-8 text-center text-sm text-slate-400">فایلی پیوست نشده است.</div>
               )}
             </div>
 
-            <div className="mt-5 flex justify-end">
+            <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3">
+              <button
+                type="button"
+                onClick={() => openEditModal(detailDoc)}
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                ویرایش سند
+              </button>
               <button
                 type="button"
                 onClick={() => setDetailDoc(null)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg bg-slate-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
               >
                 بستن
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Document Modal */}
+      {editDoc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">
+              ویرایش سند {editDoc.code ?? editDoc.id}
+            </h3>
+            <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
+              {editError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {editError}
+                </div>
+              )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">کد سند</label>
+                  <input
+                    type="text"
+                    value={editCode}
+                    onChange={(e) => setEditCode(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">تاریخ سند</label>
+                  <input
+                    type="text"
+                    value={editDate}
+                    onChange={(e) => setEditDate(e.target.value)}
+                    placeholder="1403/01/01"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">توضیحات</label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={editIsProforma}
+                  onChange={(e) => setEditIsProforma(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300"
+                />
+                سند پیش‌فاکتور (موقت)
+              </label>
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditDoc(null)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  انصراف
+                </button>
+                <button
+                  type="submit"
+                  disabled={editSaving}
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {editSaving ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

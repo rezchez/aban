@@ -6,12 +6,16 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Calendar,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
   FileText,
   Filter,
+  Info,
   Landmark,
+  Paperclip,
+  Pencil,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -118,6 +122,75 @@ export default function KardexReportPage() {
   const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Document detail modal state
+  const [docModalOpen, setDocModalOpen] = useState(false);
+  const [docModalLoading, setDocModalLoading] = useState(false);
+  const [docModalTab, setDocModalTab] = useState<"info" | "accounts" | "files">("info");
+  const [docModalData, setDocModalData] = useState<{
+    id: number;
+    code?: string | number | null;
+    document_code?: string | number | null;
+    document_date?: string | null;
+    document_date_raw?: string | null;
+    document_type?: string | null;
+    document_type_name?: string | null;
+    fiscal_year_name?: string | null;
+    currency_code?: string | null;
+    status?: string | null;
+    status_name?: string | null;
+    creator_name?: string | null;
+    created_by_name?: string | null;
+    description?: string | null;
+    lines?: Array<{
+      id?: number;
+      account_code?: string;
+      account_name?: string;
+      tafsil_name?: string;
+      person_name?: string;
+      description?: string;
+      debit?: number;
+      credit?: number;
+    }>;
+    items?: Array<{
+      id?: number;
+      account_code?: string;
+      account_name?: string;
+      tafsil_name?: string;
+      person_name?: string;
+      description?: string;
+      debit?: number;
+      credit?: number;
+    }>;
+    files?: Array<{
+      id?: number;
+      name?: string;
+      file_name?: string;
+      url?: string;
+    }>;
+  } | null>(null);
+
+  const openDocumentModal = useCallback(
+    async (docId: number) => {
+      if (businessId == null) return;
+      setDocModalOpen(true);
+      setDocModalTab("info");
+      setDocModalLoading(true);
+      setDocModalData({ id: docId });
+      try {
+        const res = await apiRequest<NonNullable<typeof docModalData>>(
+          `/api/v1/documents/${docId}`,
+          { method: "GET" }
+        );
+        setDocModalData({ ...res, id: res.id ?? docId });
+      } catch {
+        // Keep minimal id if fetch fails
+      } finally {
+        setDocModalLoading(false);
+      }
+    },
+    [businessId]
+  );
 
   // Reference lists
   const [bankAccounts, setBankAccounts] = useState<TreasuryAccount[]>([]);
@@ -657,9 +730,20 @@ export default function KardexReportPage() {
                           {row.document_date || row.document_date_raw || "—"}
                         </td>
                         <td className="px-3 py-3 text-center">
-                          <span className="inline-flex rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700">
-                            {row.document_code ?? "—"}
-                          </span>
+                          {row.document_id ? (
+                            <button
+                              type="button"
+                              onClick={() => openDocumentModal(row.document_id!)}
+                              className="inline-flex cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100"
+                              title="مشاهده سند"
+                            >
+                              {row.document_code ?? "—"}
+                            </button>
+                          ) : (
+                            <span className="inline-flex rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700">
+                              {row.document_code ?? "—"}
+                            </span>
+                          )}
                         </td>
                         <td className="px-3 py-3 text-slate-700">
                           {row.document_type_name || row.document_type || "—"}
@@ -776,6 +860,259 @@ export default function KardexReportPage() {
           )}
         </div>
       </div>
+
+      {/* Document Detail Modal */}
+      {docModalOpen && docModalData && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setDocModalOpen(false)}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between border-b border-slate-200 bg-slate-100/80 px-6 py-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-100 font-mono text-base font-bold text-indigo-700">
+                  {docModalData.code ?? docModalData.document_code ?? docModalData.id}
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-800">
+                    {docModalData.code ?? docModalData.document_code ?? docModalData.id}
+                  </h3>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
+                      {docModalData.document_type_name || docModalData.document_type || "سند حسابداری"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
+                      <Calendar className="h-3.5 w-3.5 text-slate-500" />
+                      تاریخ: {docModalData.document_date || docModalData.document_date_raw || "—"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      وضعیت: {docModalData.status_name || docModalData.status || "قطعی"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDocModalOpen(false)}
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Modal Tabs */}
+            <div className="flex items-center gap-6 border-b border-slate-200 bg-slate-50 px-6">
+              <button
+                type="button"
+                onClick={() => setDocModalTab("info")}
+                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
+                  docModalTab === "info"
+                    ? "border-slate-800 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Info className="h-4 w-4" />
+                اطلاعات سند
+              </button>
+              <button
+                type="button"
+                onClick={() => setDocModalTab("accounts")}
+                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
+                  docModalTab === "accounts"
+                    ? "border-slate-800 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Landmark className="h-4 w-4" />
+                حساب‌ها
+              </button>
+              <button
+                type="button"
+                onClick={() => setDocModalTab("files")}
+                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
+                  docModalTab === "files"
+                    ? "border-slate-800 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Paperclip className="h-4 w-4" />
+                فایل‌ها
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-6">
+              {docModalLoading ? (
+                <div className="flex items-center justify-center py-12 text-sm text-slate-500">
+                  در حال دریافت اطلاعات سند...
+                </div>
+              ) : docModalTab === "info" ? (
+                <div>
+                  <h4 className="mb-3 text-sm font-bold text-slate-800">مشخصات پایه</h4>
+                  <div className="flex flex-wrap gap-3">
+                    <div className="min-w-[100px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">شماره سند</div>
+                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
+                        {docModalData.code ?? docModalData.document_code ?? docModalData.id}
+                      </div>
+                    </div>
+                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">نوع سند</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {docModalData.document_type_name || docModalData.document_type || "—"}
+                      </div>
+                    </div>
+                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">تاریخ سند</div>
+                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
+                        {docModalData.document_date || docModalData.document_date_raw || "—"}
+                      </div>
+                    </div>
+                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">سال مالی</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {docModalData.fiscal_year_name || "—"}
+                      </div>
+                    </div>
+                    <div className="min-w-[80px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">ارز</div>
+                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
+                        {docModalData.currency_code || "IRR"}
+                      </div>
+                    </div>
+                    <div className="min-w-[90px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">وضعیت</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {docModalData.status_name || docModalData.status || "قطعی"}
+                      </div>
+                    </div>
+                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">ایجادکننده</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {docModalData.creator_name || docModalData.created_by_name || "—"}
+                      </div>
+                    </div>
+                    <div className="min-w-[180px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                      <div className="text-[11px] text-slate-400">توضیحات</div>
+                      <div className="mt-1 text-sm font-bold text-slate-800">
+                        {docModalData.description || "—"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : docModalTab === "accounts" ? (
+                <div className="space-y-4">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="w-full text-right text-xs">
+                      <thead className="bg-slate-50 text-slate-600">
+                        <tr>
+                          <th className="px-3 py-2.5 text-center font-semibold">ردیف</th>
+                          <th className="px-3 py-2.5 font-semibold">حساب</th>
+                          <th className="px-3 py-2.5 font-semibold">تفصیل</th>
+                          <th className="px-3 py-2.5 text-left font-semibold">بدهکار</th>
+                          <th className="px-3 py-2.5 text-left font-semibold">بستانکار</th>
+                          <th className="px-3 py-2.5 font-semibold">شرح</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {(docModalData.lines ?? docModalData.items ?? []).length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
+                              ردیفی یافت نشد.
+                            </td>
+                          </tr>
+                        ) : (
+                          (docModalData.lines ?? docModalData.items ?? []).map((line, idx) => (
+                            <tr key={line.id ?? idx} className="hover:bg-slate-50">
+                              <td className="px-3 py-2.5 text-center text-slate-500">
+                                {(idx + 1).toLocaleString("fa-IR")}
+                              </td>
+                              <td className="px-3 py-2.5 font-medium text-slate-800">
+                                {line.account_code
+                                  ? `${line.account_code} - ${line.account_name || ""}`
+                                  : line.account_name || "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-slate-600">
+                                {line.tafsil_name || line.person_name || "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-left font-mono text-rose-600">
+                                {line.debit ? formatNumber(line.debit, 0) : "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-left font-mono text-emerald-600">
+                                {line.credit ? formatNumber(line.credit, 0) : "—"}
+                              </td>
+                              <td className="px-3 py-2.5 text-slate-600">
+                                {line.description || "—"}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {(() => {
+                    const docLines = docModalData.lines ?? docModalData.items ?? [];
+                    const sumDebit = docLines.reduce((acc, l) => acc + (Number(l.debit) || 0), 0);
+                    const sumCredit = docLines.reduce((acc, l) => acc + (Number(l.credit) || 0), 0);
+                    return (
+                      <div className="grid grid-cols-3 divide-x divide-x-reverse divide-slate-300 rounded-xl bg-slate-200/80 py-3 text-center">
+                        <div>
+                          <div className="text-[11px] text-slate-500">جمع بدهکار</div>
+                          <div className="mt-1 font-mono text-sm font-bold text-rose-600">
+                            {formatNumber(sumDebit, 0)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">جمع بستانکار</div>
+                          <div className="mt-1 font-mono text-sm font-bold text-emerald-600">
+                            {formatNumber(sumCredit, 0)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">تعداد سطرها</div>
+                          <div className="mt-1 font-mono text-sm font-bold text-indigo-600">
+                            {docLines.length.toLocaleString("fa-IR")}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <div className="py-8 text-center text-sm text-slate-400">
+                  {(docModalData.files ?? []).length === 0
+                    ? "فایلی پیوست نشده است."
+                    : `${docModalData.files?.length} فایل پیوست شده`}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3">
+              <Link
+                href={`/business/${businessId}/documents?docId=${docModalData.id}&edit=1`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                ویرایش سند
+              </Link>
+              <button
+                type="button"
+                onClick={() => setDocModalOpen(false)}
+                className="inline-flex items-center rounded-lg bg-slate-700 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

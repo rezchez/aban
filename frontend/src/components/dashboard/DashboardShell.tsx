@@ -228,18 +228,18 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
   },
   {
     type: "simple",
-    key: "quick-sales",
-    label: "فروش سریع (صندوق)",
-    icon: ShoppingCart,
-    tail: "quick-sales",
-    section: "invoices",
-  },
-  {
-    type: "simple",
     key: "invoice",
     label: "فاکتورهای خرید و فروش",
     icon: Receipt,
     tail: "invoice",
+    section: "invoices",
+  },
+  {
+    type: "simple",
+    key: "quick-sales",
+    label: "فروش سریع (صندوق)",
+    icon: ShoppingCart,
+    tail: "quick-sales",
     section: "invoices",
   },
   {
@@ -343,13 +343,6 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
     label: "اسناد حسابداری",
     icon: FileText,
     tail: "documents",
-  },
-  {
-    type: "simple",
-    key: "advanced-production",
-    label: "تولید پیشرفته",
-    icon: Factory,
-    tail: "advanced-production",
   },
   {
     type: "group",

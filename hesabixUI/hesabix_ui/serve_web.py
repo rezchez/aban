@@ -260,6 +260,6 @@ class ResilientServer(ThreadingHTTPServer):
     daemon_threads = True
 
 if __name__ == "__main__":
-    server_address = ("0.0.0.0", PORT)
+    server_address = ("127.0.0.1", PORT)
     with ResilientServer(server_address, SPAHandler) as httpd:
         httpd.serve_forever()
