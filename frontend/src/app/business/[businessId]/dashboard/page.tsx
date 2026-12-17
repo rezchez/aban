@@ -232,10 +232,12 @@ export default function BusinessDashboardPage() {
     >
       <div className="space-y-6">
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <LayoutGrid className="h-4 w-4 text-primary" />
-            <span>نمای کلی عملکرد {businessName || "کسب‌وکار"}</span>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
+          <div className="flex items-center gap-2.5">
+            <LayoutGrid className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+            <h2 className="text-base font-medium text-foreground">
+              نمای کلی {businessName || "کسب‌وکار"}
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -244,17 +246,17 @@ export default function BusinessDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" strokeWidth={1.5} />
                   افزودن ویجت
                 </button>
                 <button
                   type="button"
                   onClick={handleResetLayout}
-                  className="inline-flex items-center gap-1.5 rounded-xl border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted/60"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                   بازنشانی پیش‌فرض
                 </button>
               </>
@@ -263,20 +265,20 @@ export default function BusinessDashboardPage() {
             <button
               type="button"
               onClick={() => setEditMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                 editMode
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
-                  : "bg-card hover:bg-muted"
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border/60 bg-card text-foreground hover:bg-muted/60"
               }`}
             >
               {editMode ? (
                 <>
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-4 w-4" strokeWidth={1.5} />
                   اتمام ویرایش
                 </>
               ) : (
                 <>
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <SlidersHorizontal className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                   ویرایش چیدمان
                 </>
               )}

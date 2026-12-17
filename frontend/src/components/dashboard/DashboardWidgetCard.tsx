@@ -148,15 +148,15 @@ export function DashboardWidgetCard({
 
   return (
     <div
-      className={`${colSpanClass} flex flex-col rounded-2xl border bg-card shadow-xs transition-all ${
-        editMode ? "ring-2 ring-primary/30 border-primary/40" : ""
+      className={`${colSpanClass} flex flex-col rounded-xl border border-border/60 bg-card transition-colors ${
+        editMode ? "ring-1 ring-primary/40 border-primary/40" : ""
       }`}
     >
       {/* Card Header */}
-      <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-border/60 px-5 py-3.5">
         <div className="flex items-center gap-2 min-w-0">
-          <Layers className="h-4 w-4 shrink-0 text-primary" />
-          <h3 className="truncate text-sm font-semibold">{title}</h3>
+          <Layers className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+          <h3 className="truncate text-sm font-medium text-foreground">{title}</h3>
         </div>
 
         {editMode ? (
