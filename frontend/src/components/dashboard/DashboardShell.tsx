@@ -12,7 +12,6 @@ import { AbanLogo } from "@/components/ui/AbanLogo";
 import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
 import {
   DashboardSidebar,
-  type BusinessNavEntry,
 } from "@/components/dashboard/DashboardSidebar";
 import {
   LayoutDashboard,

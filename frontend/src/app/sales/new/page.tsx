@@ -221,7 +221,10 @@ export default function NewInvoicePage() {
       setLoadingRefs(true);
       try {
         const [pList, prodList, whList] = await Promise.all([
-          personsApi.listPersons(bid!, { limit: 100 }).catch(() => []),
+          personsApi
+            .listPersons(bid!, { limit: 100 })
+            .then((result) => result.items)
+            .catch(() => []),
           productsApi.searchProducts(bid!, { limit: 100 }).catch(() => []),
           warehousesApi.list(bid!).catch(() => []),
         ]);

@@ -158,7 +158,7 @@ export default function KardexReportPage() {
       .catch(() => {});
     personsApi
       .listPersons(businessId, { page: 1, limit: 100 })
-      .then(setPersons)
+      .then((result) => setPersons(result.items))
       .catch(() => {});
     treasuryApi
       .listBusinessCurrencies(businessId)

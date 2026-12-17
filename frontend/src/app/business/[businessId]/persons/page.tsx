@@ -195,7 +195,6 @@ export default function BusinessPersonsPage() {
       await loadPersons();
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در حذف شخص");
-      setDeleteTarget(null);
     } finally {
       setDeletingId(null);
     }

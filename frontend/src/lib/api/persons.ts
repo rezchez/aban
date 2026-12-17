@@ -224,13 +224,4 @@ export const personsApi = {
     });
   },
 
-  bulkDeletePersons(businessId: number, ids: number[]) {
-    return apiRequest<unknown>(
-      `/api/v1/persons/businesses/${businessId}/persons/bulk-delete`,
-      {
-        method: "POST",
-        body: JSON.stringify({ ids }),
-      }
-    );
-  },
 };
