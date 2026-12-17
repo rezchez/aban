@@ -114,9 +114,10 @@ export default function ChecksPage() {
   }, [businessId]);
 
   const filteredPersons = useMemo(() => {
-    if (!personSearch.trim()) return persons.slice(0, 15);
+    const list = Array.isArray(persons) ? persons : [];
+    if (!personSearch.trim()) return list.slice(0, 15);
     const q = personSearch.trim().toLowerCase();
-    return persons.filter((p) => (p.name ?? "").toLowerCase().includes(q)).slice(0, 15);
+    return list.filter((p) => (p.name ?? "").toLowerCase().includes(q)).slice(0, 15);
   }, [persons, personSearch]);
 
   const filteredItems = useMemo(() => {

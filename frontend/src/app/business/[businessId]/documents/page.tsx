@@ -1,27 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useBusiness } from "@/components/business/BusinessContext";
 import {
+  AlertCircle,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  Eye,
   FileSpreadsheet,
   FileText,
-  Info,
-  Landmark,
-  Layers,
-  Paperclip,
+  Filter,
+  MoreVertical,
+  Pencil,
+  Plus,
   RefreshCw,
   Search,
   Trash2,
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
+import { useBusiness } from "@/components/business/BusinessContext";
 import { apiRequest } from "@/lib/api/client";
 
 interface AccountingDocument {
@@ -32,12 +34,29 @@ interface AccountingDocument {
   document_date_raw?: string | null;
   document_type?: string | null;
   document_type_name?: string | null;
-  description?: string | null;
+  fiscal_year_id?: number | null;
+  fiscal_year_title?: string | null;
+  fiscal_year_name?: string | null;
   total_debit?: number | null;
   total_credit?: number | null;
-  amount?: number | null;
   status?: string | null;
-  is_balanced?: boolean;
+  status_name?: string | null;
+  is_proforma?: boolean | null;
+  description?: string | null;
+  project_name?: string | null;
+  created_by_name?: string | null;
+}
+
+interface DocumentLine {
+  id?: number;
+  account_id?: number | null;
+  account_code?: string;
+  account_name?: string;
+  tafsil_name?: string;
+  person_name?: string;
+  description?: string;
+  debit?: number;
+  credit?: number;
 }
 
 interface DocumentsResponse {
@@ -46,206 +65,125 @@ interface DocumentsResponse {
   pagination?: {
     total?: number;
     page?: number;
-    per_page?: number;
+    page_size?: number;
   };
 }
 
+interface AccountOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
+interface JournalRowForm {
+  key: string;
+  account_id: string;
+  debit: string;
+  credit: string;
+  description: string;
+}
+
 function formatMoney(val: number | null | undefined): string {
-  if (val == null || Number.isNaN(val)) return "—";
-  return val.toLocaleString("fa-IR", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+  if (val == null || Number.isNaN(Number(val))) return "۰";
+  return Number(val).toLocaleString("fa-IR");
+}
+
+function makeEmptyRow(idx: number): JournalRowForm {
+  return {
+    key: `row_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+    account_id: "",
+    debit: "",
+    credit: "",
+    description: "",
+  };
 }
 
 export default function DocumentsPage() {
-  const businessId = useRequiredBusinessId();
+  const { businessId, fiscalYears, selectedFiscalYearId, setSelectedFiscalYearId } = useBusiness();
+  const searchParams = useSearchParams();
+  const docIdParam = searchParams.get("docId");
+  const editParam = searchParams.get("edit") === "1";
+  const autoOpenedDocIdRef = useRef<string | null>(null);
 
-  const { selectedFiscalYearId } = useBusiness();
   const [items, setItems] = useState<AccountingDocument[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Filters
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [docTypeFilter, setDocTypeFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"" | "final" | "proforma">("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [compactMode, setCompactMode] = useState(false);
 
-  // Selection
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [openRowMenuId, setOpenRowMenuId] = useState<number | null>(null);
+
+  // Detail modal
+  const [detailDoc, setDetailDoc] = useState<AccountingDocument | null>(null);
+  const [detailLines, setDetailLines] = useState<DocumentLine[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  // Create / Edit modal
+  const [formOpen, setFormOpen] = useState(false);
+  const [formMode, setFormMode] = useState<"create" | "edit">("create");
+  const [editingDocId, setEditingDocId] = useState<number | null>(null);
+  const [formCode, setFormCode] = useState("");
+  const [formDate, setFormDate] = useState("");
+  const [formDescription, setFormDescription] = useState("");
+  const [formIsProforma, setFormIsProforma] = useState(false);
+  const [formRows, setFormRows] = useState<JournalRowForm[]>([makeEmptyRow(1), makeEmptyRow(2)]);
+  const [formSaving, setFormSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Accounts list for journal rows
+  const [accounts, setAccounts] = useState<AccountOption[]>([]);
 
   // Delete modals
   const [deleteTarget, setDeleteTarget] = useState<AccountingDocument | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Document details modal
-  const [detailDoc, setDetailDoc] = useState<AccountingDocument | null>(null);
-  const [detailLines, setDetailLines] = useState<
-    Array<{
-      id?: number;
-      account_code?: string;
-      account_name?: string;
-      tafsil_name?: string;
-      person_name?: string;
-      description?: string;
-      debit?: number;
-      credit?: number;
-    }>
-  >([]);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailTab, setDetailTab] = useState<"info" | "accounts" | "files">("info");
-  const [editDoc, setEditDoc] = useState<AccountingDocument | null>(null);
-  const [editCode, setEditCode] = useState("");
-  const [editDate, setEditDate] = useState("");
-  const [editDescription, setEditDescription] = useState("");
-  const [editIsProforma, setEditIsProforma] = useState(false);
-  const [editSaving, setEditSaving] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
-
-  const openEditModal = (doc: AccountingDocument) => {
-    setEditDoc(doc);
-    setEditCode(doc.code != null ? String(doc.code) : "");
-    setEditDate(doc.document_date_raw || doc.document_date || "");
-    setEditDescription(doc.description || "");
-    setEditIsProforma(doc.status === "proforma" || doc.status === "پیش‌فاکتور");
-    setEditError(null);
-  };
-
-  const handleSaveEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editDoc) return;
-    setEditSaving(true);
-    setEditError(null);
-    try {
-      await apiRequest(`/api/v1/documents/${editDoc.id}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          code: editCode.trim() || undefined,
-          document_date: editDate.trim() || undefined,
-          description: editDescription.trim(),
-          is_proforma: editIsProforma,
-        }),
-      });
-      setEditDoc(null);
-      setDetailDoc(null);
-      void loadDocuments();
-    } catch (err) {
-      setEditError(err instanceof Error ? err.message : "خطا در ویرایش سند");
-    } finally {
-      setEditSaving(false);
-    }
-  };
-
-  const searchParams = useSearchParams();
-  const docIdParam = searchParams.get("docId");
-  const editParam = searchParams.get("edit") === "1";
-  const autoOpenedDocIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    const autoKey = `${docIdParam || ""}:${editParam ? "1" : "0"}`;
-    if (businessId == null || !docIdParam || autoOpenedDocIdRef.current === autoKey) {
-      return;
-    }
-    const parsedId = Number(docIdParam);
-    if (!Number.isFinite(parsedId) || parsedId <= 0) return;
-    autoOpenedDocIdRef.current = autoKey;
-
-    setDetailDoc({ id: parsedId });
-    setDetailLines([]);
-    setDetailLoading(true);
-    apiRequest<
-      AccountingDocument & {
-        lines?: Array<{
-          id?: number;
-          account_code?: string;
-          account_name?: string;
-          tafsil_name?: string;
-          person_name?: string;
-          description?: string;
-          debit?: number;
-          credit?: number;
-        }>;
-        items?: Array<{
-          id?: number;
-          account_code?: string;
-          account_name?: string;
-          tafsil_name?: string;
-          person_name?: string;
-          description?: string;
-          debit?: number;
-          credit?: number;
-        }>;
-      }
-    >(`/api/v1/documents/${parsedId}`, {
-      method: "GET",
-    })
-      .then((res) => {
-        const merged = { ...res, id: res.id ?? parsedId };
-        setDetailDoc((prev) => ({ ...(prev ?? { id: parsedId }), ...merged }));
-        setDetailLines(res.lines ?? res.items ?? []);
-        if (editParam) {
-          openEditModal(merged);
-        }
-      })
-      .catch(() => {
-        setDetailLines([]);
-      })
-      .finally(() => {
-        setDetailLoading(false);
-      });
-  }, [businessId, docIdParam, editParam]);
-
-  const openDocumentDetails = async (doc: AccountingDocument) => {
-    if (businessId == null) return;
-    setDetailDoc(doc);
-    setDetailLines([]);
-    setDetailLoading(true);
-    try {
-      const res = await apiRequest<{
-        lines?: Array<{
-          id?: number;
-          account_code?: string;
-          account_name?: string;
-          tafsil_name?: string;
-          person_name?: string;
-          description?: string;
-          debit?: number;
-          credit?: number;
-        }>;
-        items?: Array<{
-          id?: number;
-          account_code?: string;
-          account_name?: string;
-          tafsil_name?: string;
-          person_name?: string;
-          description?: string;
-          debit?: number;
-          credit?: number;
-        }>;
-      }>(`/api/v1/documents/${doc.id}`, {
-        method: "GET",
-      });
-      setDetailLines(res.lines ?? res.items ?? []);
-    } catch {
-      setDetailLines([]);
-    } finally {
-      setDetailLoading(false);
-    }
-  };
-
+  // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
-      setPage(1);
       setSearchQuery(searchInput.trim());
+      setPage(1);
     }, 350);
     return () => clearTimeout(timer);
   }, [searchInput]);
+
+  // Load accounts tree/list once
+  useEffect(() => {
+    if (businessId == null) return;
+    apiRequest<{ items?: Array<{ id: number; code?: string; name?: string; children?: unknown[] }> }>(
+      `/api/v1/accounts/business/${businessId}/tree`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const flat: AccountOption[] = [];
+        const walk = (nodes: Array<{ id: number; code?: string; name?: string; children?: unknown[] }>) => {
+          for (const n of nodes) {
+            if (n.id && n.name) {
+              flat.push({ id: n.id, code: n.code || "", name: n.name });
+            }
+            if (Array.isArray(n.children)) {
+              walk(n.children as Array<{ id: number; code?: string; name?: string; children?: unknown[] }>);
+            }
+          }
+        };
+        if (Array.isArray(res?.items)) walk(res.items);
+        setAccounts(flat);
+      })
+      .catch(() => {
+        setAccounts([]);
+      });
+  }, [businessId]);
 
   const loadDocuments = useCallback(async () => {
     if (businessId == null) return;
@@ -262,6 +200,9 @@ export default function DocumentsPage() {
             take: pageSize,
             skip: (page - 1) * pageSize,
             ...(searchQuery ? { search: searchQuery } : {}),
+            ...(docTypeFilter ? { document_type: docTypeFilter } : {}),
+            ...(statusFilter === "proforma" ? { is_proforma: true } : {}),
+            ...(statusFilter === "final" ? { is_proforma: false } : {}),
             ...(fromDate ? { from_date: fromDate } : {}),
             ...(toDate ? { to_date: toDate } : {}),
             ...(selectedFiscalYearId ? { fiscal_year_id: selectedFiscalYearId } : {}),
@@ -277,30 +218,181 @@ export default function DocumentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [businessId, page, pageSize, searchQuery, fromDate, toDate, selectedFiscalYearId]);
+  }, [businessId, page, pageSize, searchQuery, docTypeFilter, statusFilter, fromDate, toDate, selectedFiscalYearId]);
 
   useEffect(() => {
     void loadDocuments();
   }, [loadDocuments]);
 
-  const showSuccess = (msg: string) => {
-    setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(null), 3500);
+  const openCreateModal = () => {
+    setFormMode("create");
+    setEditingDocId(null);
+    setFormCode("");
+    setFormDate("");
+    setFormDescription("");
+    setFormIsProforma(false);
+    setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const openEditModal = useCallback(
+    async (doc: AccountingDocument) => {
+      setFormMode("edit");
+      setEditingDocId(doc.id);
+      setFormCode(doc.code != null ? String(doc.code) : "");
+      setFormDate(doc.document_date_raw || doc.document_date || "");
+      setFormDescription(doc.description || "");
+      setFormIsProforma(Boolean(doc.is_proforma) || doc.status === "proforma" || doc.status === "پیش‌نویس");
+      setFormError(null);
+      setFormOpen(true);
+
+      try {
+        const res = await apiRequest<AccountingDocument & { lines?: DocumentLine[]; items?: DocumentLine[] }>(
+          `/api/v1/documents/${doc.id}`,
+          { method: "GET" }
+        );
+        const lines = res.lines ?? res.items ?? [];
+        if (lines.length > 0) {
+          setFormRows(
+            lines.map((ln, idx) => ({
+              key: `edit_${ln.id ?? idx}_${Date.now()}`,
+              account_id: ln.account_id ? String(ln.account_id) : "",
+              debit: ln.debit ? String(ln.debit) : "",
+              credit: ln.credit ? String(ln.credit) : "",
+              description: ln.description || "",
+            }))
+          );
+        } else {
+          setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
+        }
+      } catch {
+        setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
+      }
+    },
+    []
+  );
+
+  // Handle ?docId=123&edit=1
+  useEffect(() => {
+    const autoKey = `${docIdParam || ""}:${editParam ? "1" : "0"}`;
+    if (businessId == null || !docIdParam || autoOpenedDocIdRef.current === autoKey) {
+      return;
+    }
+    const parsedId = Number(docIdParam);
+    if (!Number.isFinite(parsedId) || parsedId <= 0) return;
+    autoOpenedDocIdRef.current = autoKey;
+
+    apiRequest<AccountingDocument & { lines?: DocumentLine[]; items?: DocumentLine[] }>(
+      `/api/v1/documents/${parsedId}`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const merged = { ...res, id: res.id ?? parsedId };
+        setDetailDoc((prev) => ({ ...(prev ?? { id: parsedId }), ...merged }));
+        setDetailLines(res.lines ?? res.items ?? []);
+        if (editParam) {
+          void openEditModal(merged);
+        } else {
+          setDetailDoc(merged);
+          setDetailLines(res.lines ?? res.items ?? []);
+        }
+      })
+      .catch(() => {
+        if (editParam) {
+          void openEditModal({ id: parsedId });
+        }
+      });
+  }, [businessId, docIdParam, editParam, openEditModal]);
+
+  const openDocumentDetails = async (doc: AccountingDocument) => {
+    setDetailDoc(doc);
+    setDetailLines([]);
+    setDetailLoading(true);
+    try {
+      const res = await apiRequest<{ lines?: DocumentLine[]; items?: DocumentLine[] }>(
+        `/api/v1/documents/${doc.id}`,
+        { method: "GET" }
+      );
+      setDetailLines(res.lines ?? res.items ?? []);
+    } catch {
+      setDetailLines([]);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const formTotals = useMemo(() => {
+    let debit = 0;
+    let credit = 0;
+    for (const r of formRows) {
+      debit += Number(r.debit.replace(/,/g, "")) || 0;
+      credit += Number(r.credit.replace(/,/g, "")) || 0;
+    }
+    const diff = Math.abs(debit - credit);
+    return { debit, credit, diff, balanced: diff === 0 && debit > 0 };
+  }, [formRows]);
+
+  const handleSaveForm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (businessId == null) return;
+    setFormSaving(true);
+    setFormError(null);
+
+    const parsedLines = formRows
+      .filter((r) => r.account_id || Number(r.debit) > 0 || Number(r.credit) > 0)
+      .map((r) => ({
+        account_id: r.account_id ? Number(r.account_id) : undefined,
+        debit: Number(r.debit.replace(/,/g, "")) || 0,
+        credit: Number(r.credit.replace(/,/g, "")) || 0,
+        description: r.description.trim() || undefined,
+      }));
+
+    try {
+      if (formMode === "create") {
+        await apiRequest(`/api/v1/businesses/${businessId}/documents/manual`, {
+          method: "POST",
+          body: JSON.stringify({
+            code: formCode.trim() || undefined,
+            document_date: formDate.trim() || undefined,
+            description: formDescription.trim(),
+            is_proforma: formIsProforma,
+            lines: parsedLines,
+          }),
+        });
+      } else if (editingDocId != null) {
+        await apiRequest(`/api/v1/documents/${editingDocId}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            code: formCode.trim() || undefined,
+            document_date: formDate.trim() || undefined,
+            description: formDescription.trim(),
+            is_proforma: formIsProforma,
+            ...(parsedLines.every((l) => l.account_id) && parsedLines.length > 0
+              ? { lines: parsedLines }
+              : {}),
+          }),
+        });
+      }
+      setFormOpen(false);
+      setDetailDoc(null);
+      void loadDocuments();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "خطا در ذخیره سند");
+    } finally {
+      setFormSaving(false);
+    }
   };
 
   const handleDeleteSingle = async () => {
-    if (businessId == null || !deleteTarget) return;
+    if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await apiRequest(`/api/v1/businesses/${businessId}/documents/${deleteTarget.id}`, {
-        method: "DELETE",
-      });
+      await apiRequest(`/api/v1/documents/${deleteTarget.id}`, { method: "DELETE" });
       setDeleteTarget(null);
-      showSuccess("سند با موفقیت حذف شد.");
-      await loadDocuments();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در حذف سند");
-      setDeleteTarget(null);
+      void loadDocuments();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "خطا در حذف سند");
     } finally {
       setDeleting(false);
     }
@@ -312,551 +404,492 @@ export default function DocumentsPage() {
     try {
       await apiRequest(`/api/v1/businesses/${businessId}/documents/bulk-delete`, {
         method: "POST",
-        body: JSON.stringify({ ids: selectedIds }),
+        body: JSON.stringify({ document_ids: selectedIds }),
       });
       setBulkDeleteOpen(false);
-      showSuccess(`${selectedIds.length.toLocaleString("fa-IR")} سند حذف شد.`);
-      await loadDocuments();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در حذف گروهی اسناد");
-      setBulkDeleteOpen(false);
+      void loadDocuments();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "خطا در حذف گروهی اسناد");
     } finally {
       setDeleting(false);
     }
   };
 
-  const handleExport = (type: "excel" | "pdf") => {
-    if (businessId == null) return;
-    const url = `/api/v1/businesses/${businessId}/documents/export/${type}?business_id=${businessId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-
-  const totalDebit = useMemo(
-    () => items.reduce((s, r) => s + (r.total_debit ?? r.amount ?? 0), 0),
-    [items]
-  );
-  const totalCredit = useMemo(
-    () => items.reduce((s, r) => s + (r.total_credit ?? r.amount ?? 0), 0),
-    [items]
-  );
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
-  if (businessId == null) return null;
+  const activeFiscalYear = fiscalYears.find((fy) => fy.id === selectedFiscalYearId);
 
   return (
     <DashboardShell
       pageTitle="اسناد حسابداری"
       onRefresh={() => void loadDocuments()}
-      isLoading={loading}
     >
-      <div dir="rtl" className="mx-auto max-w-[1440px] space-y-5">
-        {/* Header */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Layers className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900">اسناد حسابداری</h1>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                  {total.toLocaleString("fa-IR")} سند
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs text-slate-500">
-                مشاهده، جستجو، فیلتر و مدیریت اسناد حسابداری ثبت‌شده
-              </p>
-            </div>
+      <div className="space-y-4">
+        {/* Page Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">اسناد حسابداری</h1>
+            <p className="mt-0.5 text-xs text-slate-500">اسناد / لیست</p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={buildBusinessPath(businessId, "chart-of-accounts")}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              سرفصل حساب‌ها
-            </Link>
-            <Link
-              href={buildBusinessPath(businessId, "reports/kardex")}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              گزارش کاردکس
-            </Link>
-
-            <div className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" />
-
-            <button
-              type="button"
-              onClick={() => handleExport("excel")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              اکسل
-            </button>
-            <button
-              type="button"
-              onClick={() => handleExport("pdf")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
-            >
-              <FileText className="h-4 w-4" />
-              PDF
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadDocuments()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-              بروزرسانی
-            </button>
-
+          <div className="flex items-center gap-2">
             {selectedIds.length > 0 && (
               <button
                 type="button"
                 onClick={() => setBulkDeleteOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-red-700"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3.5 w-3.5" />
                 حذف انتخاب‌شده‌ها ({selectedIds.length.toLocaleString("fa-IR")})
               </button>
             )}
-          </div>
-        </div>
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xs text-slate-500">تعداد کل اسناد</div>
-            <div className="mt-1 text-2xl font-bold text-slate-900">
-              {total.toLocaleString("fa-IR")}
-            </div>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xs text-slate-500">جمع بدهکار (این صفحه)</div>
-            <div className="mt-1 text-2xl font-bold text-emerald-600">
-              {formatMoney(totalDebit)}
-            </div>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xs text-slate-500">جمع بستانکار (این صفحه)</div>
-            <div className="mt-1 text-2xl font-bold text-rose-600">
-              {formatMoney(totalCredit)}
-            </div>
-          </div>
-        </div>
-
-        {/* Alerts */}
-        {successMsg && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>{successMsg}</span>
-          </div>
-        )}
-        {error && (
-          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{error}</span>
-            <button type="button" onClick={() => setError(null)}>
-              <X className="h-4 w-4" />
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4" />
+              افزودن
             </button>
           </div>
-        )}
-
-        {/* Search & Date Filters */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="جستجو در کد سند، نوع سند یا توضیحات..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-9 pl-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white"
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => {
-                setPage(1);
-                setFromDate(e.target.value);
-              }}
-              title="از تاریخ"
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
-            />
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => {
-                setPage(1);
-                setToDate(e.target.value);
-              }}
-              title="تا تاریخ"
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
-            />
-          </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-slate-500">
-              <RefreshCw className="h-6 w-6 animate-spin text-blue-600" />
-              <span>در حال بارگذاری اسناد...</span>
+        {/* Filters Bar */}
+        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <Filter className="h-3.5 w-3.5" />
+                {filtersOpen ? "بستن فیلترها" : "فیلترها"}
+                {filtersOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              </button>
+
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as "" | "final" | "proforma");
+                  setPage(1);
+                }}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none"
+              >
+                <option value="">همه وضعیت‌ها</option>
+                <option value="final">قطعی</option>
+                <option value="proforma">پیش‌نویس</option>
+              </select>
+
+              {activeFiscalYear && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {activeFiscalYear.title || activeFiscalYear.name || `سال مالی ${activeFiscalYear.id}`}
+                </span>
+              )}
             </div>
-          ) : items.length === 0 ? (
-            <div className="py-16 text-center text-sm text-slate-500">
-              هیچ سندی یافت نشد.
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCompactMode((v) => !v)}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+                  compactMode
+                    ? "border-blue-300 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                حالت فشرده
+              </button>
+              <button
+                type="button"
+                onClick={() => void loadDocuments()}
+                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+                title="به‌روزرسانی"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              </button>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[950px] text-right text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          </div>
+
+          {filtersOpen && (
+            <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500">نوع سند</label>
+                <select
+                  value={docTypeFilter}
+                  onChange={(e) => {
+                    setDocTypeFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none"
+                >
+                  <option value="">همه</option>
+                  <option value="manual">سند دستی</option>
+                  <option value="invoice">فاکتور</option>
+                  <option value="treasury">خزانه‌داری</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500">سال مالی</label>
+                <select
+                  value={selectedFiscalYearId ?? ""}
+                  onChange={(e) => {
+                    if (e.target.value) setSelectedFiscalYearId(Number(e.target.value));
+                    setPage(1);
+                  }}
+                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none"
+                >
+                  {fiscalYears.map((fy) => (
+                    <option key={fy.id} value={fy.id}>
+                      {fy.title || fy.name || `سال مالی ${fy.id}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500">از تاریخ</label>
+                <input
+                  type="text"
+                  value={fromDate}
+                  onChange={(e) => {
+                    setFromDate(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="1405/01/01"
+                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500">تا تاریخ</label>
+                <input
+                  type="text"
+                  value={toDate}
+                  onChange={(e) => {
+                    setToDate(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="1405/12/29"
+                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDocTypeFilter("");
+                    setStatusFilter("");
+                    setFromDate("");
+                    setToDate("");
+                    setSearchInput("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  پاک کردن فیلترها
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Table Card */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+              <FileText className="h-4 w-4 text-blue-600" />
+              اسناد حسابداری
+            </div>
+            <div className="relative w-64 sm:w-80">
+              <Search className="pointer-events-none absolute right-2.5 top-2 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="جستجو در شماره یا توضیحات..."
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3 text-xs outline-none focus:border-blue-400 focus:bg-white"
+              />
+            </div>
+          </div>
+
+          {error && (
+            <div className="m-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {error}
+            </div>
+          )}
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-right text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="w-16 px-3 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={items.length > 0 && selectedIds.length === items.length}
+                      onChange={(e) =>
+                        setSelectedIds(e.target.checked ? items.map((d) => d.id) : [])
+                      }
+                      className="h-3.5 w-3.5 rounded border-slate-300"
+                    />
+                  </th>
+                  <th className="px-3 py-2.5 font-semibold">شماره سند</th>
+                  <th className="px-3 py-2.5 font-semibold">نوع</th>
+                  <th className="px-3 py-2.5 font-semibold">تاریخ</th>
+                  <th className="px-3 py-2.5 font-semibold">سال مالی</th>
+                  <th className="px-3 py-2.5 font-semibold">بدهکار</th>
+                  <th className="px-3 py-2.5 font-semibold">بستانکار</th>
+                  <th className="px-3 py-2.5 font-semibold">وضعیت</th>
+                  <th className="px-3 py-2.5 font-semibold">توضیحات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
                   <tr>
-                    <th className="w-10 px-3 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={items.length > 0 && selectedIds.length === items.length}
-                        onChange={() =>
-                          setSelectedIds(
-                            selectedIds.length === items.length ? [] : items.map((i) => i.id)
-                          )
-                        }
-                        className="h-4 w-4 rounded border-slate-300 text-blue-600"
-                      />
-                    </th>
-                    <th className="w-12 px-2 py-3 text-center">ردیف</th>
-                    <th className="px-3 py-3 text-center">کد سند</th>
-                    <th className="px-3 py-3">تاریخ</th>
-                    <th className="px-3 py-3">نوع سند</th>
-                    <th className="px-3 py-3">توضیحات</th>
-                    <th className="px-3 py-3 text-left">بدهکار</th>
-                    <th className="px-3 py-3 text-left">بستانکار</th>
-                    <th className="px-3 py-3 text-center">عملیات</th>
+                    <td colSpan={9} className="py-10 text-center text-slate-400">
+                      در حال بارگذاری اسناد...
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {items.map((doc, idx) => {
-                    const rowNumber = (page - 1) * pageSize + idx + 1;
+                ) : items.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="py-10 text-center text-slate-400">
+                      سندی یافت نشد.
+                    </td>
+                  </tr>
+                ) : (
+                  items.map((doc) => {
                     const isSelected = selectedIds.includes(doc.id);
+                    const isProforma = Boolean(doc.is_proforma) || doc.status === "proforma";
                     return (
-                      <tr
-                        key={doc.id}
-                        className={`transition hover:bg-slate-50/80 ${
-                          isSelected ? "bg-blue-50/40" : ""
-                        }`}
-                      >
-                        <td className="px-3 py-3 text-center">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() =>
-                              setSelectedIds((prev) =>
-                                prev.includes(doc.id)
-                                  ? prev.filter((x) => x !== doc.id)
-                                  : [...prev, doc.id]
-                              )
-                            }
-                            className="h-4 w-4 rounded border-slate-300 text-blue-600"
-                          />
+                      <tr key={doc.id} className="hover:bg-slate-50/80">
+                        <td className={`px-3 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={(e) =>
+                                setSelectedIds((prev) =>
+                                  e.target.checked
+                                    ? [...prev, doc.id]
+                                    : prev.filter((id) => id !== doc.id)
+                                )
+                              }
+                              className="h-3.5 w-3.5 rounded border-slate-300"
+                            />
+                            <div className="relative">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenRowMenuId((cur) => (cur === doc.id ? null : doc.id))
+                                }
+                                className="rounded p-1 text-slate-500 hover:bg-slate-200"
+                              >
+                                <MoreVertical className="h-3.5 w-3.5" />
+                              </button>
+                              {openRowMenuId === doc.id && (
+                                <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenRowMenuId(null);
+                                      void openDocumentDetails(doc);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
+                                    مشاهده
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenRowMenuId(null);
+                                      void openEditModal(doc);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" />
+                                    ویرایش
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenRowMenuId(null);
+                                      setDeleteTarget(doc);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-red-600 hover:bg-red-50"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    حذف
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
                         </td>
-                        <td className="px-2 py-3 text-center text-slate-500">
-                          {rowNumber.toLocaleString("fa-IR")}
-                        </td>
-                        <td className="px-3 py-3 text-center">
+                        <td className={`px-3 font-semibold text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`}>
                           <button
                             type="button"
                             onClick={() => void openDocumentDetails(doc)}
-                            className="inline-flex rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono font-semibold text-blue-700 transition hover:bg-blue-100"
+                            className="hover:text-blue-600 hover:underline"
                           >
-                            {doc.document_code ?? doc.code ?? "—"}
+                            {doc.code ?? doc.document_code ?? doc.id}
                           </button>
                         </td>
-                        <td className="px-3 py-3 whitespace-nowrap text-slate-700">
+                        <td className={`px-3 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                            {doc.document_type_name || doc.document_type || "سند دستی"}
+                          </span>
+                        </td>
+                        <td className={`px-3 text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`}>
                           {doc.document_date || doc.document_date_raw || "—"}
                         </td>
-                        <td className="px-3 py-3 text-slate-700">
-                          {doc.document_type_name || doc.document_type || "—"}
+                        <td className={`px-3 text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          {doc.fiscal_year_title || doc.fiscal_year_name || "—"}
                         </td>
-                        <td className="max-w-xs truncate px-3 py-3 text-slate-600" title={doc.description ?? ""}>
-                          {doc.description || "—"}
+                        <td className={`px-3 font-medium text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          {formatMoney(doc.total_debit)}
                         </td>
-                        <td className="px-3 py-3 text-left font-mono text-emerald-700">
-                          {formatMoney(doc.total_debit ?? doc.amount)}
+                        <td className={`px-3 font-medium text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          {formatMoney(doc.total_credit)}
                         </td>
-                        <td className="px-3 py-3 text-left font-mono text-rose-700">
-                          {formatMoney(doc.total_credit ?? doc.amount)}
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(doc)}
-                            title="حذف"
-                            className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                        <td className={`px-3 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                              isProforma
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-emerald-100 text-emerald-800"
+                            }`}
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            {doc.status_name || (isProforma ? "پیش‌نویس" : "قطعی")}
+                          </span>
+                        </td>
+                        <td className={`max-w-xs truncate px-3 text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`}>
+                          {doc.description || "—"}
                         </td>
                       </tr>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
           {/* Pagination */}
-          {!loading && total > 0 && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 sm:flex-row">
-              <div className="flex items-center gap-2">
-                <span>تعداد در صفحه:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPage(1);
-                    setPageSize(Number(e.target.value));
-                  }}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs outline-none"
-                >
-                  <option value={20}>۲۰</option>
-                  <option value={50}>۵۰</option>
-                  <option value={100}>۱۰۰</option>
-                </select>
-                <span>
-                  صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                  قبلی
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  بعدی
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+            <div>
+              نمایش {items.length > 0 ? ((page - 1) * pageSize + 1).toLocaleString("fa-IR") : "۰"} تا{" "}
+              {Math.min(page * pageSize, total).toLocaleString("fa-IR")} از {total.toLocaleString("fa-IR")} نتیجه
             </div>
-          )}
+            <div className="flex items-center gap-2">
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="rounded border border-slate-200 px-2 py-1 text-xs outline-none"
+              >
+                <option value={25}>۲۵ سطر</option>
+                <option value={50}>۵۰ سطر</option>
+                <option value={100}>۱۰۰ سطر</option>
+              </select>
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="rounded border border-slate-200 p-1 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <span className="px-2 font-medium">
+                صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded border border-slate-200 p-1 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Document Details Modal */}
+      {/* Detail Modal */}
       {detailDoc && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-          onClick={() => setDetailDoc(null)}
-        >
-          <div
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-slate-200 bg-slate-100/80 px-6 py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-100 font-mono text-base font-bold text-indigo-700">
-                  {detailDoc.code ?? detailDoc.document_code ?? detailDoc.id}
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-slate-800">
-                    {detailDoc.code ?? detailDoc.document_code ?? detailDoc.id}
-                  </h2>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
-                      {detailDoc.document_type_name || detailDoc.document_type || "سند حسابداری"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
-                      <Calendar className="h-3.5 w-3.5 text-slate-500" />
-                      تاریخ: {detailDoc.document_date || detailDoc.document_date_raw || "—"}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-slate-700">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      وضعیت: قطعی
-                    </span>
-                  </div>
-                </div>
-              </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 className="text-base font-bold text-slate-900">
+                جزئیات سند {detailDoc.code ?? detailDoc.id}
+              </h3>
               <button
                 type="button"
                 onClick={() => setDetailDoc(null)}
-                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-
-            {/* Modal Tabs */}
-            <div className="flex items-center gap-6 border-b border-slate-200 bg-slate-50 px-6">
-              <button
-                type="button"
-                onClick={() => setDetailTab("info")}
-                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
-                  detailTab === "info"
-                    ? "border-slate-800 text-slate-900"
-                    : "border-transparent text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                <Info className="h-4 w-4" />
-                اطلاعات سند
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailTab("accounts")}
-                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
-                  detailTab === "accounts"
-                    ? "border-slate-800 text-slate-900"
-                    : "border-transparent text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                <Landmark className="h-4 w-4" />
-                حساب‌ها
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailTab("files")}
-                className={`flex items-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition ${
-                  detailTab === "files"
-                    ? "border-slate-800 text-slate-900"
-                    : "border-transparent text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                <Paperclip className="h-4 w-4" />
-                فایل‌ها
-              </button>
-            </div>
-
-            {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-6">
               {detailLoading ? (
-                <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-500">
-                  <RefreshCw className="h-4 w-4 animate-spin text-blue-600" />
-                  <span>در حال بارگذاری اطلاعات سند...</span>
-                </div>
-              ) : detailTab === "info" ? (
-                <div>
-                  <h4 className="mb-3 text-sm font-bold text-slate-800">مشخصات پایه</h4>
-                  <div className="flex flex-wrap gap-3">
-                    <div className="min-w-[100px] rounded-xl border border-slate-200 bg-white px-4 py-3">
-                      <div className="text-[11px] text-slate-400">شماره سند</div>
-                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
-                        {detailDoc.code ?? detailDoc.document_code ?? detailDoc.id}
-                      </div>
-                    </div>
-                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
-                      <div className="text-[11px] text-slate-400">نوع سند</div>
-                      <div className="mt-1 text-sm font-bold text-slate-800">
-                        {detailDoc.document_type_name || detailDoc.document_type || "—"}
-                      </div>
-                    </div>
-                    <div className="min-w-[120px] rounded-xl border border-slate-200 bg-white px-4 py-3">
-                      <div className="text-[11px] text-slate-400">تاریخ سند</div>
-                      <div className="mt-1 font-mono text-sm font-bold text-slate-800">
-                        {detailDoc.document_date || detailDoc.document_date_raw || "—"}
-                      </div>
-                    </div>
-                    <div className="min-w-[180px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3">
-                      <div className="text-[11px] text-slate-400">توضیحات</div>
-                      <div className="mt-1 text-sm font-bold text-slate-800">
-                        {detailDoc.description || "—"}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : detailTab === "accounts" ? (
-                <div className="space-y-4">
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
-                    {detailLines.length === 0 ? (
-                      <div className="py-10 text-center text-xs text-slate-500">
-                        آرتیکلی برای این سند ثبت نشده است.
-                      </div>
-                    ) : (
-                      <table className="w-full text-right text-xs">
-                        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                          <tr>
-                            <th className="px-3 py-2.5 text-center">ردیف</th>
-                            <th className="px-3 py-2.5">حساب</th>
-                            <th className="px-3 py-2.5">تفصیل</th>
-                            <th className="px-3 py-2.5 text-left">بدهکار</th>
-                            <th className="px-3 py-2.5 text-left">بستانکار</th>
-                            <th className="px-3 py-2.5">شرح</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {detailLines.map((line, i) => (
-                            <tr key={line.id ?? i} className="hover:bg-slate-50/70">
-                              <td className="px-3 py-2.5 text-center text-slate-500">
-                                {(i + 1).toLocaleString("fa-IR")}
-                              </td>
-                              <td className="px-3 py-2.5 font-medium text-slate-800">
-                                {line.account_code ? `${line.account_code} - ` : ""}
-                                {line.account_name || "—"}
-                              </td>
-                              <td className="px-3 py-2.5 text-slate-600">
-                                {line.tafsil_name || line.person_name || "—"}
-                              </td>
-                              <td className="px-3 py-2.5 text-left font-mono text-rose-600">
-                                {line.debit ? formatMoney(line.debit) : "—"}
-                              </td>
-                              <td className="px-3 py-2.5 text-left font-mono text-emerald-600">
-                                {line.credit ? formatMoney(line.credit) : "—"}
-                              </td>
-                              <td className="px-3 py-2.5 text-slate-600">{line.description || "—"}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-
-                  {(() => {
-                    const sumDebit = detailLines.reduce((acc, l) => acc + (Number(l.debit) || 0), 0);
-                    const sumCredit = detailLines.reduce((acc, l) => acc + (Number(l.credit) || 0), 0);
-                    return (
-                      <div className="grid grid-cols-3 divide-x divide-x-reverse divide-slate-300 rounded-xl bg-slate-200/80 py-3 text-center">
-                        <div>
-                          <div className="text-[11px] text-slate-500">جمع بدهکار</div>
-                          <div className="mt-1 font-mono text-sm font-bold text-rose-600">
-                            {formatMoney(sumDebit)}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] text-slate-500">جمع بستانکار</div>
-                          <div className="mt-1 font-mono text-sm font-bold text-emerald-600">
-                            {formatMoney(sumCredit)}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] text-slate-500">تعداد سطرها</div>
-                          <div className="mt-1 font-mono text-sm font-bold text-indigo-600">
-                            {detailLines.length.toLocaleString("fa-IR")}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
+                <div className="py-10 text-center text-sm text-slate-400">در حال بارگذاری...</div>
               ) : (
-                <div className="py-8 text-center text-sm text-slate-400">فایلی پیوست نشده است.</div>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-3">
+                    <div>
+                      <span className="text-slate-500">تاریخ: </span>
+                      <span className="font-semibold">{detailDoc.document_date || "—"}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">وضعیت: </span>
+                      <span className="font-semibold">{detailDoc.status_name || "قطعی"}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">توضیحات: </span>
+                      <span className="font-semibold">{detailDoc.description || "—"}</span>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="w-full text-right text-xs">
+                      <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                        <tr>
+                          <th className="px-3 py-2">حساب</th>
+                          <th className="px-3 py-2">تفصیل</th>
+                          <th className="px-3 py-2">توضیحات</th>
+                          <th className="px-3 py-2">بدهکار</th>
+                          <th className="px-3 py-2">بستانکار</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {detailLines.map((ln, idx) => (
+                          <tr key={ln.id ?? idx}>
+                            <td className="px-3 py-2 font-medium">
+                              {ln.account_code ? `${ln.account_code} - ` : ""}
+                              {ln.account_name || "—"}
+                            </td>
+                            <td className="px-3 py-2 text-slate-600">
+                              {ln.tafsil_name || ln.person_name || "—"}
+                            </td>
+                            <td className="px-3 py-2 text-slate-600">{ln.description || "—"}</td>
+                            <td className="px-3 py-2 font-medium">{formatMoney(ln.debit)}</td>
+                            <td className="px-3 py-2 font-medium">{formatMoney(ln.credit)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               )}
             </div>
-
             <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3">
               <button
                 type="button"
-                onClick={() => openEditModal(detailDoc)}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                onClick={() => void openEditModal(detailDoc)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
               >
+                <Pencil className="h-3.5 w-3.5" />
                 ویرایش سند
               </button>
               <button
@@ -871,72 +904,246 @@ export default function DocumentsPage() {
         </div>
       )}
 
-      {/* Edit Document Modal */}
-      {editDoc && (
+      {/* Create / Edit Document Modal */}
+      {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">
-              ویرایش سند {editDoc.code ?? editDoc.id}
-            </h3>
-            <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
-              {editError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {editError}
+          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 className="text-base font-bold text-slate-900">
+                {formMode === "create"
+                  ? "ایجاد سند حسابداری جدید"
+                  : `ویرایش سند حسابداری ${formCode || editingDocId}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveForm} className="flex flex-1 flex-col overflow-hidden">
+              <div className="flex-1 space-y-5 overflow-y-auto p-6">
+                {formError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                    {formError}
+                  </div>
+                )}
+
+                {/* Section 1: Header */}
+                <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+                  <h4 className="text-xs font-bold text-slate-800">اطلاعات سند</h4>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                        شماره سند
+                      </label>
+                      <input
+                        type="text"
+                        value={formCode}
+                        onChange={(e) => setFormCode(e.target.value)}
+                        placeholder={formMode === "create" ? "خودکار" : ""}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                        تاریخ سند
+                      </label>
+                      <input
+                        type="text"
+                        value={formDate}
+                        onChange={(e) => setFormDate(e.target.value)}
+                        placeholder="1405/01/01"
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                      />
+                    </div>
+                    <div className="flex items-end pb-2">
+                      <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={formIsProforma}
+                          onChange={(e) => setFormIsProforma(e.target.checked)}
+                          className="h-4 w-4 rounded border-slate-300"
+                        />
+                        پیش‌نویس
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700">
+                      توضیحات سند
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={formDescription}
+                      onChange={(e) => setFormDescription(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                    />
+                  </div>
                 </div>
-              )}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">کد سند</label>
-                  <input
-                    type="text"
-                    value={editCode}
-                    onChange={(e) => setEditCode(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
-                  />
+
+                {/* Section 2: Journal Entry Rows */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold text-slate-800">سطرهای سند</h4>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormRows((prev) => [...prev, makeEmptyRow(prev.length + 1)])
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      افزودن سطر
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {formRows.map((row, idx) => (
+                      <div
+                        key={row.key}
+                        className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+                      >
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-700">
+                            سطر {(idx + 1).toLocaleString("fa-IR")}
+                          </span>
+                          {formRows.length > 2 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormRows((prev) => prev.filter((r) => r.key !== row.key))
+                              }
+                              className="rounded p-1 text-red-500 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                          <div className="sm:col-span-4">
+                            <label className="mb-1 block text-[11px] text-slate-500">حساب</label>
+                            <select
+                              value={row.account_id}
+                              onChange={(e) =>
+                                setFormRows((prev) =>
+                                  prev.map((r) =>
+                                    r.key === row.key ? { ...r, account_id: e.target.value } : r
+                                  )
+                                )
+                              }
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                            >
+                              <option value="">انتخاب حساب...</option>
+                              {accounts.map((acc) => (
+                                <option key={acc.id} value={acc.id}>
+                                  {acc.code ? `${acc.code} – ` : ""}
+                                  {acc.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="mb-1 block text-[11px] text-slate-500">بدهکار</label>
+                            <input
+                              type="text"
+                              value={row.debit}
+                              onChange={(e) =>
+                                setFormRows((prev) =>
+                                  prev.map((r) =>
+                                    r.key === row.key ? { ...r, debit: e.target.value } : r
+                                  )
+                                )
+                              }
+                              placeholder="0"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="mb-1 block text-[11px] text-slate-500">بستانکار</label>
+                            <input
+                              type="text"
+                              value={row.credit}
+                              onChange={(e) =>
+                                setFormRows((prev) =>
+                                  prev.map((r) =>
+                                    r.key === row.key ? { ...r, credit: e.target.value } : r
+                                  )
+                                )
+                              }
+                              placeholder="0"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                            />
+                          </div>
+                          <div className="sm:col-span-4">
+                            <label className="mb-1 block text-[11px] text-slate-500">توضیحات</label>
+                            <input
+                              type="text"
+                              value={row.description}
+                              onChange={(e) =>
+                                setFormRows((prev) =>
+                                  prev.map((r) =>
+                                    r.key === row.key ? { ...r, description: e.target.value } : r
+                                  )
+                                )
+                              }
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">تاریخ سند</label>
-                  <input
-                    type="text"
-                    value={editDate}
-                    onChange={(e) => setEditDate(e.target.value)}
-                    placeholder="1403/01/01"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
-                  />
+
+                {/* Totals & Balance Summary */}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                  <div className="flex flex-wrap items-center gap-6">
+                    <div>
+                      <span className="text-slate-500">جمع بدهکار: </span>
+                      <span className="font-bold text-red-600">{formatMoney(formTotals.debit)}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">جمع بستانکار: </span>
+                      <span className="font-bold text-emerald-600">
+                        {formatMoney(formTotals.credit)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">مانده: </span>
+                      <span className="font-bold text-slate-800">{formatMoney(formTotals.diff)}</span>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                      formTotals.balanced
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {formTotals.balanced ? "سند متوازن است" : "سند نامتوازن است"}
+                  </span>
                 </div>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">توضیحات</label>
-                <textarea
-                  rows={3}
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
-                />
-              </div>
-              <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={editIsProforma}
-                  onChange={(e) => setEditIsProforma(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300"
-                />
-                سند پیش‌فاکتور (موقت)
-              </label>
-              <div className="flex items-center justify-end gap-2 pt-2">
+
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3">
                 <button
                   type="button"
-                  onClick={() => setEditDoc(null)}
+                  onClick={() => setFormOpen(false)}
                   className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
                   انصراف
                 </button>
                 <button
                   type="submit"
-                  disabled={editSaving}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                  disabled={formSaving}
+                  className="rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {editSaving ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                  {formSaving ? "در حال ذخیره..." : "ذخیره سند"}
                 </button>
               </div>
             </form>
@@ -950,7 +1157,7 @@ export default function DocumentsPage() {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <h3 className="text-base font-bold text-slate-900">حذف سند حسابداری</h3>
             <p className="mt-2 text-sm text-slate-600">
-              آیا از حذف این سند حسابداری اطمینان دارید؟
+              آیا از حذف سند {deleteTarget.code ?? deleteTarget.id} اطمینان دارید؟
             </p>
             <div className="mt-5 flex items-center justify-end gap-2">
               <button
