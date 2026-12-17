@@ -55,11 +55,18 @@ export interface PaginatedBankAccounts {
 export interface CheckItem {
   id: number;
   serial?: string;
+  check_number?: string;
+  sayad_id?: string;
   amount?: number;
+  issue_date?: string;
   due_date?: string;
   status?: string;
   check_type?: string;
+  person_id?: number;
   person_name?: string;
+  bank_name?: string;
+  branch_name?: string;
+  description?: string;
 }
 
 export const treasuryApi = {

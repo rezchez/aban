@@ -109,7 +109,7 @@ export default function ChecksPage() {
     if (businessId == null) return;
     personsApi
       .listPersons(businessId, { limit: 50 })
-      .then((res) => setPersons(res))
+      .then((res) => setPersons(res.items ?? []))
       .catch(() => setPersons([]));
   }, [businessId]);
 

@@ -186,7 +186,7 @@ export default function DocumentsPage() {
       method: "GET",
     })
       .then((res) => {
-        const merged = { id: res.id ?? parsedId, ...res };
+        const merged = { ...res, id: res.id ?? parsedId };
         setDetailDoc((prev) => ({ ...(prev ?? { id: parsedId }), ...merged }));
         setDetailLines(res.lines ?? res.items ?? []);
         if (editParam) {

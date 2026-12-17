@@ -78,6 +78,7 @@ import type { FiscalYear } from "@/types/dashboard";
 
 interface DashboardShellProps {
   pageTitle?: string;
+  title?: string;
   businessName?: string;
   fiscalYears?: FiscalYear[];
   selectedFiscalYearId?: number | null;
@@ -723,7 +724,8 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
 ];
 
 export function DashboardShell({
-  pageTitle = "داشبورد کسب‌وکار",
+  pageTitle: propPageTitle,
+  title,
   businessName: propBusinessName,
   fiscalYears: propFiscalYears,
   selectedFiscalYearId: propSelectedFyId,
@@ -732,6 +734,7 @@ export function DashboardShell({
   isLoading = false,
   children,
 }: DashboardShellProps) {
+  const pageTitle = title ?? propPageTitle ?? "داشبورد کسب‌وکار";
   const {
     sidebarOpen,
     setSidebarOpen,
