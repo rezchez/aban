@@ -114,7 +114,7 @@ export default function BusinessProductsPage() {
         const flat: Array<{ id: number; name: string }> = [];
         const walk = (nodes: CategoryNode[], prefix = "") => {
           for (const node of nodes) {
-            const label = prefix ? `${prefix} / ${node.name}` : node.name;
+            const label = prefix ? `${prefix} / ${node.label}` : node.label;
             flat.push({ id: node.id, name: label });
             if (node.children?.length) walk(node.children, label);
           }
@@ -222,6 +222,7 @@ export default function BusinessProductsPage() {
     try {
       await apiDownloadFile(
         `/api/v1/products/business/${businessId}/export/excel`,
+        {},
         `products-${businessId}.xlsx`
       );
     } catch (err) {

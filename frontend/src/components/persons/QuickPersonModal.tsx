@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, Save, Settings2, X } from "lucide-react";
-import { personsApi, type PersonGroup } from "@/lib/api/persons";
+import { personsApi } from "@/lib/api/persons";
+import type { PersonGroupRecord } from "@/types/person";
 import { apiRequest } from "@/lib/api/client";
 import { PersonGroupsModal } from "@/components/persons/PersonGroupsModal";
 
@@ -58,7 +59,7 @@ export function QuickPersonModal({
 }: QuickPersonModalProps) {
   const isEdit = Boolean(personId);
   const [activeTab, setActiveTab] = useState<TabKey>("basic");
-  const [groups, setGroups] = useState<PersonGroup[]>([]);
+  const [groups, setGroups] = useState<PersonGroupRecord[]>([]);
   const [groupsModalOpen, setGroupsModalOpen] = useState(false);
   const [loadingPerson, setLoadingPerson] = useState(false);
   const [submitting, setSubmitting] = useState(false);

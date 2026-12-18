@@ -31,6 +31,7 @@ interface BusinessContextValue {
   setSelectedFiscalYearId: (id: number) => void;
   canReadSection: (section: string) => boolean;
   canAddSection: (section: string) => boolean;
+  canDeleteSection: (section: string) => boolean;
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
@@ -132,6 +133,18 @@ export function BusinessProvider({
     [info]
   );
 
+  const canDeleteSection = useCallback(
+    (section: string): boolean => {
+      if (!info) return false;
+      if (info.is_owner) return true;
+      const perms = info.user_permissions?.[section];
+      if (!perms) return false;
+      if (typeof perms === "boolean") return perms;
+      return Boolean(perms.delete || perms.remove || perms.all);
+    },
+    [info]
+  );
+
   return (
     <BusinessContext.Provider
       value={{
@@ -144,6 +157,7 @@ export function BusinessProvider({
         setSelectedFiscalYearId,
         canReadSection,
         canAddSection,
+        canDeleteSection,
         loading,
         error,
         reload: load,
