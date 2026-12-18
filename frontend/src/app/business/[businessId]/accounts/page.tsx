@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { DataTable } from "@/components/common/DataTable";
+import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import {
   AlertTriangle,
   Building2,
@@ -70,12 +72,13 @@ const emptyForm: FormState = {
 };
 
 export default function BankAccountsPage() {
+  const topBarSticky = useTopBarSticky();
   const businessId = useRequiredBusinessId();
 
   const [items, setItems] = useState<TreasuryAccount[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(25);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -505,7 +508,7 @@ export default function BankAccountsPage() {
         </div>
 
         {/* Data Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-slate-500">
               <RefreshCw className="h-6 w-6 animate-spin text-blue-600" />
@@ -532,201 +535,195 @@ export default function BankAccountsPage() {
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1150px] text-right text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="w-10 px-3 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={items.length > 0 && selectedIds.length === items.length}
-                        onChange={toggleSelectAll}
-                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                      />
-                    </th>
-                    <th className="w-12 px-2 py-3 text-center">ردیف</th>
-                    <th className="px-3 py-3 text-center">کد</th>
-                    <th className="px-3 py-3">عنوان</th>
-                    <th className="px-3 py-3">شعبه</th>
-                    <th className="px-3 py-3">شماره حساب</th>
-                    <th className="px-3 py-3">شماره شبا</th>
-                    <th className="px-3 py-3">شماره کارت</th>
-                    <th className="px-3 py-3">صاحب حساب</th>
-                    <th className="px-3 py-3">شماره پوز</th>
-                    <th className="px-3 py-3">ارز</th>
-                    <th className="px-3 py-3 text-center">وضعیت</th>
-                    <th className="px-3 py-3 text-center">پیش‌فرض</th>
-                    <th className="px-3 py-3 text-left">موجودی</th>
-                    <th className="px-3 py-3 text-center">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {items.map((acc, index) => {
-                    const isSelected = selectedIds.includes(acc.id);
+            <DataTable
+              data={items}
+              rowKey={(acc) => acc.id}
+              loading={loading}
+              emptyMessage="حساب بانکی یافت نشد."
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(s) => {
+                setPage(1);
+                setPageSize(s);
+              }}
+              columns={[
+                {
+                  key: "select",
+                  width: 44,
+                  sortable: false,
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  header: (
+                    <input
+                      type="checkbox"
+                      checked={items.length > 0 && selectedIds.length === items.length}
+                      onChange={toggleSelectAll}
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                  ),
+                  render: (acc) => (
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(acc.id)}
+                      onChange={() => toggleSelectRow(acc.id)}
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                  ),
+                },
+                {
+                  key: "row",
+                  header: "ردیف",
+                  width: 56,
+                  sortable: false,
+                  className: "text-center text-slate-500",
+                  render: (_acc, index) =>
+                    ((page - 1) * pageSize + index + 1).toLocaleString("fa-IR"),
+                },
+                {
+                  key: "code",
+                  header: "کد",
+                  width: 80,
+                  className: "text-center font-mono text-slate-700",
+                  render: (acc) => acc.code ?? "—",
+                },
+                {
+                  key: "name",
+                  header: "عنوان",
+                  width: 170,
+                  className: "font-medium text-slate-900",
+                  render: (acc) => acc.name,
+                },
+                {
+                  key: "branch",
+                  header: "شعبه",
+                  width: 120,
+                  className: "text-slate-600",
+                  render: (acc) => acc.branch || "—",
+                },
+                {
+                  key: "account_number",
+                  header: "شماره حساب",
+                  width: 140,
+                  className: "font-mono text-slate-700",
+                  render: (acc) => acc.account_number || "—",
+                },
+                {
+                  key: "sheba_number",
+                  header: "شماره شبا",
+                  width: 180,
+                  className: "font-mono text-slate-600",
+                  render: (acc) => acc.sheba_number || "—",
+                },
+                {
+                  key: "card_number",
+                  header: "شماره کارت",
+                  width: 150,
+                  className: "font-mono text-slate-600",
+                  render: (acc) => acc.card_number || "—",
+                },
+                {
+                  key: "account_owner",
+                  header: "صاحب حساب",
+                  width: 130,
+                  className: "text-slate-700",
+                  render: () => "—",
+                },
+                {
+                  key: "pos_number",
+                  header: "شماره پوز",
+                  width: 120,
+                  className: "font-mono text-slate-600",
+                  render: (acc) => acc.pos_number || "—",
+                },
+                {
+                  key: "currency_id",
+                  header: "ارز",
+                  width: 80,
+                  render: (acc) => acc.currency_id ?? "—",
+                },
+                {
+                  key: "is_active",
+                  header: "وضعیت",
+                  width: 90,
+                  className: "text-center",
+                  render: (acc) => (
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        acc.is_active !== false
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {acc.is_active !== false ? "فعال" : "غیرفعال"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "is_default",
+                  header: "پیش‌فرض",
+                  width: 80,
+                  className: "text-center",
+                  render: (acc) => (acc.is_default ? "بله" : "—"),
+                },
+                {
+                  key: "balance",
+                  header: "موجودی",
+                  width: 140,
+                  className: "text-left",
+                  render: (acc) => {
                     const isNegative = (acc.balance ?? 0) < 0;
-                    const rowNumber = (page - 1) * pageSize + index + 1;
-
                     return (
-                      <tr
-                        key={acc.id}
-                        className={`transition hover:bg-slate-50/80 ${
-                          isSelected ? "bg-blue-50/50" : ""
-                        }`}
-                      >
-                        <td className="px-3 py-3 text-center">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => toggleSelectRow(acc.id)}
-                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                          />
-                        </td>
-                        <td className="px-2 py-3 text-center text-slate-500">
-                          {rowNumber.toLocaleString("fa-IR")}
-                        </td>
-                        <td className="px-3 py-3 text-center font-mono text-slate-600">
-                          {acc.code || "—"}
-                        </td>
-                        <td className="px-3 py-3 font-medium">
-                          <Link
-                            href={buildBusinessPath(
-                              businessId,
-                              `reports/kardex?bank_account_ids=${acc.id}`
-                            )}
-                            className="text-blue-600 underline decoration-blue-300 underline-offset-4 hover:text-blue-800"
-                          >
-                            {acc.name}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-3 text-slate-600">{acc.branch || "—"}</td>
-                        <td className="px-3 py-3 font-mono text-slate-700">
-                          {acc.account_number || "—"}
-                        </td>
-                        <td className="px-3 py-3 font-mono text-slate-700">
-                          {acc.sheba_number || "—"}
-                        </td>
-                        <td className="px-3 py-3 font-mono text-slate-700">
-                          {acc.card_number || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-slate-700">{acc.owner_name || "—"}</td>
-                        <td className="px-3 py-3 font-mono text-slate-600">
-                          {acc.pos_number || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-slate-600">
-                          {acc.currency_id != null
-                            ? currencyMap[acc.currency_id] ?? "نامشخص"
-                            : "—"}
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              acc.is_active !== false
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {acc.is_active !== false ? "فعال" : "غیرفعال"}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              acc.is_default
-                                ? "bg-blue-50 text-blue-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {acc.is_default ? "بله" : "خیر"}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-left font-mono">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            {isNegative && (
-                              <AlertTriangle className="h-4 w-4 text-red-500" />
-                            )}
-                            <span
-                              className={
-                                isNegative
-                                  ? "font-semibold text-red-600"
-                                  : "font-medium text-slate-900"
-                              }
-                            >
-                              {formatBalance(acc.balance)}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(acc)}
-                              title="ویرایش"
-                              className="rounded-md p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                            >
-                              <Edit3 className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(acc)}
-                              title="حذف"
-                              className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+                      <div className="flex items-center justify-end gap-1">
+                        {isNegative && (
+                          <AlertTriangle className="h-4 w-4 text-red-500" />
+                        )}
+                        <span
+                          className={
+                            isNegative
+                              ? "font-semibold text-red-600"
+                              : "font-medium text-slate-900"
+                          }
+                        >
+                          {formatBalance(acc.balance)}
+                        </span>
+                      </div>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  },
+                },
+                {
+                  key: "actions",
+                  header: "عملیات",
+                  width: 90,
+                  sortable: false,
+                  className: "text-center",
+                  render: (acc) => (
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(acc)}
+                        title="ویرایش"
+                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(acc)}
+                        title="حذف"
+                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
           )}
 
-          {/* Pagination */}
-          {!loading && total > 0 && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 sm:flex-row">
-              <div className="flex items-center gap-2">
-                <span>تعداد در صفحه:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPage(1);
-                    setPageSize(Number(e.target.value));
-                  }}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs outline-none"
-                >
-                  <option value={20}>۲۰</option>
-                  <option value={50}>۵۰</option>
-                  <option value={100}>۱۰۰</option>
-                </select>
-                <span>
-                  صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
-                </span>
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                  قبلی
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  بعدی
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

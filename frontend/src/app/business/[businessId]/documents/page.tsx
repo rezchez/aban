@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import {
   AlertCircle,
   Calendar,
@@ -148,6 +149,7 @@ function makeEmptyRow(idx: number): JournalRowForm {
 }
 
 export default function DocumentsPage() {
+  const topBarSticky = useTopBarSticky();
   const { businessId, fiscalYears, selectedFiscalYearId, setSelectedFiscalYearId } = useBusiness();
   const searchParams = useSearchParams();
   const docIdParam = searchParams.get("docId");
@@ -754,9 +756,13 @@ export default function DocumentsPage() {
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-clip">
             <table className="w-full text-right text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <thead
+                className={`border-b border-slate-200 bg-slate-50 text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
+                  topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
+                }`}
+              >
                 <tr>
                   <th className="w-16 px-3 py-2.5">
                     <input
@@ -987,9 +993,13 @@ export default function DocumentsPage() {
                       <span className="font-semibold">{detailDoc.description || "—"}</span>
                     </div>
                   </div>
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-clip rounded-xl border border-slate-200">
                     <table className="w-full text-right text-xs">
-                      <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                      <thead
+                        className={`border-b border-slate-200 bg-slate-50 text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
+                          topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
+                        }`}
+                      >
                         <tr>
                           <th className="px-3 py-2">حساب</th>
                           <th className="px-3 py-2">تفصیل</th>

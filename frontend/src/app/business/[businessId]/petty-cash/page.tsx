@@ -18,6 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { DataTable } from "@/components/common/DataTable";
+import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
 import { apiDownloadFile } from "@/lib/api/client";
 import {
@@ -54,6 +56,7 @@ const emptyForm: FormState = {
 };
 
 export default function PettyCashPage() {
+  const topBarSticky = useTopBarSticky();
   const businessId = useRequiredBusinessId();
 
   const [items, setItems] = useState<TreasuryAccount[]>([]);
@@ -451,7 +454,7 @@ export default function PettyCashPage() {
         </div>
 
         {/* Data Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-slate-500">
               <RefreshCw className="h-6 w-6 animate-spin text-purple-600" />
@@ -462,189 +465,155 @@ export default function PettyCashPage() {
               تنخواه‌گردانی یافت نشد.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] text-right text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="w-10 px-3 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={items.length > 0 && selectedIds.length === items.length}
-                        onChange={() =>
-                          setSelectedIds(
-                            selectedIds.length === items.length ? [] : items.map((i) => i.id)
-                          )
-                        }
-                        className="h-4 w-4 rounded border-slate-300 text-purple-600"
-                      />
-                    </th>
-                    <th className="w-12 px-2 py-3 text-center">ردیف</th>
-                    <th className="px-3 py-3 text-center">کد</th>
-                    <th className="px-3 py-3">عنوان</th>
-                    <th className="px-3 py-3">ارز</th>
-                    <th className="px-3 py-3 text-center">وضعیت</th>
-                    <th className="px-3 py-3 text-center">پیش‌فرض</th>
-                    <th className="px-3 py-3 text-left">موجودی</th>
-                    <th className="px-3 py-3 text-center">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {items.map((row, index) => {
-                    const isSelected = selectedIds.includes(row.id);
-                    const isNegative = (row.balance ?? 0) < 0;
-                    const rowNumber = (page - 1) * pageSize + index + 1;
-
-                    return (
-                      <tr
-                        key={row.id}
-                        className={`transition hover:bg-slate-50/80 ${
-                          isSelected ? "bg-purple-50/40" : ""
-                        }`}
+            <DataTable
+              data={items}
+              rowKey={(row) => row.id}
+              loading={loading}
+              emptyMessage="تنخواه‌گردانی یافت نشد."
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(s) => {
+                setPage(1);
+                setPageSize(s);
+              }}
+              columns={[
+                {
+                  key: "select",
+                  width: 44,
+                  sortable: false,
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  header: (
+                    <input
+                      type="checkbox"
+                      checked={items.length > 0 && selectedIds.length === items.length}
+                      onChange={() =>
+                        setSelectedIds(
+                          selectedIds.length === items.length ? [] : items.map((i) => i.id)
+                        )
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-purple-600"
+                    />
+                  ),
+                  render: (row) => (
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(row.id)}
+                      onChange={() =>
+                        setSelectedIds((prev) =>
+                          prev.includes(row.id)
+                            ? prev.filter((id) => id !== row.id)
+                            : [...prev, row.id]
+                        )
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-purple-600"
+                    />
+                  ),
+                },
+                {
+                  key: "row",
+                  header: "ردیف",
+                  width: 56,
+                  sortable: false,
+                  className: "text-center text-slate-500",
+                  render: (_row, index) =>
+                    ((page - 1) * pageSize + index + 1).toLocaleString("fa-IR"),
+                },
+                {
+                  key: "code",
+                  header: "کد",
+                  width: 90,
+                  className: "text-center font-mono text-slate-700",
+                  render: (row) => row.code ?? "—",
+                },
+                {
+                  key: "name",
+                  header: "عنوان",
+                  width: 180,
+                  className: "font-medium text-slate-900",
+                  render: (row) => row.name,
+                },
+                {
+                  key: "currency_id",
+                  header: "ارز",
+                  width: 90,
+                  render: (row) => row.currency_id ?? "—",
+                },
+                {
+                  key: "is_active",
+                  header: "وضعیت",
+                  width: 90,
+                  className: "text-center",
+                  render: (row) => (
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        row.is_active !== false
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {row.is_active !== false ? "فعال" : "غیرفعال"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "is_default",
+                  header: "پیش‌فرض",
+                  width: 80,
+                  className: "text-center",
+                  render: (row) => (row.is_default ? "بله" : "—"),
+                },
+                {
+                  key: "balance",
+                  header: "موجودی",
+                  width: 140,
+                  className: "text-left",
+                  render: (row) => (
+                    <span
+                      className={
+                        (row.balance ?? 0) < 0
+                          ? "font-semibold text-red-600"
+                          : "font-medium text-slate-900"
+                      }
+                    >
+                      {(row.balance ?? 0).toLocaleString("fa-IR")}
+                    </span>
+                  ),
+                },
+                {
+                  key: "actions",
+                  header: "عملیات",
+                  width: 90,
+                  sortable: false,
+                  className: "text-center",
+                  render: (row) => (
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(row)}
+                        title="ویرایش"
+                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
                       >
-                        <td className="px-3 py-3 text-center">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() =>
-                              setSelectedIds((prev) =>
-                                prev.includes(row.id)
-                                  ? prev.filter((x) => x !== row.id)
-                                  : [...prev, row.id]
-                              )
-                            }
-                            className="h-4 w-4 rounded border-slate-300 text-purple-600"
-                          />
-                        </td>
-                        <td className="px-2 py-3 text-center text-slate-500">
-                          {rowNumber.toLocaleString("fa-IR")}
-                        </td>
-                        <td className="px-3 py-3 text-center font-mono text-slate-600">
-                          {row.code || "—"}
-                        </td>
-                        <td className="px-3 py-3 font-medium">
-                          <Link
-                            href={buildBusinessPath(
-                              businessId,
-                              `reports/kardex?petty_cash_ids=${row.id}`
-                            )}
-                            className="text-blue-600 underline decoration-blue-300 underline-offset-4 hover:text-blue-800"
-                          >
-                            {row.name}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-3 text-slate-600">
-                          {row.currency_id != null
-                            ? currencyMap[row.currency_id] ?? "نامشخص"
-                            : "—"}
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              row.is_active !== false
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {row.is_active !== false ? "فعال" : "غیرفعال"}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              row.is_default
-                                ? "bg-blue-50 text-blue-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {row.is_default ? "بله" : "خیر"}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-left font-mono">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            {isNegative && <AlertTriangle className="h-4 w-4 text-red-500" />}
-                            <span
-                              className={
-                                isNegative
-                                  ? "font-semibold text-red-600"
-                                  : "font-medium text-slate-900"
-                              }
-                            >
-                              {formatBalance(row.balance)}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(row)}
-                              title="ویرایش"
-                              className="rounded-md p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                            >
-                              <Edit3 className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(row)}
-                              title="حذف"
-                              className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        <Edit3 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(row)}
+                        title="حذف"
+                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
           )}
 
-          {/* Pagination */}
-          {!loading && total > 0 && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 sm:flex-row">
-              <div className="flex items-center gap-2">
-                <span>تعداد در صفحه:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPage(1);
-                    setPageSize(Number(e.target.value));
-                  }}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs outline-none"
-                >
-                  <option value={20}>۲۰</option>
-                  <option value={50}>۵۰</option>
-                  <option value={100}>۱۰۰</option>
-                </select>
-                <span>
-                  صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
-                </span>
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                  قبلی
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  بعدی
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
