@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Plus, Search, X } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { buildBusinessPath } from "@/lib/business-route";
 
@@ -12,6 +12,10 @@ export interface NavSimpleItem {
   icon: React.ComponentType<{ className?: string }>;
   tail: string;
   section?: string;
+  quickAction?: {
+    tail: string;
+    label: string;
+  };
 }
 
 export interface NavSeparatorItem {
@@ -43,6 +47,7 @@ export interface DashboardSidebarProps {
   expandedGroups: Record<string, boolean>;
   onToggleGroup: (key: string) => void;
   isTailActive: (tail: string) => boolean;
+  onQuickAction?: (key: string) => void;
 }
 
 export function DashboardSidebar({
@@ -57,6 +62,7 @@ export function DashboardSidebar({
   expandedGroups,
   onToggleGroup,
   isTailActive,
+  onQuickAction,
 }: DashboardSidebarProps) {
   return (
     <>
@@ -204,6 +210,36 @@ export function DashboardSidebar({
                     ? buildBusinessPath(businessId, entry.tail)
                     : "/businesses";
                 const isActive = isTailActive(entry.tail);
+                if (entry.quickAction && businessId != null) {
+                  return (
+                    <div key={entry.key} className="flex items-center gap-1">
+                      <Link
+                        href={href}
+                        onClick={onCloseMobileSidebar}
+                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{entry.label}</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onCloseMobileSidebar();
+                          onQuickAction?.(entry.key);
+                        }}
+                        title={entry.quickAction.label}
+                        aria-label={entry.quickAction.label}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
+                  );
+                }
                 return (
                   <Link
                     key={entry.key}

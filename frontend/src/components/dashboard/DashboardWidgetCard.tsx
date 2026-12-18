@@ -42,6 +42,7 @@ interface DashboardWidgetCardProps {
   onResize: (widgetKey: string, colSpan: number) => void;
   onRemove: (widgetKey: string) => void;
   onCrmMonthChange?: (delta: -1 | 1) => void;
+  onRefresh?: () => void;
 }
 
 function formatMoney(val: unknown, currencySymbol: string): string {
@@ -133,6 +134,7 @@ export function DashboardWidgetCard({
   onResize,
   onRemove,
   onCrmMonthChange,
+  onRefresh,
 }: DashboardWidgetCardProps) {
   const key = item.widget_key;
   const title = getWidgetTitle(key, definition);
@@ -263,6 +265,8 @@ export function DashboardWidgetCard({
             key,
             data,
             businessId,
+            editMode,
+            onRefresh,
             currencySymbol,
             salesChartType,
           })
@@ -276,17 +280,28 @@ function renderWidgetBody({
   key,
   data,
   businessId,
+  editMode,
+  onRefresh,
   currencySymbol,
   salesChartType,
 }: {
   key: string;
   data: unknown;
   businessId: number;
+  editMode: boolean;
+  onRefresh?: () => void;
   currencySymbol: string;
   salesChartType: "bar" | "line";
 }) {
   if (key === "quick_links") {
-    return <QuickLinksWidget />;
+    return (
+      <QuickLinksWidget
+        businessId={businessId}
+        data={data}
+        editMode={editMode}
+        onRefresh={onRefresh}
+      />
+    );
   }
 
   if (key === "sales_bar_chart") {

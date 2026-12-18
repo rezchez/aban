@@ -134,6 +134,8 @@ def get_user_ui_preferences(db: Session, user_id: int) -> Dict[str, Any]:
 		tmode = _normalize_theme_mode(stored.get("theme_mode"))
 		if tmode is not None:
 			data["theme_mode"] = tmode
+	if isinstance(stored.get("persons_hidden_columns"), list):
+		data["persons_hidden_columns"] = [str(c) for c in stored["persons_hidden_columns"] if isinstance(c, str)]
 	return data
 
 
@@ -186,6 +188,11 @@ def save_user_ui_preferences(db: Session, user_id: int, payload: Dict[str, Any])
 		tmode = _normalize_theme_mode(stored_raw.get("theme_mode"))
 		if tmode is not None:
 			next_prefs["theme_mode"] = tmode
+
+	if "persons_hidden_columns" in payload and isinstance(payload["persons_hidden_columns"], list):
+		next_prefs["persons_hidden_columns"] = [str(c) for c in payload["persons_hidden_columns"] if isinstance(c, str)]
+	elif isinstance(stored_raw.get("persons_hidden_columns"), list):
+		next_prefs["persons_hidden_columns"] = [str(c) for c in stored_raw["persons_hidden_columns"] if isinstance(c, str)]
 
 	if row is None:
 		row = UserUiPreferences(user_id=user_id, preferences=next_prefs, created_at=now, updated_at=now)

@@ -9,6 +9,8 @@ import {
   ChevronDown,
   LogIn,
   Menu,
+  Pin,
+  PinOff,
   RefreshCw,
   User,
   X,
@@ -50,6 +52,33 @@ export function DashboardTopBar({
   isLoading = false,
 }: DashboardTopBarProps) {
   const [fyMenuOpen, setFyMenuOpen] = useState(false);
+  const [isSticky, setIsSticky] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("aban_topbar_sticky");
+      if (saved === "false") {
+        setIsSticky(false);
+        document.documentElement.dataset.topbarSticky = "false";
+      } else {
+        document.documentElement.dataset.topbarSticky = "true";
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleSticky = () => {
+    const next = !isSticky;
+    setIsSticky(next);
+    try {
+      localStorage.setItem("aban_topbar_sticky", String(next));
+    } catch {
+      // ignore
+    }
+    document.documentElement.dataset.topbarSticky = String(next);
+    window.dispatchEvent(new CustomEvent("aban-topbar-sticky-change", { detail: next }));
+  };
   const fyDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,7 +113,11 @@ export function DashboardTopBar({
     : "انتخاب سال مالی";
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/60 bg-card/85 px-4 shadow-[0_1px_3px_0_rgb(0,0,0,0.04)] backdrop-blur-md lg:px-6">
+    <header
+      className={`${
+        isSticky ? "sticky top-0" : "relative"
+      } z-30 flex h-16 items-center justify-between gap-3 border-b border-border/60 bg-card/85 px-4 shadow-[0_1px_3px_0_rgb(0,0,0,0.04)] backdrop-blur-md lg:px-6`}
+    >
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
@@ -212,6 +245,20 @@ export function DashboardTopBar({
             <span className="hidden sm:inline">ورود</span>
           </Link>
         )}
+
+        <button
+          type="button"
+          onClick={toggleSticky}
+          title={isSticky ? "آزادسازی هدر (غیرچسبان)" : "چسباندن هدر به بالا (Sticky)"}
+          aria-label={isSticky ? "آزادسازی هدر" : "چسباندن هدر به بالا"}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-all active:scale-[0.98] ${
+            isSticky
+              ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+              : "border-border/70 bg-background/80 text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground"
+          }`}
+        >
+          {isSticky ? <Pin className="h-3.5 w-3.5" /> : <PinOff className="h-3.5 w-3.5" />}
+        </button>
 
         <button
           type="button"

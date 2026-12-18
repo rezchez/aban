@@ -113,3 +113,65 @@ export async function apiRequest<T>(
 
   return (json?.data !== undefined ? json.data : (json as unknown)) as T;
 }
+
+export async function apiDownloadFile(
+  path: string,
+  options: ApiRequestOptions = {},
+  defaultFilename = "export"
+): Promise<void> {
+  const { fiscalYearId, skipAuth, ...fetchOptions } = options;
+  const token = skipAuth ? null : getAuthToken();
+  const isFormData =
+    typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
+
+  const headers: Record<string, string> = {
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...(token ? { Authorization: `ApiKey ${token}` } : {}),
+    ...(fiscalYearId != null && fiscalYearId > 0
+      ? { "X-Fiscal-Year-ID": String(fiscalYearId) }
+      : {}),
+    ...((fetchOptions.headers as Record<string, string>) || {}),
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...fetchOptions,
+      headers,
+    });
+  } catch {
+    throw new ApiError(
+      "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
+      0
+    );
+  }
+
+  if (!res.ok) {
+    const json = (await res.json().catch(() => null)) as ApiEnvelope<unknown> | null;
+    if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
+      clearAuthSession();
+    }
+    throw new ApiError(
+      extractErrorMessage(json, res.status),
+      res.status,
+      json?.detail
+    );
+  }
+
+  const blob = await res.blob();
+  const disposition = res.headers.get("content-disposition") || "";
+  const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+  const filename = utf8Match?.[1]
+    ? decodeURIComponent(utf8Match[1])
+    : plainMatch?.[1] || defaultFilename;
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

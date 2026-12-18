@@ -27,6 +27,7 @@ EXCLUDED_PATHS = {
     "/api/v1/auth",
     "/api/v1/jobs",
     "/api/v1/admin",
+    "/api/v1/persons/persons/",
 }
 
 # Endpoints که باید cache شوند (با TTL مشخص)

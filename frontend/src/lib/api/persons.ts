@@ -155,19 +155,23 @@ export const personsApi = {
     );
   },
 
-  createPerson(businessId: number, payload: CreatePersonPayload) {
+  createPerson(businessId: number, payload: CreatePersonPayload & Record<string, unknown>) {
+    const body: Record<string, unknown> = {
+      alias_name: payload.alias_name ?? payload.nikename,
+      mobile: payload.mobile,
+      phone: payload.phone ?? payload.tel,
+      email: payload.email,
+      address: payload.address,
+      person_type: payload.person_type,
+      ...payload,
+    };
+    delete body.nikename;
+    delete body.tel;
     return apiRequest<PersonRecord>(
       `/api/v1/persons/businesses/${businessId}/persons/create`,
       {
         method: "POST",
-        body: JSON.stringify({
-          alias_name: payload.nikename,
-          mobile: payload.mobile,
-          phone: payload.tel,
-          email: payload.email,
-          address: payload.address,
-          person_type: payload.person_type,
-        }),
+        body: JSON.stringify(body),
       }
     );
   },

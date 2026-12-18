@@ -426,10 +426,23 @@ async def export_persons_excel(
     # Format date/time fields using existing helper
     items = [format_datetime_fields(item, request) for item in items]
 
-    # Apply selected indices filter if requested
+    # Apply selected IDs or selected indices filter if requested
     selected_only = bool(body.get('selected_only', False))
+    selected_ids = body.get('selected_ids')
     selected_indices = body.get('selected_indices')
-    if selected_only and selected_indices is not None:
+    if selected_only and selected_ids is not None:
+        ids = None
+        if isinstance(selected_ids, str):
+            try:
+                ids = json.loads(selected_ids)
+            except (json.JSONDecodeError, TypeError):
+                ids = None
+        elif isinstance(selected_ids, list):
+            ids = selected_ids
+        if isinstance(ids, list):
+            id_set = {int(x) for x in ids if isinstance(x, (int, str)) and str(x).isdigit()}
+            items = [item for item in items if item.get("id") in id_set]
+    elif selected_only and selected_indices is not None:
         indices = None
         if isinstance(selected_indices, str):
             try:
@@ -597,8 +610,21 @@ async def export_persons_pdf(
     items = [format_datetime_fields(item, request) for item in items]
 
     selected_only = bool(body.get('selected_only', False))
+    selected_ids = body.get('selected_ids')
     selected_indices = body.get('selected_indices')
-    if selected_only and selected_indices is not None:
+    if selected_only and selected_ids is not None:
+        ids = None
+        if isinstance(selected_ids, str):
+            try:
+                ids = json.loads(selected_ids)
+            except (json.JSONDecodeError, TypeError):
+                ids = None
+        elif isinstance(selected_ids, list):
+            ids = selected_ids
+        if isinstance(ids, list):
+            id_set = {int(x) for x in ids if isinstance(x, (int, str)) and str(x).isdigit()}
+            items = [item for item in items if item.get("id") in id_set]
+    elif selected_only and selected_indices is not None:
         indices = None
         if isinstance(selected_indices, str):
             try:

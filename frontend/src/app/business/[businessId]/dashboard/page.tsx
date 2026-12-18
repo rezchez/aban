@@ -311,6 +311,7 @@ export default function BusinessDashboardPage() {
                     data={widgetData[item.widget_key]}
                     isLoading={widgetsLoading && widgetData[item.widget_key] === undefined}
                     editMode={editMode}
+                    onRefresh={handleRefresh}
                     businessId={businessId}
                     currencySymbol={currencySymbol}
                     salesChartType={salesChartType}

@@ -1,26 +1,55 @@
 import { apiRequest } from "@/lib/api/client";
-import type { CreateProductPayload, ProductRecord } from "@/types/product";
+import type {
+  CreateProductPayload,
+  ProductRecord,
+  ProductsSearchParams,
+  ProductsSearchResult,
+} from "@/types/product";
+
+interface RawProductsSearchResponse {
+  items?: ProductRecord[];
+  products?: ProductRecord[];
+  total?: number;
+  total_count?: number;
+}
 
 export const productsApi = {
   searchProducts(
     businessId: number,
-    params: { search?: string; page?: number; limit?: number } = {}
-  ) {
+    params: ProductsSearchParams = {}
+  ): Promise<ProductRecord[]> {
+    return this.searchProductsPaginated(businessId, params).then((r) => r.items);
+  },
+
+  searchProductsPaginated(
+    businessId: number,
+    params: ProductsSearchParams = {}
+  ): Promise<ProductsSearchResult> {
     const page = params.page ?? 1;
     const limit = params.limit ?? 20;
-    return apiRequest<ProductRecord[] | { items?: ProductRecord[]; products?: ProductRecord[] }>(
+    const body: Record<string, unknown> = {
+      take: limit,
+      skip: (page - 1) * limit,
+    };
+    if (params.search?.trim()) body.search = params.search.trim();
+    if (typeof params.is_service === "boolean") body.is_service = params.is_service;
+    if (typeof params.category_id === "number") body.category_id = params.category_id;
+    if (params.sort_by) body.sort_by = params.sort_by;
+    if (params.sort_order) body.sort_order = params.sort_order;
+
+    return apiRequest<ProductRecord[] | RawProductsSearchResponse>(
       `/api/v1/products/business/${businessId}/search`,
       {
         method: "POST",
-        body: JSON.stringify({
-          take: limit,
-          skip: (page - 1) * limit,
-          ...(params.search ? { search: params.search } : {}),
-        }),
+        body: JSON.stringify(body),
       }
     ).then((d) => {
-      if (Array.isArray(d)) return d;
-      return d.items ?? d.products ?? [];
+      if (Array.isArray(d)) {
+        return { items: d, total: d.length, page, limit };
+      }
+      const items = d.items ?? d.products ?? [];
+      const total = d.total ?? d.total_count ?? items.length;
+      return { items, total, page, limit };
     });
   },
 

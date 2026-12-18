@@ -13,6 +13,7 @@ import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
 import {
   DashboardSidebar,
 } from "@/components/dashboard/DashboardSidebar";
+import { QuickPersonModal } from "@/components/persons/QuickPersonModal";
 import {
   LayoutDashboard,
   FileText,
@@ -95,6 +96,10 @@ interface NavSimpleItem {
   icon: LucideIcon;
   tail: string;
   section?: string;
+  quickAction?: {
+    tail: string;
+    label: string;
+  };
 }
 
 interface NavSeparatorItem {
@@ -134,6 +139,10 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
     icon: Users,
     tail: "persons",
     section: "people",
+    quickAction: {
+      tail: "persons/new",
+      label: "ثبت شخص جدید",
+    },
   },
   {
     type: "group",
@@ -148,6 +157,10 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
         icon: ShoppingBag,
         tail: "products",
         section: "products",
+        quickAction: {
+          tail: "products/new",
+          label: "ثبت کالا یا خدمات جدید",
+        },
       },
       {
         type: "simple",
@@ -874,6 +887,8 @@ export function DashboardShell({
     });
   }, [menuSearch, businessCtx]);
 
+  const [quickPersonModalOpen, setQuickPersonModalOpen] = useState(false);
+
   return (
     <div className="flex min-h-screen bg-background">
       <DashboardSidebar
@@ -888,7 +903,21 @@ export function DashboardShell({
         expandedGroups={expandedGroups}
         onToggleGroup={toggleGroup}
         isTailActive={isTailActive}
+        onQuickAction={(key) => {
+          if (key === "persons") {
+            setQuickPersonModalOpen(true);
+          }
+        }}
       />
+
+      {businessId != null && (
+        <QuickPersonModal
+          businessId={businessId}
+          open={quickPersonModalOpen}
+          onClose={() => setQuickPersonModalOpen(false)}
+          onCreated={onRefresh}
+        />
+      )}
 
       <div className="flex flex-1 flex-col min-w-0">
         <DashboardTopBar

@@ -213,4 +213,52 @@ export const dashboardApi = {
       }
     );
   },
+
+  getQuickLinkPresets(businessId: number) {
+    return apiRequest<{ items: QuickLinkPresetOption[] }>(
+      `/api/v1/business/${businessId}/dashboard/quick-links/presets`,
+      { method: "GET" }
+    ).then((d) => d.items ?? []);
+  },
+
+  getQuickLinks(businessId: number) {
+    return apiRequest<{ items: QuickLinkStoredItem[] }>(
+      `/api/v1/business/${businessId}/dashboard/quick-links`,
+      { method: "GET" }
+    );
+  },
+
+  putQuickLinks(businessId: number, items: QuickLinkStoredItem[]) {
+    return apiRequest<{ items: QuickLinkStoredItem[] }>(
+      `/api/v1/business/${businessId}/dashboard/quick-links`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ items }),
+      }
+    );
+  },
 };
+
+export interface QuickLinkPresetOption {
+  id: string;
+  title: string;
+  icon: string;
+}
+
+export interface QuickLinkStoredItem {
+  id: string;
+  kind: "preset" | "external";
+  preset_id?: string;
+  title_override?: string;
+  url?: string;
+  title?: string;
+}
+
+export interface QuickLinkResolvedItem {
+  id: string;
+  kind: "internal" | "external";
+  title: string;
+  icon: string;
+  route_name?: string;
+  url?: string;
+}

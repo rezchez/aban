@@ -19,6 +19,7 @@ import {
   Layers,
   Loader2,
   MoreVertical,
+  X,
   Network,
   Plus,
   Search,
@@ -31,7 +32,9 @@ import {
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { PersonGroupsModal } from "@/components/persons/PersonGroupsModal";
+import { QuickPersonModal } from "@/components/persons/QuickPersonModal";
 import { personsApi } from "@/lib/api/persons";
+import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 import { buildBusinessPath } from "@/lib/business-route";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import type {
@@ -143,6 +146,57 @@ export default function BusinessPersonsPage() {
   const [showOverflowMenu, setShowOverflowMenu] = useState(false);
   const [showGroupsModal, setShowGroupsModal] = useState(false);
   const [compactMode, setCompactMode] = useState(false);
+  const [showColumnsModal, setShowColumnsModal] = useState(false);
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
+  const [draftHiddenColumns, setDraftHiddenColumns] = useState<string[]>([]);
+  const [savingColumns, setSavingColumns] = useState(false);
+  const [topBarSticky, setTopBarSticky] = useState(true);
+  const [editingPersonId, setEditingPersonId] = useState<number | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("aban_topbar_sticky");
+      if (saved === "false") setTopBarSticky(false);
+    } catch {
+      // ignore
+    }
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") setTopBarSticky(detail);
+    };
+    window.addEventListener("aban-topbar-sticky-change", handler);
+    return () => window.removeEventListener("aban-topbar-sticky-change", handler);
+  }, []);
+
+  useEffect(() => {
+    apiRequest<Record<string, unknown>>("/api/v1/profile/ui-preferences", {
+      method: "GET",
+    })
+      .then((prefs) => {
+        const saved = prefs?.persons_hidden_columns;
+        if (Array.isArray(saved)) {
+          setHiddenColumns(saved.map(String));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const saveColumnSettings = async (nextHidden: string[]) => {
+    setSavingColumns(true);
+    try {
+      await apiRequest("/api/v1/profile/ui-preferences", {
+        method: "PUT",
+        body: JSON.stringify({ persons_hidden_columns: nextHidden }),
+      });
+      setHiddenColumns(nextHidden);
+      setShowColumnsModal(false);
+    } catch {
+      setError("خطا در ذخیره تنظیمات ستون‌ها");
+    } finally {
+      setSavingColumns(false);
+    }
+  };
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -200,6 +254,34 @@ export default function BusinessPersonsPage() {
     }
   }
 
+  async function handleExport(format: "excel" | "pdf", selectedOnly: boolean) {
+    if (selectedOnly && selectedIds.length === 0) return;
+    setShowOverflowMenu(false);
+    setError(null);
+    try {
+      await apiDownloadFile(
+        `/api/v1/persons/businesses/${businessId}/persons/export/${format}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            take: 10000,
+            skip: 0,
+            sort_by: sortBy,
+            sort_desc: sortDesc,
+            search: debouncedSearch || undefined,
+            filters:
+              selectedGroupId != null ? { group_id: selectedGroupId } : undefined,
+            selected_only: selectedOnly,
+            selected_ids: selectedOnly ? selectedIds : undefined,
+          }),
+        },
+        format === "excel" ? "persons.xlsx" : "persons.pdf"
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "خطا در دریافت خروجی");
+    }
+  }
+
   async function handleBulkDelete() {
     if (selectedIds.length === 0) return;
     setLoading(true);
@@ -252,7 +334,7 @@ export default function BusinessPersonsPage() {
           const code = p.person_code ?? p.code ?? p.id;
           return (
             <span className="font-medium text-primary underline underline-offset-4 cursor-pointer">
-              {formatNumber(Number(code) || 0)}
+              {String(code ?? "-")}
             </span>
           );
         },
@@ -560,7 +642,7 @@ export default function BusinessPersonsPage() {
         )}
 
         {/* Main Card */}
-        <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+        <div className="rounded-2xl border bg-card shadow-sm overflow-x-clip">
           {/* Card Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
             <div className="flex items-center gap-2.5">
@@ -578,13 +660,14 @@ export default function BusinessPersonsPage() {
             {/* Action Toolbar */}
             <div className="flex items-center gap-1.5">
               {canAddSection("people") && (
-                <Link
-                  href={buildBusinessPath(businessId, "persons/new")}
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(true)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                   title="ثبت شخص جدید"
                 >
                   <Plus className="h-4 w-4" />
-                </Link>
+                </button>
               )}
               <button
                 type="button"
@@ -628,13 +711,7 @@ export default function BusinessPersonsPage() {
                   <div className="absolute left-0 top-9 z-30 w-56 rounded-xl border bg-card p-1.5 shadow-lg">
                     <button
                       type="button"
-                      onClick={() => {
-                        setShowOverflowMenu(false);
-                        window.open(
-                          `/api/v1/persons/businesses/${businessId}/persons/export/excel`,
-                          "_blank"
-                        );
-                      }}
+                      onClick={() => void handleExport("excel", false)}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
                     >
                       <FileSpreadsheet className="h-4 w-4 text-emerald-600 shrink-0" />
@@ -642,13 +719,7 @@ export default function BusinessPersonsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setShowOverflowMenu(false);
-                        window.open(
-                          `/api/v1/persons/businesses/${businessId}/persons/export/pdf`,
-                          "_blank"
-                        );
-                      }}
+                      onClick={() => void handleExport("pdf", false)}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
                     >
                       <FileText className="h-4 w-4 text-rose-600 shrink-0" />
@@ -669,7 +740,11 @@ export default function BusinessPersonsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowOverflowMenu(false)}
+                      onClick={() => {
+                        setShowOverflowMenu(false);
+                        setDraftHiddenColumns(hiddenColumns);
+                        setShowColumnsModal(true);
+                      }}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
                     >
                       <Columns3 className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -699,6 +774,26 @@ export default function BusinessPersonsPage() {
                     {selectedIds.length > 0 && (
                       <>
                         <div className="my-1 border-t" />
+                        <button
+                          type="button"
+                          onClick={() => void handleExport("excel", true)}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                        >
+                          <FileSpreadsheet className="h-4 w-4 text-emerald-600 shrink-0" />
+                          <span>
+                            خروجی اکسل انتخاب‌شده‌ها ({formatNumber(selectedIds.length)})
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleExport("pdf", true)}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-foreground hover:bg-muted"
+                        >
+                          <FileText className="h-4 w-4 text-rose-600 shrink-0" />
+                          <span>
+                            خروجی PDF انتخاب‌شده‌ها ({formatNumber(selectedIds.length)})
+                          </span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => void handleBulkDelete()}
@@ -732,9 +827,13 @@ export default function BusinessPersonsPage() {
           </div>
 
           {/* Data Table */}
-          <div className="overflow-x-auto border-t">
+          <div className="overflow-x-clip border-t">
             <table className="w-full text-right text-xs">
-              <thead className="bg-muted/40 text-muted-foreground border-b">
+              <thead
+                className={`text-muted-foreground border-b [&_th]:sticky [&_th]:z-10 [&_th]:bg-card/95 [&_th]:backdrop-blur ${
+                  topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
+                }`}
+              >
                 <tr>
                   <th className="w-10 px-3 py-3 text-center">
                     <input
@@ -749,7 +848,7 @@ export default function BusinessPersonsPage() {
                   <th className="w-16 px-3 py-3 font-medium whitespace-nowrap text-center">
                     عملیات
                   </th>
-                  {columns.map((col) => (
+                  {columns.filter((col) => !hiddenColumns.includes(col.key)).map((col) => (
                     <th
                       key={col.key}
                       onClick={() => handleSort(col.sortField)}
@@ -831,25 +930,25 @@ export default function BusinessPersonsPage() {
                           </button>
                           {openRowMenuId === person.id && (
                             <div className="absolute right-8 top-8 z-20 w-40 rounded-xl border bg-card p-1 shadow-lg text-right">
-                              <Link
-                                href={buildBusinessPath(
-                                  businessId,
-                                  `persons/${person.id}`
-                                )}
-                                onClick={() => setOpenRowMenuId(null)}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted"
-                              >
-                                مشاهده جزئیات
-                              </Link>
-                              <Link
-                                href={buildBusinessPath(
-                                  businessId,
-                                  `persons/${person.id}/edit`
-                                )}
-                                onClick={() => setOpenRowMenuId(null)}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenRowMenuId(null);
+                                  setEditingPersonId(person.id);
+                                }}
                                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted"
                               >
                                 ویرایش
+                              </button>
+                              <Link
+                                href={buildBusinessPath(
+                                  businessId,
+                                  `reports/kardex?person_ids=${person.id}`
+                                )}
+                                onClick={() => setOpenRowMenuId(null)}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted"
+                              >
+                                کاردکس و گردش حساب
                               </Link>
                               <div className="my-1 border-t" />
                               <button
@@ -863,7 +962,7 @@ export default function BusinessPersonsPage() {
                             </div>
                           )}
                         </td>
-                        {columns.map((col) => (
+                        {columns.filter((col) => !hiddenColumns.includes(col.key)).map((col) => (
                           <td
                             key={col.key}
                             className={`px-3 whitespace-nowrap text-foreground ${
@@ -986,6 +1085,126 @@ export default function BusinessPersonsPage() {
           ) {
             setSelectedGroupId(null);
           }
+        }}
+      />
+
+      {showColumnsModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => !savingColumns && setShowColumnsModal(false)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-2xl border border-border bg-card shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-border/60 px-5 py-3.5">
+              <h3 className="text-sm font-semibold text-foreground">
+                تنظیمات ستون‌های جدول اشخاص
+              </h3>
+              <button
+                type="button"
+                onClick={() => !savingColumns && setShowColumnsModal(false)}
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {columns.map((col) => {
+                  const visible = !draftHiddenColumns.includes(col.key);
+                  const hasData = persons.some((p) => {
+                    const rec = p as unknown as Record<string, unknown>;
+                    let val = rec[col.key];
+                    if (col.key === "nikename" || col.key === "alias_name" || col.key === "display_name") {
+                      val = rec.alias_name ?? rec.nikename ?? rec.name ?? val;
+                    } else if (col.key === "code") {
+                      val = rec.person_code ?? rec.code ?? rec.id;
+                    } else if (col.key === "phone" || col.key === "tel") {
+                      val = rec.phone ?? rec.tel;
+                    } else if (col.key === "national_id" || col.key === "national_code") {
+                      val = rec.national_id ?? rec.national_code;
+                    }
+                    if (val == null || val === "" || val === "-") return false;
+                    if (typeof val === "number") return val !== 0;
+                    if (Array.isArray(val)) return val.length > 0;
+                    return true;
+                  });
+                  return (
+                    <label
+                      key={col.key}
+                      className={`flex cursor-pointer flex-col justify-between gap-1.5 rounded-xl border p-2.5 text-xs transition-colors ${
+                        visible
+                          ? "border-primary/40 bg-primary/5 text-foreground"
+                          : "border-border/60 bg-background/60 text-muted-foreground hover:bg-muted/40"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-1.5">
+                        <span className="font-medium leading-tight">{col.label}</span>
+                        <input
+                          type="checkbox"
+                          checked={visible}
+                          onChange={() => {
+                            setDraftHiddenColumns((prev) =>
+                              prev.includes(col.key)
+                                ? prev.filter((k) => k !== col.key)
+                                : [...prev, col.key]
+                            );
+                          }}
+                          className="mt-0.5 shrink-0"
+                        />
+                      </div>
+                      {hasData && (
+                        <span className="w-fit rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                          دارای دیتا
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-border/60 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setDraftHiddenColumns([])}
+                className="text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                بازنشانی پیش‌فرض
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowColumnsModal(false)}
+                  disabled={savingColumns}
+                  className="rounded-xl border border-border px-3.5 py-1.5 text-xs font-medium hover:bg-muted"
+                >
+                  انصراف
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void saveColumnSettings(draftHiddenColumns)}
+                  disabled={savingColumns}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {savingColumns && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  ذخیره
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <QuickPersonModal
+        businessId={businessId}
+        open={showCreateModal || editingPersonId !== null}
+        personId={editingPersonId}
+        onClose={() => {
+          setShowCreateModal(false);
+          setEditingPersonId(null);
+        }}
+        onCreated={() => {
+          void loadPersons();
         }}
       />
     </DashboardShell>
