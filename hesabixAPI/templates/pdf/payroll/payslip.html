@@ -1,28 +1,188 @@
 {% extends "pdf/base.html" %}
 {% block content %}
   <style>
-    .ps-layout { font-size: 11px; }
+    .ps-layout {
+      direction: rtl;
+      text-align: right;
+      font-size: 11px;
+      color: #1e293b;
+      line-height: 1.5;
+    }
     .ps-layout .payslip-page {
       page-break-after: always;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      background: #ffffff;
       margin-bottom: 16px;
     }
-    .ps-layout .payslip-page:last-child { page-break-after: auto; }
-    .ps-layout .section-card {
-      border: 1px solid #000;
+    .ps-layout .payslip-page:last-child {
+      page-break-after: auto;
+    }
+    .ps-layout .ps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .ps-layout .ps-brand {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .ps-layout .ps-subtitle {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .ps-layout .ps-badge {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      border-radius: 6px;
+      padding: 6px 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .ps-layout .ps-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 10px 12px;
-      margin-bottom: 10px;
-      background: #fff;
+      margin-bottom: 14px;
+    }
+    .ps-layout .ps-info-item {
+      font-size: 10.5px;
+    }
+    .ps-layout .ps-info-label {
+      color: #64748b;
+    }
+    .ps-layout .ps-info-val {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .ps-layout .ps-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
       page-break-inside: avoid;
     }
-    .ps-layout .title { font-size: 18px; color: #366092; margin-bottom: 4px; }
-    .ps-layout .meta { color: #333; margin: 2px 0; }
-    .ps-layout .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ps-layout table { width: 100%; border-collapse: collapse; }
-    .ps-layout thead { background: #f0f0f0; color: #000; }
-    .ps-layout th, .ps-layout td { border: 1px solid #000; padding: 6px; text-align: center; }
-    .ps-layout .amount { font-weight: bold; }
-    .ps-layout .summary-row td { font-weight: bold; background: #f8f9fa; }
+    .ps-layout .ps-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .ps-layout .ps-box-title {
+      padding: 7px 10px;
+      font-weight: 700;
+      font-size: 11.5px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .ps-layout .ps-box-title.earn {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .ps-layout .ps-box-title.deduct {
+      background: #fff1f2;
+      color: #9f1239;
+    }
+    .ps-layout table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .ps-layout th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 10.5px;
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ps-layout td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 10.5px;
+    }
+    .ps-layout tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+    .ps-layout tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .ps-layout .text-start {
+      text-align: right;
+    }
+    .ps-layout .text-end {
+      text-align: left;
+    }
+    .ps-layout tfoot td {
+      background: #f1f5f9;
+      font-weight: 800;
+      border-top: 1.5px solid #cbd5e1;
+      border-bottom: none;
+      color: #0f172a;
+    }
+    .ps-layout .amount {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .ps-layout .ps-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+    }
+    .ps-layout .ps-sum-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .ps-layout .ps-sum-card.net {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .ps-layout .ps-sum-label {
+      font-size: 10px;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    .ps-layout .ps-sum-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .ps-layout .ps-sum-card.net .ps-sum-val {
+      color: #1e3a8a;
+      font-size: 14px;
+    }
+    .ps-layout .ps-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 12px;
+      margin-top: 8px;
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .ps-layout .ps-sign-box {
+      height: 44px;
+    }
   </style>
 
   {% macro fmtamt(val) -%}
@@ -34,98 +194,145 @@
     {%- endif -%}
   {%- endmacro %}
 
-  <div class="ps-layout">
+  <div class="ps-layout" dir="rtl">
     {% for slip in payslips %}
     <div class="payslip-page">
-      <div class="section-card">
-        <div class="title">{{ 'فیش حقوق' if is_fa else 'Payslip' }}</div>
-        <div class="grid-2">
-          <div>
-            <div class="meta">{{ 'کسب‌وکار' if is_fa else 'Business' }}: {{ business_name or '-' }}</div>
-            <div class="meta">{{ 'سند' if is_fa else 'Run' }}: {{ run.title or run.code or '-' }}</div>
-            <div class="meta">{{ 'کد سند' if is_fa else 'Code' }}: {{ run.code or '-' }}</div>
-            {% if period.title %}
-            <div class="meta">{{ 'دوره' if is_fa else 'Period' }}: {{ period.title }}</div>
-            {% endif %}
-            {% if period.start_date %}
-            <div class="meta">{{ 'از' if is_fa else 'From' }}: {{ period.start_date }}</div>
-            {% endif %}
-            {% if period.end_date %}
-            <div class="meta">{{ 'تا' if is_fa else 'To' }}: {{ period.end_date }}</div>
-            {% endif %}
+      <div class="ps-header">
+        <div>
+          <div class="ps-brand">{{ business_name or 'فیش حقوق و دستمزد' }}</div>
+          <div class="ps-subtitle">
+            {{ run.title or run.code or '-' }}
+            {% if period.title %} — {{ period.title }}{% endif %}
           </div>
-          <div>
-            <div class="meta">{{ 'تاریخ' if is_fa else 'Date' }}: {{ run.run_date or '-' }}</div>
-            <div class="meta">{{ 'پرسنل' if is_fa else 'Employee' }}: {{ slip.person_name or '-' }}</div>
-            <div class="meta">{{ 'کد پرسنلی' if is_fa else 'Code' }}: {{ slip.employee_code or '-' }}</div>
-            {% if slip.job_title %}
-            <div class="meta">{{ 'سمت' if is_fa else 'Job' }}: {{ slip.job_title }}</div>
-            {% endif %}
-          </div>
+        </div>
+        <div class="ps-badge">
+          فیش حقوق و دستمزد
         </div>
       </div>
 
-      {% if slip.earnings %}
-      <div class="section-card">
-        <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ 'مزایا' if is_fa else 'Earnings' }}</div>
-        <table>
-          <thead>
-            <tr>
-              <th>{{ 'عنوان' if is_fa else 'Item' }}</th>
-              <th>{{ 'مبلغ' if is_fa else 'Amount' }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in slip.earnings %}
-            <tr>
-              <td>{{ row.name or row.code }}</td>
-              <td class="amount">{{ fmtamt(row.amount) }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="ps-info-grid">
+        <div class="ps-info-item">
+          <span class="ps-info-label">نام و نام خانوادگی:</span>
+          <span class="ps-info-val">{{ slip.person_name or '-' }}</span>
+        </div>
+        <div class="ps-info-item">
+          <span class="ps-info-label">کد پرسنلی:</span>
+          <span class="ps-info-val">{{ slip.employee_code or '-' }}</span>
+        </div>
+        <div class="ps-info-item">
+          <span class="ps-info-label">سمت:</span>
+          <span class="ps-info-val">{{ slip.job_title or '-' }}</span>
+        </div>
+        <div class="ps-info-item">
+          <span class="ps-info-label">کد لیست:</span>
+          <span class="ps-info-val">{{ run.code or '-' }}</span>
+        </div>
+        <div class="ps-info-item">
+          <span class="ps-info-label">تاریخ:</span>
+          <span class="ps-info-val">{{ run.run_date or '-' }}</span>
+        </div>
+        <div class="ps-info-item">
+          <span class="ps-info-label">بازه دوره:</span>
+          <span class="ps-info-val">
+            {% if period.start_date and period.end_date %}
+              {{ period.start_date }} تا {{ period.end_date }}
+            {% else %}
+              {{ period.title or '-' }}
+            {% endif %}
+          </span>
+        </div>
       </div>
-      {% endif %}
 
-      {% if slip.deductions %}
-      <div class="section-card">
-        <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ 'کسورات' if is_fa else 'Deductions' }}</div>
-        <table>
-          <thead>
-            <tr>
-              <th>{{ 'عنوان' if is_fa else 'Item' }}</th>
-              <th>{{ 'مبلغ' if is_fa else 'Amount' }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in slip.deductions %}
-            <tr>
-              <td>{{ row.name or row.code }}</td>
-              <td class="amount">{{ fmtamt(row.amount) }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="ps-columns">
+        <div class="ps-box">
+          <div class="ps-box-title earn">مزایا و دریافتی‌ها</div>
+          <table>
+            <thead>
+              <tr>
+                <th class="text-start">شرح</th>
+                <th class="text-end">مبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if slip.earnings %}
+                {% for row in slip.earnings %}
+                <tr>
+                  <td class="text-start">{{ row.name or row.code }}</td>
+                  <td class="text-end amount">{{ fmtamt(row.amount) }}</td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="2" style="text-align:center; color:#94a3b8;">موردی ثبت نشده</td>
+                </tr>
+              {% endif %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="text-start">جمع مزایا</td>
+                <td class="text-end amount">{{ fmtamt(slip.gross_amount) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="ps-box">
+          <div class="ps-box-title deduct">کسورات</div>
+          <table>
+            <thead>
+              <tr>
+                <th class="text-start">شرح</th>
+                <th class="text-end">مبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if slip.deductions %}
+                {% for row in slip.deductions %}
+                <tr>
+                  <td class="text-start">{{ row.name or row.code }}</td>
+                  <td class="text-end amount">{{ fmtamt(row.amount) }}</td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="2" style="text-align:center; color:#94a3b8;">موردی ثبت نشده</td>
+                </tr>
+              {% endif %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="text-start">جمع کسورات</td>
+                <td class="text-end amount" style="color:#be123c;">{{ fmtamt(slip.deduction_amount) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
-      {% endif %}
 
-      <div class="section-card">
-        <table>
-          <tbody>
-            <tr class="summary-row">
-              <td>{{ 'ناخالص' if is_fa else 'Gross' }}</td>
-              <td class="amount">{{ fmtamt(slip.gross_amount) }}</td>
-            </tr>
-            <tr class="summary-row">
-              <td>{{ 'کسورات' if is_fa else 'Deductions' }}</td>
-              <td class="amount">{{ fmtamt(slip.deduction_amount) }}</td>
-            </tr>
-            <tr class="summary-row">
-              <td>{{ 'خالص پرداختی' if is_fa else 'Net pay' }}</td>
-              <td class="amount">{{ fmtamt(slip.net_amount) }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="ps-summary">
+        <div class="ps-sum-card">
+          <div class="ps-sum-label">جمع ناخالص (مزایا)</div>
+          <div class="ps-sum-val amount">{{ fmtamt(slip.gross_amount) }}</div>
+        </div>
+        <div class="ps-sum-card">
+          <div class="ps-sum-label">جمع کسورات</div>
+          <div class="ps-sum-val amount" style="color:#be123c;">{{ fmtamt(slip.deduction_amount) }}</div>
+        </div>
+        <div class="ps-sum-card net">
+          <div class="ps-sum-label">خالص پرداختی</div>
+          <div class="ps-sum-val amount">{{ fmtamt(slip.net_amount) }}</div>
+        </div>
+      </div>
+
+      <div class="ps-footer">
+        <div>
+          <div>تاییدیه امور مالی / مدیریت</div>
+          <div class="ps-sign-box"></div>
+        </div>
+        <div>
+          <div>امضای کارمند</div>
+          <div class="ps-sign-box"></div>
+        </div>
       </div>
     </div>
     {% endfor %}

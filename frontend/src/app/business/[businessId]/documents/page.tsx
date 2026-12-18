@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { DataTable, type DataTableColumn } from "@/components/common/DataTable";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { apiRequest } from "@/lib/api/client";
 import { isoToJalali, toApiDate } from "@/lib/jalali";
@@ -756,205 +757,190 @@ export default function DocumentsPage() {
             </div>
           )}
 
-          <div className="overflow-x-clip">
-            <table className="w-full text-right text-xs">
-              <thead
-                className={`border-b border-slate-200 bg-slate-50 text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
-                  topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
-                }`}
-              >
-                <tr>
-                  <th className="w-16 px-3 py-2.5">
-                    <input
-                      type="checkbox"
-                      checked={items.length > 0 && selectedIds.length === items.length}
-                      onChange={(e) =>
-                        setSelectedIds(e.target.checked ? items.map((d) => d.id) : [])
-                      }
-                      className="h-3.5 w-3.5 rounded border-slate-300"
-                    />
-                  </th>
-                  <th className="px-3 py-2.5 font-semibold">شماره سند</th>
-                  <th className="px-3 py-2.5 font-semibold">نوع</th>
-                  <th className="px-3 py-2.5 font-semibold">تاریخ</th>
-                  <th className="px-3 py-2.5 font-semibold">سال مالی</th>
-                  <th className="px-3 py-2.5 font-semibold">بدهکار</th>
-                  <th className="px-3 py-2.5 font-semibold">بستانکار</th>
-                  <th className="px-3 py-2.5 font-semibold">وضعیت</th>
-                  <th className="px-3 py-2.5 font-semibold">توضیحات</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
-                  <tr>
-                    <td colSpan={9} className="py-10 text-center text-slate-400">
-                      در حال بارگذاری اسناد...
-                    </td>
-                  </tr>
-                ) : items.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="py-10 text-center text-slate-400">
-                      سندی یافت نشد.
-                    </td>
-                  </tr>
-                ) : (
-                  items.map((doc) => {
-                    const isSelected = selectedIds.includes(doc.id);
-                    const isProforma = Boolean(doc.is_proforma) || doc.status === "proforma";
-                    return (
-                      <tr key={doc.id} className="hover:bg-slate-50/80">
-                        <td className={`px-3 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          <div className="flex items-center gap-1.5">
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={(e) =>
-                                setSelectedIds((prev) =>
-                                  e.target.checked
-                                    ? [...prev, doc.id]
-                                    : prev.filter((id) => id !== doc.id)
-                                )
-                              }
-                              className="h-3.5 w-3.5 rounded border-slate-300"
-                            />
-                            <div className="relative">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setOpenRowMenuId((cur) => (cur === doc.id ? null : doc.id))
-                                }
-                                className="rounded p-1 text-slate-500 hover:bg-slate-200"
-                              >
-                                <MoreVertical className="h-3.5 w-3.5" />
-                              </button>
-                              {openRowMenuId === doc.id && (
-                                <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenRowMenuId(null);
-                                      void openDocumentDetails(doc);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
-                                  >
-                                    <Eye className="h-3.5 w-3.5" />
-                                    مشاهده
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenRowMenuId(null);
-                                      void openEditModal(doc);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
-                                  >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                    ویرایش
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenRowMenuId(null);
-                                      setDeleteTarget(doc);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-red-600 hover:bg-red-50"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                    حذف
-                                  </button>
-                                </div>
-                              )}
-                            </div>
+          <DataTable<AccountingDocument>
+            columns={[
+              {
+                key: "select",
+                width: 72,
+                minWidth: 64,
+                sortable: false,
+                header: (
+                  <input
+                    type="checkbox"
+                    checked={items.length > 0 && selectedIds.length === items.length}
+                    onChange={(e) =>
+                      setSelectedIds(e.target.checked ? items.map((d) => d.id) : [])
+                    }
+                    className="h-3.5 w-3.5 rounded border-slate-300"
+                  />
+                ),
+                className: compactMode ? "py-1.5" : "py-2.5",
+                render: (doc) => {
+                  const isSelected = selectedIds.includes(doc.id);
+                  return (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={(e) =>
+                          setSelectedIds((prev) =>
+                            e.target.checked
+                              ? [...prev, doc.id]
+                              : prev.filter((id) => id !== doc.id)
+                          )
+                        }
+                        className="h-3.5 w-3.5 rounded border-slate-300"
+                      />
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenRowMenuId((cur) => (cur === doc.id ? null : doc.id))
+                          }
+                          className="rounded p-1 text-slate-500 hover:bg-slate-200"
+                        >
+                          <MoreVertical className="h-3.5 w-3.5" />
+                        </button>
+                        {openRowMenuId === doc.id && (
+                          <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuId(null);
+                                void openDocumentDetails(doc);
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              مشاهده
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuId(null);
+                                void openEditModal(doc);
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              ویرایش
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuId(null);
+                                setDeleteTarget(doc);
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              حذف
+                            </button>
                           </div>
-                        </td>
-                        <td className={`px-3 font-semibold text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          <button
-                            type="button"
-                            onClick={() => void openDocumentDetails(doc)}
-                            className="hover:text-blue-600 hover:underline"
-                          >
-                            {doc.code ?? doc.document_code ?? doc.id}
-                          </button>
-                        </td>
-                        <td className={`px-3 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                            {doc.document_type_name || doc.document_type || "سند دستی"}
-                          </span>
-                        </td>
-                        <td className={`px-3 text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          {doc.document_date || doc.document_date_raw || "—"}
-                        </td>
-                        <td className={`px-3 text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          {doc.fiscal_year_title || doc.fiscal_year_name || "—"}
-                        </td>
-                        <td className={`px-3 font-medium text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          {formatMoney(doc.total_debit)}
-                        </td>
-                        <td className={`px-3 font-medium text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          {formatMoney(doc.total_credit)}
-                        </td>
-                        <td className={`px-3 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              isProforma
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {doc.status_name || (isProforma ? "پیش‌نویس" : "قطعی")}
-                          </span>
-                        </td>
-                        <td className={`max-w-xs truncate px-3 text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`}>
-                          {doc.description || "—"}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
-            <div>
-              نمایش {items.length > 0 ? ((page - 1) * pageSize + 1).toLocaleString("fa-IR") : "۰"} تا{" "}
-              {Math.min(page * pageSize, total).toLocaleString("fa-IR")} از {total.toLocaleString("fa-IR")} نتیجه
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(1);
-                }}
-                className="rounded border border-slate-200 px-2 py-1 text-xs outline-none"
-              >
-                <option value={25}>۲۵ سطر</option>
-                <option value={50}>۵۰ سطر</option>
-                <option value={100}>۱۰۰ سطر</option>
-              </select>
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-slate-200 p-1 hover:bg-slate-50 disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <span className="px-2 font-medium">
-                صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
-              </span>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded border border-slate-200 p-1 hover:bg-slate-50 disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: "code",
+                header: "شماره سند",
+                sortValue: (doc) => Number(doc.code ?? doc.document_code ?? doc.id),
+                className: `font-semibold text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`,
+                render: (doc) => (
+                  <button
+                    type="button"
+                    onClick={() => void openDocumentDetails(doc)}
+                    className="hover:text-blue-600 hover:underline"
+                  >
+                    {doc.code ?? doc.document_code ?? doc.id}
+                  </button>
+                ),
+              },
+              {
+                key: "document_type",
+                header: "نوع",
+                sortValue: (doc) => doc.document_type_name || doc.document_type || "سند دستی",
+                className: compactMode ? "py-1.5" : "py-2.5",
+                render: (doc) => (
+                  <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                    {doc.document_type_name || doc.document_type || "سند دستی"}
+                  </span>
+                ),
+              },
+              {
+                key: "document_date",
+                header: "تاریخ",
+                sortValue: (doc) => doc.document_date_raw || doc.document_date || "",
+                className: `text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`,
+                render: (doc) => doc.document_date || doc.document_date_raw || "—",
+              },
+              {
+                key: "fiscal_year",
+                header: "سال مالی",
+                sortValue: (doc) => doc.fiscal_year_title || doc.fiscal_year_name || "",
+                className: `text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`,
+                render: (doc) => doc.fiscal_year_title || doc.fiscal_year_name || "—",
+              },
+              {
+                key: "total_debit",
+                header: "بدهکار",
+                sortValue: (doc) => Number(doc.total_debit ?? 0),
+                className: `font-medium text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`,
+                render: (doc) => formatMoney(doc.total_debit),
+              },
+              {
+                key: "total_credit",
+                header: "بستانکار",
+                sortValue: (doc) => Number(doc.total_credit ?? 0),
+                className: `font-medium text-slate-800 ${compactMode ? "py-1.5" : "py-2.5"}`,
+                render: (doc) => formatMoney(doc.total_credit),
+              },
+              {
+                key: "status",
+                header: "وضعیت",
+                sortValue: (doc) => {
+                  const isProforma = Boolean(doc.is_proforma) || doc.status === "proforma";
+                  return doc.status_name || (isProforma ? "پیش‌نویس" : "قطعی");
+                },
+                className: compactMode ? "py-1.5" : "py-2.5",
+                render: (doc) => {
+                  const isProforma = Boolean(doc.is_proforma) || doc.status === "proforma";
+                  return (
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        isProforma
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-emerald-100 text-emerald-800"
+                      }`}
+                    >
+                      {doc.status_name || (isProforma ? "پیش‌نویس" : "قطعی")}
+                    </span>
+                  );
+                },
+              },
+              {
+                key: "description",
+                header: "توضیحات",
+                sortValue: (doc) => doc.description || "",
+                className: `max-w-xs truncate text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`,
+                render: (doc) => doc.description || "—",
+              },
+            ] satisfies DataTableColumn<AccountingDocument>[]}
+            data={items}
+            rowKey={(doc) => doc.id}
+            loading={loading}
+            emptyMessage="سندی یافت نشد."
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
         </div>
       </div>
 

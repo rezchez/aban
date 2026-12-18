@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api/client";
+import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 
 export interface PayrollDashboard {
   total_employees?: number;
@@ -293,10 +293,11 @@ export async function deletePayrollItem(
   );
 }
 
-export async function downloadEmployeesTemplate(businessId: number): Promise<Blob> {
-  return apiRequest<Blob>(
+export async function downloadEmployeesTemplate(businessId: number): Promise<void> {
+  await apiDownloadFile(
     `/api/v1/payroll/business/${businessId}/employees/import/template`,
-    { responseType: "blob" } as RequestInit & { responseType?: string }
+    {},
+    "payroll_employees_template.xlsx"
   );
 }
 
@@ -313,5 +314,38 @@ export async function importEmployeesExcel(
       method: "POST",
       body: formData,
     }
+  );
+}
+
+export interface PayrollPeriod {
+  id: number;
+  title?: string | null;
+  year?: number | null;
+  month?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  status?: string | null;
+  [key: string]: unknown;
+}
+
+export async function listPayrollPeriods(
+  businessId: number
+): Promise<PayrollPeriod[]> {
+  const res = await apiRequest<unknown>(
+    `/api/v1/payroll/business/${businessId}/periods`
+  );
+  return extractList<PayrollPeriod>(res);
+}
+
+export async function downloadPayslipPdf(
+  businessId: number,
+  runId: number,
+  lineId?: number
+): Promise<void> {
+  const qs = lineId != null ? `?line_id=${lineId}` : "";
+  await apiDownloadFile(
+    `/api/v1/payroll/business/${businessId}/runs/${runId}/payslip/pdf${qs}`,
+    {},
+    `payslip_${runId}${lineId != null ? `_line_${lineId}` : ""}.pdf`
   );
 }

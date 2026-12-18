@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   ListChecks,
   Plus,
+  Printer,
   RefreshCw,
   Search,
   Settings,
@@ -27,11 +28,14 @@ import {
   createPayrollItem,
   deletePayrollItem,
   downloadEmployeesTemplate,
+  downloadPayslipPdf,
   getPayrollDashboard,
+  getPayrollRun,
   importEmployeesExcel,
   listPayrollDepartments,
   listPayrollEmployees,
   listPayrollItems,
+  listPayrollPeriods,
   listPayrollRuns,
   updatePayrollEmployee,
   updatePayrollItem,
@@ -39,6 +43,7 @@ import {
   type PayrollDepartment,
   type PayrollEmployee,
   type PayrollItemDef,
+  type PayrollPeriod,
   type PayrollRunItem,
 } from "@/lib/api/payroll";
 import { accountingApi, type AccountNode } from "@/lib/api/accounting";
@@ -124,6 +129,7 @@ export default function PayrollPage() {
   const [employees, setEmployees] = useState<PayrollEmployee[]>([]);
   const [items, setItems] = useState<PayrollItemDef[]>([]);
   const [departments, setDepartments] = useState<PayrollDepartment[]>([]);
+  const [periods, setPeriods] = useState<PayrollPeriod[]>([]);
   const [accounts, setAccounts] = useState<AccountNode[]>([]);
 
   const [newDeptName, setNewDeptName] = useState("");
@@ -154,6 +160,11 @@ export default function PayrollPage() {
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<Record<string, unknown> | null>(null);
 
+  const [payslipEmp, setPayslipEmp] = useState<PayrollEmployee | null>(null);
+  const [payslipYear, setPayslipYear] = useState<string>("");
+  const [payslipRunId, setPayslipRunId] = useState<string>("");
+  const [printingPayslip, setPrintingPayslip] = useState(false);
+
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PayrollItemDef | null>(null);
   const [itemForm, setItemForm] = useState({
@@ -177,12 +188,13 @@ export default function PayrollPage() {
     setLoading(true);
     setError(null);
     try {
-      const [dashRes, runsRes, empRes, itemsRes, deptRes, accRes, personsRes] = await Promise.all([
+      const [dashRes, runsRes, empRes, itemsRes, deptRes, periodsRes, accRes, personsRes] = await Promise.all([
         getPayrollDashboard(businessId).catch(() => ({})),
         listPayrollRuns(businessId).catch(() => []),
         listPayrollEmployees(businessId, includeInactiveEmps),
         listPayrollItems(businessId).catch(() => []),
         listPayrollDepartments(businessId).catch(() => []),
+        listPayrollPeriods(businessId).catch(() => []),
         accountingApi.listAccounts(businessId).catch(() => []),
         personsApi.listPersons(businessId, { limit: 200 }).catch(() => ({ items: [] })),
       ]);
@@ -191,6 +203,7 @@ export default function PayrollPage() {
       setEmployees(empRes);
       setItems(itemsRes);
       setDepartments(deptRes);
+      setPeriods(periodsRes);
       setAccounts(accRes);
       setPersons(personsRes.items ?? []);
     } catch (err) {
@@ -304,13 +317,7 @@ export default function PayrollPage() {
   const handleDownloadTemplate = async () => {
     setError(null);
     try {
-      const blob = await downloadEmployeesTemplate(businessId);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "payroll_employees_template.xlsx";
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadEmployeesTemplate(businessId);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "خطا در دانلود فایل نمونه"
@@ -339,6 +346,50 @@ export default function PayrollPage() {
       );
     } finally {
       setImporting(false);
+    }
+  };
+
+  const openPayslipModal = (emp: PayrollEmployee) => {
+    setPayslipEmp(emp);
+    const years = Array.from(
+      new Set(
+        periods
+          .map((p) => p.year)
+          .filter((y): y is number => typeof y === "number")
+      )
+    ).sort((a, b) => b - a);
+    setPayslipYear(years[0] ? String(years[0]) : "");
+    setPayslipRunId(runs[0] ? String(runs[0].id) : "");
+  };
+
+  const handlePrintPayslip = async () => {
+    if (!payslipEmp || !payslipRunId) {
+      setError("لطفاً لیست/دوره حقوق را انتخاب کنید.");
+      return;
+    }
+    setPrintingPayslip(true);
+    setError(null);
+    try {
+      const runId = Number(payslipRunId);
+      const runDetail = await getPayrollRun(businessId, runId);
+      const lines = Array.isArray((runDetail as Record<string, unknown>).lines)
+        ? ((runDetail as Record<string, unknown>).lines as Array<Record<string, unknown>>)
+        : [];
+      const empLine = lines.find(
+        (l) => Number(l.employee_id) === Number(payslipEmp.id)
+      );
+      if (!empLine || empLine.id == null) {
+        setError("این کارمند در لیست حقوق انتخاب‌شده وجود ندارد.");
+        return;
+      }
+      await downloadPayslipPdf(businessId, runId, Number(empLine.id));
+      setPayslipEmp(null);
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "خطا در دریافت فیش حقوقی"
+      );
+    } finally {
+      setPrintingPayslip(false);
     }
   };
 
@@ -731,7 +782,7 @@ export default function PayrollPage() {
                   {
                     key: "name",
                     header: "نام و نام خانوادگی",
-                    width: 180,
+                    width: 170,
                     className: "font-medium text-slate-900",
                     sortValue: (emp) =>
                       emp.person_name ||
@@ -750,6 +801,34 @@ export default function PayrollPage() {
                           emp.employee_code ||
                           "-"}
                       </button>
+                    ),
+                  },
+                  {
+                    key: "actions",
+                    header: "عملیات",
+                    width: 145,
+                    sortable: false,
+                    render: (emp) => (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openPayslipModal(emp)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                          title="چاپ فیش حقوقی"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          فیش
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEmpModal(emp)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                          title="ویرایش کارمند"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                          ویرایش
+                        </button>
+                      </div>
                     ),
                   },
                   {
@@ -836,25 +915,6 @@ export default function PayrollPage() {
                       >
                         {emp.is_active === false ? "غیرفعال" : "فعال"}
                       </span>
-                    ),
-                  },
-                  {
-                    key: "actions",
-                    header: "عملیات",
-                    width: 100,
-                    sortable: false,
-                    headerClassName: "text-left",
-                    className: "text-left",
-                    render: (emp) => (
-                      <button
-                        type="button"
-                        onClick={() => openEmpModal(emp)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-                        title="ویرایش کارمند"
-                      >
-                        <Edit2 className="h-3.5 w-3.5" />
-                        ویرایش
-                      </button>
                     ),
                   },
                 ]}
@@ -979,6 +1039,98 @@ export default function PayrollPage() {
           )}
         </div>
       </div>
+
+      {/* Payslip Print Modal */}
+      {payslipEmp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900">
+                چاپ فیش حقوقی —{" "}
+                {payslipEmp.person_name ||
+                  payslipEmp.full_name ||
+                  payslipEmp.employee_code}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPayslipEmp(null)}
+                className="rounded p-1 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3">
+              {periods.length > 0 && (
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-700">
+                    سال
+                  </label>
+                  <select
+                    value={payslipYear}
+                    onChange={(e) => setPayslipYear(e.target.value)}
+                    className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                  >
+                    <option value="">همه سال‌ها</option>
+                    {Array.from(
+                      new Set(
+                        periods
+                          .map((p) => p.year)
+                          .filter((y): y is number => typeof y === "number")
+                      )
+                    )
+                      .sort((a, b) => b - a)
+                      .map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-700">
+                  دوره / لیست حقوق *
+                </label>
+                <select
+                  value={payslipRunId}
+                  onChange={(e) => setPayslipRunId(e.target.value)}
+                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                >
+                  <option value="">انتخاب لیست حقوق...</option>
+                  {runs
+                    .filter((r) => {
+                      if (!payslipYear) return true;
+                      const p = periods.find((x) => x.id === r.period_id);
+                      return p ? String(p.year) === payslipYear : true;
+                    })
+                    .map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.title || r.code || `لیست حقوق #${r.id}`}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPayslipEmp(null)}
+              >
+                انصراف
+              </Button>
+              <Button
+                size="sm"
+                onClick={handlePrintPayslip}
+                disabled={printingPayslip || !payslipRunId}
+              >
+                <Printer className="ml-1.5 h-3.5 w-3.5" />
+                {printingPayslip ? "در حال دریافت..." : "چاپ فیش حقوقی"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Import Employees Modal */}
       {importModalOpen && (
