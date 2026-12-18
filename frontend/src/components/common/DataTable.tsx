@@ -32,6 +32,7 @@ export interface DataTableProps<T> {
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
   defaultPageSize?: number;
+  pageSizeOptions?: readonly number[];
 }
 
 export function DataTable<T>({
@@ -46,6 +47,7 @@ export function DataTable<T>({
   onPageChange,
   onPageSizeChange,
   defaultPageSize = 25,
+  pageSizeOptions = PAGE_SIZE_OPTIONS,
 }: DataTableProps<T>) {
   const topBarSticky = useTopBarSticky();
   const [internalPage, setInternalPage] = useState(1);
@@ -255,7 +257,7 @@ export function DataTable<T>({
             onChange={(e) => handlePageSizeChange(Number(e.target.value))}
             className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700"
           >
-            {PAGE_SIZE_OPTIONS.map((opt) => (
+            {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
                 {opt}
               </option>
@@ -267,6 +269,14 @@ export function DataTable<T>({
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1 || loading}
+            onClick={() => handlePageChange(1)}
+          >
+            اولین صفحه
+          </Button>
           <Button
             size="sm"
             variant="outline"
@@ -286,6 +296,14 @@ export function DataTable<T>({
             onClick={() => handlePageChange(page + 1)}
           >
             بعدی
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page >= totalPages || loading}
+            onClick={() => handlePageChange(totalPages)}
+          >
+            آخرین صفحه
           </Button>
         </div>
       </div>

@@ -21,10 +21,12 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  Wand2,
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DataTable, type DataTableColumn } from "@/components/common/DataTable";
+import { DocumentOrganizationModal } from "@/components/documents/DocumentOrganizationModal";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { apiRequest } from "@/lib/api/client";
 import { isoToJalali, toApiDate } from "@/lib/jalali";
@@ -175,6 +177,7 @@ export default function DocumentsPage() {
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [openRowMenuId, setOpenRowMenuId] = useState<number | null>(null);
+  const [rowMenuPos, setRowMenuPos] = useState<{ top: number; right: number } | null>(null);
 
   // Detail modal
   const [detailDoc, setDetailDoc] = useState<AccountingDocument | null>(null);
@@ -201,6 +204,8 @@ export default function DocumentsPage() {
   // Delete modals
   const [deleteTarget, setDeleteTarget] = useState<AccountingDocument | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [orgModalOpen, setOrgModalOpen] = useState(false);
+  const [orgModalTab, setOrgModalTab] = useState<"renumber" | "standardize" | "merge">("renumber");
   const [deleting, setDeleting] = useState(false);
 
   // Debounce search
@@ -580,6 +585,29 @@ export default function DocumentsPage() {
                 حذف انتخاب‌شده‌ها ({selectedIds.length.toLocaleString("fa-IR")})
               </button>
             )}
+            {selectedIds.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOrgModalTab("merge");
+                  setOrgModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700"
+              >
+                ادغام {selectedIds.length.toLocaleString("fa-IR")} سند انتخاب‌شده
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setOrgModalTab("renumber");
+                setOrgModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+            >
+              <Wand2 className="h-3.5 w-3.5" />
+              مرتب‌سازی اسناد
+            </button>
             <button
               type="button"
               onClick={openCreateModal}
@@ -794,49 +822,74 @@ export default function DocumentsPage() {
                       <div className="relative">
                         <button
                           type="button"
-                          onClick={() =>
-                            setOpenRowMenuId((cur) => (cur === doc.id ? null : doc.id))
-                          }
+                          onClick={(e) => {
+                            if (openRowMenuId === doc.id) {
+                              setOpenRowMenuId(null);
+                              setRowMenuPos(null);
+                            } else {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setRowMenuPos({
+                                top: rect.bottom + 4,
+                                right: window.innerWidth - rect.right,
+                              });
+                              setOpenRowMenuId(doc.id);
+                            }
+                          }}
                           className="rounded p-1 text-slate-500 hover:bg-slate-200"
                         >
                           <MoreVertical className="h-3.5 w-3.5" />
                         </button>
-                        {openRowMenuId === doc.id && (
-                          <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-                            <button
-                              type="button"
+                        {openRowMenuId === doc.id && rowMenuPos && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-40"
                               onClick={() => {
                                 setOpenRowMenuId(null);
-                                void openDocumentDetails(doc);
+                                setRowMenuPos(null);
                               }}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                            />
+                            <div
+                              style={{ top: rowMenuPos.top, right: rowMenuPos.right }}
+                              className="fixed z-50 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
                             >
-                              <Eye className="h-3.5 w-3.5" />
-                              مشاهده
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenRowMenuId(null);
-                                void openEditModal(doc);
-                              }}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                              ویرایش
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenRowMenuId(null);
-                                setDeleteTarget(doc);
-                              }}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-red-600 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              حذف
-                            </button>
-                          </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenRowMenuId(null);
+                                  setRowMenuPos(null);
+                                  void openDocumentDetails(doc);
+                                }}
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                                مشاهده
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenRowMenuId(null);
+                                  setRowMenuPos(null);
+                                  void openEditModal(doc);
+                                }}
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-slate-700 hover:bg-slate-50"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                                ویرایش
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenRowMenuId(null);
+                                  setRowMenuPos(null);
+                                  setDeleteTarget(doc);
+                                }}
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-right text-xs text-red-600 hover:bg-red-50"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                حذف
+                              </button>
+                            </div>
+                          </>
                         )}
                       </div>
                     </div>
@@ -934,6 +987,7 @@ export default function DocumentsPage() {
             emptyMessage="سندی یافت نشد."
             page={page}
             pageSize={pageSize}
+            pageSizeOptions={[10, 25, 50, 100]}
             total={total}
             onPageChange={setPage}
             onPageSizeChange={(size) => {
@@ -1347,6 +1401,19 @@ export default function DocumentsPage() {
           </div>
         </div>
       )}
+      <DocumentOrganizationModal
+        open={orgModalOpen}
+        onClose={() => setOrgModalOpen(false)}
+        businessId={businessId}
+        fiscalYearId={activeFiscalYear?.id}
+        fiscalYearTitle={activeFiscalYear?.title}
+        selectedDocumentIds={selectedIds}
+        initialTab={orgModalTab}
+        onCompleted={() => {
+          setSelectedIds([]);
+          void fetchDocuments();
+        }}
+      />
     </DashboardShell>
   );
 }
