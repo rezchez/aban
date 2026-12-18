@@ -25,6 +25,7 @@ import {
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { apiRequest } from "@/lib/api/client";
+import { isoToJalali, toApiDate } from "@/lib/jalali";
 
 interface AccountingDocument {
   id: number;
@@ -50,10 +51,24 @@ interface AccountingDocument {
 interface DocumentLine {
   id?: number;
   account_id?: number | null;
+  person_id?: number | null;
+  product_id?: number | null;
+  bank_account_id?: number | null;
+  cash_register_id?: number | null;
+  petty_cash_id?: number | null;
+  check_id?: number | null;
+  tafsil2_id?: number | null;
+  tafsil3_id?: number | null;
+  quantity?: number | null;
+  extra_info?: Record<string, unknown> | null;
   account_code?: string;
   account_name?: string;
   tafsil_name?: string;
+  tafsir_name?: string;
   person_name?: string;
+  bank_account_name?: string;
+  tafsil2_name?: string;
+  tafsil3_name?: string;
   description?: string;
   debit?: number;
   credit?: number;
@@ -77,10 +92,35 @@ interface AccountOption {
 
 interface JournalRowForm {
   key: string;
+  id?: number;
   account_id: string;
   debit: string;
   credit: string;
   description: string;
+  // تفضیل‌های سطر باید هنگام ویرایش حفظ شوند (شخص، بانک، صندوق، تنخواه، چک، کالا، تفضیل شناور)
+  person_id: string;
+  product_id: string;
+  bank_account_id: string;
+  cash_register_id: string;
+  petty_cash_id: string;
+  check_id: string;
+  tafsil2_id: string;
+  tafsil3_id: string;
+  quantity: string;
+  extra_info?: Record<string, unknown> | null;
+  tafsir_label?: string;
+}
+
+function lineTafsirLabel(ln: DocumentLine): string {
+  return [
+    ln.person_name,
+    ln.bank_account_name,
+    ln.tafsil2_name,
+    ln.tafsil3_name,
+    ln.tafsil_name,
+  ]
+    .filter(Boolean)
+    .join(" / ");
 }
 
 function formatMoney(val: number | null | undefined): string {
@@ -95,6 +135,15 @@ function makeEmptyRow(idx: number): JournalRowForm {
     debit: "",
     credit: "",
     description: "",
+    person_id: "",
+    product_id: "",
+    bank_account_id: "",
+    cash_register_id: "",
+    petty_cash_id: "",
+    check_id: "",
+    tafsil2_id: "",
+    tafsil3_id: "",
+    quantity: "",
   };
 }
 
@@ -143,6 +192,8 @@ export default function DocumentsPage() {
 
   // Accounts list for journal rows
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
+  // ارز پایه کسب‌وکار (برای ایجاد سند دستی لازم است)
+  const [baseCurrencyId, setBaseCurrencyId] = useState<number | null>(null);
 
   // Delete modals
   const [deleteTarget, setDeleteTarget] = useState<AccountingDocument | null>(null);
@@ -161,6 +212,16 @@ export default function DocumentsPage() {
   // Load accounts tree/list once
   useEffect(() => {
     if (businessId == null) return;
+    apiRequest<Array<{ id: number; code?: string; code_display?: string; name?: string; title?: string }>>(
+      `/api/v1/currencies/business/${businessId}`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res) ? res : [];
+        const def = list.find((c) => (c as { is_default?: boolean }).is_default) ?? list[0];
+        if (def?.id) setBaseCurrencyId(def.id);
+      })
+      .catch(() => setBaseCurrencyId(null));
     apiRequest<{ items?: Array<{ id: number; code?: string; name?: string; children?: unknown[] }> }>(
       `/api/v1/accounts/business/${businessId}/tree`,
       { method: "GET" }
@@ -237,14 +298,22 @@ export default function DocumentsPage() {
   };
 
   const openEditModal = useCallback(
-    async (doc: AccountingDocument) => {
+    async (doc: AccountingDocument): Promise<boolean> => {
+      if (doc.document_type && doc.document_type !== "manual") {
+        setError(
+          "فقط اسناد حسابداری دستی قابل ویرایش هستند؛ اسناد خودکار را باید از منبع اصلی (فاکتور، خزانه‌داری یا انبار) ویرایش کنید."
+        );
+        return false;
+      }
       setFormMode("edit");
       setEditingDocId(doc.id);
       setFormCode(doc.code != null ? String(doc.code) : "");
-      setFormDate(doc.document_date_raw || doc.document_date || "");
+      // نمایش تاریخ شمسی در فرم؛ مقدار میلادی خام (document_date_raw) برای ارسال به API نگه داشته می‌شود
+      setFormDate(isoToJalali(doc.document_date_raw || doc.document_date || ""));
       setFormDescription(doc.description || "");
       setFormIsProforma(Boolean(doc.is_proforma) || doc.status === "proforma" || doc.status === "پیش‌نویس");
       setFormError(null);
+      setDetailDoc(null);
       setFormOpen(true);
 
       try {
@@ -252,22 +321,47 @@ export default function DocumentsPage() {
           `/api/v1/documents/${doc.id}`,
           { method: "GET" }
         );
+        // بازبینی نوع سند از پاسخ جزئیات (ممکن است در ردیف لیست موجود نباشد)
+        if (res.document_type && res.document_type !== "manual") {
+          setFormOpen(false);
+          setDetailDoc({ ...doc, ...res });
+          setDetailLines(res.lines ?? res.items ?? []);
+          setError(
+            "فقط اسناد حسابداری دستی قابل ویرایش هستند؛ اسناد خودکار را باید از منبع اصلی (فاکتور، خزانه‌داری یا انبار) ویرایش کنید."
+          );
+          return false;
+        }
         const lines = res.lines ?? res.items ?? [];
         if (lines.length > 0) {
           setFormRows(
             lines.map((ln, idx) => ({
               key: `edit_${ln.id ?? idx}_${Date.now()}`,
+              id: ln.id,
               account_id: ln.account_id ? String(ln.account_id) : "",
               debit: ln.debit ? String(ln.debit) : "",
               credit: ln.credit ? String(ln.credit) : "",
               description: ln.description || "",
+              // حفظ کامل تفضیل‌ها برای جلوگیری از پاک‌شدن شخص/بانک/صندوق/... هنگام ذخیره
+              person_id: ln.person_id ? String(ln.person_id) : "",
+              product_id: ln.product_id ? String(ln.product_id) : "",
+              bank_account_id: ln.bank_account_id ? String(ln.bank_account_id) : "",
+              cash_register_id: ln.cash_register_id ? String(ln.cash_register_id) : "",
+              petty_cash_id: ln.petty_cash_id ? String(ln.petty_cash_id) : "",
+              check_id: ln.check_id ? String(ln.check_id) : "",
+              tafsil2_id: ln.tafsil2_id ? String(ln.tafsil2_id) : "",
+              tafsil3_id: ln.tafsil3_id ? String(ln.tafsil3_id) : "",
+              quantity: ln.quantity != null ? String(ln.quantity) : "",
+              extra_info: ln.extra_info ?? null,
+              tafsir_label: lineTafsirLabel(ln),
             }))
           );
         } else {
           setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
         }
+        return true;
       } catch {
         setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
+        return true;
       }
     },
     []
@@ -287,15 +381,17 @@ export default function DocumentsPage() {
       `/api/v1/documents/${parsedId}`,
       { method: "GET" }
     )
-      .then((res) => {
+      .then(async (res) => {
         const merged = { ...res, id: res.id ?? parsedId };
-        setDetailDoc((prev) => ({ ...(prev ?? { id: parsedId }), ...merged }));
         setDetailLines(res.lines ?? res.items ?? []);
         if (editParam) {
-          void openEditModal(merged);
+          const opened = await openEditModal(merged);
+          if (!opened) {
+            // سند قابل ویرایش نیست: نمایش جزئیات
+            setDetailDoc(merged);
+          }
         } else {
           setDetailDoc(merged);
-          setDetailLines(res.lines ?? res.items ?? []);
         }
       })
       .catch(() => {
@@ -339,23 +435,65 @@ export default function DocumentsPage() {
     setFormSaving(true);
     setFormError(null);
 
+    const apiDate = toApiDate(formDate);
+    if (formDate.trim() && !apiDate) {
+      setFormError("فرمت تاریخ سند نامعتبر است. از قالب ۱۴۰۵/۰۱/۰۱ (شمسی) یا 2026-04-06 (میلادی) استفاده کنید.");
+      setFormSaving(false);
+      return;
+    }
+    if (!apiDate) {
+      setFormError("تاریخ سند الزامی است.");
+      setFormSaving(false);
+      return;
+    }
+
+    const optId = (v: string) => (v && Number(v) > 0 ? Number(v) : null);
     const parsedLines = formRows
       .filter((r) => r.account_id || Number(r.debit) > 0 || Number(r.credit) > 0)
       .map((r) => ({
+        ...(r.id ? { id: r.id } : {}),
         account_id: r.account_id ? Number(r.account_id) : undefined,
-        debit: Number(r.debit.replace(/,/g, "")) || 0,
-        credit: Number(r.credit.replace(/,/g, "")) || 0,
+        person_id: optId(r.person_id),
+        product_id: optId(r.product_id),
+        bank_account_id: optId(r.bank_account_id),
+        cash_register_id: optId(r.cash_register_id),
+        petty_cash_id: optId(r.petty_cash_id),
+        check_id: optId(r.check_id),
+        tafsil2_id: optId(r.tafsil2_id),
+        tafsil3_id: optId(r.tafsil3_id),
+        quantity: r.quantity && Number(r.quantity) !== 0 ? Number(r.quantity) : null,
+        debit: Number(String(r.debit).replace(/,/g, "")) || 0,
+        credit: Number(String(r.credit).replace(/,/g, "")) || 0,
         description: r.description.trim() || undefined,
+        ...(r.extra_info ? { extra_info: r.extra_info } : {}),
       }));
+
+    if (parsedLines.length < 2) {
+      setFormError("سند باید حداقل دو سطر داشته باشد.");
+      setFormSaving(false);
+      return;
+    }
+    if (parsedLines.some((l) => !l.account_id)) {
+      setFormError("برای همه سطرها حساب انتخاب کنید.");
+      setFormSaving(false);
+      return;
+    }
 
     try {
       if (formMode === "create") {
+        if (baseCurrencyId == null) {
+          setFormError("ارز پایه کسب‌وکار دریافت نشد؛ صفحه را دوباره بارگذاری کنید.");
+          setFormSaving(false);
+          return;
+        }
         await apiRequest(`/api/v1/businesses/${businessId}/documents/manual`, {
           method: "POST",
           body: JSON.stringify({
             code: formCode.trim() || undefined,
-            document_date: formDate.trim() || undefined,
-            description: formDescription.trim(),
+            document_date: apiDate,
+            currency_id: baseCurrencyId,
+            existing_currency_id: baseCurrencyId,
+            description: formDescription.trim() || undefined,
             is_proforma: formIsProforma,
             lines: parsedLines,
           }),
@@ -365,12 +503,10 @@ export default function DocumentsPage() {
           method: "PUT",
           body: JSON.stringify({
             code: formCode.trim() || undefined,
-            document_date: formDate.trim() || undefined,
+            document_date: apiDate,
             description: formDescription.trim(),
             is_proforma: formIsProforma,
-            ...(parsedLines.every((l) => l.account_id) && parsedLines.length > 0
-              ? { lines: parsedLines }
-              : {}),
+            lines: parsedLines,
           }),
         });
       }
@@ -402,7 +538,7 @@ export default function DocumentsPage() {
     if (businessId == null || selectedIds.length === 0) return;
     setDeleting(true);
     try {
-      await apiRequest(`/api/v1/businesses/${businessId}/documents/bulk-delete`, {
+      await apiRequest(`/api/v1/documents/bulk-delete`, {
         method: "POST",
         body: JSON.stringify({ document_ids: selectedIds }),
       });
@@ -870,7 +1006,7 @@ export default function DocumentsPage() {
                               {ln.account_name || "—"}
                             </td>
                             <td className="px-3 py-2 text-slate-600">
-                              {ln.tafsil_name || ln.person_name || "—"}
+                              {lineTafsirLabel(ln) || "—"}
                             </td>
                             <td className="px-3 py-2 text-slate-600">{ln.description || "—"}</td>
                             <td className="px-3 py-2 font-medium">{formatMoney(ln.debit)}</td>
@@ -949,13 +1085,14 @@ export default function DocumentsPage() {
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-medium text-slate-700">
-                        تاریخ سند
+                        تاریخ سند <span className="text-[10px] font-normal text-slate-400">(شمسی؛ مثال ۱۴۰۵/۰۱/۱۷)</span>
                       </label>
                       <input
                         type="text"
                         value={formDate}
                         onChange={(e) => setFormDate(e.target.value)}
                         placeholder="1405/01/01"
+                        dir="ltr"
                         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500"
                       />
                     </div>
@@ -1093,6 +1230,12 @@ export default function DocumentsPage() {
                             />
                           </div>
                         </div>
+                        {row.tafsir_label ? (
+                          <div className="mt-2 text-[11px] text-slate-500">
+                            تفصیل مرتبط (هنگام ذخیره حفظ می‌شود):{" "}
+                            <span className="font-medium text-slate-700">{row.tafsir_label}</span>
+                          </div>
+                        ) : null}
                       </div>
                     ))}
                   </div>

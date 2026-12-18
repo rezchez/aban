@@ -34,7 +34,7 @@ export default function EditBusinessPersonPage() {
     setError(null);
     try {
       const data = await apiRequest<Record<string, unknown>>(
-        `/api/v1/persons/businesses/${businessId}/persons/${personId}`,
+        `/api/v1/persons/persons/${personId}`,
         { method: "GET" }
       );
       setAliasName(String(data.alias_name ?? data.nikename ?? data.name ?? ""));
@@ -66,7 +66,7 @@ export default function EditBusinessPersonPage() {
     setError(null);
     try {
       await apiRequest(
-        `/api/v1/persons/businesses/${businessId}/persons/${personId}`,
+        `/api/v1/persons/persons/${personId}`,
         {
           method: "PUT",
           body: JSON.stringify({

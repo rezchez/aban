@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
-import { apiRequest } from "@/lib/api/client";
+import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 
 interface ReceiptPaymentItem {
   id: number;
@@ -133,10 +133,9 @@ export default function ReceiptsPaymentsPage() {
     if (businessId == null || !deleteTarget) return;
     setDeleting(true);
     try {
-      await apiRequest(
-        `/api/v1/businesses/${businessId}/receipts-payments/${deleteTarget.id}`,
-        { method: "DELETE" }
-      );
+      await apiRequest(`/api/v1/receipts-payments/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
       setDeleteTarget(null);
       showSuccess("سند دریافت/پرداخت با موفقیت حذف شد.");
       await loadItems();
@@ -152,10 +151,11 @@ export default function ReceiptsPaymentsPage() {
     if (businessId == null || selectedIds.length === 0) return;
     setDeleting(true);
     try {
-      await apiRequest(`/api/v1/businesses/${businessId}/receipts-payments/bulk-delete`, {
-        method: "POST",
-        body: JSON.stringify({ ids: selectedIds }),
-      });
+      await Promise.all(
+        selectedIds.map((id) =>
+          apiRequest(`/api/v1/receipts-payments/${id}`, { method: "DELETE" })
+        )
+      );
       setBulkDeleteOpen(false);
       showSuccess(`${selectedIds.length.toLocaleString("fa-IR")} سند حذف شد.`);
       await loadItems();
@@ -169,8 +169,8 @@ export default function ReceiptsPaymentsPage() {
 
   const handleExport = (type: "excel" | "pdf") => {
     if (businessId == null) return;
-    const url = `/api/v1/businesses/${businessId}/receipts-payments/export/${type}?business_id=${businessId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = `/api/v1/businesses/${businessId}/receipts-payments/export/${type}`;
+    void apiDownloadFile(url, { method: "POST", body: JSON.stringify({}) });
   };
 
   const totalReceipts = useMemo(

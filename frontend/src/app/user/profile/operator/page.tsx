@@ -31,15 +31,28 @@ export default function ProfileOperatorInboxPage() {
   const loadInbox = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiRequest<{ items?: OperatorTicket[] }>("/api/v1/support/tickets/search", {
-        method: "POST",
-        body: JSON.stringify({
-          scope: filter,
-          query: search.trim() || undefined,
-          page: 1,
-          limit: 50,
-        }),
-      });
+      const filters =
+        filter === "all"
+          ? undefined
+          : [
+              {
+                property: "assignment",
+                operator: "=",
+                value: filter,
+              },
+            ];
+      const res = await apiRequest<{ items?: OperatorTicket[] }>(
+        "/api/v1/support/operator/tickets/search",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            take: 50,
+            skip: 0,
+            search: search.trim() || undefined,
+            filters,
+          }),
+        }
+      );
       setTickets(res.items ?? []);
     } catch {
       setTickets([]);

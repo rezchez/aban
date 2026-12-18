@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
+import { apiDownloadFile } from "@/lib/api/client";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import {
   treasuryApi,
@@ -259,8 +260,8 @@ export default function CashBoxPage() {
 
   const handleExport = (type: "excel" | "pdf") => {
     if (businessId == null) return;
-    const url = `/api/v1/cash-registers/businesses/${businessId}/cash-registers/export/${type}?business_id=${businessId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = `/api/v1/cash-registers/businesses/${businessId}/cash-registers/export/${type}`;
+    void apiDownloadFile(url, { method: "POST", body: JSON.stringify({}) });
   };
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));

@@ -31,8 +31,8 @@ export default function QuickSalesPage() {
     setLoading(true);
     try {
       const res = await apiRequest<{ items?: ProductItem[] } | ProductItem[]>(
-        `/api/v1/businesses/${businessId}/products?limit=50`,
-        { method: "GET" }
+        `/api/v1/products/business/${businessId}/search`,
+        { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }) }
       );
       setProducts(Array.isArray(res) ? res : res.items ?? []);
     } catch {

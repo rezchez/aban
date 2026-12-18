@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { integrationsApi, type StorageFileItem } from "@/lib/api/integrations";
 
 export default function StorageFilesPage() {
@@ -26,7 +27,7 @@ export default function StorageFilesPage() {
   if (businessId == null) return null;
 
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 p-6">
+    <DashboardShell pageTitle="بایگانی اسناد و فایل‌ها">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-slate-900">
@@ -79,6 +80,6 @@ export default function StorageFilesPage() {
           )}
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { apiRequest } from "@/lib/api/client";
+import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 import { treasuryApi, type BusinessCurrency, type TreasuryAccount } from "@/lib/api/treasury";
 
 interface TransferItem {
@@ -232,7 +232,7 @@ export default function TransfersPage() {
     if (businessId == null || !deleteTarget) return;
     setDeleting(true);
     try {
-      await apiRequest(`/api/v1/businesses/${businessId}/transfers/${deleteTarget.id}`, {
+      await apiRequest(`/api/v1/transfers/${deleteTarget.id}`, {
         method: "DELETE",
       });
       setDeleteTarget(null);
@@ -250,10 +250,11 @@ export default function TransfersPage() {
     if (businessId == null || selectedIds.length === 0) return;
     setDeleting(true);
     try {
-      await apiRequest(`/api/v1/businesses/${businessId}/transfers/bulk-delete`, {
-        method: "POST",
-        body: JSON.stringify({ ids: selectedIds }),
-      });
+      await Promise.all(
+        selectedIds.map((id) =>
+          apiRequest(`/api/v1/transfers/${id}`, { method: "DELETE" })
+        )
+      );
       setBulkDeleteOpen(false);
       showSuccess(`${selectedIds.length.toLocaleString("fa-IR")} انتقال حذف شد.`);
       await loadTransfers();
@@ -267,8 +268,8 @@ export default function TransfersPage() {
 
   const handleExport = (type: "excel" | "pdf") => {
     if (businessId == null) return;
-    const url = `/api/v1/businesses/${businessId}/transfers/export/${type}?business_id=${businessId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = `/api/v1/businesses/${businessId}/transfers/export/${type}`;
+    void apiDownloadFile(url, { method: "POST", body: JSON.stringify({}) });
   };
 
   const totalAmount = useMemo(

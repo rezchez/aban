@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { PlugZap, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { AdminSectionShell } from "@/components/admin/AdminSectionShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { adminRequest, AdminApiError } from "@/lib/api/admin-client";
@@ -41,18 +41,6 @@ export default function PaymentGatewaysPage() {
   useEffect(() => {
     loadGateways();
   }, [loadGateways]);
-
-  async function handleTest(id: number) {
-    setError(null);
-    setSuccess(null);
-    try {
-      await adminRequest(`/api/v1/admin/payment-gateways/${id}/test`, { method: "POST" });
-      setSuccess("تست اتصال درگاه پرداخت موفق بود.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در تست درگاه");
-      setErrorStatus(err instanceof AdminApiError ? err.status : null);
-    }
-  }
 
   async function handleDelete(id: number) {
     setError(null);
@@ -95,14 +83,6 @@ export default function PaymentGatewaysPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleTest(gw.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50"
-                    >
-                      <PlugZap className="h-3.5 w-3.5" />
-                      تست
-                    </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(gw.id)}

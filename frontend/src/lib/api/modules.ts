@@ -22,22 +22,22 @@ export interface WorkflowItem {
 export const modulesApi = {
   getCrmDashboard(businessId: number) {
     return apiRequest<CrmDashboardSummary>(
-      `/api/v1/crm/businesses/${businessId}/dashboard`,
+      `/api/v1/crm/businesses/${businessId}/summary`,
       { method: "GET" }
     );
   },
 
   listPayrollRuns(businessId: number, fiscalYearId?: number | null) {
     return apiRequest<{ items?: PayrollRun[] } | PayrollRun[]>(
-      `/api/v1/payroll/businesses/${businessId}/runs`,
+      `/api/v1/payroll/business/${businessId}/runs`,
       { method: "GET", fiscalYearId }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
   listWorkflows(businessId: number) {
     return apiRequest<{ items?: WorkflowItem[] } | WorkflowItem[]>(
-      `/api/v1/workflows/businesses/${businessId}`,
-      { method: "GET" }
+      `/api/v1/businesses/${businessId}/workflows/list`,
+      { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }) }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 };

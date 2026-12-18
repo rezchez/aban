@@ -36,8 +36,8 @@ export const accountingApi = {
 
   listDocuments(businessId: number, fiscalYearId?: number | null) {
     return apiRequest<{ items?: AccountingDocument[] } | AccountingDocument[]>(
-      `/api/v1/documents/business/${businessId}`,
-      { method: "GET", fiscalYearId }
+      `/api/v1/businesses/${businessId}/documents`,
+      { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }), fiscalYearId }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 };

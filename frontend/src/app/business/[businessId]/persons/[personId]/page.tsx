@@ -26,7 +26,7 @@ export default function PersonDetailsPage() {
     setError(null);
     try {
       const data = await apiRequest<PersonDetail>(
-        `/api/v1/persons/businesses/${businessId}/persons/${personId}`,
+        `/api/v1/persons/persons/${personId}`,
         { method: "GET" }
       );
       setPerson(data);

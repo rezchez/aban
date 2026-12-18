@@ -259,7 +259,7 @@ export const profileSettingsApi = {
   },
 
   getNotificationPrefs() {
-    return settingsRequest<NotificationPrefs>("/api/v1/notifications/preferences");
+    return settingsRequest<NotificationPrefs>("/api/v1/notifications/settings");
   },
 
   listNotificationHistory(params?: {
@@ -285,7 +285,7 @@ export const profileSettingsApi = {
   },
 
   updateNotificationPrefs(prefs: NotificationPrefs) {
-    return settingsRequest("/api/v1/notifications/preferences", {
+    return settingsRequest("/api/v1/notifications/settings", {
       method: "PUT",
       body: JSON.stringify(prefs),
     });

@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { apiRequest } from "@/lib/api/client";
+import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 import { treasuryApi, type BusinessCurrency, type TreasuryAccount } from "@/lib/api/treasury";
 import { personsApi } from "@/lib/api/persons";
 import type { PersonRecord } from "@/types/person";
@@ -328,8 +328,8 @@ export default function KardexReportPage() {
     if (selectedBankIds.length > 0) {
       params.set("bank_account_ids", selectedBankIds.join(","));
     }
-    const url = `/api/v1/kardex/businesses/${businessId}/lines/export/${type}?${params.toString()}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = `/api/v1/kardex/businesses/${businessId}/lines/export/${type}${params.toString() ? `?${params.toString()}` : ""}`;
+    void apiDownloadFile(url, { method: "POST", body: JSON.stringify({}) });
   };
 
   const selectedBankNames = useMemo(() => {

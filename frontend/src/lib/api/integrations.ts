@@ -27,7 +27,7 @@ export const integrationsApi = {
 
   listStorageFiles(businessId: number) {
     return apiRequest<{ items?: StorageFileItem[] } | StorageFileItem[]>(
-      `/api/v1/storage-files/businesses/${businessId}/files`,
+      `/api/v1/business/${businessId}/storage/files`,
       { method: "GET" }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },

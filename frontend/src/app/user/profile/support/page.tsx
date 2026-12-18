@@ -32,18 +32,35 @@ export default function ProfileSupportPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newBody, setNewBody] = useState("");
+  const [newCategoryId, setNewCategoryId] = useState<string>("");
+  const [newPriorityId, setNewPriorityId] = useState<string>("");
+  const [categories, setCategories] = useState<{ id: number; name?: string; title?: string }[]>([]);
+  const [priorities, setPriorities] = useState<{ id: number; name?: string; title?: string }[]>([]);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    apiRequest<{ id: number; name?: string; title?: string }[]>("/api/v1/metadata/categories")
+      .then((res) => setCategories(Array.isArray(res) ? res : []))
+      .catch(() => setCategories([]));
+    apiRequest<{ id: number; name?: string; title?: string }[]>("/api/v1/metadata/priorities")
+      .then((res) => setPriorities(Array.isArray(res) ? res : []))
+      .catch(() => setPriorities([]));
+  }, []);
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiRequest<{ items?: SupportTicket[] }>("/api/v1/support/tickets/search", {
+      const res = await apiRequest<{ items?: SupportTicket[] }>("/api/v1/support/search", {
         method: "POST",
         body: JSON.stringify({
-          status: statusFilter === "all" ? undefined : statusFilter,
-          query: search.trim() || undefined,
-          page: 1,
-          limit: 50,
+          take: 50,
+          skip: 0,
+          search: search.trim() || undefined,
+          filters:
+            statusFilter === "all"
+              ? undefined
+              : [{ property: "status", operator: "=", value: statusFilter }],
         }),
       });
       setTickets(res.items ?? []);
@@ -61,16 +78,28 @@ export default function ProfileSupportPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
+    if (!newCategoryId || !newPriorityId) {
+      setCreateError("دسته‌بندی و اولویت تیکت را انتخاب کنید.");
+      return;
+    }
     setSubmitting(true);
+    setCreateError(null);
     try {
-      await apiRequest("/api/v1/support/tickets", {
+      await apiRequest("/api/v1/support", {
         method: "POST",
-        body: JSON.stringify({ title: newTitle.trim(), message: newBody.trim() }),
+        body: JSON.stringify({
+          title: newTitle.trim(),
+          description: newBody.trim(),
+          category_id: Number(newCategoryId),
+          priority_id: Number(newPriorityId),
+        }),
       });
       setNewTitle("");
       setNewBody("");
       setShowCreate(false);
       loadTickets();
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : "خطا در ثبت تیکت");
     } finally {
       setSubmitting(false);
     }
@@ -169,6 +198,11 @@ export default function ProfileSupportPage() {
               </button>
             </div>
             <form onSubmit={handleCreate} className="space-y-4">
+              {createError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                  {createError}
+                </div>
+              )}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">عنوان</label>
                 <input
@@ -188,6 +222,40 @@ export default function ProfileSupportPage() {
                   onChange={(e) => setNewBody(e.target.value)}
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                 />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">دسته‌بندی *</label>
+                  <select
+                    required
+                    value={newCategoryId}
+                    onChange={(e) => setNewCategoryId(e.target.value)}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  >
+                    <option value="">انتخاب کنید</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name || c.title || `#${c.id}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">اولویت *</label>
+                  <select
+                    required
+                    value={newPriorityId}
+                    onChange={(e) => setNewPriorityId(e.target.value)}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  >
+                    <option value="">انتخاب کنید</option>
+                    {priorities.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name || p.title || `#${p.id}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div className="flex justify-end gap-2">
                 <button

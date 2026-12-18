@@ -159,7 +159,7 @@ export const treasuryApi = {
 
   listBusinessCurrencies(businessId: number) {
     return apiRequest<{ items?: BusinessCurrency[] } | BusinessCurrency[]>(
-      `/api/v1/currencies/businesses/${businessId}/currencies`,
+      `/api/v1/currencies/business/${businessId}`,
       { method: "GET" }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },

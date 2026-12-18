@@ -27,8 +27,8 @@ export default function BusinessInvoicePage() {
     setLoading(true);
     try {
       const res = await apiRequest<{ items?: InvoiceItem[] } | InvoiceItem[]>(
-        `/api/v1/businesses/${businessId}/invoices`,
-        { method: "GET" }
+        `/api/v1/invoices/business/${businessId}/search`,
+        { method: "POST", body: JSON.stringify({ take: 100, skip: 0 }) }
       );
       setInvoices(Array.isArray(res) ? res : res.items ?? []);
     } catch {

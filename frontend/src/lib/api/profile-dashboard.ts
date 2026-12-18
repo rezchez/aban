@@ -171,12 +171,12 @@ export const profileDashboardApi = {
     if (needTickets) {
       tasks.push(
         profileRequest<{ items?: ProfileSupportTicketItem[] }>(
-          "/api/v1/support/tickets/search",
+          "/api/v1/support/search",
           {
             method: "POST",
             body: JSON.stringify({
-              page: 1,
-              limit: 5,
+              skip: 0,
+              take: 5,
               sort_by: "last_message_at",
               sort_desc: true,
             }),
@@ -196,7 +196,7 @@ export const profileDashboardApi = {
   },
 
   async markAnnouncementRead(id: number): Promise<void> {
-    await profileRequest(`/api/v1/announcements/${id}/read`, {
+    await profileRequest(`/api/v1/announcements/${id}/mark-read`, {
       method: "POST",
     });
   },

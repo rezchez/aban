@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { warehousesApi, type WarehouseDoc } from "@/lib/api/warehouses";
 
 export default function WarehouseDocsPage() {
@@ -55,7 +56,7 @@ export default function WarehouseDocsPage() {
   if (businessId == null) return null;
 
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 p-6">
+    <DashboardShell pageTitle="اسناد و حواله‌های انبار">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-slate-900">
@@ -149,6 +150,6 @@ export default function WarehouseDocsPage() {
           )}
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }
