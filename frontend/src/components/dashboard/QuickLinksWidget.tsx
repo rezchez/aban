@@ -57,6 +57,21 @@ const ROUTE_NAME_MAP: Record<string, string> = {
   business_crm_dashboard_page: "crm",
 };
 
+const DEFAULT_QUICK_LINKS: QuickLinkResolvedItem[] = [
+  { id: "default-new-invoice", kind: "internal", title: "فاکتور جدید", icon: "note_add", route_name: "business_new_invoice" },
+  { id: "default-invoice", kind: "internal", title: "فاکتورها", icon: "receipt_long", route_name: "business_invoice" },
+  { id: "default-receipts", kind: "internal", title: "دریافت و پرداخت", icon: "payments", route_name: "business_receipts_payments" },
+  { id: "default-persons", kind: "internal", title: "اشخاص", icon: "people", route_name: "business_persons" },
+  { id: "default-products", kind: "internal", title: "کالاها و خدمات", icon: "inventory_2", route_name: "business_products" },
+  { id: "default-documents", kind: "internal", title: "اسناد حسابداری", icon: "description", route_name: "business_documents" },
+  { id: "default-expense-income", kind: "internal", title: "هزینه و درآمد", icon: "account_balance_wallet", route_name: "business_expense_income" },
+  { id: "default-transfers", kind: "internal", title: "انتقال وجه", icon: "swap_horiz", route_name: "business_transfers" },
+  { id: "default-reports", kind: "internal", title: "گزارش‌ها", icon: "assessment", route_name: "business_reports" },
+  { id: "default-accounts", kind: "internal", title: "بانک و صندوق", icon: "account_balance", route_name: "business_accounts" },
+  { id: "default-checks", kind: "internal", title: "چک‌ها", icon: "request_quote", route_name: "business_checks" },
+  { id: "default-warehouses", kind: "internal", title: "انبارها", icon: "warehouse", route_name: "business_warehouses" },
+];
+
 function getIconComponent(iconName: string) {
   switch (iconName) {
     case "note_add":
@@ -133,7 +148,7 @@ export function QuickLinksWidget({
   }
 
   const rawItems = Array.isArray(payload.items) ? payload.items : [];
-  const items: QuickLinkResolvedItem[] = rawItems
+  const apiItems: QuickLinkResolvedItem[] = rawItems
     .filter((e): e is Record<string, unknown> => Boolean(e && typeof e === "object"))
     .map((e) => ({
       id: String(e.id ?? ""),
@@ -143,6 +158,8 @@ export function QuickLinksWidget({
       route_name: typeof e.route_name === "string" ? e.route_name : undefined,
       url: typeof e.url === "string" ? e.url : undefined,
     }));
+
+  const items = apiItems.length > 0 ? apiItems : DEFAULT_QUICK_LINKS;
 
   if (items.length === 0) {
     return (

@@ -1,5 +1,17 @@
 "use client";
 
+import { useTopBarSticky } from "@/lib/use-topbar-sticky";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -72,6 +84,8 @@ export default function SystemUsersPage() {
   const [auditLoading, setAuditLoading] = useState(false);
 
   // Common UI state
+  const topBarSticky = useTopBarSticky();
+  const [deleteTargetUser, setDeleteTargetUser] = useState<AdminUserItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -182,7 +196,16 @@ export default function SystemUsersPage() {
     setFormEmail(u.email || "");
     setFormMobile(u.mobile || "");
     setFormPassword("");
-    setFormSuperAdmin(Boolean(u.is_superadmin));
+    const perms = (u as unknown as { app_permissions?: Record<string, unknown>; is_general_manager?: boolean });
+    setFormSuperAdmin(
+      Boolean(
+        u.is_superadmin ||
+          perms.is_general_manager ||
+          perms.app_permissions?.superadmin ||
+          perms.app_permissions?.general_manager ||
+          perms.app_permissions?.["مدیر کل"]
+      )
+    );
     setUserEditorOpen(true);
   }
 
@@ -197,6 +220,10 @@ export default function SystemUsersPage() {
           email: formEmail.trim() || undefined,
           mobile: formMobile.trim() || undefined,
           is_superadmin: formSuperAdmin,
+        });
+        await adminUsersApi.updatePermissions(editingUser.id, {
+          is_general_manager: formSuperAdmin,
+          permissions: { superadmin: formSuperAdmin },
         });
         showToast("اطلاعات کاربر بروزرسانی شد.");
       } else {
@@ -274,8 +301,14 @@ export default function SystemUsersPage() {
     }
   }
 
-  async function handleDeleteUser(user: AdminUserItem) {
-    if (!window.confirm(`آیا از حذف کاربر #${user.id} مطمئن هستید؟`)) return;
+  function handleDeleteUser(user: AdminUserItem) {
+    setDeleteTargetUser(user);
+  }
+
+  async function confirmDeleteUser() {
+    if (!deleteTargetUser) return;
+    const user = deleteTargetUser;
+    setDeleteTargetUser(null);
     try {
       await adminUsersApi.deleteUser(user.id, false);
       showToast("کاربر حذف شد.");
@@ -1082,6 +1115,31 @@ export default function SystemUsersPage() {
           </Card>
         </div>
       )}
+      <AlertDialog
+        open={Boolean(deleteTargetUser)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setDeleteTargetUser(null);
+        }}
+      >
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>تأیید حذف کاربر</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTargetUser
+                ? `آیا از حذف کاربر #${deleteTargetUser.id} مطمئن هستید؟`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => void confirmDeleteUser()}>
+              تأیید و حذف
+            </AlertDialogAction>
+            <AlertDialogCancel onClick={() => setDeleteTargetUser(null)}>
+              انصراف
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ProfileShell>
   );
 }

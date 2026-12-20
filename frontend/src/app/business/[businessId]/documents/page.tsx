@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Columns3,
   Eye,
   FileSpreadsheet,
   FileText,
@@ -206,6 +207,47 @@ export default function DocumentsPage() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [orgModalOpen, setOrgModalOpen] = useState(false);
   const [orgModalTab, setOrgModalTab] = useState<"renumber" | "standardize" | "merge">("renumber");
+  const [columnSettingsOpen, setColumnSettingsOpen] = useState(false);
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
+  const [autoFitKey, setAutoFitKey] = useState(0);
+
+  useEffect(() => {
+    if (!businessId) return;
+    try {
+      const raw = localStorage.getItem(`aban_documents_hidden_columns_${businessId}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setHiddenColumns(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [businessId]);
+
+  const toggleColumnVisibility = (key: string) => {
+    setHiddenColumns((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+      if (businessId) {
+        try {
+          localStorage.setItem(`aban_documents_hidden_columns_${businessId}`, JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      return next;
+    });
+  };
+
+  const resetColumnVisibility = () => {
+    setHiddenColumns([]);
+    if (businessId) {
+      try {
+        localStorage.removeItem(`aban_documents_hidden_columns_${businessId}`);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  };
   const [deleting, setDeleting] = useState(false);
 
   // Debounce search
@@ -652,6 +694,23 @@ export default function DocumentsPage() {
                   {activeFiscalYear.title || activeFiscalYear.name || `سال مالی ${activeFiscalYear.id}`}
                 </span>
               )}
+
+              <button
+                type="button"
+                onClick={() => setColumnSettingsOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Columns3 className="h-3.5 w-3.5 text-slate-500" />
+                تنظیمات ستون‌ها
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAutoFitKey((k) => k + 1)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                متعادل‌سازی ستون‌ها
+              </button>
             </div>
 
             <div className="flex items-center gap-2">
@@ -786,7 +845,7 @@ export default function DocumentsPage() {
           )}
 
           <DataTable<AccountingDocument>
-            columns={[
+            columns={([
               {
                 key: "select",
                 width: 72,
@@ -980,10 +1039,11 @@ export default function DocumentsPage() {
                 className: `max-w-xs truncate text-slate-600 ${compactMode ? "py-1.5" : "py-2.5"}`,
                 render: (doc) => doc.description || "—",
               },
-            ] satisfies DataTableColumn<AccountingDocument>[]}
+            ] satisfies DataTableColumn<AccountingDocument>[]).filter((col) => !hiddenColumns.includes(col.key))}
             data={items}
             rowKey={(doc) => doc.id}
             loading={loading}
+            autoFitKey={autoFitKey}
             emptyMessage="سندی یافت نشد."
             page={page}
             pageSize={pageSize}
@@ -1411,9 +1471,141 @@ export default function DocumentsPage() {
         initialTab={orgModalTab}
         onCompleted={() => {
           setSelectedIds([]);
-          void fetchDocuments();
+          void loadDocuments();
         }}
       />
+
+      {columnSettingsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
+          onClick={() => setColumnSettingsOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Columns3 className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">تنظیمات ستون‌های جدول اسناد</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setColumnSettingsOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              {[
+                {
+                  key: "code",
+                  label: "شماره سند",
+                  hasData: items.some((d) => {
+                    const v = d.code ?? d.document_code ?? d.id;
+                    return v !== null && v !== undefined && String(v).trim() !== "";
+                  }),
+                },
+                {
+                  key: "document_type",
+                  label: "نوع سند",
+                  hasData: items.some((d) => {
+                    const v = d.document_type_name ?? d.document_type;
+                    return v !== null && v !== undefined && String(v).trim() !== "";
+                  }),
+                },
+                {
+                  key: "document_date",
+                  label: "تاریخ",
+                  hasData: items.some((d) => {
+                    const v = d.document_date;
+                    return v !== null && v !== undefined && String(v).trim() !== "";
+                  }),
+                },
+                {
+                  key: "fiscal_year",
+                  label: "سال مالی",
+                  hasData: items.some((d) => {
+                    const v = d.fiscal_year_title ?? d.fiscal_year_id;
+                    return v !== null && v !== undefined && String(v).trim() !== "";
+                  }),
+                },
+                {
+                  key: "total_debit",
+                  label: "بدهکار",
+                  hasData: items.some((d) => d.total_debit !== null && d.total_debit !== undefined && String(d.total_debit).trim() !== ""),
+                },
+                {
+                  key: "total_credit",
+                  label: "بستانکار",
+                  hasData: items.some((d) => d.total_credit !== null && d.total_credit !== undefined && String(d.total_credit).trim() !== ""),
+                },
+                {
+                  key: "status",
+                  label: "وضعیت",
+                  hasData: items.some((d) => {
+                    const v = d.status_name ?? d.status ?? d.is_proforma;
+                    return v !== null && v !== undefined && String(v).trim() !== "";
+                  }),
+                },
+                {
+                  key: "description",
+                  label: "توضیحات",
+                  hasData: items.some(
+                    (d) => d.description !== null && d.description !== undefined && String(d.description).trim() !== ""
+                  ),
+                },
+              ].map((col) => {
+                const visible = !hiddenColumns.includes(col.key);
+                return (
+                  <label
+                    key={col.key}
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50"
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={() => toggleColumnVisibility(col.key)}
+                        className="h-3.5 w-3.5 rounded border-slate-300"
+                      />
+                      <span className="font-medium text-slate-700">{col.label}</span>
+                    </div>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        col.hasData
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      {col.hasData ? "دارای داده" : "بدون داده"}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={resetColumnVisibility}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                نمایش همه
+              </button>
+              <button
+                type="button"
+                onClick={() => setColumnSettingsOpen(false)}
+                className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

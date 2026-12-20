@@ -10,11 +10,13 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Columns3,
   Download,
   Edit3,
   FileSpreadsheet,
   FileText,
   Landmark,
+  MoreVertical,
   Plus,
   RefreshCw,
   Search,
@@ -105,6 +107,40 @@ export default function BankAccountsPage() {
 
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<TreasuryAccount | null>(null);
+  const [openRowMenuId, setOpenRowMenuId] = useState<number | null>(null);
+  const [rowMenuPos, setRowMenuPos] = useState<{ top: number; right: number } | null>(null);
+  const [showColumnsModal, setShowColumnsModal] = useState(false);
+  const [autoFitKey, setAutoFitKey] = useState(0);
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = window.localStorage.getItem(`accounts_hidden_columns_${businessId}`);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleColumnVisibility = (key: string) => {
+    setHiddenColumns((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+      try {
+        window.localStorage.setItem(`accounts_hidden_columns_${businessId}`, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const resetVisibleColumns = () => {
+    setHiddenColumns([]);
+    try {
+      window.localStorage.removeItem(`accounts_hidden_columns_${businessId}`);
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -504,11 +540,27 @@ export default function BankAccountsPage() {
                 ))}
               </select>
             )}
+
+            <button
+              type="button"
+              onClick={() => setShowColumnsModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <Columns3 className="h-3.5 w-3.5" />
+              تنظیمات ستون‌ها
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoFitKey((k) => k + 1)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              متعادل‌سازی ستون‌ها
+            </button>
           </div>
         </div>
 
         {/* Data Table */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-clip rounded-2xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-slate-500">
               <RefreshCw className="h-6 w-6 animate-spin text-blue-600" />
@@ -543,12 +595,13 @@ export default function BankAccountsPage() {
               page={page}
               pageSize={pageSize}
               total={total}
+              autoFitKey={autoFitKey}
               onPageChange={setPage}
               onPageSizeChange={(s) => {
                 setPage(1);
                 setPageSize(s);
               }}
-              columns={[
+              columns={([
                 {
                   key: "select",
                   width: 44,
@@ -563,7 +616,7 @@ export default function BankAccountsPage() {
                       className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                   ),
-                  render: (acc) => (
+                  render: (acc: TreasuryAccount) => (
                     <input
                       type="checkbox"
                       checked={selectedIds.includes(acc.id)}
@@ -573,12 +626,97 @@ export default function BankAccountsPage() {
                   ),
                 },
                 {
+                  key: "actions",
+                  header: "عملیات",
+                  width: 64,
+                  sortable: false,
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  render: (acc: TreasuryAccount) => (
+                    <div className="relative inline-flex justify-center">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          if (openRowMenuId === acc.id) {
+                            setOpenRowMenuId(null);
+                            setRowMenuPos(null);
+                          } else {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setRowMenuPos({
+                              top: rect.bottom + 4,
+                              right: window.innerWidth - rect.right,
+                            });
+                            setOpenRowMenuId(acc.id);
+                          }
+                        }}
+                        className="rounded p-1.5 text-slate-500 hover:bg-slate-200"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+                      {openRowMenuId === acc.id && rowMenuPos && (
+                        <>
+                          <div
+                            className="fixed inset-0 z-40"
+                            onClick={() => {
+                              setOpenRowMenuId(null);
+                              setRowMenuPos(null);
+                            }}
+                          />
+                          <div
+                            style={{ top: rowMenuPos.top, right: rowMenuPos.right }}
+                            className="fixed z-50 w-32 rounded-lg border border-slate-200 bg-white py-1 text-right shadow-lg"
+                          >
+                            <Link
+                              href={buildBusinessPath(
+                                businessId,
+                                `reports/kardex?bank_account_ids=${acc.id}`
+                              )}
+                              onClick={() => {
+                                setOpenRowMenuId(null);
+                                setRowMenuPos(null);
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
+                            >
+                              <FileText className="h-3.5 w-3.5" />
+                              مشاهده گردش
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuId(null);
+                                setRowMenuPos(null);
+                                openEditModal(acc);
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                              ویرایش
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuId(null);
+                                setRowMenuPos(null);
+                                setDeleteTarget(acc);
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              حذف
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ),
+                },
+                {
                   key: "row",
                   header: "ردیف",
                   width: 56,
                   sortable: false,
                   className: "text-center text-slate-500",
-                  render: (_acc, index) =>
+                  render: (_acc: TreasuryAccount, index: number) =>
                     ((page - 1) * pageSize + index + 1).toLocaleString("fa-IR"),
                 },
                 {
@@ -586,42 +724,51 @@ export default function BankAccountsPage() {
                   header: "کد",
                   width: 80,
                   className: "text-center font-mono text-slate-700",
-                  render: (acc) => acc.code ?? "—",
+                  render: (acc: TreasuryAccount) => acc.code ?? "—",
                 },
                 {
                   key: "name",
                   header: "عنوان",
                   width: 170,
-                  className: "font-medium text-slate-900",
-                  render: (acc) => acc.name,
+                  render: (acc: TreasuryAccount) => (
+                    <Link
+                      href={buildBusinessPath(
+                        businessId,
+                        `reports/kardex?bank_account_ids=${acc.id}`
+                      )}
+                      className="font-medium text-blue-600 hover:underline"
+                    >
+                      {acc.name}
+                    </Link>
+                  ),
                 },
                 {
                   key: "branch",
                   header: "شعبه",
                   width: 120,
                   className: "text-slate-600",
-                  render: (acc) => acc.branch || "—",
+                  render: (acc: TreasuryAccount) => acc.branch || "—",
                 },
                 {
                   key: "account_number",
                   header: "شماره حساب",
                   width: 140,
                   className: "font-mono text-slate-700",
-                  render: (acc) => acc.account_number || "—",
+                  render: (acc: TreasuryAccount) => acc.account_number || "—",
                 },
                 {
                   key: "sheba_number",
                   header: "شماره شبا",
                   width: 180,
                   className: "font-mono text-slate-600",
-                  render: (acc) => acc.sheba_number || "—",
+                  render: (acc: TreasuryAccount) => acc.sheba_number || "—",
                 },
                 {
                   key: "card_number",
                   header: "شماره کارت",
                   width: 150,
                   className: "font-mono text-slate-600",
-                  render: (acc) => acc.card_number || "—",
+                  render: (acc: TreasuryAccount) => acc.card_number || "—",
                 },
                 {
                   key: "account_owner",
@@ -635,20 +782,20 @@ export default function BankAccountsPage() {
                   header: "شماره پوز",
                   width: 120,
                   className: "font-mono text-slate-600",
-                  render: (acc) => acc.pos_number || "—",
+                  render: (acc: TreasuryAccount) => acc.pos_number || "—",
                 },
                 {
                   key: "currency_id",
                   header: "ارز",
                   width: 80,
-                  render: (acc) => acc.currency_id ?? "—",
+                  render: (acc: TreasuryAccount) => acc.currency_id ?? "—",
                 },
                 {
                   key: "is_active",
                   header: "وضعیت",
                   width: 90,
                   className: "text-center",
-                  render: (acc) => (
+                  render: (acc: TreasuryAccount) => (
                     <span
                       className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
                         acc.is_active !== false
@@ -665,14 +812,14 @@ export default function BankAccountsPage() {
                   header: "پیش‌فرض",
                   width: 80,
                   className: "text-center",
-                  render: (acc) => (acc.is_default ? "بله" : "—"),
+                  render: (acc: TreasuryAccount) => (acc.is_default ? "بله" : "—"),
                 },
                 {
                   key: "balance",
                   header: "موجودی",
                   width: 140,
                   className: "text-left",
-                  render: (acc) => {
+                  render: (acc: TreasuryAccount) => {
                     const isNegative = (acc.balance ?? 0) < 0;
                     return (
                       <div className="flex items-center justify-end gap-1">
@@ -692,34 +839,7 @@ export default function BankAccountsPage() {
                     );
                   },
                 },
-                {
-                  key: "actions",
-                  header: "عملیات",
-                  width: 90,
-                  sortable: false,
-                  className: "text-center",
-                  render: (acc) => (
-                    <div className="inline-flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(acc)}
-                        title="ویرایش"
-                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                      >
-                        <Edit3 className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(acc)}
-                        title="حذف"
-                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ),
-                },
-              ]}
+              ]).filter((col) => col.key === "select" || col.key === "actions" || !hiddenColumns.includes(col.key))}
             />
           )}
 
@@ -975,6 +1095,115 @@ export default function BankAccountsPage() {
                 className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {deleting ? "در حال حذف..." : "حذف همه"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showColumnsModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setShowColumnsModal(false)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <Columns3 className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">تنظیمات ستون‌ها</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowColumnsModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2 overflow-y-auto p-5 text-xs sm:grid-cols-2">
+              {[
+                { key: "row", label: "ردیف", hasData: items.length > 0 },
+                { key: "code", label: "کد", hasData: items.some((a) => Boolean(a.code)) },
+                { key: "name", label: "عنوان", hasData: items.some((a) => Boolean(a.name)) },
+                { key: "branch", label: "شعبه", hasData: items.some((a) => Boolean(a.branch)) },
+                {
+                  key: "account_number",
+                  label: "شماره حساب",
+                  hasData: items.some((a) => Boolean(a.account_number)),
+                },
+                {
+                  key: "sheba_number",
+                  label: "شماره شبا",
+                  hasData: items.some((a) => Boolean(a.sheba_number)),
+                },
+                {
+                  key: "card_number",
+                  label: "شماره کارت",
+                  hasData: items.some((a) => Boolean(a.card_number)),
+                },
+                { key: "account_owner", label: "صاحب حساب", hasData: false },
+                {
+                  key: "pos_number",
+                  label: "شماره پوز",
+                  hasData: items.some((a) => Boolean(a.pos_number)),
+                },
+                {
+                  key: "currency_id",
+                  label: "ارز",
+                  hasData: items.some((a) => a.currency_id != null),
+                },
+                { key: "is_active", label: "وضعیت", hasData: items.length > 0 },
+                { key: "is_default", label: "پیش‌فرض", hasData: items.length > 0 },
+                {
+                  key: "balance",
+                  label: "موجودی",
+                  hasData: items.some((a) => a.balance != null && Number(a.balance) !== 0),
+                },
+              ].map((col) => {
+                const visible = !hiddenColumns.includes(col.key);
+                return (
+                  <label
+                    key={col.key}
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={() => toggleColumnVisibility(col.key)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+                      />
+                      <span>{col.label}</span>
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        col.hasData
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      {col.hasData ? "دارای داده" : "بدون داده"}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs">
+              <button
+                type="button"
+                onClick={resetVisibleColumns}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
+              >
+                نمایش همه
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowColumnsModal(false)}
+                className="rounded-lg bg-blue-600 px-4 py-1.5 font-semibold text-white hover:bg-blue-700"
+              >
+                بستن
               </button>
             </div>
           </div>

@@ -194,6 +194,22 @@ export const adminUsersApi = {
     );
   },
 
+  updatePermissions(
+    userId: number,
+    payload: {
+      is_general_manager?: boolean;
+      permissions?: Record<string, boolean>;
+    }
+  ) {
+    return settingsRequest<Record<string, unknown>>(
+      `/api/v1/admin/general-manager/users/${userId}/permissions`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
   async listWorkgroups(): Promise<Record<string, unknown>[]> {
     const res = await settingsRequest<
       Record<string, unknown>[] | { items?: Record<string, unknown>[] }

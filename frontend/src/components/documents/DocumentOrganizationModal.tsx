@@ -3,6 +3,18 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Layers, ListOrdered, Sparkles, X } from "lucide-react";
 import { apiRequest } from "@/lib/api/client";
+import { JalaliDatePicker } from "@/components/common/JalaliDatePicker";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toApiDate } from "@/lib/jalali";
 
 type OrganizationTab = "renumber" | "standardize" | "merge";
 
@@ -60,6 +72,20 @@ export function DocumentOrganizationModal({
   const [mergeDocType, setMergeDocType] = useState("receipt");
   const [mergeFromDate, setMergeFromDate] = useState("");
   const [mergeToDate, setMergeToDate] = useState("");
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,22 +105,26 @@ export function DocumentOrganizationModal({
       return;
     }
     const startNumber = Math.max(1, Number.parseInt(renumberStart.trim(), 10) || 1);
-    const confirmed = window.confirm(
-      `آیا از اجرای شماره‌گذاری مجدد اسناد سال مالی «${fyLabel}» از شماره ${startNumber} اطمینان دارید؟\nاین عملیات شماره اسناد را بر اساس تاریخ وقوع مجدداً مرتب و صعودی خواهد کرد.`
-    );
-    if (!confirmed) return;
+    setConfirmState({
+      title: "تأیید شماره‌گذاری مجدد اسناد",
+      description: `آیا از اجرای شماره‌گذاری مجدد اسناد سال مالی «${fyLabel}» از شماره ${startNumber} اطمینان دارید؟\nاین عملیات شماره اسناد را بر اساس تاریخ وقوع مجدداً مرتب و صعودی خواهد کرد.`,
+      onConfirm: () => executeRenumber(startNumber),
+    });
+  };
+
+  const executeRenumber = async (startNumber: number) => {
 
     setSubmitting(true);
     setError(null);
     setSuccessMsg(null);
     try {
-      await apiRequest(`/businesses/${businessId}/documents/renumber`, {
+      await apiRequest(`/api/v1/businesses/${businessId}/documents/renumber`, {
         method: "POST",
         body: JSON.stringify({
           fiscal_year_id: fiscalYearId,
           start_number: startNumber,
-          ...(renumberFromDate ? { from_date: renumberFromDate } : {}),
-          ...(renumberToDate ? { to_date: renumberToDate } : {}),
+          ...(renumberFromDate ? { from_date: toApiDate(renumberFromDate) } : {}),
+          ...(renumberToDate ? { to_date: toApiDate(renumberToDate) } : {}),
           ...(renumberDocType !== "all" ? { document_types: [renumberDocType] } : {}),
         }),
       });
@@ -112,21 +142,25 @@ export function DocumentOrganizationModal({
       setError("سال مالی فعالی انتخاب نشده است.");
       return;
     }
-    const confirmed = window.confirm(
-      `آیا از استانداردسازی چینش اسناد سال مالی «${fyLabel}» اطمینان دارید؟\nاسناد به ترتیب تاریخ وقوع مرتب شده و توالی شماره‌ها بازتنظیم خواهد شد.`
-    );
-    if (!confirmed) return;
+    setConfirmState({
+      title: "تأیید استانداردسازی چینش اسناد",
+      description: `آیا از استانداردسازی چینش اسناد سال مالی «${fyLabel}» اطمینان دارید؟\nاسناد به ترتیب تاریخ وقوع مرتب شده و توالی شماره‌ها بازتنظیم خواهد شد.`,
+      onConfirm: executeStandardize,
+    });
+  };
+
+  const executeStandardize = async () => {
 
     setSubmitting(true);
     setError(null);
     setSuccessMsg(null);
     try {
-      await apiRequest(`/businesses/${businessId}/documents/standardize-order`, {
+      await apiRequest(`/api/v1/businesses/${businessId}/documents/standardize-order`, {
         method: "POST",
         body: JSON.stringify({
           fiscal_year_id: fiscalYearId,
-          ...(stdFromDate ? { from_date: stdFromDate } : {}),
-          ...(stdToDate ? { to_date: stdToDate } : {}),
+          ...(stdFromDate ? { from_date: toApiDate(stdFromDate) } : {}),
+          ...(stdToDate ? { to_date: toApiDate(stdToDate) } : {}),
         }),
       });
       setSuccessMsg("استانداردسازی چینش اسناد با موفقیت انجام شد.");
@@ -156,13 +190,20 @@ export function DocumentOrganizationModal({
             ? `آیا از ادغام اسناد هم‌نوع (${mergeDocType}) در یک سند تجمیعی اطمینان دارید؟`
             : "آیا از ادغام اسناد بر اساس تاریخ و نوع سند اطمینان دارید؟";
 
-    if (!window.confirm(confirmText)) return;
+    setConfirmState({
+      title: "تأیید ادغام اسناد",
+      description: confirmText,
+      onConfirm: executeMerge,
+    });
+  };
+
+  const executeMerge = async () => {
 
     setSubmitting(true);
     setError(null);
     setSuccessMsg(null);
     try {
-      await apiRequest(`/businesses/${businessId}/documents/merge`, {
+      await apiRequest(`/api/v1/businesses/${businessId}/documents/merge`, {
         method: "POST",
         body: JSON.stringify({
           fiscal_year_id: fiscalYearId,
@@ -171,8 +212,8 @@ export function DocumentOrganizationModal({
           ...(mergeMode === "by_type" || mergeMode === "by_date_and_type"
             ? { document_type: mergeDocType }
             : {}),
-          ...(mergeFromDate ? { from_date: mergeFromDate } : {}),
-          ...(mergeToDate ? { to_date: mergeToDate } : {}),
+          ...(mergeFromDate ? { from_date: toApiDate(mergeFromDate) } : {}),
+          ...(mergeToDate ? { to_date: toApiDate(mergeToDate) } : {}),
         }),
       });
       setSuccessMsg("ادغام اسناد با موفقیت انجام شد.");
@@ -300,20 +341,18 @@ export function DocumentOrganizationModal({
                 </div>
                 <div>
                   <label className="mb-1 block font-medium text-slate-700">از تاریخ (اختیاری)</label>
-                  <input
-                    type="date"
+                  <JalaliDatePicker
                     value={renumberFromDate}
-                    onChange={(e) => setRenumberFromDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-400"
+                    onChange={setRenumberFromDate}
+                    placeholder="از تاریخ (مثال: 1405/01/01)"
                   />
                 </div>
                 <div>
                   <label className="mb-1 block font-medium text-slate-700">تا تاریخ (اختیاری)</label>
-                  <input
-                    type="date"
+                  <JalaliDatePicker
                     value={renumberToDate}
-                    onChange={(e) => setRenumberToDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-400"
+                    onChange={setRenumberToDate}
+                    placeholder="تا تاریخ (مثال: 1405/12/29)"
                   />
                 </div>
               </div>
@@ -339,20 +378,18 @@ export function DocumentOrganizationModal({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block font-medium text-slate-700">از تاریخ (اختیاری)</label>
-                  <input
-                    type="date"
+                  <JalaliDatePicker
                     value={stdFromDate}
-                    onChange={(e) => setStdFromDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-400"
+                    onChange={setStdFromDate}
+                    placeholder="از تاریخ (مثال: 1405/01/01)"
                   />
                 </div>
                 <div>
                   <label className="mb-1 block font-medium text-slate-700">تا تاریخ (اختیاری)</label>
-                  <input
-                    type="date"
+                  <JalaliDatePicker
                     value={stdToDate}
-                    onChange={(e) => setStdToDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-400"
+                    onChange={setStdToDate}
+                    placeholder="تا تاریخ (مثال: 1405/12/29)"
                   />
                 </div>
               </div>
@@ -412,20 +449,18 @@ export function DocumentOrganizationModal({
                   <>
                     <div>
                       <label className="mb-1 block font-medium text-slate-700">از تاریخ (اختیاری)</label>
-                      <input
-                        type="date"
+                      <JalaliDatePicker
                         value={mergeFromDate}
-                        onChange={(e) => setMergeFromDate(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-400"
+                        onChange={setMergeFromDate}
+                        placeholder="از تاریخ (مثال: 1405/01/01)"
                       />
                     </div>
                     <div>
                       <label className="mb-1 block font-medium text-slate-700">تا تاریخ (اختیاری)</label>
-                      <input
-                        type="date"
+                      <JalaliDatePicker
                         value={mergeToDate}
-                        onChange={(e) => setMergeToDate(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-400"
+                        onChange={setMergeToDate}
+                        placeholder="تا تاریخ (مثال: 1405/12/29)"
                       />
                     </div>
                   </>
@@ -445,6 +480,39 @@ export function DocumentOrganizationModal({
           )}
         </div>
       </div>
+
+      <AlertDialog
+        open={Boolean(confirmState)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen && !submitting) setConfirmState(null);
+        }}
+      >
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmState?.title}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmState?.description}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction
+              disabled={submitting}
+              onClick={() => {
+                if (!confirmState) return;
+                const action = confirmState.onConfirm;
+                setConfirmState(null);
+                void action();
+              }}
+            >
+              تأیید و اجرا
+            </AlertDialogAction>
+            <AlertDialogCancel
+              disabled={submitting}
+              onClick={() => setConfirmState(null)}
+            >
+              انصراف
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

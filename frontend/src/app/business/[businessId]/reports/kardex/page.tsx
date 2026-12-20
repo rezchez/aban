@@ -9,6 +9,7 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  Columns3,
   FileSpreadsheet,
   FileText,
   Filter,
@@ -24,6 +25,9 @@ import {
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { apiDownloadFile, apiRequest } from "@/lib/api/client";
+import { toApiDate } from "@/lib/jalali";
+import { JalaliDatePicker } from "@/components/common/JalaliDatePicker";
+import { DataTable, type DataTableColumn } from "@/components/common/DataTable";
 import { treasuryApi, type BusinessCurrency, type TreasuryAccount } from "@/lib/api/treasury";
 import { personsApi } from "@/lib/api/persons";
 import type { PersonRecord } from "@/types/person";
@@ -127,6 +131,39 @@ export default function KardexReportPage() {
   const [docModalOpen, setDocModalOpen] = useState(false);
   const [docModalLoading, setDocModalLoading] = useState(false);
   const [docModalTab, setDocModalTab] = useState<"info" | "accounts" | "files">("info");
+  const [showColumnsModal, setShowColumnsModal] = useState(false);
+  const [autoFitKey, setAutoFitKey] = useState(0);
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = window.localStorage.getItem(`kardex_hidden_columns_${businessId}`);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleColumnVisibility = (key: string) => {
+    setHiddenColumns((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+      try {
+        window.localStorage.setItem(`kardex_hidden_columns_${businessId}`, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const resetVisibleColumns = () => {
+    setHiddenColumns([]);
+    try {
+      window.localStorage.removeItem(`kardex_hidden_columns_${businessId}`);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const [docModalData, setDocModalData] = useState<{
     id: number;
     code?: string | number | null;
@@ -255,8 +292,8 @@ export default function KardexReportPage() {
       take: pageSize,
       skip: (page - 1) * pageSize,
       ...(searchQuery ? { search: searchQuery } : {}),
-      ...(fromDate ? { from_date: fromDate } : {}),
-      ...(toDate ? { to_date: toDate } : {}),
+      ...(fromDate ? { from_date: toApiDate(fromDate) } : {}),
+      ...(toDate ? { to_date: toApiDate(toDate) } : {}),
       person_ids: selectedPersonIds,
       product_ids: initialProductIds,
       bank_account_ids: selectedBankIds,
@@ -323,8 +360,14 @@ export default function KardexReportPage() {
   const handleExport = (type: "excel" | "pdf") => {
     if (businessId == null) return;
     const params = new URLSearchParams();
-    if (fromDate) params.set("from_date", fromDate);
-    if (toDate) params.set("to_date", toDate);
+    if (fromDate) {
+      const apiFrom = toApiDate(fromDate);
+      if (apiFrom) params.set("from_date", apiFrom);
+    }
+    if (toDate) {
+      const apiTo = toApiDate(toDate);
+      if (apiTo) params.set("to_date", apiTo);
+    }
     if (selectedBankIds.length > 0) {
       params.set("bank_account_ids", selectedBankIds.join(","));
     }
@@ -549,26 +592,37 @@ export default function KardexReportPage() {
                 ))}
               </select>
 
-              <input
-                type="date"
+              <JalaliDatePicker
                 value={fromDate}
-                onChange={(e) => {
+                onChange={(val) => {
                   setPage(1);
-                  setFromDate(e.target.value);
+                  setFromDate(val);
                 }}
-                title="از تاریخ"
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-indigo-500"
+                placeholder="از تاریخ (مثال: 1405/01/01)"
               />
-              <input
-                type="date"
+              <JalaliDatePicker
                 value={toDate}
-                onChange={(e) => {
+                onChange={(val) => {
                   setPage(1);
-                  setToDate(e.target.value);
+                  setToDate(val);
                 }}
-                title="تا تاریخ"
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-indigo-500"
+                placeholder="تا تاریخ (مثال: 1405/12/29)"
               />
+              <button
+                type="button"
+                onClick={() => setShowColumnsModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Columns3 className="h-3.5 w-3.5" />
+                تنظیمات ستون‌ها
+              </button>
+              <button
+                type="button"
+                onClick={() => setAutoFitKey((k) => k + 1)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                متعادل‌سازی ستون‌ها
+              </button>
             </div>
           </div>
 
@@ -672,7 +726,7 @@ export default function KardexReportPage() {
         )}
 
         {/* Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-clip rounded-2xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-slate-500">
               <RefreshCw className="h-6 w-6 animate-spin text-indigo-600" />
@@ -683,180 +737,176 @@ export default function KardexReportPage() {
               هیچ تراکنش یا سطری با فیلترهای فعلی یافت نشد.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px] text-right text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="w-12 px-3 py-3 text-center">ردیف</th>
-                    <th className="px-3 py-3">تاریخ</th>
-                    <th className="px-3 py-3 text-center">کد سند</th>
-                    <th className="px-3 py-3">نوع سند</th>
-                    <th className="px-3 py-3">انبار / حساب</th>
-                    <th className="px-3 py-3 text-center">جهت</th>
-                    <th className="px-3 py-3">توضیحات</th>
-                    <th className="px-3 py-3 text-left">بدهکار / ورودی</th>
-                    <th className="px-3 py-3 text-left">بستانکار / خروجی</th>
-                    <th className="px-3 py-3 text-left">مانده ریالی (تشخیص)</th>
-                    <th className="px-3 py-3 text-left">مانده تعدادی</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {items.map((row, idx) => {
-                    const rowNumber = (page - 1) * pageSize + idx + 1;
-                    const isIn = row.movement === "in";
-                    const isOut = row.movement === "out";
+            <DataTable<KardexLine>
+              data={items}
+              rowKey={(row, idx) => row.id ?? `${row.document_id}-${idx}`}
+              loading={loading}
+              emptyMessage="هیچ تراکنش یا سطری با فیلترهای فعلی یافت نشد."
+              page={page}
+              pageSize={pageSize}
+              pageSizeOptions={[10, 25, 50, 100]}
+              total={total}
+              autoFitKey={autoFitKey}
+              onPageChange={setPage}
+              onPageSizeChange={(s) => {
+                setPage(1);
+                setPageSize(s);
+              }}
+              columns={[
+                {
+                  key: "row",
+                  header: "ردیف",
+                  width: 60,
+                  sortable: false,
+                  headerClassName: "text-center",
+                  className: "text-center text-slate-500",
+                  render: (_row: KardexLine, idx: number) => ((page - 1) * pageSize + idx + 1).toLocaleString("fa-IR"),
+                },
+                {
+                  key: "document_date",
+                  header: "تاریخ",
+                  sortValue: (row: KardexLine) => row.document_date_raw || row.document_date || "",
+                  className: "whitespace-nowrap text-slate-700",
+                  render: (row: KardexLine) => row.document_date || row.document_date_raw || "—",
+                },
+                {
+                  key: "document_code",
+                  header: "کد سند",
+                  sortValue: (row: KardexLine) => Number(row.document_code ?? 0),
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  render: (row: KardexLine) =>
+                    row.document_id ? (
+                      <button
+                        type="button"
+                        onClick={() => openDocumentModal(row.document_id!)}
+                        className="inline-flex cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100"
+                        title="مشاهده سند"
+                      >
+                        {row.document_code ?? "—"}
+                      </button>
+                    ) : (
+                      <span className="inline-flex rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700">
+                        {row.document_code ?? "—"}
+                      </span>
+                    ),
+                },
+                {
+                  key: "document_type",
+                  header: "نوع سند",
+                  sortValue: (row: KardexLine) => row.document_type_name || row.document_type || "",
+                  className: "text-slate-700",
+                  render: (row: KardexLine) => row.document_type_name || row.document_type || "—",
+                },
+                {
+                  key: "account_name",
+                  header: "انبار / حساب",
+                  sortValue: (row: KardexLine) => row.warehouse_name || row.account_name || row.person_name || "",
+                  className: "text-slate-600",
+                  render: (row: KardexLine) => row.warehouse_name || row.account_name || row.person_name || "—",
+                },
+                {
+                  key: "movement",
+                  header: "جهت",
+                  sortValue: (row: KardexLine) => row.movement || "",
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  render: (row: KardexLine) =>
+                    row.movement === "in" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                        <ArrowDownLeft className="h-3 w-3" />
+                        ورود
+                      </span>
+                    ) : row.movement === "out" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+                        <ArrowUpRight className="h-3 w-3" />
+                        خروج
+                      </span>
+                    ) : (
+                      "—"
+                    ),
+                },
+                {
+                  key: "description",
+                  header: "توضیحات",
+                  sortValue: (row: KardexLine) => row.description || "",
+                  className: "max-w-xs truncate text-slate-600",
+                  render: (row: KardexLine) => (
+                    <span title={row.description ?? ""}>{row.description || "—"}</span>
+                  ),
+                },
+                {
+                  key: "debit",
+                  header: "بدهکار / ورودی",
+                  sortValue: (row: KardexLine) => Number(row.debit ?? row.amount_in ?? 0),
+                  headerClassName: "text-left",
+                  className: "text-left font-mono text-emerald-700",
+                  render: (row: KardexLine) => {
                     const debit = row.debit ?? row.amount_in ?? 0;
+                    return debit ? formatNumber(debit, 2) : "—";
+                  },
+                },
+                {
+                  key: "credit",
+                  header: "بستانکار / خروجی",
+                  sortValue: (row: KardexLine) => Number(row.credit ?? row.amount_out ?? 0),
+                  headerClassName: "text-left",
+                  className: "text-left font-mono text-rose-700",
+                  render: (row: KardexLine) => {
                     const credit = row.credit ?? row.amount_out ?? 0;
+                    return credit ? formatNumber(credit, 2) : "—";
+                  },
+                },
+                {
+                  key: "running_amount",
+                  header: "مانده ریالی (تشخیص)",
+                  sortValue: (row: KardexLine) => Number(row.running_amount ?? 0),
+                  headerClassName: "text-left",
+                  className: "text-left font-mono",
+                  render: (row: KardexLine) => {
                     const running = row.running_amount ?? 0;
                     const nature =
                       row.balance_nature ??
                       (running > 0 ? "بد" : running < 0 ? "بس" : "—");
-
                     return (
-                      <tr
-                        key={row.id ?? `${row.document_id}-${idx}`}
-                        className={`transition hover:bg-slate-50/80 ${
-                          isIn
-                            ? "bg-emerald-50/20"
-                            : isOut
-                            ? "bg-rose-50/20"
-                            : ""
-                        }`}
-                      >
-                        <td className="px-3 py-3 text-center text-slate-500">
-                          {rowNumber.toLocaleString("fa-IR")}
-                        </td>
-                        <td className="px-3 py-3 whitespace-nowrap text-slate-700">
-                          {row.document_date || row.document_date_raw || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          {row.document_id ? (
-                            <button
-                              type="button"
-                              onClick={() => openDocumentModal(row.document_id!)}
-                              className="inline-flex cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100"
-                              title="مشاهده سند"
-                            >
-                              {row.document_code ?? "—"}
-                            </button>
-                          ) : (
-                            <span className="inline-flex rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700">
-                              {row.document_code ?? "—"}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-slate-700">
-                          {row.document_type_name || row.document_type || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-slate-600">
-                          {row.warehouse_name || row.account_name || row.person_name || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          {isIn ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                              <ArrowDownLeft className="h-3 w-3" />
-                              ورود
-                            </span>
-                          ) : isOut ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
-                              <ArrowUpRight className="h-3 w-3" />
-                              خروج
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                        <td className="max-w-xs truncate px-3 py-3 text-slate-600" title={row.description ?? ""}>
-                          {row.description || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-left font-mono text-emerald-700">
-                          {debit ? formatNumber(debit, 2) : "—"}
-                        </td>
-                        <td className="px-3 py-3 text-left font-mono text-rose-700">
-                          {credit ? formatNumber(credit, 2) : "—"}
-                        </td>
-                        <td className="px-3 py-3 text-left font-mono">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <span
-                              className={`font-semibold ${
-                                running > 0
-                                  ? "text-emerald-700"
-                                  : running < 0
-                                  ? "text-rose-700"
-                                  : "text-slate-700"
-                              }`}
-                            >
-                              {formatNumber(Math.abs(running), 2)}
-                            </span>
-                            <span
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                                running > 0
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : running < 0
-                                  ? "bg-rose-100 text-rose-800"
-                                  : "bg-slate-100 text-slate-600"
-                              }`}
-                            >
-                              {nature}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-left font-mono text-slate-700">
-                          {row.running_quantity != null
-                            ? formatNumber(row.running_quantity, 2)
-                            : "—"}
-                        </td>
-                      </tr>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <span
+                          className={`font-semibold ${
+                            running > 0
+                              ? "text-emerald-700"
+                              : running < 0
+                              ? "text-rose-700"
+                              : "text-slate-700"
+                          }`}
+                        >
+                          {formatNumber(Math.abs(running), 2)}
+                        </span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                            running > 0
+                              ? "bg-emerald-100 text-emerald-800"
+                              : running < 0
+                              ? "bg-rose-100 text-rose-800"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {nature}
+                        </span>
+                      </div>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* Pagination */}
-          {!loading && total > 0 && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 sm:flex-row">
-              <div className="flex items-center gap-2">
-                <span>تعداد در صفحه:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPage(1);
-                    setPageSize(Number(e.target.value));
-                  }}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs outline-none"
-                >
-                  <option value={20}>۲۰</option>
-                  <option value={50}>۵۰</option>
-                  <option value={100}>۱۰۰</option>
-                </select>
-                <span>
-                  صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                  قبلی
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  بعدی
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
+                  },
+                },
+                {
+                  key: "running_quantity",
+                  header: "مانده تعدادی",
+                  sortValue: (row: KardexLine) => Number(row.running_quantity ?? 0),
+                  headerClassName: "text-left",
+                  className: "text-left font-mono text-slate-700",
+                  render: (row: KardexLine) =>
+                    row.running_quantity != null ? formatNumber(row.running_quantity, 2) : "—",
+                },
+              ].filter((col) => !hiddenColumns.includes(col.key)) satisfies DataTableColumn<KardexLine>[]}
+            />
           )}
         </div>
       </div>
@@ -1106,6 +1156,131 @@ export default function KardexReportPage() {
                 type="button"
                 onClick={() => setDocModalOpen(false)}
                 className="inline-flex items-center rounded-lg bg-slate-700 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showColumnsModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setShowColumnsModal(false)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <Columns3 className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">تنظیمات ستون‌ها</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowColumnsModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2 overflow-y-auto p-5 text-xs sm:grid-cols-2">
+              {[
+                { key: "row", label: "ردیف", hasData: items.length > 0 },
+                {
+                  key: "document_date",
+                  label: "تاریخ",
+                  hasData: items.some((r) => Boolean(r.document_date || r.document_date_raw)),
+                },
+                {
+                  key: "document_code",
+                  label: "کد سند",
+                  hasData: items.some((r) => r.document_code != null),
+                },
+                {
+                  key: "document_type",
+                  label: "نوع سند",
+                  hasData: items.some((r) => Boolean(r.document_type_name || r.document_type)),
+                },
+                {
+                  key: "account_name",
+                  label: "انبار / حساب",
+                  hasData: items.some((r) =>
+                    Boolean(r.warehouse_name || r.account_name || r.person_name)
+                  ),
+                },
+                {
+                  key: "movement",
+                  label: "جهت",
+                  hasData: items.some((r) => Boolean(r.movement)),
+                },
+                {
+                  key: "description",
+                  label: "توضیحات",
+                  hasData: items.some((r) => Boolean(r.description)),
+                },
+                {
+                  key: "debit",
+                  label: "بدهکار / ورودی",
+                  hasData: items.some((r) => Number(r.debit ?? r.amount_in ?? 0) !== 0),
+                },
+                {
+                  key: "credit",
+                  label: "بستانکار / خروجی",
+                  hasData: items.some((r) => Number(r.credit ?? r.amount_out ?? 0) !== 0),
+                },
+                {
+                  key: "running_amount",
+                  label: "مانده ریالی (تشخیص)",
+                  hasData: items.some((r) => r.running_amount != null),
+                },
+                {
+                  key: "running_quantity",
+                  label: "مانده تعدادی",
+                  hasData: items.some((r) => r.running_quantity != null),
+                },
+              ].map((col) => {
+                const visible = !hiddenColumns.includes(col.key);
+                return (
+                  <label
+                    key={col.key}
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={() => toggleColumnVisibility(col.key)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+                      />
+                      <span>{col.label}</span>
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        col.hasData
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      {col.hasData ? "دارای داده" : "بدون داده"}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs">
+              <button
+                type="button"
+                onClick={resetVisibleColumns}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
+              >
+                نمایش همه
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowColumnsModal(false)}
+                className="rounded-lg bg-blue-600 px-4 py-1.5 font-semibold text-white hover:bg-blue-700"
               >
                 بستن
               </button>

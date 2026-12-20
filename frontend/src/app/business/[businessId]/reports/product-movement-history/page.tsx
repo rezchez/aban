@@ -1,0 +1,14 @@
+"use client";
+
+import { ReportPageTemplate } from "@/components/reports/ReportPageTemplate";
+
+export default function Page() {
+  return (
+    <ReportPageTemplate
+      reportKey="product-movement-history"
+      title="تاریخچه حرکت کالا"
+      description="رهگیری کامل جابه‌جایی‌های یک کالا بین انبارها"
+      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/product-movement-history"
+    />
+  );
+}

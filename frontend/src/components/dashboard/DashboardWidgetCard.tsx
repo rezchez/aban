@@ -256,7 +256,7 @@ export function DashboardWidgetCard({
 
       {/* Card Body */}
       <div className="flex-1 p-4">
-        {isLoading && !data ? (
+        {isLoading && !data && key !== "quick_links" ? (
           <div className="flex h-36 items-center justify-center">
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>

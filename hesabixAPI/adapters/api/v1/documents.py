@@ -1,3 +1,4 @@
+from app.core.permissions import has_business_permission_for_business
 """
 API endpoints برای مدیریت اسناد حسابداری (General Accounting Documents)
 """
@@ -491,7 +492,8 @@ async def renumber_documents_endpoint(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
-    if not ctx.has_business_permission("settings", "join") and not ctx.has_business_permission("accounting_documents", "edit"):
+    from app.core.permissions import has_business_permission_for_business
+    if not has_business_permission_for_business(ctx, db, business_id, "settings", "join") and not has_business_permission_for_business(ctx, db, business_id, "accounting_documents", "edit"):
         raise ApiError("FORBIDDEN", "دسترسی لازم برای شماره‌گذاری اسناد وجود ندارد", http_status=403)
 
     fiscal_year_id = body.get("fiscal_year_id")
@@ -537,7 +539,8 @@ async def standardize_document_order_endpoint(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
-    if not ctx.has_business_permission("settings", "join") and not ctx.has_business_permission("accounting_documents", "edit"):
+    from app.core.permissions import has_business_permission_for_business
+    if not has_business_permission_for_business(ctx, db, business_id, "settings", "join") and not has_business_permission_for_business(ctx, db, business_id, "accounting_documents", "edit"):
         raise ApiError("FORBIDDEN", "دسترسی لازم برای استانداردسازی اسناد وجود ندارد", http_status=403)
 
     fiscal_year_id = body.get("fiscal_year_id")
@@ -577,7 +580,8 @@ async def merge_documents_endpoint(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
-    if not ctx.has_business_permission("settings", "join") and not ctx.has_business_permission("accounting_documents", "edit"):
+    from app.core.permissions import has_business_permission_for_business
+    if not has_business_permission_for_business(ctx, db, business_id, "settings", "join") and not has_business_permission_for_business(ctx, db, business_id, "accounting_documents", "edit"):
         raise ApiError("FORBIDDEN", "دسترسی لازم برای ادغام اسناد وجود ندارد", http_status=403)
 
     fiscal_year_id = body.get("fiscal_year_id")
@@ -1469,7 +1473,7 @@ async def cash_flow_report_endpoint(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     from app.services.cash_flow_report_service import get_cash_flow_report
@@ -1512,7 +1516,7 @@ async def fx_revaluation_report_endpoint(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     from app.services.cash_flow_report_service import get_fx_revaluation_report
@@ -1551,7 +1555,7 @@ async def daily_sales_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش فروش روزانه"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -1634,7 +1638,7 @@ async def monthly_sales_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش فروش ماهانه"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -1950,7 +1954,7 @@ async def export_top_suppliers_report_excel(
     from adapters.db.models.business import Business
     
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # Extract filters
@@ -2276,7 +2280,7 @@ async def daily_purchases_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش خرید روزانه"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -2368,7 +2372,7 @@ async def export_daily_purchases_report_excel(
     from adapters.db.models.business import Business
     
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -2704,7 +2708,7 @@ async def export_daily_purchases_report_pdf(
     from app.services.pdf.template_renderer import render_template
 
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     # دریافت calendar_type
@@ -2973,7 +2977,7 @@ async def materials_consumption_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش مصرف مواد از فاکتورهای تولید"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -3073,7 +3077,7 @@ async def production_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش تولید (کالاهای ساخته شده) از فاکتورهای تولید"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -3317,7 +3321,7 @@ async def trial_balance_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش تراز آزمایشی برای حساب‌های حسابداری"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -3458,7 +3462,7 @@ async def export_trial_balance_report_excel(
     from adapters.db.models.business import Business
 
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_trial_balance_body(request, body)
@@ -3829,7 +3833,7 @@ async def export_trial_balance_report_pdf(
     from adapters.db.models.currency import Currency
 
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     logger = logging.getLogger(__name__)
@@ -4525,7 +4529,7 @@ async def general_ledger_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش دفتر کل برای حساب‌های حسابداری"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # account_ids اجباری است
@@ -4648,7 +4652,7 @@ async def export_general_ledger_report_excel(
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
     from adapters.db.models.business import Business
 
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     # account_ids اجباری است
@@ -4897,7 +4901,7 @@ async def export_general_ledger_electronic_books(
     db: Session = Depends(get_db),
 ):
     """خروجی دفتر کل الکترونیکی برای بارگذاری در سامانه مالیاتی"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     fiscal_year_id = None
@@ -4966,7 +4970,7 @@ async def export_general_ledger_report_pdf(
     from adapters.db.models.fiscal_year import FiscalYear
     from adapters.db.models.currency import Currency
 
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     # account_ids اجباری
@@ -5402,7 +5406,7 @@ async def pnl_period_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش سود و زیان دوره‌ای"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -5540,7 +5544,7 @@ async def export_pnl_period_report_excel(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی Excel گزارش سود و زیان دوره‌ای"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_pnl_period_export_params(request, body)
@@ -5584,7 +5588,7 @@ async def export_pnl_period_report_pdf(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی PDF گزارش سود و زیان دوره‌ای"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_pnl_period_export_params(request, body)
@@ -5638,7 +5642,7 @@ async def balance_sheet_report_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """گزارش ترازنامه (صورت وضعیت مالی)"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_balance_sheet_body(request, body)
@@ -5678,7 +5682,7 @@ async def export_balance_sheet_report_excel(
     db: Session = Depends(get_db),
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_balance_sheet_body(request, body)
@@ -5720,7 +5724,7 @@ async def export_balance_sheet_report_pdf(
     db: Session = Depends(get_db),
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_balance_sheet_body(request, body)
@@ -5775,7 +5779,7 @@ async def export_financial_package_report_pdf(
     db: Session = Depends(get_db),
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_financial_package_body(request, body)
@@ -5829,7 +5833,7 @@ async def export_financial_package_report_excel(
     db: Session = Depends(get_db),
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_financial_package_body(request, body)
@@ -5874,7 +5878,7 @@ async def pnl_cumulative_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش سود و زیان تجمعی از ابتدای سال مالی"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -6008,7 +6012,7 @@ async def export_pnl_cumulative_report_excel(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی Excel گزارش سود و زیان تجمعی"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_pnl_cumulative_export_params(request, body)
@@ -6051,7 +6055,7 @@ async def export_pnl_cumulative_report_pdf(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی PDF گزارش سود و زیان تجمعی"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     params = _parse_pnl_cumulative_export_params(request, body)
@@ -6106,7 +6110,7 @@ async def accounts_review_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش مرور حساب‌ها با ساختار درختی"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
     # بررسی دسترسی - گزارشات معمولاً نیاز به دسترسی خواندن دارند
     # اما اگر این endpoint خاص نیاز به دسترسی خاصی ندارد، می‌توانیم این بررسی را حذف کنیم
@@ -6114,7 +6118,7 @@ async def accounts_review_report_endpoint(
     # برای اکنون، بررسی می‌کنیم که آیا کاربر دسترسی خواندن گزارشات دارد یا نه
     try:
         if ctx and hasattr(ctx, 'can_read_section'):
-            if not ctx.can_read_section("reports"):
+            if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
                 raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
     except AttributeError:
         # اگر متد can_read_section وجود نداشت، به کاربر اجازه می‌دهیم
@@ -6242,7 +6246,7 @@ async def export_accounts_review_report_excel(
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
     from adapters.db.models.business import Business
 
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     fiscal_year_id = None
@@ -6461,7 +6465,7 @@ async def export_accounts_review_report_pdf(
     from adapters.db.models.fiscal_year import FiscalYear
     from adapters.db.models.currency import Currency
 
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     fiscal_year_id = None
@@ -6777,7 +6781,7 @@ async def journal_ledger_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش دفتر روزنامه - تمام تراکنش‌های مالی به ترتیب تاریخ"""
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت سال مالی از header یا body
@@ -6907,7 +6911,7 @@ async def export_journal_ledger_report_excel(
     from app.core.calendar import CalendarConverter, CalendarType
     
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت calendar_type از request state
@@ -7333,7 +7337,7 @@ async def export_journal_ledger_electronic_books(
     db: Session = Depends(get_db),
 ):
     """خروجی دفتر روزنامه الکترونیکی برای بارگذاری در سامانه مالیاتی"""
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
     fiscal_year_id = None
@@ -7400,7 +7404,7 @@ async def export_journal_ledger_report_pdf(
     from app.core.calendar import CalendarConverter, CalendarType
     
     # بررسی دسترسی
-    if not ctx.can_read_section("reports"):
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
     # دریافت calendar_type از request state

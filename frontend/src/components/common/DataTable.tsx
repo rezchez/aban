@@ -33,6 +33,7 @@ export interface DataTableProps<T> {
   onPageSizeChange?: (pageSize: number) => void;
   defaultPageSize?: number;
   pageSizeOptions?: readonly number[];
+  autoFitKey?: number;
 }
 
 export function DataTable<T>({
@@ -48,6 +49,7 @@ export function DataTable<T>({
   onPageSizeChange,
   defaultPageSize = 25,
   pageSizeOptions = PAGE_SIZE_OPTIONS,
+  autoFitKey,
 }: DataTableProps<T>) {
   const topBarSticky = useTopBarSticky();
   const [internalPage, setInternalPage] = useState(1);
@@ -61,6 +63,15 @@ export function DataTable<T>({
     }
     return initial;
   });
+
+  const [autoFit, setAutoFit] = useState(false);
+
+  React.useEffect(() => {
+    if (autoFitKey && autoFitKey > 0) {
+      setColWidths({});
+      setAutoFit(true);
+    }
+  }, [autoFitKey]);
 
   const resizingRef = useRef<{
     key: string;
@@ -123,6 +134,7 @@ export function DataTable<T>({
   ) => {
     e.preventDefault();
     e.stopPropagation();
+    setAutoFit(false);
     const th = e.currentTarget.parentElement;
     const startWidth = colWidths[key] ?? th?.getBoundingClientRect().width ?? 140;
     resizingRef.current = { key, startX: e.clientX, startWidth, minWidth };
@@ -167,7 +179,7 @@ export function DataTable<T>({
   return (
     <div className="rounded-2xl border border-slate-200 bg-white">
       <div className="overflow-x-clip">
-        <table className="w-full table-fixed text-right text-sm">
+        <table className={`w-full ${autoFit ? "table-auto" : "table-fixed"} text-right text-sm`}>
           <thead
             className={`border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
               topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
