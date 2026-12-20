@@ -69,4 +69,22 @@ export const productsApi = {
       { method: "DELETE" }
     );
   },
+
+  bulkApplyPrices(
+    businessId: number,
+    items: Array<{
+      product_id: number;
+      sales_price?: number;
+      purchase_price?: number;
+      price_list_items?: Array<{ price_item_id: number; price: number }>;
+    }>
+  ) {
+    return apiRequest<{ data?: Record<string, unknown> }>(
+      `/api/v1/products/business/${businessId}/bulk-prices-sheet/apply`,
+      {
+        method: "POST",
+        body: JSON.stringify({ items }),
+      }
+    );
+  },
 };

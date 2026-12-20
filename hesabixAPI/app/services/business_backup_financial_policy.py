@@ -131,7 +131,7 @@ def validate_backup_owner(
     if owner_id is None:
         raise ApiError(
             "BACKUP_LEGACY_NOT_ALLOWED",
-            "این فایل پشتیبان قدیمی است و مالک آن مشخص نیست. لطفاً نسخه پشتیبان جدید (.hbx) بگیرید و دوباره تلاش کنید.",
+            "این فایل پشتیبان قدیمی است و مالک آن مشخص نیست. لطفاً نسخه پشتیبان جدید (.abn) بگیرید و دوباره تلاش کنید.",
             http_status=400,
         )
     if int(owner_id) != int(importing_user_id):

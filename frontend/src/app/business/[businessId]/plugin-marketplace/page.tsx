@@ -326,7 +326,7 @@ export default function PluginMarketplacePage() {
               <Store className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-base font-bold">بازار افزونه‌های حسابیکس</h1>
+              <h1 className="text-base font-bold">بازار افزونه‌های آبان</h1>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 افزونه‌های جانبی کسب‌وکار را خریداری، آزمایش و مدیریت کنید.
               </p>

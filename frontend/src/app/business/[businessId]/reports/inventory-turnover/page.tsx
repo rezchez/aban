@@ -8,7 +8,8 @@ export default function Page() {
       reportKey="inventory-turnover"
       title="گردش موجودی کالا"
       description="نرخ گردش و سرعت فروش کالاها در انبار"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/inventory-turnover"
+      endpoint="/api/v1/warehouse-reports/businesses/{businessId}/inventory-turnover"
+      method="POST"
     />
   );
 }

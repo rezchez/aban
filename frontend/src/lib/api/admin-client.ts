@@ -69,6 +69,9 @@ export async function adminRequest<T>(
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined") {
       clearAuthSession();
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.replace("/login");
+      }
     }
     throw new AdminApiError(extractErrorMessage(json, res.status), res.status, json?.detail);
   }

@@ -225,7 +225,7 @@ function NewBusinessContent() {
 
     const ext = file.name.toLowerCase().split(".").pop();
     if (ext === "hs60") {
-      setErrorMsg("فرمت hs60 پشتیبانی نمی‌شود. لطفاً از فایل پشتیبان .hbx استفاده کنید.");
+      setErrorMsg("فرمت hs60 پشتیبانی نمی‌شود. لطفاً از فایل پشتیبان .abn استفاده کنید.");
       return;
     }
 
@@ -403,7 +403,7 @@ function NewBusinessContent() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".hbx,.zip,.json"
+        accept=".abn,.hbx,.zip,.json"
         className="hidden"
         onChange={handleBackupFileChange}
       />
@@ -526,7 +526,7 @@ function NewBusinessContent() {
                           بازیابی از فایل پشتیبان
                         </h3>
                         <p className="text-xs leading-5 text-muted-foreground">
-                          فایل hbx. را آپلود کنید تا کسب‌وکار از پشتیبان ساخته شود.
+                          فایل abn. را آپلود کنید تا کسب‌وکار از پشتیبان ساخته شود.
                         </p>
                       </div>
                     </div>

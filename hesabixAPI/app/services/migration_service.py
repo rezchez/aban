@@ -114,11 +114,11 @@ def get_migration_profiles() -> List[Dict[str, Any]]:
         },
         {
             "id": "hesabix_delta",
-            "name": "حسابیکس (بکاپ قبلی / فایل افزایشی HBX)",
+            "name": "آبان (بکاپ قبلی / فایل افزایشی ABN)",
             "description": "استقرار هوشمند و افزایشی بکاپ‌های حسابیکس بدون تکرار داده‌های پیشین (انتقال بین شعب یا تکمیل بکاپ قبلی).",
             "icon": "sync_alt_rounded",
             "badge": "حسابیکس",
-            "supported_extensions": [".hbx", ".zip", ".json"],
+            "supported_extensions": [".abn", ".hbx", ".zip", ".json"],
             "has_template": False,
         },
     ]
@@ -1144,7 +1144,7 @@ def parse_source_file(file_bytes: bytes, filename: str, source_system: str) -> D
         except Exception:
             pass
 
-    if ext == ".hbx" or is_hbx_archive or (source_system == "hesabix_delta" and is_zip):
+    if ext in (".abn", ".hbx") or is_hbx_archive or (source_system == "hesabix_delta" and is_zip):
         try:
             _parse_hbx_zip_backup(file_bytes, data)
             if any(data.values()):

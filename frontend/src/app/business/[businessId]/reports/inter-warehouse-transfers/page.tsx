@@ -8,7 +8,8 @@ export default function Page() {
       reportKey="inter-warehouse-transfers"
       title="انتقالات بین انبارها"
       description="لیست حواله‌های انتقال کالا بین انبارهای مختلف"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/inter-warehouse-transfers"
+      endpoint="/api/v1/warehouse-reports/businesses/{businessId}/inter-warehouse-transfers"
+      method="POST"
     />
   );
 }

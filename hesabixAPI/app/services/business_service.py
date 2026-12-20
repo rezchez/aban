@@ -1153,7 +1153,7 @@ def delete_business_soft(
         import io
         
         async def _upload_backup():
-            filename = f"business_{business_id}_auto_backup_before_deletion_{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.hbx"
+            filename = f"business_{business_id}_auto_backup_before_deletion_{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.abn"
             faux_upload = UploadFile(
                 filename=filename,
                 file=io.BytesIO(backup_data["zip_bytes"])

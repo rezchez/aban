@@ -109,7 +109,7 @@ const DEFAULT_CONFIG: SystemConfigurationPayload = {
   captcha_length: 5,
   captcha_ttl_seconds: 180,
   captcha_mode: "numeric",
-  captcha_bind_ip: true,
+  captcha_bind_ip: false,
   captcha_strong_image: true,
   captcha_rate_max: 20,
   captcha_rate_window_sec: 60,
@@ -198,7 +198,7 @@ function mapFromApi(data: Record<string, unknown>): SystemConfigurationPayload {
       captchaModeRaw === "alphanumeric" || captchaModeRaw === "numeric"
         ? captchaModeRaw
         : "numeric",
-    captcha_bind_ip: asBool(data.captcha_bind_ip, true),
+    captcha_bind_ip: asBool(data.captcha_bind_ip, false),
     captcha_strong_image: asBool(data.captcha_strong_image, true),
     captcha_rate_max: asInt(data.captcha_rate_max, 20),
     captcha_rate_window_sec: asInt(data.captcha_rate_window_sec, 60),
@@ -313,6 +313,14 @@ export default function SystemConfigurationPage() {
     setSaving(true);
     setError(null);
     setSavedMsg(null);
+    if (
+      cfg.session_timeout > 0 &&
+      (cfg.session_timeout < 5 || cfg.session_timeout > 1440)
+    ) {
+      setError("زمان انقضای نشست باید ۰ (نامحدود) یا بین ۵ تا ۱۴۴۰ دقیقه باشد.");
+      setSaving(false);
+      return;
+    }
     try {
       const payload: SystemConfigurationPayload = {
         ...cfg,

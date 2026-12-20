@@ -8,7 +8,7 @@ export default function Page() {
       reportKey="telephony"
       title="گزارش‌های تلفن ابری"
       description="آمار تماس‌های ورودی، خروجی و عملکرد اپراتورها"
-      endpoint="/api/v1/businesses/{businessId}/telephony/reports"
+      endpoint="/api/v1/telephony/business/{businessId}/reports/summary"
     />
   );
 }

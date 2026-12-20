@@ -8,7 +8,7 @@ export default function Page() {
       reportKey="distribution"
       title="گزارش‌های پخش مویرگی"
       description="عملکرد ویزیتورها، مسیرها و تحویل سفارش‌ها"
-      endpoint="/api/v1/businesses/{businessId}/distribution/reports"
+      endpoint="/api/v1/distribution/business/{businessId}/reports/dashboard"
     />
   );
 }

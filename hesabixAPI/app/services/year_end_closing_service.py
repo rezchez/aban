@@ -213,7 +213,7 @@ async def _create_backup_before_closing(
                 zf.writestr(f"tables/{table_name}.jsonl", out.getvalue().encode("utf-8"))
         
         buf.seek(0)
-        filename = f"business_{business_id}_pre_closing_fy_{fiscal_year_id}_{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.hbx"
+        filename = f"business_{business_id}_pre_closing_fy_{fiscal_year_id}_{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.abn"
         
         # ذخیره فایل
         storage = FileStorageService(db)

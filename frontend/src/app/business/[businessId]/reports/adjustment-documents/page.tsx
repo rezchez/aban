@@ -8,7 +8,8 @@ export default function Page() {
       reportKey="adjustment-documents"
       title="اسناد تعدیلی"
       description="لیست اسناد اصلاحی و تعدیلی ثبت‌شده"
-      endpoint="/api/v1/businesses/{businessId}/reports/adjustment-documents"
+      endpoint="/api/v1/warehouse-reports/businesses/{businessId}/adjustment-documents"
+      method="POST"
     />
   );
 }

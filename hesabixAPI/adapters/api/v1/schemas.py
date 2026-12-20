@@ -386,19 +386,23 @@ class CaptchaSolve(BaseModel):
 	captcha_code: str = Field(..., min_length=3, max_length=8)
 
 
-class RegisterRequest(CaptchaSolve):
+class RegisterRequest(BaseModel):
+	captcha_id: Optional[str] = Field(default=None, min_length=8)
+	captcha_code: Optional[str] = Field(default=None, min_length=3, max_length=8)
 	first_name: Optional[str] = Field(default=None, max_length=100)
 	last_name: Optional[str] = Field(default=None, max_length=100)
 	email: Optional[EmailStr] = None
 	mobile: Optional[str] = Field(default=None, max_length=32)
-	password: str = Field(..., min_length=8, max_length=128)
+	password: str = Field(..., min_length=6, max_length=128)
 	device_id: Optional[str] = Field(default=None, max_length=100)
 	referrer_code: Optional[str] = Field(default=None, min_length=4, max_length=32)
 
 
-class LoginRequest(CaptchaSolve):
+class LoginRequest(BaseModel):
+	captcha_id: Optional[str] = Field(default=None, min_length=8)
+	captcha_code: Optional[str] = Field(default=None, min_length=3, max_length=8)
 	identifier: str = Field(..., min_length=3, max_length=255)
-	password: str = Field(..., min_length=8, max_length=128)
+	password: str = Field(..., min_length=1, max_length=128)
 	device_id: Optional[str] = Field(default=None, max_length=100)
 
 
@@ -418,13 +422,13 @@ class AvailableChannelsRequest(CaptchaSolve):
 
 class ResetPasswordRequest(CaptchaSolve):
 	token: str = Field(..., min_length=16)
-	new_password: str = Field(..., min_length=8, max_length=128)
+	new_password: str = Field(..., min_length=6, max_length=128)
 
 
 class ChangePasswordRequest(BaseModel):
-	current_password: str = Field(..., min_length=8, max_length=128)
-	new_password: str = Field(..., min_length=8, max_length=128)
-	confirm_password: str = Field(..., min_length=8, max_length=128)
+	current_password: str = Field(..., min_length=1, max_length=128)
+	new_password: str = Field(..., min_length=6, max_length=128)
+	confirm_password: str = Field(..., min_length=6, max_length=128)
 
 
 class UpdateMobileRequest(CaptchaSolve):

@@ -527,6 +527,7 @@ export default function ExpenseIncomePage() {
       const path = `/api/v1/businesses/${businessId}/expense-income/export/${kind}${qs}`;
       await apiDownloadFile(
         path,
+        {},
         `expense-income-${businessId}.${kind === "excel" ? "xlsx" : "pdf"}`
       );
     } catch (err) {

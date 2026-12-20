@@ -8,7 +8,8 @@ export default function Page() {
       reportKey="critical-stock"
       title="کالاهای بحرانی و کسری موجودی"
       description="لیست کالاهایی که به نقطه سفارش یا حداقل موجودی رسیده‌اند"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/critical-stock"
+      endpoint="/api/v1/warehouse-reports/businesses/{businessId}/critical-stock"
+      method="POST"
     />
   );
 }

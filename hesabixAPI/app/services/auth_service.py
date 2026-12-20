@@ -59,7 +59,12 @@ def _generate_referral_code(db: Session) -> str:
 
 def register_user(*, db: Session, first_name: str | None, last_name: str | None, email: str | None, mobile: str | None, password: str, captcha_id: str, captcha_code: str, referrer_code: str | None = None, base_url: str | None = None, client_ip: str | None = None) -> int:
 	from app.core.responses import ApiError
-	from app.services.system_settings_service import is_registration_enabled, get_max_users
+	from app.services.system_settings_service import (
+		get_default_new_user_workgroup_slug,
+		get_max_users,
+		is_captcha_required_on_register,
+		is_registration_enabled,
+	)
 	repo = UserRepository(db)
 	
 	# در استقرار اولیه (بدون هیچ کاربر)، ثبت‌نام اولیه همیشه مجاز است
@@ -74,8 +79,11 @@ def register_user(*, db: Session, first_name: str | None, last_name: str | None,
 		if current_user_count >= max_users:
 			raise ApiError("MAX_USERS_REACHED", f"حداکثر تعداد کاربران ({max_users}) رسیده است", http_status=403)
 	
-	if not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+	if is_captcha_required_on_register(db):
+		if not captcha_id or not captcha_code or not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
+			raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+
+	validate_password_against_policy(db, password)
 
 	email_n = _normalize_email(email)
 	mobile_n = _normalize_mobile(mobile)
@@ -126,11 +134,46 @@ def register_user(*, db: Session, first_name: str | None, last_name: str | None,
 			logger = logging.getLogger(__name__)
 			logger.error(f"Failed to send verification email for user {user.id}: {e}")
 	
+	# عضویت خودکار در گروه کاری پیش‌فرض (در صورت تنظیم در پیکربندی سیستم)
+	default_wg_slug = get_default_new_user_workgroup_slug(db)
+	if default_wg_slug:
+		try:
+			from adapters.db.models.permission_workgroup import PermissionWorkgroup, PermissionWorkgroupMember
+			wg = db.query(PermissionWorkgroup).filter(
+				PermissionWorkgroup.slug == default_wg_slug,
+				PermissionWorkgroup.is_active == True,
+			).first()
+			if wg:
+				exists = db.query(PermissionWorkgroupMember).filter(
+					PermissionWorkgroupMember.workgroup_id == wg.id,
+					PermissionWorkgroupMember.user_id == user.id,
+					PermissionWorkgroupMember.business_id == None,
+				).first()
+				if not exists:
+					db.add(PermissionWorkgroupMember(
+						workgroup_id=wg.id,
+						user_id=user.id,
+						business_id=None,
+						is_active=True,
+						notes="عضویت خودکار هنگام ثبت‌نام",
+					))
+					db.commit()
+		except Exception as e:
+			import logging
+			logging.getLogger(__name__).warning(
+				f"Failed to assign default workgroup '{default_wg_slug}' to user {user.id}: {e}"
+			)
+
 	return user.id
 
 
 def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, captcha_code: str, device_id: str | None, user_agent: str | None, ip: str | None) -> tuple[str, datetime | None, dict]:
-	from app.services.system_settings_service import get_captcha_auth_security_effective
+	from app.services.system_settings_service import (
+		get_captcha_auth_security_effective,
+		get_max_concurrent_sessions,
+		get_session_timeout,
+		is_captcha_required_on_login,
+	)
 	from app.services.auth_security_event_service import (
 		check_login_backoff,
 		maybe_firewall_ban_after_login_password_failed,
@@ -147,9 +190,10 @@ def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, 
 			window_minutes=int(_cfg["login_backoff_window_minutes"]),
 			backoff_seconds=int(_cfg["login_backoff_seconds"]),
 		)
-	if not validate_captcha(db, captcha_id, captcha_code, client_ip=ip):
-		from app.core.responses import ApiError
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+	if is_captcha_required_on_login(db):
+		if not captcha_id or not captcha_code or not validate_captcha(db, captcha_id, captcha_code, client_ip=ip):
+			from app.core.responses import ApiError
+			raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
 
 	kind, email, mobile = _detect_identifier(identifier)
 	if kind == "invalid":
@@ -214,10 +258,14 @@ def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, 
 	settings = get_settings()
 	api_key, key_hash = generate_api_key()
 	
-	# Session keys برای کاربران فرانت‌اند نامحدود هستند (expires_at=None)
-	# فقط personal API keys می‌توانند expires_at داشته باشند
+	timeout_minutes = get_session_timeout(db)
+	expires_at = (datetime.utcnow() + timedelta(minutes=timeout_minutes)) if timeout_minutes > 0 else None
 	api_repo = ApiKeyRepository(db)
-	api_repo.create_session_key(user_id=user.id, key_hash=key_hash, device_id=device_id, user_agent=user_agent, ip=ip, expires_at=None)
+	api_repo.create_session_key(user_id=user.id, key_hash=key_hash, device_id=device_id, user_agent=user_agent, ip=ip, expires_at=expires_at)
+
+	max_sessions = get_max_concurrent_sessions(db)
+	if max_sessions > 0:
+		api_repo.enforce_max_concurrent_sessions(user.id, max_sessions)
 
 	user_data = {
 		"id": user.id,
@@ -250,8 +298,7 @@ def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, 
 		logger = logging.getLogger(__name__)
 		logger.warning(f"Failed to log login activity: {e}")
 	
-	# Session keys نامحدود هستند، پس expires_at=None برمی‌گردانیم
-	return api_key, None, user_data
+	return api_key, expires_at, user_data
 
 
 def _hash_reset_token(token: str) -> str:
@@ -314,6 +361,7 @@ def reset_password(*, db: Session, token: str, new_password: str, captcha_id: st
 	if not user:
 		from app.core.responses import ApiError
 		raise ApiError("RESET_TOKEN_INVALID_OR_EXPIRED", "Reset token is invalid or expired")
+	validate_password_against_policy(db, new_password)
 	user.password_hash = hash_password(new_password)
 	db.add(user)
 	db.commit()
@@ -353,6 +401,9 @@ def change_password(*, db: Session, user_id: int, current_password: str, new_pas
 	if not user.is_active:
 		from app.core.responses import ApiError
 		raise ApiError("ACCOUNT_DISABLED", "Your account is disabled", translator=translator)
+	
+	# بررسی سیاست رمز عبور پیکربندی‌شده در تنظیمات سیستم
+	validate_password_against_policy(db, new_password, translator=translator)
 	
 	# تغییر کلمه عبور
 	user.password_hash = hash_password(new_password)
@@ -422,8 +473,44 @@ def build_password_reset_web_url(*, request, token: str) -> str | None:
 	return f"{base}/login?reset_token={quote(token, safe='')}"
 
 
-def validate_new_password_policy(new_password: str) -> None:
-	"""قوانین حداقلی طول رمز (هم‌تراز با ثبت‌نام/تغییر رمز)."""
+def validate_password_against_policy(db: Session, new_password: str, *, translator=None) -> None:
+	"""اعتبارسنجی رمز عبور بر اساس سیاست ذخیره‌شده در پیکربندی سیستم."""
+	import re
+	from app.core.responses import ApiError
+	from app.services.system_settings_service import get_password_policy
+
+	policy = get_password_policy(db)
+	min_len = int(policy["password_min_length"])
+	if not new_password or len(new_password) < min_len or len(new_password) > 128:
+		raise ApiError(
+			"INVALID_PASSWORD",
+			f"رمز عبور باید بین {min_len} تا ۱۲۸ نویسه باشد",
+			http_status=400,
+			translator=translator,
+		)
+	missing: list[str] = []
+	if policy["password_require_uppercase"] and not re.search(r"[A-Z]", new_password):
+		missing.append("حرف بزرگ انگلیسی (A-Z)")
+	if policy["password_require_lowercase"] and not re.search(r"[a-z]", new_password):
+		missing.append("حرف کوچک انگلیسی (a-z)")
+	if policy["password_require_number"] and not re.search(r"[0-9]", new_password):
+		missing.append("عدد (0-9)")
+	if policy["password_require_special"] and not re.search(r"[^A-Za-z0-9\s]", new_password):
+		missing.append("کاراکتر ویژه (!@#$...)")
+	if missing:
+		raise ApiError(
+			"INVALID_PASSWORD",
+			"رمز عبور باید شامل موارد زیر باشد: " + "، ".join(missing),
+			http_status=400,
+			translator=translator,
+		)
+
+
+def validate_new_password_policy(new_password: str, db: Session | None = None) -> None:
+	"""قوانین رمز عبور؛ در صورت ارسال db از تنظیمات سیستم خوانده می‌شود."""
+	if db is not None:
+		validate_password_against_policy(db, new_password)
+		return
 	from app.core.responses import ApiError
 	if not new_password or len(new_password) < 8 or len(new_password) > 128:
 		raise ApiError("INVALID_PASSWORD", "رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد", http_status=400)
@@ -458,7 +545,7 @@ def admin_set_user_password(
 			raise ApiError("VALIDATION_ERROR", "رمز و تکرار آن الزامی است", http_status=400)
 		if new_password != confirm_password:
 			raise ApiError("PASSWORDS_DO_NOT_MATCH", "رمز و تکرار آن یکسان نیست", http_status=400)
-		validate_new_password_policy(new_password)
+		validate_new_password_policy(new_password, db=db)
 		user.password_hash = hash_password(new_password)
 	else:
 		plain_out = token_urlsafe(16)

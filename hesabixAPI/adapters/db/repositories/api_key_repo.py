@@ -66,4 +66,36 @@ class ApiKeyRepository:
 			self.db.commit()
 		return count
 
+	def enforce_max_concurrent_sessions(self, user_id: int, max_sessions: int) -> int:
+		"""اگر تعداد نشست‌های فعال کاربر بیشتر از max_sessions باشد، قدیمی‌ترین نشست‌ها را باطل می‌کند."""
+		if max_sessions <= 0:
+			return 0
+		now = datetime.utcnow()
+		stmt = select(ApiKey).where(
+			ApiKey.user_id == user_id,
+			ApiKey.key_type == "session",
+			ApiKey.revoked_at.is_(None),
+		).order_by(desc(ApiKey.created_at), desc(ApiKey.id))
+		sessions = [
+			s for s in self.db.execute(stmt).scalars().all()
+			if s.expires_at is None or s.expires_at >= now
+		]
+		if len(sessions) <= max_sessions:
+			return 0
+		to_revoke = sessions[max_sessions:]
+		revoked_hashes: list[str] = []
+		for s in to_revoke:
+			s.revoked_at = now
+			self.db.add(s)
+			revoked_hashes.append(s.key_hash)
+		self.db.commit()
+		try:
+			from app.core.cache import get_cache
+			cache = get_cache()
+			for h in revoked_hashes:
+				cache.delete(f"api_key:{h}")
+		except Exception:
+			pass
+		return len(to_revoke)
+
 

@@ -219,7 +219,7 @@ def _upload_bytes_sftp(
 	try:
 		rp = _normalize_remote_path(params.remote_path)
 		_sftp_ensure_dir(sftp, rp)
-		remote_name = posixpath.basename(filename) or "backup.hbx"
+		remote_name = posixpath.basename(filename) or "backup.abn"
 		remote_full = posixpath.join(rp.rstrip("/") or "/", remote_name)
 		if file_path:
 			sftp.put(file_path, remote_full)
@@ -260,7 +260,7 @@ def _upload_bytes_ftp(
 				except error_perm:
 					ftp.mkd(p)
 					ftp.cwd(p)
-		remote_name = posixpath.basename(filename) or "backup.hbx"
+		remote_name = posixpath.basename(filename) or "backup.abn"
 		if file_path:
 			with open(file_path, "rb") as fh:
 				ftp.storbinary(f"STOR {remote_name}", fh, blocksize=65536)

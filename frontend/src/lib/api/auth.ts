@@ -8,6 +8,29 @@ export interface CaptchaData {
   captcha_length: number;
 }
 
+export interface PublicPasswordPolicy {
+  password_min_length: number;
+  password_require_uppercase: boolean;
+  password_require_lowercase: boolean;
+  password_require_number: boolean;
+  password_require_special: boolean;
+  password_expiry_days: number;
+}
+
+export interface PublicAuthConfig {
+  enable_registration: boolean;
+  require_captcha_on_login: boolean;
+  require_captcha_on_register: boolean;
+  password_policy?: PublicPasswordPolicy;
+  session_timeout?: number;
+  support_tickets_enabled?: boolean;
+  support_tickets_disabled_message?: string;
+  legacy_api_import_enabled?: boolean;
+  legacy_api_import_disabled_message?: string;
+  default_theme?: string;
+  default_theme_id?: string;
+}
+
 export interface LoginResponse {
   api_key?: string;
   token?: string;
@@ -48,6 +71,13 @@ export interface PaginatedBusinessesResponse {
 }
 
 export const authApi = {
+  getPublicConfig() {
+    return apiRequest<PublicAuthConfig>("/api/v1/auth/public-config", {
+      method: "GET",
+      skipAuth: true,
+    });
+  },
+
   getCaptcha() {
     return apiRequest<CaptchaData>("/api/v1/auth/captcha", {
       method: "POST",
@@ -58,8 +88,8 @@ export const authApi = {
   loginWithPassword(payload: {
     identifier: string;
     password: string;
-    captcha_id: string;
-    captcha_code: string;
+    captcha_id?: string;
+    captcha_code?: string;
   }) {
     return apiRequest<LoginResponse>("/api/v1/auth/login", {
       method: "POST",

@@ -1,4 +1,4 @@
-import { getAuthToken } from "@/lib/auth";
+import { clearAuthSession, getAuthToken } from "@/lib/auth";
 
 interface ApiEnvelope<T> {
   success?: boolean;
@@ -22,7 +22,17 @@ export async function settingsRequest<T>(
 
   const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      clearAuthSession();
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.replace("/login");
+      }
+      throw new Error("نشست کاربری منقضی شده است. لطفاً دوباره وارد شوید.");
+    }
     const detail = (json as unknown as { detail?: string })?.detail;
+    if (res.status === 403) {
+      throw new Error(detail ? `عدم دسترسی: ${detail}` : "شما مجوز دسترسی به این بخش را ندارید.");
+    }
     throw new Error(json?.message || detail || `خطا در ارتباط با سرور (${res.status})`);
   }
   if (json && json.success === false) {

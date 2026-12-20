@@ -1,4 +1,8 @@
-import { clearAuthSession, getAuthToken } from "@/lib/auth";
+import {
+  clearAuthSession,
+  getAuthToken,
+  getSelectedFiscalYearId,
+} from "@/lib/auth";
 
 export class ApiError extends Error {
   status: number;
@@ -36,7 +40,17 @@ function extractErrorMessage(
     return "نشست کاربری منقضی شده یا معتبر نیست. لطفاً دوباره وارد شوید.";
   }
   if (status === 403) {
-    return "شما مجوز دسترسی به این بخش یا انجام این عملیات را ندارید.";
+    const serverMsg =
+      (json?.error?.message && typeof json.error.message === "string"
+        ? json.error.message
+        : undefined) ||
+      (json?.message && typeof json.message === "string"
+        ? json.message
+        : undefined) ||
+      (typeof json?.detail === "string" ? json.detail : undefined);
+    return serverMsg
+      ? `عدم دسترسی: ${serverMsg}`
+      : "شما مجوز دسترسی به این بخش یا انجام این عملیات را ندارید.";
   }
   if (status === 404) {
     return "منبع یا مسیر درخواستی یافت نشد.";
@@ -68,11 +82,13 @@ export async function apiRequest<T>(
   const isFormData =
     typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
 
+  const effectiveFiscalYearId =
+    fiscalYearId === undefined ? getSelectedFiscalYearId() : fiscalYearId;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-    ...(fiscalYearId != null && fiscalYearId > 0
-      ? { "X-Fiscal-Year-ID": String(fiscalYearId) }
+    ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
+      ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
       : {}),
     ...((fetchOptions.headers as Record<string, string>) || {}),
   };
@@ -95,6 +111,9 @@ export async function apiRequest<T>(
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
       clearAuthSession();
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.replace("/login");
+      }
     }
     throw new ApiError(
       extractErrorMessage(json, res.status),
@@ -124,11 +143,13 @@ export async function apiDownloadFile(
   const isFormData =
     typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
 
+  const effectiveFiscalYearId =
+    fiscalYearId === undefined ? getSelectedFiscalYearId() : fiscalYearId;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-    ...(fiscalYearId != null && fiscalYearId > 0
-      ? { "X-Fiscal-Year-ID": String(fiscalYearId) }
+    ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
+      ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
       : {}),
     ...((fetchOptions.headers as Record<string, string>) || {}),
   };

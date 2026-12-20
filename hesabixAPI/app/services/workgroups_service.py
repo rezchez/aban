@@ -19,7 +19,28 @@ def _invalidate_users_cache() -> None:
         get_cache().invalidate("users_list:*")
     except Exception:
         pass
-from app.services.activity_log_service import log_activity
+from app.services.activity_log_service import log_activity as _raw_log_activity
+
+
+def log_activity(*args: Any, **kwargs: Any) -> Any:
+    """ثبت لاگ ممیزی تغییرات دسترسی/گروه‌های کاری بر اساس تنظیم audit_permission_changes."""
+    db = kwargs.get("db") if "db" in kwargs else (args[0] if args else None)
+    if db is not None:
+        try:
+            from app.services.system_settings_service import is_audit_permission_changes_enabled
+            if not is_audit_permission_changes_enabled(db):
+                return None
+        except Exception:
+            pass
+    return _raw_log_activity(*args, **kwargs)
+
+
+def _should_enforce_workgroup_expiry(db: Session) -> bool:
+    try:
+        from app.services.system_settings_service import is_enforce_workgroup_expiry_enabled
+        return is_enforce_workgroup_expiry_enabled(db)
+    except Exception:
+        return True
 
 
 # ==============================================================================
@@ -1441,8 +1462,9 @@ def calculate_user_effective_permissions(
 
     active_workgroups = []
     now = datetime.utcnow()
+    enforce_expiry = _should_enforce_workgroup_expiry(db)
     for m in memberships:
-        if m.expires_at and m.expires_at < now:
+        if enforce_expiry and m.expires_at and m.expires_at < now:
             continue  # Expired
         wg = m.workgroup
         if wg and wg.is_active:
@@ -1556,9 +1578,10 @@ def calculate_user_effective_app_permissions(db: Session, user_id: int) -> Dict[
     effective_app: Dict[str, bool] = {}
     sources: Dict[str, List[str]] = {}
     workgroups_summary: List[Dict[str, Any]] = []
+    enforce_expiry = _should_enforce_workgroup_expiry(db)
 
     for m in memberships:
-        if m.expires_at and m.expires_at < now:
+        if enforce_expiry and m.expires_at and m.expires_at < now:
             continue
         wg = m.workgroup
         if not wg or not wg.is_active:

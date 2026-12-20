@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { authApi, type CaptchaData } from "@/lib/api/auth";
+import { authApi, type CaptchaData, type PublicAuthConfig } from "@/lib/api/auth";
 import { setAuthToken } from "@/lib/auth";
 
 export default function LoginPage() {
@@ -20,6 +20,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"password" | "otp">("password");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [publicConfig, setPublicConfig] = useState<PublicAuthConfig | null>(null);
+  const requireCaptchaOnLogin = publicConfig?.require_captcha_on_login ?? true;
   const [captchaCode, setCaptchaCode] = useState("");
   const [captcha, setCaptcha] = useState<CaptchaData | null>(null);
   const [captchaLoading, setCaptchaLoading] = useState(true);
@@ -45,12 +47,36 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
-    loadCaptcha();
+    let active = true;
+    authApi
+      .getPublicConfig()
+      .then((cfg) => {
+        if (!active) return;
+        setPublicConfig(cfg);
+        if (cfg.require_captcha_on_login !== false) {
+          loadCaptcha();
+        } else {
+          setCaptchaLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        loadCaptcha();
+      });
+    return () => {
+      active = false;
+    };
   }, [loadCaptcha]);
+
+  useEffect(() => {
+    if (mode === "otp" && !otpSent && !captcha && !captchaLoading) {
+      loadCaptcha();
+    }
+  }, [mode, otpSent, captcha, captchaLoading, loadCaptcha]);
 
   async function handlePasswordLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (!captcha?.captcha_id) {
+    if (requireCaptchaOnLogin && !captcha?.captcha_id) {
       setError("کپچا بارگذاری نشده است. لطفاً دوباره تلاش کنید.");
       return;
     }
@@ -60,8 +86,12 @@ export default function LoginPage() {
       const res = await authApi.loginWithPassword({
         identifier: identifier.trim(),
         password,
-        captcha_id: captcha.captcha_id,
-        captcha_code: captchaCode.trim(),
+        ...(requireCaptchaOnLogin && captcha?.captcha_id
+          ? {
+              captcha_id: captcha.captcha_id,
+              captcha_code: captchaCode.trim(),
+            }
+          : {}),
       });
       const token = res.api_key || res.token || res.access_token;
       if (!token) throw new Error("توکن ورود از سرور دریافت نشد");
@@ -69,7 +99,7 @@ export default function LoginPage() {
       router.push("/user/profile/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در ورود به حساب");
-      loadCaptcha();
+      if (requireCaptchaOnLogin) loadCaptcha();
     } finally {
       setLoading(false);
     }
@@ -232,7 +262,7 @@ export default function LoginPage() {
                   <input
                     type="password"
                     required
-                    minLength={8}
+                    minLength={1}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -241,6 +271,7 @@ export default function LoginPage() {
                 </div>
 
                 {/* Live Captcha */}
+                {requireCaptchaOnLogin && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium">کد امنیتی</label>
                   <div className="flex items-center gap-2">
@@ -280,6 +311,7 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </div>
+                )}
 
                 <button
                   type="submit"

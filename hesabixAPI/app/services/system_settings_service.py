@@ -818,6 +818,58 @@ def get_session_timeout(db: Session) -> int:
 	return (session_timeout if session_timeout is not None else 30)
 
 
+def get_max_concurrent_sessions(db: Session) -> int:
+	"""خواندن حداکثر نشست همزمان فعال برای هر کاربر (0 = نامحدود)"""
+	val = _get_setting_int(db, SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS)
+	if val is None:
+		return 0
+	return max(0, min(100, int(val)))
+
+
+def get_password_policy(db: Session) -> Dict[str, Any]:
+	"""خواندن سیاست پیچیدگی و انقضای رمز عبور از DB"""
+	min_len = _get_setting_int(db, SYSTEM_CONFIG_PASSWORD_MIN_LENGTH)
+	expiry = _get_setting_int(db, SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS)
+	return {
+		"password_min_length": max(6, min(32, int(min_len) if min_len is not None else 6)),
+		"password_require_uppercase": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_UPPERCASE) or False),
+		"password_require_lowercase": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_LOWERCASE) or False),
+		"password_require_number": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_NUMBER) or False),
+		"password_require_special": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_SPECIAL) or False),
+		"password_expiry_days": max(0, min(3650, int(expiry) if expiry is not None else 0)),
+	}
+
+
+def is_captcha_required_on_login(db: Session) -> bool:
+	"""بررسی الزام کد امنیتی (کپچا) در فرم ورود"""
+	val = _get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN)
+	return True if val is None else bool(val)
+
+
+def is_captcha_required_on_register(db: Session) -> bool:
+	"""بررسی الزام کد امنیتی (کپچا) در فرم عضویت"""
+	val = _get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER)
+	return True if val is None else bool(val)
+
+
+def is_enforce_workgroup_expiry_enabled(db: Session) -> bool:
+	"""اعمال خودکار تاریخ انقضای دسترسی‌های مدت‌دار گروه‌های کاری"""
+	val = _get_setting_bool(db, SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY)
+	return True if val is None else bool(val)
+
+
+def get_default_new_user_workgroup_slug(db: Session) -> str:
+	"""شناسه (slug) گروه کاری پیش‌فرض برای کاربران جدید"""
+	obj = _get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG)
+	return obj.value_string.strip() if obj and obj.value_string else ""
+
+
+def is_audit_permission_changes_enabled(db: Session) -> bool:
+	"""ثبت کامل لاگ ممیزی برای تغییرات دسترسی و نقش"""
+	val = _get_setting_bool(db, SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES)
+	return True if val is None else bool(val)
+
+
 def get_max_file_size_mb(db: Session) -> int:
 	"""خواندن حداکثر حجم فایل به مگابایت"""
 	max_file_size = _get_setting_int(db, SYSTEM_CONFIG_MAX_FILE_SIZE)
@@ -1061,18 +1113,13 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"login_backoff_seconds": sec["login_backoff_seconds"],
 		"firewall_auto_ban_on_login_fail": sec["firewall_auto_ban_on_login_fail"],
 		"firewall_auto_ban_duration_sec": sec["firewall_auto_ban_duration_sec"],
-		"password_min_length": (_get_setting_int(db, SYSTEM_CONFIG_PASSWORD_MIN_LENGTH) or 6),
-		"password_require_uppercase": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_UPPERCASE) or False),
-		"password_require_lowercase": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_LOWERCASE) or False),
-		"password_require_number": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_NUMBER) or False),
-		"password_require_special": bool(_get_setting_bool(db, SYSTEM_CONFIG_PASSWORD_REQUIRE_SPECIAL) or False),
-		"password_expiry_days": (_get_setting_int(db, SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS) if _get_setting_int(db, SYSTEM_CONFIG_PASSWORD_EXPIRY_DAYS) is not None else 0),
-		"max_concurrent_sessions": (_get_setting_int(db, SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS) if _get_setting_int(db, SYSTEM_CONFIG_MAX_CONCURRENT_SESSIONS) is not None else 0),
-		"enforce_workgroup_expiry": (True if _get_setting_bool(db, SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_ENFORCE_WORKGROUP_EXPIRY))),
-		"default_new_user_workgroup_slug": (_get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG).value_string if _get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG) and _get_setting(db, SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG).value_string else ""),
-		"audit_permission_changes": (True if _get_setting_bool(db, SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES))),
-		"require_captcha_on_login": (True if _get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN))),
-		"require_captcha_on_register": (True if _get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER) is None else bool(_get_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER))),
+		**get_password_policy(db),
+		"max_concurrent_sessions": get_max_concurrent_sessions(db),
+		"enforce_workgroup_expiry": is_enforce_workgroup_expiry_enabled(db),
+		"default_new_user_workgroup_slug": get_default_new_user_workgroup_slug(db),
+		"audit_permission_changes": is_audit_permission_changes_enabled(db),
+		"require_captcha_on_login": is_captcha_required_on_login(db),
+		"require_captcha_on_register": is_captcha_required_on_register(db),
 		"support_tickets_enabled": is_support_tickets_enabled_for_users(db),
 		"support_tickets_disabled_message": support_disabled_msg_storage,
 		"legacy_api_import_enabled": is_legacy_api_import_enabled(db),

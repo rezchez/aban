@@ -8,7 +8,8 @@ export default function Page() {
       reportKey="inventory-valuation"
       title="ارزش‌گذاری موجودی"
       description="ارزش ریالی موجودی انبار بر اساس روش قیمت‌گذاری"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/inventory-valuation"
+      endpoint="/api/v1/warehouse-reports/businesses/{businessId}/inventory-valuation"
+      method="POST"
     />
   );
 }

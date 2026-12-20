@@ -1,4 +1,4 @@
-import { getAuthToken } from "@/lib/auth";
+import { clearAuthSession, getAuthToken } from "@/lib/auth";
 import { authApi } from "@/lib/api/auth";
 import type {
   DashboardLayoutItem,
@@ -30,7 +30,17 @@ async function profileRequest<T>(
   });
 
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+    if (res.status === 401 && typeof window !== "undefined") {
+      clearAuthSession();
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.replace("/login");
+      }
+      throw new Error("نشست کاربری منقضی شده است. لطفاً دوباره وارد شوید.");
+    }
+    if (res.status === 403) {
+      throw new Error("شما مجوز دسترسی به این بخش را ندارید.");
+    }
+    throw new Error(`خطا در دریافت اطلاعات (${res.status})`);
   }
 
   const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;

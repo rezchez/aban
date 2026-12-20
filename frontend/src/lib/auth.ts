@@ -37,11 +37,34 @@ export function clearAuthSession() {
 export function getSelectedBusinessId(): number | null {
   if (typeof window === "undefined") return null;
   const val = localStorage.getItem(BUSINESS_ID_KEY);
-  return val ? Number(val) : null;
+  if (!val) return null;
+  const parsed = Number(val);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
 export function setSelectedBusiness(id: number, name: string) {
   if (typeof window === "undefined") return;
+  const prevId = getSelectedBusinessId();
   localStorage.setItem(BUSINESS_ID_KEY, String(id));
   localStorage.setItem(BUSINESS_NAME_KEY, name);
+  if (prevId !== null && prevId !== id) {
+    localStorage.removeItem(FISCAL_YEAR_ID_KEY);
+  }
+}
+
+export function getSelectedFiscalYearId(): number | null {
+  if (typeof window === "undefined") return null;
+  const val = localStorage.getItem(FISCAL_YEAR_ID_KEY);
+  if (!val) return null;
+  const parsed = Number(val);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export function setSelectedFiscalYearId(id: number | null) {
+  if (typeof window === "undefined") return;
+  if (id != null && Number.isFinite(id) && id > 0) {
+    localStorage.setItem(FISCAL_YEAR_ID_KEY, String(id));
+  } else {
+    localStorage.removeItem(FISCAL_YEAR_ID_KEY);
+  }
 }

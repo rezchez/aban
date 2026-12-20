@@ -570,8 +570,9 @@ class OtpLoginService:
 		# تایید موفق - ایجاد API Key
 		api_key, key_hash = generate_api_key()
 		
-		# Session keys برای کاربران فرانت‌اند نامحدود هستند (expires_at=None)
-		# فقط personal API keys می‌توانند expires_at داشته باشند
+		from app.services.system_settings_service import get_max_concurrent_sessions, get_session_timeout
+		timeout_minutes = get_session_timeout(self.db)
+		expires_at = (datetime.utcnow() + timedelta(minutes=timeout_minutes)) if timeout_minutes > 0 else None
 		api_repo = ApiKeyRepository(self.db)
 		api_repo.create_session_key(
 			user_id=user.id,
@@ -579,8 +580,11 @@ class OtpLoginService:
 			device_id=device_id,
 			user_agent=user_agent or session.user_agent,
 			ip=ip or session.ip_address,
-			expires_at=None
+			expires_at=expires_at
 		)
+		max_sessions = get_max_concurrent_sessions(self.db)
+		if max_sessions > 0:
+			api_repo.enforce_max_concurrent_sessions(user.id, max_sessions)
 		
 		# علامت‌گذاری session به عنوان تایید شده
 		self.otp_login_repo.mark_verified(session, user.id)

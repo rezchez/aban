@@ -434,6 +434,13 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
     tail: "fixed-assets",
   },
   {
+    type: "simple",
+    key: "advanced-production",
+    label: "تولید پیشرفته",
+    icon: Factory,
+    tail: "advanced-production",
+  },
+  {
     type: "group",
     key: "group:moadian",
     label: "سامانه مودیان",

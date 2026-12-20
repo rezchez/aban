@@ -1,5 +1,5 @@
 """
-اکشن پشتیبان‌گیری از داده‌های کسب‌وکار (فایل .hbx)
+اکشن پشتیبان‌گیری از داده‌های کسب‌وکار (فایل .abn)
 """
 
 from typing import Any, Dict
@@ -14,7 +14,7 @@ class BusinessBackupAction(ActionHandler):
     def get_metadata(self) -> Dict[str, Any]:
         return {
             "name": "پشتیبان کسب‌وکار",
-            "description": "ایجاد فایل پشتیبان (.hbx) و ذخیره در فایل‌سرور؛ خروجی شامل file_id است تا نود بعدی (مثلاً ارسال بله) همان فایل را بفرستد. در نود بله: send_file_attachment=true و attachment_file_id=$شناسه_این_نود.file_id",
+            "description": "ایجاد فایل پشتیبان (.abn) و ذخیره در فایل‌سرور؛ خروجی شامل file_id است تا نود بعدی (مثلاً ارسال بله) همان فایل را بفرستد. در نود بله: send_file_attachment=true و attachment_file_id=$شناسه_این_نود.file_id",
             "icon": "backup",
             "config_schema": {
                 "upload_to_ftp": {

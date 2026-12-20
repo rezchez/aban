@@ -8,7 +8,8 @@ export default function Page() {
       reportKey="warehouse-documents-summary"
       title="خلاصه اسناد انبار"
       description="جمع‌بندی رسیدها، حواله‌ها و اسناد انبارداری"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/warehouse-documents-summary"
+      endpoint="/api/v1/warehouse-reports/businesses/{businessId}/documents-summary"
+      method="POST"
     />
   );
 }

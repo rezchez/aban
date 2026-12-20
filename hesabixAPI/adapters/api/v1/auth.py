@@ -90,6 +90,10 @@ async def generate_captcha(request: Request, db: Session = Depends(get_db)) -> d
 )
 async def get_public_auth_config(db: Session = Depends(get_db)) -> dict:
 	from app.services.system_settings_service import (
+		get_password_policy,
+		get_session_timeout,
+		is_captcha_required_on_login,
+		is_captcha_required_on_register,
 		is_registration_enabled,
 		legacy_api_import_public_config_dict,
 		support_tickets_public_config_dict,
@@ -100,6 +104,10 @@ async def get_public_auth_config(db: Session = Depends(get_db)) -> dict:
 	data = {
 		# برای استقرار اولیه، حتی اگر تنظیم ثبت‌نام بسته باشد تب عضویت باید نمایش داده شود
 		"enable_registration": True if is_first_user_bootstrap else is_registration_enabled(db),
+		"require_captcha_on_login": is_captcha_required_on_login(db),
+		"require_captcha_on_register": is_captcha_required_on_register(db),
+		"password_policy": get_password_policy(db),
+		"session_timeout": get_session_timeout(db),
 	}
 	data.update(support_tickets_public_config_dict(db))
 	data.update(legacy_api_import_public_config_dict(db))
@@ -263,8 +271,8 @@ async def register(request: Request, payload: RegisterRequest, db: Session = Dep
 			email=payload.email,
 			mobile=payload.mobile,
 			password=payload.password,
-			captcha_id=payload.captcha_id,
-			captcha_code=payload.captcha_code,
+			captcha_id=payload.captcha_id or "",
+			captcha_code=payload.captcha_code or "",
 			referrer_code=payload.referrer_code,
 			base_url=base_url,
 			client_ip=get_client_ip(request),
@@ -380,8 +388,8 @@ async def login(request: Request, payload: LoginRequest, db: Session = Depends(g
 		db=db,
 		identifier=payload.identifier,
 		password=payload.password,
-		captcha_id=payload.captcha_id,
-		captcha_code=payload.captcha_code,
+		captcha_id=payload.captcha_id or "",
+		captcha_code=payload.captcha_code or "",
 		device_id=payload.device_id,
 		user_agent=user_agent,
 		ip=ip,
