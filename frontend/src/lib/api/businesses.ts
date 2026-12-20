@@ -91,6 +91,7 @@ export async function previewLegacyImport(
     "/api/v1/businesses/import-from-legacy-api/preview",
     {
       method: "POST",
+      skipCacheInvalidation: true,
       body: JSON.stringify({
         server_url: serverUrl.trim(),
         api_key: apiKey.trim(),

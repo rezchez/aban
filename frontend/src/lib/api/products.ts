@@ -41,6 +41,7 @@ export const productsApi = {
       `/api/v1/products/business/${businessId}/search`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify(body),
       }
     ).then((d) => {

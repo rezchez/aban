@@ -22,7 +22,7 @@ export const warehousesApi = {
   list(businessId: number) {
     return apiRequest<{ items?: Warehouse[] } | Warehouse[]>(
       `/api/v1/warehouses/business/${businessId}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
@@ -54,6 +54,7 @@ export const warehousesApi = {
       `/api/v1/warehouse-docs/business/${businessId}/search`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({ page: 1, page_size: 20, ...payload }),
         fiscalYearId,
       }

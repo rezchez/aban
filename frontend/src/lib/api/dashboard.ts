@@ -96,21 +96,21 @@ export const dashboardApi = {
   getBusinessInfoWithPermissions(businessId: number) {
     return apiRequest<BusinessInfoWithPermissions>(
       `/api/v1/business/${businessId}/info-with-permissions`,
-      { method: "POST" }
+      { method: "POST", skipCacheInvalidation: true }
     );
   },
 
   getDashboard(businessId: number, fiscalYearId?: number | null) {
     return apiRequest<BusinessDashboardResponse>(
       `/api/v1/business/${businessId}/dashboard`,
-      { method: "POST", fiscalYearId }
+      { method: "POST", fiscalYearId, skipCacheInvalidation: true }
     );
   },
 
   listFiscalYears(businessId: number) {
     return apiRequest<{ items: FiscalYear[] }>(
       `/api/v1/business/${businessId}/fiscal-years`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then((d) => d.items ?? []);
   },
 
@@ -124,7 +124,7 @@ export const dashboardApi = {
   getWidgetDefinitions(businessId: number) {
     return apiRequest<DashboardDefinitionsResponse>(
       `/api/v1/business/${businessId}/dashboard/widgets/definitions`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 60_000 }
     );
   },
 
@@ -164,7 +164,7 @@ export const dashboardApi = {
       `/api/v1/business/${businessId}/dashboard/layout/default?breakpoint=${encodeURIComponent(
         breakpoint
       )}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 60_000 }
     ).then(normalizeLayoutProfile);
   },
 
@@ -181,6 +181,7 @@ export const dashboardApi = {
         method: "POST",
         body: JSON.stringify({ widget_keys: widgetKeys, filters }),
         fiscalYearId,
+        skipCacheInvalidation: true,
       }
     );
 
@@ -210,6 +211,7 @@ export const dashboardApi = {
         method: "POST",
         body: JSON.stringify({ widgets }),
         fiscalYearId,
+        skipCacheInvalidation: true,
       }
     );
   },

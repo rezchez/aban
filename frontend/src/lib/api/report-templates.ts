@@ -1,5 +1,4 @@
-import { ApiError, apiRequest } from "@/lib/api/client";
-import { getAuthToken } from "@/lib/auth";
+import { apiFetchBlob, apiRequest } from "@/lib/api/client";
 
 export type ReportTemplateStatus =
   | "draft"
@@ -274,36 +273,21 @@ export const reportTemplatesApi = {
   preview(businessId: number, payload: TemplatePreviewPayload) {
     return apiRequest<TemplatePreviewResponse>(
       `/api/v1/report-templates/business/${businessId}/preview`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { method: "POST", body: JSON.stringify(payload), skipCacheInvalidation: true }
     );
   },
 
-  async previewPdf(
+  previewPdf(
     businessId: number,
     payload: TemplatePreviewPayload
   ): Promise<Blob> {
-    const token = getAuthToken();
-    const res = await fetch(
+    return apiFetchBlob(
       `/api/v1/report-templates/business/${businessId}/preview-pdf`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-        },
         body: JSON.stringify(payload),
       }
     );
-    if (!res.ok) {
-      const json = (await res.json().catch(() => null)) as
-        | { message?: string; detail?: unknown }
-        | null;
-      let message = `خطا در تولید پیش‌نمایش PDF (${res.status})`;
-      if (typeof json?.message === "string") message = json.message;
-      else if (typeof json?.detail === "string") message = json.detail;
-      throw new ApiError(message, res.status, json?.detail);
-    }
-    return res.blob();
   },
 
   schema(

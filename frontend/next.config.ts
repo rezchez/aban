@@ -22,18 +22,8 @@ const securityHeaders = [
     value: "off",
   },
   {
-    key: "Content-Security-Policy-Report-Only",
-    value: [
-      "default-src 'self'",
-      "base-uri 'self'",
-      "object-src 'none'",
-      "frame-ancestors 'none'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self' data:",
-      "style-src 'self' 'unsafe-inline'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-      "connect-src 'self' https: wss:",
-    ].join("; "),
+    key: "Strict-Transport-Security",
+    value: "max-age=31536000; includeSubDomains",
   },
 ];
 
@@ -50,7 +40,10 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+    const apiBase =
+      process.env.API_INTERNAL_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://127.0.0.1:8000";
     return [
       {
         source: "/api/:path*",

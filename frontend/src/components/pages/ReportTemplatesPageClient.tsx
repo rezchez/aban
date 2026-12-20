@@ -1369,6 +1369,7 @@ export default function ReportTemplatesPage() {
                 <iframe
                   title="template-preview-pdf"
                   src={preview.pdfUrl}
+                  referrerPolicy="no-referrer"
                   className="h-full w-full"
                 />
               ) : (

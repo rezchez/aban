@@ -20,7 +20,7 @@ export const reportsApi = {
   getStatistics(businessId: number, fiscalYearId?: number | null) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/business/${businessId}/statistics`,
-      { method: "POST", fiscalYearId }
+      { method: "POST", fiscalYearId, skipCacheInvalidation: true }
     );
   },
 
@@ -30,6 +30,7 @@ export const reportsApi = {
       {
         method: "POST",
         fiscalYearId,
+        skipCacheInvalidation: true,
         body: JSON.stringify({}),
       }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));

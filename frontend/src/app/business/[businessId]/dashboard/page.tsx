@@ -34,7 +34,13 @@ const FALLBACK_LAYOUT_ITEMS: DashboardLayoutItem[] = [
 ];
 
 export default function BusinessDashboardPage() {
-  const { businessId, selectedFiscalYearId, businessName, reload } = useBusiness();
+  const {
+    businessId,
+    selectedFiscalYearId,
+    businessName,
+    loading: businessLoading,
+    reload,
+  } = useBusiness();
 
   const [dashboard, setDashboard] = useState<BusinessDashboardResponse | null>(null);
   const [definitions, setDefinitions] = useState<DashboardWidgetDefinition[]>([]);
@@ -128,8 +134,9 @@ export default function BusinessDashboardPage() {
   }, [businessId, selectedFiscalYearId, loadWidgetData, salesChartGroup, crmMonthOffset]);
 
   useEffect(() => {
+    if (businessLoading) return;
     void loadDashboard();
-  }, [loadDashboard]);
+  }, [businessLoading, loadDashboard]);
 
   const persistLayout = useCallback(
     (nextItems: DashboardLayoutItem[]) => {

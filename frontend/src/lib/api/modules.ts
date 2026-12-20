@@ -37,7 +37,7 @@ export const modulesApi = {
   listWorkflows(businessId: number) {
     return apiRequest<{ items?: WorkflowItem[] } | WorkflowItem[]>(
       `/api/v1/businesses/${businessId}/workflows/list`,
-      { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }) }
+      { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }), skipCacheInvalidation: true }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 };

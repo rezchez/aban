@@ -57,7 +57,7 @@ export const baseDataApi = {
   searchCategories(businessId: number, query: string, limit = 50) {
     return apiRequest<{ items?: CategoryNode[] }>(
       `/api/v1/categories/business/${businessId}/search`,
-      { method: "POST", body: JSON.stringify({ query, limit }) }
+      { method: "POST", body: JSON.stringify({ query, limit }), skipCacheInvalidation: true }
     ).then((d) => d.items ?? []);
   },
 
@@ -102,6 +102,7 @@ export const baseDataApi = {
       `/api/v1/product-attributes/business/${businessId}/search`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           take: params.take ?? 100,
           skip: params.skip ?? 0,

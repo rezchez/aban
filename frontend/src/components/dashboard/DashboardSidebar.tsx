@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Link from "next/link";
 import { ChevronDown, Plus, Search, X } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
@@ -50,7 +51,7 @@ export interface DashboardSidebarProps {
   onQuickAction?: (key: string) => void;
 }
 
-export function DashboardSidebar({
+export const DashboardSidebar = memo(function DashboardSidebar({
   businessId,
   businessName,
   sidebarOpen,
@@ -262,4 +263,4 @@ export function DashboardSidebar({
       </aside>
     </>
   );
-}
+});

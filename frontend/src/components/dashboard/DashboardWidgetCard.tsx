@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Link from "next/link";
 import {
   ArrowDownLeft,
@@ -118,7 +119,7 @@ function getWidgetTitle(key: string, def?: DashboardWidgetDefinition): string {
   return fallback[key] ?? key;
 }
 
-export function DashboardWidgetCard({
+export const DashboardWidgetCard = memo(function DashboardWidgetCard({
   item,
   definition,
   data,
@@ -271,7 +272,7 @@ export function DashboardWidgetCard({
       </div>
     </div>
   );
-}
+});
 
 function renderWidgetBody({
   key,

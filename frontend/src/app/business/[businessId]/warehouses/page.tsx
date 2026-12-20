@@ -1,43 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRequiredBusinessId, buildBusinessPath } from "@/lib/business-route";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { warehousesApi, type Warehouse } from "@/lib/api/warehouses";
+import { warehousesApi } from "@/lib/api/warehouses";
+import { useCachedQuery } from "@/lib/use-cached-query";
 
 export default function WarehousesPage() {
   const businessId = useRequiredBusinessId();
-  const [items, setItems] = useState<Warehouse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const load = useCallback(async () => {
-    if (businessId == null) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await warehousesApi.list(businessId);
-      setItems(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "خطا در دریافت انبارها");
-    } finally {
-      setLoading(false);
-    }
-  }, [businessId]);
+  const {
+    data: items = [],
+    error: queryError,
+    isLoading: loading,
+    refresh: load,
+  } = useCachedQuery(
+    businessId != null ? `warehouses:${businessId}` : null,
+    () => warehousesApi.list(businessId!),
+    { enabled: businessId != null, staleTimeMs: 30_000 }
+  );
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const error = actionError || queryError?.message || null;
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (businessId == null || !name.trim()) return;
     setSubmitting(true);
-    setError(null);
+    setActionError(null);
     try {
       await warehousesApi.create(businessId, {
         name: name.trim(),
@@ -47,7 +41,7 @@ export default function WarehousesPage() {
       setCode("");
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "خطا در ایجاد انبار");
+      setActionError(e instanceof Error ? e.message : "خطا در ایجاد انبار");
     } finally {
       setSubmitting(false);
     }
@@ -55,11 +49,12 @@ export default function WarehousesPage() {
 
   async function handleDelete(id: number) {
     if (businessId == null) return;
+    setActionError(null);
     try {
       await warehousesApi.remove(businessId, id);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "خطا در حذف انبار");
+      setActionError(e instanceof Error ? e.message : "خطا در حذف انبار");
     }
   }
 

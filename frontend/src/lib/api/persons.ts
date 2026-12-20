@@ -57,6 +57,7 @@ export const personsApi = {
       `/api/v1/persons/businesses/${businessId}/persons`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify(body),
       }
     ).then((d) => {
@@ -193,6 +194,7 @@ export const personsApi = {
       total?: number;
     }>(`/api/v1/persons/businesses/${businessId}/persons`, {
       method: "POST",
+      skipCacheInvalidation: true,
       body: JSON.stringify({
         page,
         page_size: pageSize,

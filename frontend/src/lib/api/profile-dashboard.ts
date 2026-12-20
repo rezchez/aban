@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api/client";
+import { apiRequest, type ApiRequestOptions } from "@/lib/api/client";
 import { authApi } from "@/lib/api/auth";
 import type {
   DashboardLayoutItem,
@@ -11,7 +11,7 @@ import type {
 
 async function profileRequest<T>(
   path: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<T> {
   return apiRequest<T>(path, { ...options, fiscalYearId: null });
 }
@@ -82,6 +82,7 @@ export const profileDashboardApi = {
         "/api/v1/profile/dashboard/data",
         {
           method: "POST",
+          skipCacheInvalidation: true,
           body: JSON.stringify({ widget_keys: widgetKeys, filters }),
         }
       );
@@ -150,6 +151,7 @@ export const profileDashboardApi = {
           "/api/v1/support/search",
           {
             method: "POST",
+            skipCacheInvalidation: true,
             body: JSON.stringify({
               skip: 0,
               take: 5,

@@ -18,9 +18,9 @@ function isPublicPath(pathname: string | null): boolean {
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [authorized, setAuthorized] = useState<boolean>(() =>
-    isPublicPath(pathname)
-  );
+  // Initial server-rendered request is already validated by proxy.ts, so
+  // start authorized to avoid blocking SSR/hydration with a full-screen spinner.
+  const [authorized, setAuthorized] = useState(true);
 
   useEffect(() => {
     if (isPublicPath(pathname)) {

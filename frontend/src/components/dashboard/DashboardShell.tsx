@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useSidebarState } from "@/lib/use-sidebar-state";
@@ -13,7 +14,13 @@ import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
 import {
   DashboardSidebar,
 } from "@/components/dashboard/DashboardSidebar";
-import { QuickPersonModal } from "@/components/persons/QuickPersonModal";
+const QuickPersonModal = dynamic(
+  () =>
+    import("@/components/persons/QuickPersonModal").then(
+      (mod) => mod.QuickPersonModal
+    ),
+  { ssr: false }
+);
 import {
   LayoutDashboard,
   FileText,
@@ -916,7 +923,7 @@ export function DashboardShell({
         }}
       />
 
-      {businessId != null && (
+      {businessId != null && quickPersonModalOpen && (
         <QuickPersonModal
           businessId={businessId}
           open={quickPersonModalOpen}

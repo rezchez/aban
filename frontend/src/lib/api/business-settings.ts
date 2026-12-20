@@ -1,5 +1,4 @@
-import { apiRequest } from "./client";
-import { getAuthToken } from "@/lib/auth";
+import { apiFetchBlob, apiRequest } from "./client";
 
 // ---------------------------------------------------------------------------
 // Business profile / branding / print settings
@@ -676,14 +675,10 @@ export async function fetchBusinessAsset(
   businessId: number,
   kind: "logo" | "stamp"
 ): Promise<Blob | null> {
-  const token = getAuthToken();
   try {
-    const res = await fetch(`/api/v1/businesses/${businessId}/${kind}`, {
+    return await apiFetchBlob(`/api/v1/businesses/${businessId}/${kind}`, {
       method: "GET",
-      headers: token ? { Authorization: `ApiKey ${token}` } : undefined,
     });
-    if (!res.ok) return null;
-    return await res.blob();
   } catch {
     return null;
   }
@@ -1119,7 +1114,7 @@ export function previewFxAutoSync(
 ): Promise<FxAutoSyncPreviewResponse> {
   return apiRequest<FxAutoSyncPreviewResponse>(
     `/api/v1/businesses/${businessId}/fx-auto-sync/preview`,
-    { method: "POST", body: JSON.stringify(draft ?? {}) }
+    { method: "POST", body: JSON.stringify(draft ?? {}), skipCacheInvalidation: true }
   );
 }
 
@@ -1172,6 +1167,6 @@ export function getFxRevaluationReport(
 ): Promise<FxRevaluationReportResponse> {
   return apiRequest<FxRevaluationReportResponse>(
     `/api/v1/businesses/${businessId}/reports/fx-revaluation`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { method: "POST", body: JSON.stringify(payload), skipCacheInvalidation: true }
   );
 }

@@ -75,6 +75,7 @@ export const authApi = {
     return apiRequest<PublicAuthConfig>("/api/v1/auth/public-config", {
       method: "GET",
       skipAuth: true,
+      cacheTtlMs: 60_000,
     });
   },
 
@@ -82,6 +83,7 @@ export const authApi = {
     return apiRequest<CaptchaData>("/api/v1/auth/captcha", {
       method: "POST",
       skipAuth: true,
+      skipCacheInvalidation: true,
     });
   },
 
@@ -125,6 +127,7 @@ export const authApi = {
   getMe() {
     return apiRequest<LoginResponse["user"]>("/api/v1/auth/me", {
       method: "GET",
+      cacheTtlMs: 60_000,
     });
   },
 
@@ -150,6 +153,7 @@ export const authApi = {
         }
     >("/api/v1/businesses/list", {
       method: "POST",
+      skipCacheInvalidation: true,
       body: JSON.stringify({
         take: params.take ?? 24,
         skip: params.skip ?? 0,

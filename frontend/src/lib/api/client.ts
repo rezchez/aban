@@ -5,6 +5,7 @@ import {
   getSelectedFiscalYearId,
   redirectToLogin,
 } from "@/lib/auth";
+import { invalidateQueryCache } from "@/lib/use-cached-query";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -12,7 +13,76 @@ function isMutatingMethod(method?: string): boolean {
   return MUTATING_METHODS.has((method || "GET").toUpperCase());
 }
 
-const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
+const DEFAULT_REQUEST_TIMEOUT_MS = 25_000;
+const DEFAULT_BLOB_TIMEOUT_MS = 90_000;
+const MAX_RESPONSE_CACHE_ENTRIES = 200;
+const inFlightGetRequests = new Map<string, Promise<unknown>>();
+const getResponseCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+function setResponseCacheEntry(key: string, data: unknown, ttlMs: number) {
+  const now = Date.now();
+  if (getResponseCache.size >= MAX_RESPONSE_CACHE_ENTRIES) {
+    for (const [k, entry] of getResponseCache.entries()) {
+      if (entry.expiresAt <= now) {
+        getResponseCache.delete(k);
+      }
+    }
+    while (getResponseCache.size >= MAX_RESPONSE_CACHE_ENTRIES) {
+      const oldestKey = getResponseCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      getResponseCache.delete(oldestKey);
+    }
+  }
+  getResponseCache.delete(key);
+  getResponseCache.set(key, { data, expiresAt: now + ttlMs });
+}
+
+export function invalidateApiCache(prefix?: string) {
+  if (!prefix) {
+    getResponseCache.clear();
+    invalidateQueryCache();
+    return;
+  }
+  for (const key of getResponseCache.keys()) {
+    if (key.includes(prefix)) {
+      getResponseCache.delete(key);
+    }
+  }
+  invalidateQueryCache(prefix);
+}
+
+function buildRequestKey(
+  path: string,
+  fiscalYearId: number | null
+): string {
+  return `${fiscalYearId ?? "none"}::${path}`;
+}
+
+function buildRequestHeaders(
+  fetchOptions: RequestInit,
+  options: { fiscalYearId?: number | null; skipAuth?: boolean }
+): { headers: Record<string, string>; effectiveFiscalYearId: number | null } {
+  const { fiscalYearId, skipAuth } = options;
+  const token = skipAuth ? null : getAuthToken();
+  const csrfToken =
+    !skipAuth && isMutatingMethod(fetchOptions.method) ? getCsrfToken() : null;
+  const isFormData =
+    typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
+
+  const effectiveFiscalYearId =
+    fiscalYearId === undefined ? getSelectedFiscalYearId() : fiscalYearId;
+  const headers: Record<string, string> = {
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...(token ? { Authorization: `ApiKey ${token}` } : {}),
+    ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+    ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
+      ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
+      : {}),
+    ...((fetchOptions.headers as Record<string, string>) || {}),
+  };
+
+  return { headers, effectiveFiscalYearId };
+}
 
 function createTimeoutController(
   externalSignal?: AbortSignal | null,
@@ -76,6 +146,14 @@ export interface ApiEnvelope<T> {
 export interface ApiRequestOptions extends RequestInit {
   fiscalYearId?: number | null;
   skipAuth?: boolean;
+  /** Optional custom request timeout in milliseconds. */
+  timeoutMs?: number;
+  /** Optional in-memory TTL cache for GET requests (in milliseconds). */
+  cacheTtlMs?: number;
+  /** Disable in-flight GET request deduplication for this call. */
+  skipDedup?: boolean;
+  /** Skip global cache invalidation for read-only POST endpoints (e.g. list/dashboard/search). */
+  skipCacheInvalidation?: boolean;
 }
 
 function extractErrorMessage(
@@ -123,96 +201,133 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const { fiscalYearId, skipAuth, ...fetchOptions } = options;
-  const token = skipAuth ? null : getAuthToken();
-  const csrfToken = !skipAuth && isMutatingMethod(fetchOptions.method) ? getCsrfToken() : null;
-  const isFormData =
-    typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
+  const {
+    fiscalYearId,
+    skipAuth,
+    timeoutMs,
+    cacheTtlMs,
+    skipDedup,
+    skipCacheInvalidation,
+    ...fetchOptions
+  } = options;
+  const method = (fetchOptions.method || "GET").toUpperCase();
+  const { headers, effectiveFiscalYearId } = buildRequestHeaders(fetchOptions, {
+    fiscalYearId,
+    skipAuth,
+  });
 
-  const effectiveFiscalYearId =
-    fiscalYearId === undefined ? getSelectedFiscalYearId() : fiscalYearId;
-  const headers: Record<string, string> = {
-    ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-    ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
-    ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
-      ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
-      : {}),
-    ...((fetchOptions.headers as Record<string, string>) || {}),
+  if (isMutatingMethod(method) && !skipCacheInvalidation) {
+    invalidateApiCache();
+  }
+
+  const canDedupe =
+    method === "GET" && !skipDedup && !fetchOptions.signal && !fetchOptions.body;
+  const requestKey = canDedupe
+    ? buildRequestKey(path, effectiveFiscalYearId)
+    : null;
+
+  if (requestKey && cacheTtlMs && cacheTtlMs > 0) {
+    const cached = getResponseCache.get(requestKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    if (cached) {
+      getResponseCache.delete(requestKey);
+    }
+  }
+
+  if (requestKey) {
+    const existing = inFlightGetRequests.get(requestKey);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+  }
+
+  const execute = async (): Promise<T> => {
+    const { signal, cleanup, didTimeout } = createTimeoutController(
+      fetchOptions.signal,
+      timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
+    );
+    let res: Response;
+    try {
+      res = await fetch(path, {
+        ...fetchOptions,
+        credentials: fetchOptions.credentials ?? "include",
+        headers,
+        signal,
+      });
+    } catch {
+      throw new ApiError(
+        didTimeout()
+          ? "زمان پاسخ‌گویی سرور به پایان رسید. لطفاً دوباره تلاش کنید."
+          : "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
+        0
+      );
+    } finally {
+      cleanup();
+    }
+
+    const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
+
+    if (!res.ok) {
+      if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
+        invalidateApiCache();
+        clearAuthSession();
+        redirectToLogin();
+      }
+      throw new ApiError(
+        extractErrorMessage(json, res.status),
+        res.status,
+        json?.detail
+      );
+    }
+
+    if (json && json.success === false) {
+      throw new ApiError(
+        json.message || "عملیات ناموفق بود",
+        res.status,
+        json
+      );
+    }
+
+    const result = (json?.data !== undefined ? json.data : (json as unknown)) as T;
+    if (requestKey && cacheTtlMs && cacheTtlMs > 0) {
+      setResponseCacheEntry(requestKey, result, cacheTtlMs);
+    }
+    return result;
   };
 
-  const { signal, cleanup, didTimeout } = createTimeoutController(
-    fetchOptions.signal
-  );
-  let res: Response;
-  try {
-    res = await fetch(path, {
-      ...fetchOptions,
-      credentials: fetchOptions.credentials ?? "include",
-      headers,
-      signal,
-    });
-  } catch {
-    throw new ApiError(
-      didTimeout()
-        ? "زمان پاسخ‌گویی سرور به پایان رسید. لطفاً دوباره تلاش کنید."
-        : "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
-      0
-    );
-  } finally {
-    cleanup();
+  if (!requestKey) {
+    return execute();
   }
 
-  const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
-
-  if (!res.ok) {
-    if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
-      clearAuthSession();
-      redirectToLogin();
-    }
-    throw new ApiError(
-      extractErrorMessage(json, res.status),
-      res.status,
-      json?.detail
-    );
-  }
-
-  if (json && json.success === false) {
-    throw new ApiError(
-      json.message || "عملیات ناموفق بود",
-      res.status,
-      json
-    );
-  }
-
-  return (json?.data !== undefined ? json.data : (json as unknown)) as T;
+  const promise = execute().finally(() => {
+    inFlightGetRequests.delete(requestKey);
+  });
+  inFlightGetRequests.set(requestKey, promise);
+  return promise;
 }
 
-export async function apiDownloadFile(
+export async function apiFetchBlobResponse(
   path: string,
-  options: ApiRequestOptions = {},
-  defaultFilename = "export"
-): Promise<void> {
-  const { fiscalYearId, skipAuth, ...fetchOptions } = options;
-  const token = skipAuth ? null : getAuthToken();
-  const csrfToken = !skipAuth && isMutatingMethod(fetchOptions.method) ? getCsrfToken() : null;
-  const isFormData =
-    typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
-
-  const effectiveFiscalYearId =
-    fiscalYearId === undefined ? getSelectedFiscalYearId() : fiscalYearId;
-  const headers: Record<string, string> = {
-    ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-    ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
-    ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
-      ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
-      : {}),
-    ...((fetchOptions.headers as Record<string, string>) || {}),
-  };
+  options: ApiRequestOptions = {}
+): Promise<Response> {
+  const {
+    fiscalYearId,
+    skipAuth,
+    timeoutMs,
+    cacheTtlMs: _cacheTtlMs,
+    skipDedup: _skipDedup,
+    ...fetchOptions
+  } = options;
+  const { headers } = buildRequestHeaders(fetchOptions, {
+    fiscalYearId,
+    skipAuth,
+  });
 
   const { signal, cleanup, didTimeout } = createTimeoutController(
-    fetchOptions.signal
+    fetchOptions.signal,
+    timeoutMs ?? DEFAULT_BLOB_TIMEOUT_MS
   );
   let res: Response;
   try {
@@ -236,6 +351,7 @@ export async function apiDownloadFile(
   if (!res.ok) {
     const json = (await res.json().catch(() => null)) as ApiEnvelope<unknown> | null;
     if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
+      invalidateApiCache();
       clearAuthSession();
       redirectToLogin();
     }
@@ -245,6 +361,24 @@ export async function apiDownloadFile(
       json?.detail
     );
   }
+
+  return res;
+}
+
+export async function apiFetchBlob(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<Blob> {
+  const res = await apiFetchBlobResponse(path, options);
+  return res.blob();
+}
+
+export async function apiDownloadFile(
+  path: string,
+  options: ApiRequestOptions = {},
+  defaultFilename = "export"
+): Promise<void> {
+  const res = await apiFetchBlobResponse(path, options);
 
   const blob = await res.blob();
   const disposition = res.headers.get("content-disposition") || "";
@@ -267,5 +401,5 @@ export async function apiDownloadFile(
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

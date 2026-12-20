@@ -1,8 +1,8 @@
-import { apiRequest } from "@/lib/api/client";
+import { apiRequest, type ApiRequestOptions } from "@/lib/api/client";
 
 export async function settingsRequest<T>(
   path: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<T> {
   return apiRequest<T>(path, { ...options, fiscalYearId: null });
 }
@@ -248,6 +248,7 @@ export const profileSettingsApi = {
       NotificationHistoryItem[] | { items?: NotificationHistoryItem[]; total?: number }
     >("/api/v1/notifications/history", {
       method: "POST",
+      skipCacheInvalidation: true,
       body: JSON.stringify({
         page: params?.page ?? 1,
         per_page: params?.per_page ?? 50,

@@ -23,21 +23,21 @@ export const accountingApi = {
   getAccountsTree(businessId: number) {
     return apiRequest<{ items?: AccountNode[] } | AccountNode[]>(
       `/api/v1/accounts/business/${businessId}/tree`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
   listAccounts(businessId: number) {
     return apiRequest<{ items?: AccountNode[] } | AccountNode[]>(
       `/api/v1/accounts/business/${businessId}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
   listDocuments(businessId: number, fiscalYearId?: number | null) {
     return apiRequest<{ items?: AccountingDocument[] } | AccountingDocument[]>(
       `/api/v1/businesses/${businessId}/documents`,
-      { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }), fiscalYearId }
+      { method: "POST", body: JSON.stringify({ take: 50, skip: 0 }), fiscalYearId, skipCacheInvalidation: true }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 };

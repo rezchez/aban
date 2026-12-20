@@ -23,21 +23,20 @@ export function getCsrfToken(): string | null {
 }
 
 /**
- * Legacy fallback for existing sessions created before HttpOnly cookies.
- * New web logins do not write auth_token into localStorage.
- */
-export function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(AUTH_TOKEN_KEY) || readCookie(AUTH_TOKEN_KEY);
-}
-
-/**
- * Checks whether an active web session exists (via server-issued csrf_token
- * cookie accompanying the HttpOnly auth_token cookie, or legacy token).
+ * Checks whether an active web session exists via the server-issued
+ * csrf_token cookie that accompanies the HttpOnly auth_token cookie.
  */
 export function hasClientSession(): boolean {
   if (typeof window === "undefined") return false;
-  return Boolean(getCsrfToken() || getAuthToken());
+  return Boolean(getCsrfToken());
+}
+
+/**
+ * Auth tokens are stored exclusively in server-managed HttpOnly cookies and
+ * are never exposed to client-side JavaScript.
+ */
+export function getAuthToken(): string | null {
+  return null;
 }
 
 export function redirectToLogin() {
@@ -46,17 +45,6 @@ export function redirectToLogin() {
   if (!pathname.startsWith(LOGIN_PATH) && !pathname.startsWith("/login")) {
     window.location.replace(LOGIN_PATH);
   }
-}
-
-/**
- * Kept for compatibility with non-cookie flows. Prefer server-set HttpOnly
- * cookies returned by /api/v1/auth/login and /api/v1/auth/login/verify-otp.
- */
-export function setAuthToken(token: string) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
-  const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${AUTH_TOKEN_KEY}=${encodeURIComponent(token)}; path=/; SameSite=Lax${secure}`;
 }
 
 export function clearLegacyTokenStorage() {
@@ -71,7 +59,7 @@ export function clearAuthSession() {
   localStorage.removeItem(BUSINESS_NAME_KEY);
   localStorage.removeItem(FISCAL_YEAR_ID_KEY);
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${AUTH_TOKEN_KEY}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  // Note: auth_token is HttpOnly and cleared server-side by /api/v1/auth/logout.
   document.cookie = `${CSRF_TOKEN_COOKIE}=; path=/; max-age=0; SameSite=Lax${secure}`;
 }
 

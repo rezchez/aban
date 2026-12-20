@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FolderTree, Plus, Trash2, Edit3, Loader2, Folder } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { baseDataApi, type CategoryNode } from "@/lib/api/base-data";
+import { useCachedQuery } from "@/lib/use-cached-query";
 
 interface FlatCategory {
   id: number;
@@ -34,9 +35,7 @@ function flattenTree(nodes: CategoryNode[], depth = 0): FlatCategory[] {
 
 export default function BusinessCategoriesPage() {
   const { businessId, canAddSection } = useBusiness();
-  const [tree, setTree] = useState<CategoryNode[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -44,23 +43,18 @@ export default function BusinessCategoriesPage() {
   const [parentId, setParentId] = useState<string>("");
   const [description, setDescription] = useState("");
 
-  const loadTree = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const items = await baseDataApi.getCategoryTree(businessId);
-      setTree(items);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در دریافت دسته‌بندی‌ها");
-    } finally {
-      setLoading(false);
-    }
-  }, [businessId]);
+  const {
+    data: tree = [],
+    error: queryError,
+    isLoading: loading,
+    refresh: loadTree,
+  } = useCachedQuery(
+    `categories:${businessId}`,
+    () => baseDataApi.getCategoryTree(businessId),
+    { staleTimeMs: 30_000 }
+  );
 
-  useEffect(() => {
-    void loadTree();
-  }, [loadTree]);
-
+  const error = actionError || queryError?.message || null;
   const flat = useMemo(() => flattenTree(tree), [tree]);
 
   function resetForm() {
@@ -73,11 +67,11 @@ export default function BusinessCategoriesPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!label.trim()) {
-      setError("عنوان دسته‌بندی الزامی است");
+      setActionError("عنوان دسته‌بندی الزامی است");
       return;
     }
     setSaving(true);
-    setError(null);
+    setActionError(null);
     try {
       if (editingId != null) {
         await baseDataApi.updateCategory(businessId, {
@@ -96,20 +90,20 @@ export default function BusinessCategoriesPage() {
       resetForm();
       await loadTree();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در ذخیره دسته‌بندی");
+      setActionError(err instanceof Error ? err.message : "خطا در ذخیره دسته‌بندی");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete(id: number) {
-    setError(null);
+    setActionError(null);
     try {
       await baseDataApi.deleteCategory(businessId, id);
       if (editingId === id) resetForm();
       await loadTree();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در حذف دسته‌بندی");
+      setActionError(err instanceof Error ? err.message : "خطا در حذف دسته‌بندی");
     }
   }
 

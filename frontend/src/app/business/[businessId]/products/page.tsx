@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpDown,
@@ -33,6 +33,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { baseDataApi, type CategoryNode } from "@/lib/api/base-data";
 import { apiDownloadFile } from "@/lib/api/client";
 import { productsApi } from "@/lib/api/products";
+import { useCachedQuery } from "@/lib/use-cached-query";
 import { buildBusinessPath } from "@/lib/business-route";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import type { ProductRecord } from "@/types/product";
@@ -49,21 +50,17 @@ interface ColumnDef {
 
 export default function BusinessProductsPage() {
   const { businessId, canAddSection, canDeleteSection } = useBusiness();
-  const [products, setProducts] = useState<ProductRecord[]>([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<ProductTypeFilter>("all");
   const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
-  const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductRecord | null>(null);
   const [duplicatingId, setDuplicatingId] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -78,61 +75,50 @@ export default function BusinessProductsPage() {
     stock: true,
   });
 
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await productsApi.searchProductsPaginated(businessId, {
+  const productsQueryKey = `products:${businessId}:${page}:${limit}:${typeFilter}:${categoryId ?? "all"}:${sortBy ?? "default"}:${sortOrder}:${search}`;
+  const {
+    data: productsResult,
+    error: productsError,
+    isLoading: loading,
+    refresh: loadProducts,
+  } = useCachedQuery(
+    productsQueryKey,
+    () =>
+      productsApi.searchProductsPaginated(businessId, {
         search: search || undefined,
         page,
         limit,
         is_service:
-          typeFilter === "all"
-            ? undefined
-            : typeFilter === "service",
+          typeFilter === "all" ? undefined : typeFilter === "service",
         category_id: categoryId,
         sort_by: sortBy,
         sort_order: sortBy ? sortOrder : undefined,
-      });
-      setProducts(res.items);
-      setTotal(res.total);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "خطا در دریافت لیست کالاها"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [businessId, search, page, limit, typeFilter, categoryId, sortBy, sortOrder]);
+      }),
+    { staleTimeMs: 20_000 }
+  );
 
-  useEffect(() => {
-    let active = true;
-    baseDataApi
-      .getCategoryTree(businessId)
-      .then((tree) => {
-        if (!active) return;
-        const flat: Array<{ id: number; name: string }> = [];
-        const walk = (nodes: CategoryNode[], prefix = "") => {
-          for (const node of nodes) {
-            const label = prefix ? `${prefix} / ${node.label}` : node.label;
-            flat.push({ id: node.id, name: label });
-            if (node.children?.length) walk(node.children, label);
-          }
-        };
-        walk(tree);
-        setCategories(flat);
-      })
-      .catch(() => {
-        if (active) setCategories([]);
-      });
-    return () => {
-      active = false;
+  const products = useMemo(() => productsResult?.items ?? [], [productsResult]);
+  const total = productsResult?.total ?? 0;
+  const error = actionError || productsError?.message || null;
+
+  const { data: categoryTree = [] } = useCachedQuery(
+    `categories:${businessId}`,
+    () => baseDataApi.getCategoryTree(businessId),
+    { staleTimeMs: 30_000 }
+  );
+
+  const categories = useMemo(() => {
+    const flat: Array<{ id: number; name: string }> = [];
+    const walk = (nodes: CategoryNode[], prefix = "") => {
+      for (const node of nodes) {
+        const label = prefix ? `${prefix} / ${node.label}` : node.label;
+        flat.push({ id: node.id, name: label });
+        if (node.children?.length) walk(node.children, label);
+      }
     };
-  }, [businessId]);
-
-  useEffect(() => {
-    void loadProducts();
-  }, [loadProducts]);
+    walk(categoryTree);
+    return flat;
+  }, [categoryTree]);
 
   useEffect(() => {
     setSelectedIds([]);

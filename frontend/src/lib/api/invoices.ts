@@ -219,6 +219,7 @@ export const invoicesApi = {
       `/api/v1/invoices/business/${businessId}/search`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         fiscalYearId: params.fiscalYearId,
         body: JSON.stringify({
           take: limit,
