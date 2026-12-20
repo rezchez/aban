@@ -75,21 +75,21 @@ export function DashboardSidebar({
 
       <aside
         id="dashboard-sidebar"
-        className={`fixed inset-y-0 right-0 z-50 flex w-64 flex-col border-l bg-card transition-[width,transform,opacity] duration-200 lg:static lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-border/60 bg-card transition-[width,transform,opacity] duration-200 lg:static lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "translate-x-full"
         } ${
           desktopSidebarOpen
-            ? "lg:w-64 lg:border-l lg:opacity-100 lg:visible"
-            : "lg:w-0 lg:border-l-0 lg:opacity-0 lg:pointer-events-none lg:invisible"
+            ? "lg:w-64 lg:border-e lg:opacity-100 lg:visible"
+            : "lg:w-0 lg:border-e-0 lg:opacity-0 lg:pointer-events-none lg:invisible"
         }`}
       >
         <div className="flex h-full w-64 shrink-0 flex-col">
-          <div className="flex h-16 items-center justify-between border-b px-5">
+          <div className="flex h-16 items-center justify-between border-b border-border/60 px-4">
             <div className="flex items-center gap-2.5">
-              <AbanLogo className="h-9 w-9 shrink-0" />
+              <AbanLogo className="h-8 w-8 shrink-0" />
               <div>
-                <p className="text-sm font-bold">آبان</p>
-                <p className="max-w-[140px] truncate text-xs text-muted-foreground">
+                <p className="text-sm font-medium text-foreground">آبان</p>
+                <p className="max-w-[144px] truncate text-xs text-muted-foreground">
                   {businessName}
                 </p>
               </div>
@@ -104,21 +104,21 @@ export function DashboardSidebar({
             </button>
           </div>
 
-          <div className="border-b px-3 py-2.5">
+          <div className="border-b border-border/60 px-3 py-2.5">
             <div className="relative">
-              <Search className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={menuSearch}
                 onChange={(e) => onMenuSearchChange(e.target.value)}
-                placeholder="جستجو در منو..."
-                className="w-full rounded-lg border bg-background py-1.5 pr-8 pl-7 text-xs outline-none focus:border-primary"
+                placeholder="جستجو"
+                className="w-full rounded-lg border border-border/60 bg-background py-1.5 ps-8 pe-7 text-xs outline-none transition-colors focus:border-primary"
               />
               {menuSearch && (
                 <button
                   type="button"
                   onClick={() => onMenuSearchChange("")}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   aria-label="پاک کردن جستجو"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -127,7 +127,7 @@ export function DashboardSidebar({
             </div>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
             {visibleEntries.length === 0 ? (
               <p className="px-3 py-4 text-center text-xs text-muted-foreground">
                 موردی یافت نشد
@@ -138,7 +138,7 @@ export function DashboardSidebar({
                   return (
                     <div
                       key={entry.key}
-                      className="px-3 pt-3 pb-1 text-[11px] font-semibold text-muted-foreground/80"
+                      className="px-3 pt-5 pb-1.5 text-xs font-medium text-muted-foreground"
                     >
                       {entry.label}
                     </div>
@@ -156,13 +156,13 @@ export function DashboardSidebar({
                       <button
                         type="button"
                         onClick={() => onToggleGroup(entry.key)}
-                        className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           hasActiveChild
                             ? "bg-primary/10 text-primary"
                             : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                         }`}
                       >
-                        <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex min-w-0 items-center gap-2.5">
                           <Icon className="h-4 w-4 shrink-0" />
                           <span className="truncate">{entry.label}</span>
                         </span>
@@ -174,7 +174,7 @@ export function DashboardSidebar({
                       </button>
 
                       {isExpanded && (
-                        <div className="mr-3 space-y-0.5 border-r pr-2.5">
+                        <div className="ms-3 space-y-0.5 border-s border-border/60 ps-2.5">
                           {entry.children.map((child) => {
                             const ChildIcon = child.icon;
                             const href =
@@ -187,13 +187,13 @@ export function DashboardSidebar({
                                 key={child.key}
                                 href={href}
                                 onClick={onCloseMobileSidebar}
-                                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                                   isActive
                                     ? "bg-primary text-primary-foreground"
                                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                                 }`}
                               >
-                                <ChildIcon className="h-3.5 w-3.5 shrink-0" />
+                                <ChildIcon className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{child.label}</span>
                               </Link>
                             );
@@ -216,7 +216,7 @@ export function DashboardSidebar({
                       <Link
                         href={href}
                         onClick={onCloseMobileSidebar}
-                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                        className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           isActive
                             ? "bg-primary text-primary-foreground"
                             : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -245,7 +245,7 @@ export function DashboardSidebar({
                     key={entry.key}
                     href={href}
                     onClick={onCloseMobileSidebar}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-secondary hover:text-foreground"

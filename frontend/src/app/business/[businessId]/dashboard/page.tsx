@@ -287,7 +287,7 @@ export default function BusinessDashboardPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700">
+          <div className="rounded-xl border border-negative/30 bg-negative/10 px-4 py-3 text-xs text-negative">
             {error}
           </div>
         )}
@@ -355,21 +355,21 @@ export default function BusinessDashboardPage() {
       {/* Add Widget Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl border bg-card p-5 shadow-xl">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-sm font-semibold">افزودن ویجت به داشبورد</h3>
+          <div className="w-full max-w-lg rounded-xl border border-border/60 bg-card p-5 shadow-sm">
+            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+              <h3 className="text-sm font-medium text-foreground">افزودن ویجت به داشبورد</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+                className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
             <div className="mt-4 max-h-80 space-y-2 overflow-y-auto">
               {availableToAdd.length === 0 ? (
                 <p className="py-8 text-center text-xs text-muted-foreground">
-                  همه ویجت‌های موجود در داشبورد اضافه شده‌اند.
+                  همه ویجت‌های موجود در داشبورد اضافه شده‌اند
                 </p>
               ) : (
                 availableToAdd.map((def) => (
@@ -377,17 +377,17 @@ export default function BusinessDashboardPage() {
                     key={def.key}
                     type="button"
                     onClick={() => handleAddWidget(def)}
-                    className="flex w-full items-center justify-between rounded-xl border p-3 text-right transition-colors hover:bg-muted/60"
+                    className="flex w-full items-center justify-between rounded-lg border border-border/60 p-3 text-start transition-colors hover:bg-muted/60"
                   >
                     <div>
-                      <p className="text-xs font-semibold">{def.title}</p>
+                      <p className="text-xs font-medium text-foreground">{def.title}</p>
                       {def.description && (
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           {def.description}
                         </p>
                       )}
                     </div>
-                    <Plus className="h-4 w-4 shrink-0 text-primary" />
+                    <Plus className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} />
                   </button>
                 ))
               )}

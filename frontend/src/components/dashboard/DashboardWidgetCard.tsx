@@ -156,10 +156,7 @@ export function DashboardWidgetCard({
     >
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2 border-b border-border/60 px-5 py-3.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <Layers className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-          <h3 className="truncate text-sm font-medium text-foreground">{title}</h3>
-        </div>
+        <h3 className="truncate text-sm font-medium text-foreground">{title}</h3>
 
         {editMode ? (
           <div className="flex items-center gap-1 shrink-0">
@@ -167,22 +164,22 @@ export function DashboardWidgetCard({
               type="button"
               onClick={() => onMove(key, -1)}
               title="جابجایی به قبل"
-              className="rounded-lg border p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-lg border border-border/60 p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
             <button
               type="button"
               onClick={() => onMove(key, 1)}
               title="جابجایی به بعد"
-              className="rounded-lg border p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-lg border border-border/60 p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
             <select
               value={item.col_span}
               onChange={(e) => onResize(key, Number(e.target.value))}
-              className="h-7 rounded-lg border bg-background px-1.5 text-[11px]"
+              className="h-7 rounded-lg border border-border/60 bg-background px-1.5 text-xs outline-none focus:border-primary"
               title="عرض ویجت"
             >
               <option value={1}>۱ ستون</option>
@@ -194,14 +191,14 @@ export function DashboardWidgetCard({
               type="button"
               onClick={() => onRemove(key)}
               title="حذف ویجت"
-              className="rounded-lg border border-rose-500/30 p-1 text-rose-600 hover:bg-rose-500/10"
+              className="rounded-lg border border-negative/30 p-1 text-negative transition-colors hover:bg-negative/10"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </div>
         ) : key === "sales_bar_chart" ? (
           <div className="flex items-center gap-1.5">
-            <div className="flex rounded-lg border bg-muted/40 p-0.5 text-[11px]">
+            <div className="flex rounded-lg border border-border/60 bg-muted/40 p-0.5 text-xs">
               {(["day", "week", "month"] as const).map((g) => (
                 <button
                   key={g}
@@ -209,7 +206,7 @@ export function DashboardWidgetCard({
                   onClick={() => onChangeSalesChartGroup(g)}
                   className={`rounded-md px-2 py-0.5 transition-colors ${
                     salesChartGroup === g
-                      ? "bg-background font-medium text-foreground shadow-xs"
+                      ? "bg-background font-medium text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -222,13 +219,13 @@ export function DashboardWidgetCard({
               onClick={() =>
                 onChangeSalesChartType(salesChartType === "bar" ? "line" : "bar")
               }
-              className="rounded-lg border p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-lg border border-border/60 p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               title={salesChartType === "bar" ? "نمایش خطی" : "نمایش میله‌ای"}
             >
               {salesChartType === "bar" ? (
-                <LineChart className="h-3.5 w-3.5" />
+                <LineChart className="h-4 w-4" strokeWidth={1.5} />
               ) : (
-                <BarChart3 className="h-3.5 w-3.5" />
+                <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
               )}
             </button>
           </div>

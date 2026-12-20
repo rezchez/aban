@@ -52,4 +52,10 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+
+  /* Global Modal Scroll Lock: prevents underlying page scroll whenever a modal backdrop is mounted */
+  html:has(.fixed.inset-0.z-50, .fixed.inset-0.z-40[class*="bg-"]),
+  body:has(.fixed.inset-0.z-50, .fixed.inset-0.z-40[class*="bg-"]) {
+    overflow: hidden !important;
+  }
 }

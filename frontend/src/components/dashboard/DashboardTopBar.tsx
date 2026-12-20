@@ -116,35 +116,35 @@ export function DashboardTopBar({
     <header
       className={`${
         isSticky ? "sticky top-0" : "relative"
-      } z-30 flex h-16 items-center justify-between gap-3 border-b border-border/60 bg-card/85 px-4 shadow-[0_1px_3px_0_rgb(0,0,0,0.04)] backdrop-blur-md lg:px-6`}
+      } z-30 flex h-16 items-center justify-between gap-3 border-b border-border/60 bg-card px-4 lg:px-6`}
     >
-      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
-          className="rounded-xl p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground active:scale-95 lg:hidden"
+          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground lg:hidden"
           onClick={onOpenMobileSidebar}
           aria-label="باز کردن نوار کناری"
           aria-expanded={sidebarOpen}
           aria-controls="dashboard-sidebar"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5" strokeWidth={1.5} />
         </button>
         <button
           type="button"
-          className="hidden rounded-xl p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground active:scale-95 lg:inline-flex"
+          className="hidden rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground lg:inline-flex"
           onClick={onToggleDesktopSidebar}
           aria-label={desktopSidebarOpen ? "بستن نوار کناری" : "باز کردن نوار کناری"}
           aria-expanded={desktopSidebarOpen}
           aria-controls="dashboard-sidebar"
         >
-          {desktopSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {desktopSidebarOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
         </button>
-        <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
+        <h1 className="truncate text-base font-medium text-foreground sm:text-lg">
           {pageTitle}
         </h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-2">
         {fiscalYears.length > 0 && (
           <div ref={fyDropdownRef} className="relative">
             <button
@@ -153,16 +153,17 @@ export function DashboardTopBar({
               aria-haspopup="listbox"
               aria-expanded={fyMenuOpen}
               aria-label="انتخاب سال مالی"
-              className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-all hover:border-border hover:bg-secondary/70 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70"
             >
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/80" />
+              <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
               <span className="max-w-[110px] truncate sm:max-w-[160px]">
                 {selectedFiscalYearLabel}
               </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 ${
                   fyMenuOpen ? "rotate-180" : ""
                 }`}
+                strokeWidth={1.5}
               />
             </button>
 
@@ -170,9 +171,9 @@ export function DashboardTopBar({
               <div
                 role="listbox"
                 aria-label="فهرست سال‌های مالی"
-                className="absolute end-0 top-full z-50 mt-2 min-w-[200px] rounded-xl border border-border bg-card p-1.5 text-card-foreground shadow-xl ring-1 ring-black/5"
+                className="absolute end-0 top-full z-50 mt-2 min-w-[200px] rounded-xl border border-border bg-card p-1.5 text-card-foreground shadow-sm"
               >
-                <div className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                <div className="px-2.5 py-1 text-xs font-medium text-muted-foreground">
                   سال مالی
                 </div>
                 <div className="max-h-60 space-y-0.5 overflow-y-auto">
@@ -189,15 +190,15 @@ export function DashboardTopBar({
                           onSelectFiscalYear(fy.id);
                           setFyMenuOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-right text-xs transition-colors ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start text-xs transition-colors ${
                           isSelected
-                            ? "bg-primary/10 font-semibold text-primary"
+                            ? "bg-primary/10 font-medium text-primary"
                             : "text-foreground hover:bg-secondary/80"
                         }`}
                       >
                         <span className="truncate">{label}</span>
                         {isSelected && (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} />
                         )}
                       </button>
                     );
@@ -210,27 +211,25 @@ export function DashboardTopBar({
 
         <Link
           href="/businesses"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-all hover:border-border hover:bg-secondary/70 active:scale-[0.98]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70"
           title="تغییر کسب‌وکار"
         >
-          <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+          <Building2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
           <span className="hidden sm:inline">کسب‌وکارها</span>
         </Link>
 
         {isUserLoading ? (
           <div
-            className="h-8 w-8 animate-pulse rounded-xl border border-border/50 bg-secondary/60 sm:w-24"
+            className="h-8 w-8 rounded-lg border border-border/50 bg-secondary/60 sm:w-24"
             aria-hidden="true"
           />
         ) : userDisplayName ? (
           <Link
             href="/user/profile/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-background/80 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-all hover:border-border hover:bg-secondary/70 active:scale-[0.98] sm:px-3"
+            className="inline-flex items-center gap-2 rounded-lg border border-border/60 bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70 sm:px-3"
             title="پروفایل کاربری"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <User className="h-3 w-3" />
-            </span>
+            <User className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <span className="hidden max-w-[120px] truncate sm:inline">
               {userDisplayName}
             </span>
@@ -238,10 +237,10 @@ export function DashboardTopBar({
         ) : (
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary shadow-2xs transition-all hover:bg-primary/10 active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
             title="ورود به حساب"
           >
-            <LogIn className="h-3.5 w-3.5" />
+            <LogIn className="h-4 w-4" strokeWidth={1.5} />
             <span className="hidden sm:inline">ورود</span>
           </Link>
         )}
@@ -251,13 +250,13 @@ export function DashboardTopBar({
           onClick={toggleSticky}
           title={isSticky ? "آزادسازی هدر (غیرچسبان)" : "چسباندن هدر به بالا (Sticky)"}
           aria-label={isSticky ? "آزادسازی هدر" : "چسباندن هدر به بالا"}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-all active:scale-[0.98] ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
             isSticky
               ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
-              : "border-border/70 bg-background/80 text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground"
+              : "border-border/60 bg-background text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground"
           }`}
         >
-          {isSticky ? <Pin className="h-3.5 w-3.5" /> : <PinOff className="h-3.5 w-3.5" />}
+          {isSticky ? <Pin className="h-4 w-4" strokeWidth={1.5} /> : <PinOff className="h-4 w-4" strokeWidth={1.5} />}
         </button>
 
         <button
@@ -266,10 +265,11 @@ export function DashboardTopBar({
           disabled={isLoading}
           title="بروزرسانی"
           aria-label="بروزرسانی"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-all hover:border-border hover:bg-secondary/70 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70 disabled:pointer-events-none disabled:opacity-50"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 text-muted-foreground ${isLoading ? "animate-spin text-primary" : ""}`}
+            className={`h-4 w-4 text-muted-foreground ${isLoading ? "animate-spin text-primary" : ""}`}
+            strokeWidth={1.5}
           />
           <span className="hidden sm:inline">بروزرسانی</span>
         </button>
