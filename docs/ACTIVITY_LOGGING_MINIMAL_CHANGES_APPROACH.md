@@ -19,7 +19,7 @@
 
 ### پیاده‌سازی
 
-**فایل:** `hesabixAPI/adapters/db/session.py` (یا فایل جدید `activity_log_hooks.py`)
+**فایل:** `abanAPI/adapters/db/session.py` (یا فایل جدید `activity_log_hooks.py`)
 
 ```python
 from sqlalchemy import event
@@ -322,7 +322,7 @@ def receive_after_rollback(session: Session):
 
 ### استفاده در Dependency
 
-**فایل:** `hesabixAPI/app/core/auth_dependency.py` (تغییر کوچک)
+**فایل:** `abanAPI/app/core/auth_dependency.py` (تغییر کوچک)
 
 ```python
 from adapters.db.activity_log_hooks import ActivityLogContext
@@ -363,7 +363,7 @@ def get_current_user(
 
 برای عملیات‌هایی که در SQLAlchemy Events نمی‌گنجند (مثل post, cancel, approve):
 
-**فایل:** `hesabixAPI/app/core/activity_log_decorator.py`
+**فایل:** `abanAPI/app/core/activity_log_decorator.py`
 
 ```python
 from functools import wraps
@@ -496,7 +496,7 @@ def post_warehouse_document(
 
 برای عملیات‌هایی که چندین تغییر در یک transaction انجام می‌دهند:
 
-**فایل:** `hesabixAPI/app/core/activity_log_context.py`
+**فایل:** `abanAPI/app/core/activity_log_context.py`
 
 ```python
 from contextlib import contextmanager
@@ -599,14 +599,14 @@ def activity_log_context(
 ### مرحله 1: ایجاد فایل Events (یک بار)
 
 ```python
-# hesabixAPI/adapters/db/activity_log_hooks.py
+# abanAPI/adapters/db/activity_log_hooks.py
 # (کد کامل در بالا)
 ```
 
 ### مرحله 2: تغییر Dependency (یک خط)
 
 ```python
-# hesabixAPI/app/core/auth_dependency.py
+# abanAPI/app/core/auth_dependency.py
 # در get_current_user، بعد از ساخت AuthContext:
 ActivityLogContext.set_context(
     session=db,
@@ -619,7 +619,7 @@ ActivityLogContext.set_context(
 ### مرحله 3: Import Events (یک خط)
 
 ```python
-# hesabixAPI/adapters/db/__init__.py یا app/main.py
+# abanAPI/adapters/db/__init__.py یا app/main.py
 import adapters.db.activity_log_hooks  # برای ثبت event handlers
 ```
 

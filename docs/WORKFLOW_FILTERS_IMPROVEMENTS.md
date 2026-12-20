@@ -315,7 +315,7 @@ case 'array':
 
 برای مشکلات یا سوالات:
 - مستندات: این فایل
-- کد Backend: `hesabixAPI/app/services/workflow/`
+- کد Backend: `abanAPI/app/services/workflow/`
 - کد Frontend: `hesabixUI/hesabix_ui/lib/widgets/workflow/`
 
 ---

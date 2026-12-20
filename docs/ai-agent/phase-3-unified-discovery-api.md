@@ -2,7 +2,7 @@
 
 **وضعیت:** در کد پیاده شده است.  
 **تاریخ:** ۱۹ اوت ۲۰۲۶  
-**Source of Truth کد:** `hesabixAPI/app/services/ai/ai_tool_discovery.py`  
+**Source of Truth کد:** `abanAPI/app/services/ai/ai_tool_discovery.py`  
 **مرتبط:** [`tool-discovery-architecture.md`](tool-discovery-architecture.md) · [`phase-2-security-first-discovery.md`](phase-2-security-first-discovery.md)
 
 > Discovery می‌گوید کدام Tool مناسب است. Schema Loader می‌گوید JSON کامل آن چیست. این دو یکی نیستند.

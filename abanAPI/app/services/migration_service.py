@@ -750,7 +750,7 @@ def _parse_hamoun_backup(
     container_assets_dir = _get_temp_assets_dir()
     container_bak_path = os.path.join(container_assets_dir, temp_bak_filename)
 
-    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\hesabix\arc\hesabixAPI\assets")
+    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\hesabix\arc\abanAPI\assets")
     win_bak_path = f"{win_assets_dir}\\{temp_bak_filename}"
 
     # ذخیره فایل در مسیر اشتراکی
@@ -1025,7 +1025,7 @@ def _parse_payvast_backup(
     container_assets_dir = _get_temp_assets_dir()
     container_bak_path = os.path.join(container_assets_dir, temp_bak_filename)
 
-    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\hesabix\arc\hesabixAPI\assets")
+    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\hesabix\arc\abanAPI\assets")
     win_bak_path = f"{win_assets_dir}\\{temp_bak_filename}"
 
     try:

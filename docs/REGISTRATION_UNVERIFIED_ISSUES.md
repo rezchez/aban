@@ -10,7 +10,7 @@
 
 ### 1. مشکل در بکند - تابع `register_user`
 
-**فایل**: `hesabixAPI/app/services/auth_service.py` (خطوط 88-92)
+**فایل**: `abanAPI/app/services/auth_service.py` (خطوط 88-92)
 
 ```python
 repo = UserRepository(db)
@@ -44,7 +44,7 @@ if mobile_n and repo.get_by_mobile(mobile_n):
 
 ### 3. مشکل در فرآیند تایید
 
-**فایل**: `hesabixAPI/app/services/mobile_verification_service.py`
+**فایل**: `abanAPI/app/services/mobile_verification_service.py`
 
 **مشکل**:
 - اگر کاربر 1 با شماره `x` ثبت‌نام کند اما تایید نکند
@@ -58,7 +58,7 @@ if mobile_n and repo.get_by_mobile(mobile_n):
 
 ### 4. مشکل در بازیابی رمز عبور
 
-**فایل**: `hesabixAPI/app/services/auth_service.py` (تابع `create_password_reset`)
+**فایل**: `abanAPI/app/services/auth_service.py` (تابع `create_password_reset`)
 
 **مشکل**:
 - اگر کاربر 1 با شماره `x` ثبت‌نام کند اما تایید نکند
@@ -71,7 +71,7 @@ if mobile_n and repo.get_by_mobile(mobile_n):
 
 ### 5. مشکل در ورود با OTP
 
-**فایل**: `hesabixAPI/app/services/otp_login_service.py`
+**فایل**: `abanAPI/app/services/otp_login_service.py`
 
 **مشکل**:
 - اگر کاربر 1 با شماره `x` ثبت‌نام کند اما تایید نکند
@@ -86,7 +86,7 @@ if mobile_n and repo.get_by_mobile(mobile_n):
 
 ### 6. مشکل در تغییر شماره/ایمیل
 
-**فایل**: `hesabixAPI/app/services/auth_service.py` (تابع `update_user_mobile` و `update_user_email`)
+**فایل**: `abanAPI/app/services/auth_service.py` (تابع `update_user_mobile` و `update_user_email`)
 
 **مشکل**:
 - اگر کاربر 1 با شماره `x` ثبت‌نام کند اما تایید نکند
@@ -242,10 +242,10 @@ if mobile_n and existing_user_mobile:
 ## فایل‌های نیازمند تغییر
 
 ### بکند:
-1. `hesabixAPI/app/services/auth_service.py` - تابع `register_user`
-2. `hesabixAPI/adapters/api/v1/auth.py` - endpoint `/register`
-3. `hesabixAPI/app/services/mobile_verification_service.py` - بررسی تایید
-4. `hesabixAPI/app/services/email_verification_service.py` - بررسی تایید
+1. `abanAPI/app/services/auth_service.py` - تابع `register_user`
+2. `abanAPI/adapters/api/v1/auth.py` - endpoint `/register`
+3. `abanAPI/app/services/mobile_verification_service.py` - بررسی تایید
+4. `abanAPI/app/services/email_verification_service.py` - بررسی تایید
 
 ### فرانت:
 1. `hesabixUI/hesabix_ui/lib/pages/login_page.dart` - مدیریت خطاها

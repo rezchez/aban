@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Archive,
   ArrowLeft,
   Award,
   Bot,
@@ -14,6 +15,7 @@ import {
   FileDigit,
   FileText,
   HardDrive,
+  History,
   Link2,
   Percent,
   Plug,
@@ -192,6 +194,22 @@ export default function BusinessSettingsPage() {
         category: "automation",
         href: "settings/sms-bank",
         icon: Smartphone,
+      },
+      {
+        id: "backup",
+        title: "پشتیبان‌گیری از کسب‌وکار",
+        description: "تهیه نسخه پشتیبان کامل، مشاهده لیست، دانلود و حذف بکاپ‌ها",
+        category: "automation",
+        href: "settings/backup",
+        icon: Archive,
+      },
+      {
+        id: "restore",
+        title: "بازیابی نسخه پشتیبان",
+        description: "بازگردانی داده‌ها از بکاپ سرور یا آپلود فایل بکاپ (.abn / .hbx / .zip)",
+        category: "automation",
+        href: "settings/restore",
+        icon: History,
       },
       {
         id: "ftp-backup",

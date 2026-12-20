@@ -35,7 +35,7 @@
 
 Queryها نام Tool نیستند. شامل فارسی حسابداری، انگلیسی، غلط املایی، کوتاه، بلند، چندمنظوره، و follow-up مکالمه‌ای.
 
-منبع: `hesabixAPI/app/services/ai/ai_tool_discovery_gold.py`
+منبع: `abanAPI/app/services/ai/ai_tool_discovery_gold.py`
 
 ---
 

@@ -533,7 +533,7 @@ await service.createPayment(
 
 ## 📚 منابع مرتبط
 
-- [مستندات API](/hesabixAPI/README.md)
+- [مستندات API](/abanAPI/README.md)
 - [راهنمای استفاده از Flutter](/hesabixUI/hesabix_ui/README.md)
 - [ساختار حساب‌ها](/docs/ACCOUNTS_STRUCTURE.md)
 

@@ -2,7 +2,7 @@
 
 **وضعیت سند:** Phase 0 — فقط بررسی و طراحی؛ هیچ کد منبعی در این مرحله تغییر نکرده است.  
 **تاریخ بررسی:** ۱۹ اوت ۲۰۲۶ (۱۴۰۵/۰۵/۲۸)  
-**دامنه کد:** `hesabixAPI/app/services/ai/`، `hesabixAPI/adapters/api/v1/ai/`، مدل‌های `ai_*`، تست‌های `tests/test_ai_tool_*.py`  
+**دامنه کد:** `abanAPI/app/services/ai/`، `abanAPI/adapters/api/v1/ai/`، مدل‌های `ai_*`، تست‌های `tests/test_ai_tool_*.py`  
 **اسناد مرتبط:** [`../AI_AGENT_SYSTEM_AUDIT.md`](../AI_AGENT_SYSTEM_AUDIT.md)، [`../AI_EXECUTION_PHASES.md`](../AI_EXECUTION_PHASES.md)، [`../AI_AGENT_RUNTIME_CAPABILITIES_SCENARIO.md`](../AI_AGENT_RUNTIME_CAPABILITIES_SCENARIO.md)، معماری هدف: [`tool-discovery-architecture.md`](tool-discovery-architecture.md)
 
 > **قانون این سند:** هر ادعای «وضعیت فعلی» باید از کد آمده باشد. اگر چیزی از روی کد قابل اثبات نبود، با برچسب **Unknown / نیازمند بررسی** آمده است.
@@ -31,7 +31,7 @@
 
 ## 2. Current Architecture
 
-پروژه یک بک‌اند FastAPI (`hesabixAPI`) و کلاینت Flutter (`hesabixUI`) است. Agent داخل بک‌اند اجرا می‌شود؛ UI فقط SSE/REST مصرف می‌کند.
+پروژه یک بک‌اند FastAPI (`abanAPI`) و کلاینت Flutter (`hesabixUI`) است. Agent داخل بک‌اند اجرا می‌شود؛ UI فقط SSE/REST مصرف می‌کند.
 
 ```mermaid
 flowchart TB
@@ -44,7 +44,7 @@ flowchart TB
     MCPC[MCP Client خارجی]
   end
 
-  subgraph api [hesabixAPI FastAPI]
+  subgraph api [abanAPI FastAPI]
     ChatAPI["POST /api/v1/ai/chat/sessions/{id}/messages"]
     MCPAPI["POST /api/v1/ai/mcp"]
     OtherAI["CRM / Ticket / Voice / Skills"]
@@ -1048,21 +1048,21 @@ update_workflow, upsert_memory_entry, validate_workflow_draft
 
 ## پیوست B — فایل‌های کلیدی بررسی‌شده
 
-- `hesabixAPI/app/services/ai/function_registry.py`
-- `hesabixAPI/app/services/ai/ai_service.py`
-- `hesabixAPI/app/services/ai/ai_tool_intent.py`
-- `hesabixAPI/app/services/ai/ai_tool_rank.py`
-- `hesabixAPI/app/services/ai/ai_tool_catalog.py`
-- `hesabixAPI/app/services/ai/ai_write_guard.py`
-- `hesabixAPI/app/services/ai/ai_execution_policy.py`
-- `hesabixAPI/app/services/ai/ai_permission_map.py`
-- `hesabixAPI/app/services/ai/ai_provider.py`
-- `hesabixAPI/app/services/ai/ai_prompt_cache.py`
-- `hesabixAPI/app/services/ai/ai_context_budget.py`
-- `hesabixAPI/app/services/ai/ai_constants.py`
-- `hesabixAPI/app/services/ai/ai_mcp_service.py`
-- `hesabixAPI/app/services/ai/ai_channel_policy.py`
-- `hesabixAPI/app/services/ai/ai_embedding_service.py`
-- `hesabixAPI/adapters/api/v1/ai/chat.py`
-- `hesabixAPI/adapters/api/v1/ai/mcp.py`
+- `abanAPI/app/services/ai/function_registry.py`
+- `abanAPI/app/services/ai/ai_service.py`
+- `abanAPI/app/services/ai/ai_tool_intent.py`
+- `abanAPI/app/services/ai/ai_tool_rank.py`
+- `abanAPI/app/services/ai/ai_tool_catalog.py`
+- `abanAPI/app/services/ai/ai_write_guard.py`
+- `abanAPI/app/services/ai/ai_execution_policy.py`
+- `abanAPI/app/services/ai/ai_permission_map.py`
+- `abanAPI/app/services/ai/ai_provider.py`
+- `abanAPI/app/services/ai/ai_prompt_cache.py`
+- `abanAPI/app/services/ai/ai_context_budget.py`
+- `abanAPI/app/services/ai/ai_constants.py`
+- `abanAPI/app/services/ai/ai_mcp_service.py`
+- `abanAPI/app/services/ai/ai_channel_policy.py`
+- `abanAPI/app/services/ai/ai_embedding_service.py`
+- `abanAPI/adapters/api/v1/ai/chat.py`
+- `abanAPI/adapters/api/v1/ai/mcp.py`
 - `docs/AI_AGENT_SYSTEM_AUDIT.md`

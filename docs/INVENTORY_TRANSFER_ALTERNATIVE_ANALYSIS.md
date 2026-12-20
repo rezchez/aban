@@ -124,7 +124,7 @@ if doc.document_type == "manual" and doc.extra_info.get("warehouse_transfer"):
 
 ### Backend
 
-1. **`hesabixAPI/app/services/warehouse_service.py`**:
+1. **`abanAPI/app/services/warehouse_service.py`**:
    ```python
    accounting_doc = Document(
        document_type="manual",  # به جای "inventory_transfer"
@@ -136,7 +136,7 @@ if doc.document_type == "manual" and doc.extra_info.get("warehouse_transfer"):
    )
    ```
 
-2. **`hesabixAPI/app/services/kardex_service.py`**:
+2. **`abanAPI/app/services/kardex_service.py`**:
    - حذف `"inventory_transfer": "انتقال موجودی"` از mapping
    - تغییر `_get_document_type_name` برای بررسی `extra_info.warehouse_transfer`:
    ```python
@@ -146,7 +146,7 @@ if doc.document_type == "manual" and doc.extra_info.get("warehouse_transfer"):
        # ... سایر mapping‌ها
    ```
 
-3. **`hesabixAPI/adapters/db/repositories/document_repository.py`**:
+3. **`abanAPI/adapters/db/repositories/document_repository.py`**:
    - همان تغییرات `kardex_service.py`
 
 ### Frontend

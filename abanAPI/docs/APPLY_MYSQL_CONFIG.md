@@ -17,7 +17,7 @@
 ### اجرای اسکریپت
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 chmod +x scripts/apply_mysql_config.sh
 
 # روش 1: استفاده از Environment Variables
@@ -76,7 +76,7 @@ mysql -h localhost -P 3306 -u root -p < scripts/apply_mysql_config_sql.sql
 برای بررسی تنظیمات MySQL بدون اعمال تغییرات:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python3 scripts/check_mysql_config.py
 ```
 
@@ -85,7 +85,7 @@ python3 scripts/check_mysql_config.py
 ```bash
 python3 -c "
 import sys
-sys.path.insert(0, '/var/www/ark/hesabixAPI')
+sys.path.insert(0, '/var/www/ark/abanAPI')
 from scripts.check_mysql_config import check_mysql_config
 check_mysql_config()
 "
@@ -112,7 +112,7 @@ mysqld --help --verbose | grep -A 1 "Default options"
 1. **کپی فایل mysql.conf**:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 
 # برای MySQL در Docker:
 # (این قبلاً در docker-compose.yml تنظیم شده است)

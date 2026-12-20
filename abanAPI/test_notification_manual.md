@@ -15,7 +15,7 @@ query دریافت اپراتورهای پشتیبانی اصلاح شد تا ب
 پس از ایجاد تیکت تست، این دستور را اجرا کنید:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 python check_notification_issue.py
 ```
@@ -70,7 +70,7 @@ journalctl -u hesabix-api -f
 
 2. بررسی کنید که اپراتور `support_operator` permission دارد:
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python scripts/grant_operator_permission.py list
 ```
 

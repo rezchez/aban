@@ -1,4 +1,4 @@
-import { clearAuthSession, getAuthToken } from "@/lib/auth";
+import { apiRequest } from "@/lib/api/client";
 import { authApi } from "@/lib/api/auth";
 import type {
   DashboardLayoutItem,
@@ -9,45 +9,11 @@ import type {
   ProfileSupportTicketItem,
 } from "@/types/profile-dashboard";
 
-interface ApiEnvelope<T> {
-  success?: boolean;
-  message?: string;
-  data?: T;
-}
-
 async function profileRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = getAuthToken();
-  const res = await fetch(path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
-
-  if (!res.ok) {
-    if (res.status === 401 && typeof window !== "undefined") {
-      clearAuthSession();
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.replace("/login");
-      }
-      throw new Error("نشست کاربری منقضی شده است. لطفاً دوباره وارد شوید.");
-    }
-    if (res.status === 403) {
-      throw new Error("شما مجوز دسترسی به این بخش را ندارید.");
-    }
-    throw new Error(`خطا در دریافت اطلاعات (${res.status})`);
-  }
-
-  const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (json && json.success === false) {
-    throw new Error(json.message || "خطا در دریافت اطلاعات");
-  }
-  return (json?.data ?? (json as unknown)) as T;
+  return apiRequest<T>(path, { ...options, fiscalYearId: null });
 }
 
 const DEFAULT_ITEMS: DashboardLayoutItem[] = [

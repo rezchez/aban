@@ -51,10 +51,10 @@ def run_migration():
     print(f"=== Starting migration for Business: {b.id} ({b.name}) ===")
 
     # 1. Load exported data
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
         base_accounts_data = {item['code']: item for item in json.load(f)}
 
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
         index_codes_data = {item['code']: item for item in json.load(f)}
 
     # 2. Existing entities in Hesabix
@@ -139,7 +139,7 @@ def run_migration():
     years = ['1398', '1399', '1400', '1401', '1402', '1403']
     created_subs = 0
     for y in years:
-        with open(f'/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
+        with open(f'/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
             docs = json.load(f)
         for doc in docs:
             for line in doc.get('lines', []):
@@ -225,7 +225,7 @@ def run_migration():
             db.commit()
             print("  Cleaned successfully.")
 
-        with open(f'/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
+        with open(f'/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
             docs = json.load(f)
 
         docs_created = 0

@@ -7,8 +7,8 @@ set -euo pipefail
 
 CONF_NAME="gradle.mirror.hesabix.ir.conf"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC_BASE="${REPO_ROOT}/hesabixAPI/${CONF_NAME}"
-SNIPPET_SRC="${REPO_ROOT}/hesabixAPI/nginx-snippets/gradle.mirror-hesabix-server.inc"
+SRC_BASE="${REPO_ROOT}/abanAPI/${CONF_NAME}"
+SNIPPET_SRC="${REPO_ROOT}/abanAPI/nginx-snippets/gradle.mirror-hesabix-server.inc"
 SNIPPET_DST="/etc/nginx/snippets/gradle.mirror-hesabix-server.inc"
 DST_AVAILABLE="/etc/nginx/sites-available/${CONF_NAME}"
 DST_ENABLED="/etc/nginx/sites-enabled/${CONF_NAME}"

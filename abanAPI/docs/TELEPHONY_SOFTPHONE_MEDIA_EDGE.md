@@ -29,12 +29,12 @@
 
 ```bash
 # upstream
-sudo cp hesabixAPI/nginx-conf.d/hesabix-media-edge-upstream.conf /etc/nginx/conf.d/
+sudo cp abanAPI/nginx-conf.d/hesabix-media-edge-upstream.conf /etc/nginx/conf.d/
 
 # include داخل serverهای arc و hsxn قبل از /api/ و /ws/
-# include /opt/hesabix/app/hesabixAPI/nginx-snippets/hesabix-media-edge-locations.inc;
+# include /opt/hesabix/app/abanAPI/nginx-snippets/hesabix-media-edge-locations.inc;
 
-sudo cp hesabixAPI/deployment/systemd/hesabix-api-media.service /etc/systemd/system/
+sudo cp abanAPI/deployment/systemd/hesabix-api-media.service /etc/systemd/system/
 # روی hesabix-api.service: Environment=HESABIX_PROCESS_ROLE=api
 
 sudo systemctl daemon-reload

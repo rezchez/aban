@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 بررسی تعداد و لیست رکوردهای جدول صف بررسی قالب‌های نوتیفیکیشن.
-اجرا: از پوشه hesabixAPI اجرا شود:
+اجرا: از پوشه abanAPI اجرا شود:
   python -m scripts.check_notification_moderation_queue
 """
 import os

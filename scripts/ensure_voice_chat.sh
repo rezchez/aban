@@ -12,7 +12,7 @@
 set -euo pipefail
 
 APP_ROOT="${APP_ROOT:-/opt/hesabix}"
-API_DIR="${API_DIR:-${APP_ROOT}/app/hesabixAPI}"
+API_DIR="${API_DIR:-${APP_ROOT}/app/abanAPI}"
 VOICE_DATA_DIR="${VOICE_DATA_DIR:-/var/lib/hesabix/voice-data}"
 FROM_UPDATE=0
 NONINTERACTIVE=0
@@ -27,7 +27,7 @@ Usage: ensure_voice_chat.sh [--update] [--non-interactive]
 
   INSTALL_VOICE     y/Y to install, n/N to skip (prompt if unset and not --non-interactive)
   APP_ROOT          default /opt/hesabix
-  API_DIR           default ${APP_ROOT}/app/hesabixAPI
+  API_DIR           default ${APP_ROOT}/app/abanAPI
   PIP_INDEX_URL                   Hesabix mirror (default p.mirror.hesabix.ir)
   VOICE_PIP_EXTRA_INDEX_URL       Optional extra PyPI index
   VOICE_PIP_FALLBACK_INDEX_URL    Fallback when numpy needs legacy CPU wheel (default: pypi.devneeds.ir)

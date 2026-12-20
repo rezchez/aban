@@ -442,11 +442,11 @@ Future<void> downloadImportTemplate({
 
 ## 📚 منابع و مراجع
 
-- کد موجود: `hesabixAPI/adapters/api/v1/products.py` (ایمپورت محصولات)
-- کد موجود: `hesabixAPI/adapters/api/v1/persons.py` (ایمپورت اشخاص)
+- کد موجود: `abanAPI/adapters/api/v1/products.py` (ایمپورت محصولات)
+- کد موجود: `abanAPI/adapters/api/v1/persons.py` (ایمپورت اشخاص)
 - ویجت موجود: `hesabixUI/hesabix_ui/lib/widgets/product/product_import_dialog.dart`
-- سرویس فاکتور: `hesabixAPI/app/services/invoice_service.py`
-- API فاکتور: `hesabixAPI/adapters/api/v1/invoices.py`
+- سرویس فاکتور: `abanAPI/app/services/invoice_service.py`
+- API فاکتور: `abanAPI/adapters/api/v1/invoices.py`
 
 ---
 

@@ -247,11 +247,11 @@ URL فعال‌سازی: /public/warranty/activate/2
 ## فایل‌های تغییر یافته
 
 ### بک‌اند (6 فایل):
-1. `hesabixAPI/adapters/db/models/warranty.py` - تغییر constraint
-2. `hesabixAPI/adapters/db/repositories/warranty_repository.py` - متدهای جدید
-3. `hesabixAPI/app/services/warranty_service.py` - پارامتر business_id
-4. `hesabixAPI/adapters/api/v1/warranty.py` - تغییر endpoint
-5. `hesabixAPI/migrations/versions/20250203_000001_...py` - migration جدید
+1. `abanAPI/adapters/db/models/warranty.py` - تغییر constraint
+2. `abanAPI/adapters/db/repositories/warranty_repository.py` - متدهای جدید
+3. `abanAPI/app/services/warranty_service.py` - پارامتر business_id
+4. `abanAPI/adapters/api/v1/warranty.py` - تغییر endpoint
+5. `abanAPI/migrations/versions/20250203_000001_...py` - migration جدید
 
 ### فرانت‌اند (4 فایل):
 1. `hesabixUI/hesabix_ui/lib/main.dart` - routes جدید
@@ -265,7 +265,7 @@ URL فعال‌سازی: /public/warranty/activate/2
 ### 1. بک‌اند
 ```bash
 # اجرای migration
-cd hesabixAPI
+cd abanAPI
 alembic upgrade head
 ```
 

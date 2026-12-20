@@ -327,7 +327,7 @@ Base: `/api/v1/barcode-labels/business/{business_id}`
 فایل‌های هدف پیشنهادی:
 
 ```
-hesabixAPI/
+abanAPI/
   adapters/db/models/label_template.py
   adapters/db/models/label_template_revision.py
   migrations/versions/YYYYMMDD_label_templates.py
@@ -755,9 +755,9 @@ D2 roll printer profiles + product form button
 - `hesabixUI/hesabix_ui/lib/pages/business/products_page.dart`
 - `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_canvas.dart`
 - `hesabixUI/hesabix_ui/lib/pages/business/report_template_studio_page.dart`
-- `hesabixAPI/adapters/db/models/report_template.py`
-- `hesabixAPI/adapters/db/seed_data/marketplace_plugins_seed.py`
-- `hesabixAPI/app/services/warehouse_postal_label_service.py`
+- `abanAPI/adapters/db/models/report_template.py`
+- `abanAPI/adapters/db/seed_data/marketplace_plugins_seed.py`
+- `abanAPI/app/services/warehouse_postal_label_service.py`
 
 ---
 

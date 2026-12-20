@@ -29,6 +29,7 @@ import {
   PanelRightOpen,
 } from "lucide-react";
 import { clearAuthSession } from "@/lib/auth";
+import { authApi } from "@/lib/api/auth";
 import { useSidebarState } from "@/lib/use-sidebar-state";
 
 interface ProfileShellProps {
@@ -128,8 +129,9 @@ export function ProfileShell({
     setExpanded((prev) => ({ ...prev, [keyId]: !prev[keyId] }));
   }
 
-  function handleLogout() {
+  async function handleLogout() {
     logoutDialogRef.current?.close();
+    await authApi.logout().catch(() => undefined);
     clearAuthSession();
     router.push("/login");
   }

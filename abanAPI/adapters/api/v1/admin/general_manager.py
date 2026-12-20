@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, Query, Path, Body, Request
+from fastapi import APIRouter, Depends, Query, Path, Body, Request, Response
 from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
@@ -477,6 +477,7 @@ def impersonate_user(
     user_id: int = Path(..., description="شناسه کاربر"),
     body: ImpersonateSchema = Body(...),
     request: Request = None,
+    response: Response = None,
     current_user: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -488,6 +489,14 @@ def impersonate_user(
         duration_hours=body.duration_hours,
         request=request,
     )
+    impersonated_token = (
+        res.get("api_key") or res.get("token") or res.get("access_token")
+        if isinstance(res, dict)
+        else None
+    )
+    if impersonated_token and response is not None and request is not None:
+        from adapters.api.v1.auth import _set_auth_cookies
+        _set_auth_cookies(response, request, str(impersonated_token))
     return success_response(data=res, message=res["message"])
 
 

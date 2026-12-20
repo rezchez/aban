@@ -108,10 +108,10 @@ def receive_checkout(dbapi_conn, connection_record, connection_proxy):
 				filename = frame_info.filename
 				lineno = frame_info.lineno
 				function = frame_info.function
-				if 'hesabixAPI' in filename and 'site-packages' not in filename and '__pycache__' not in filename:
+				if 'abanAPI' in filename and 'site-packages' not in filename and '__pycache__' not in filename:
 					relative_path = filename
-					if '/var/www/ark/hesabixAPI/' in filename:
-						relative_path = filename.split('/var/www/ark/hesabixAPI/')[-1]
+					if '/var/www/ark/abanAPI/' in filename:
+						relative_path = filename.split('/var/www/ark/abanAPI/')[-1]
 					stack_frames.append(f"{relative_path}:{lineno} in {function}")
 			stack_trace = "\n".join(stack_frames[:5]) if stack_frames else "No stack frames found"
 		except Exception as e:

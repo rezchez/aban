@@ -72,7 +72,7 @@
 
 ### 1. Backend - Repository Layer
 
-**فایل:** `hesabixAPI/adapters/db/repositories/support/ticket_repository.py`
+**فایل:** `abanAPI/adapters/db/repositories/support/ticket_repository.py`
 
 در این فایل، متد جدید `delete_ticket` را اضافه می‌کنیم:
 
@@ -106,7 +106,7 @@ def delete_ticket(self, ticket_id: int) -> bool:
 
 ### 2. Backend - API Layer
 
-**فایل:** `hesabixAPI/adapters/api/v1/support/operator.py`
+**فایل:** `abanAPI/adapters/api/v1/support/operator.py`
 
 در این فایل، endpoint جدید برای حذف تیکت اضافه می‌کنیم:
 
@@ -149,7 +149,7 @@ async def delete_ticket(
 
 اگر دکوراتور `@require_app_permission("superadmin")` وجود ندارد، می‌توانیم آن را به فایل permissions اضافه کنیم:
 
-**فایل:** `hesabixAPI/app/core/permissions.py`
+**فایل:** `abanAPI/app/core/permissions.py`
 
 ```python
 from functools import wraps
@@ -649,7 +649,7 @@ curl -X DELETE \
 
 تغییری در schema نیاز نیست، اما CASCADE relationship را بررسی کنید:
 
-**فایل:** `hesabixAPI/adapters/db/models/support/message.py`
+**فایل:** `abanAPI/adapters/db/models/support/message.py`
 
 ```python
 class Message(Base):
@@ -677,7 +677,7 @@ class Message(Base):
 
 ```bash
 # ایجاد migration جدید
-cd hesabixAPI
+cd abanAPI
 alembic revision --autogenerate -m "Add CASCADE delete for ticket messages"
 
 # اعمال migration

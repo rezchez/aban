@@ -22,7 +22,7 @@ import { ProfileShell } from "@/components/profile/ProfileShell";
 import { authApi, type UserBusinessItem } from "@/lib/api/auth";
 import { buildBusinessPath } from "@/lib/business-route";
 import {
-  getAuthToken,
+  hasClientSession,
   getSelectedBusinessId,
   setSelectedBusiness,
 } from "@/lib/auth";
@@ -278,8 +278,7 @@ export default function BusinessesPage() {
   );
 
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) {
+    if (!hasClientSession()) {
       router.replace("/login");
       return;
     }

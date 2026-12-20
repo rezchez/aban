@@ -89,19 +89,19 @@ result = get_user_businesses(db, user_id, query_info)
 
 ### 1. تست سیستم
 ```bash
-cd hesabixAPI
+cd abanAPI
 python scripts/test_business_membership.py
 ```
 
 ### 2. اضافه کردن دسترسی join به کاربران موجود
 ```bash
-cd hesabixAPI
+cd abanAPI
 python scripts/add_join_permissions.py
 ```
 
 ### 3. تست دسترسی join
 ```bash
-cd hesabixAPI
+cd abanAPI
 python scripts/test_join_permission.py
 ```
 

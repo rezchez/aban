@@ -2,7 +2,7 @@
 set -e
 
 # تنظیم مسیر
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 
 # فعال کردن virtual environment
 source .venv/bin/activate

@@ -9,7 +9,7 @@ import sys
 import os
 
 # اضافه کردن مسیر پروژه به path
-sys.path.insert(0, '/var/www/ark/hesabixAPI')
+sys.path.insert(0, '/var/www/ark/abanAPI')
 
 def test_normalize_comparison():
     """تست مقایسه normalize"""

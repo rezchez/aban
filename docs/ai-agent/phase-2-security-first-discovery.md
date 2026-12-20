@@ -2,7 +2,7 @@
 
 **وضعیت:** در کد پیاده شده است.  
 **تاریخ:** ۱۹ اوت ۲۰۲۶  
-**Source of Truth کد:** `hesabixAPI/app/services/ai/`  
+**Source of Truth کد:** `abanAPI/app/services/ai/`  
 **مرتبط:** [`tool-discovery-architecture.md`](tool-discovery-architecture.md) · [`dynamic-tool-discovery.md`](dynamic-tool-discovery.md)
 
 ## اصل معماری

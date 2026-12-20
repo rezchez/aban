@@ -118,12 +118,12 @@
 
 | فایل | خطوط | نقش |
 |------|------|------|
-| `hesabixAPI/app/services/ai/ai_service.py` | ~3600 | ارکستراسیون حلقه (routing/quota جدا) |
-| `hesabixAPI/app/services/ai/ai_model_router.py` | ~370 | mixin مسیریابی مدل |
-| `hesabixAPI/app/services/ai/ai_usage_meter.py` | ~370 | mixin سهمیه و لاگ مصرف |
-| `hesabixAPI/adapters/api/v1/ai/chat.py` | ~2500 | API چت |
+| `abanAPI/app/services/ai/ai_service.py` | ~3600 | ارکستراسیون حلقه (routing/quota جدا) |
+| `abanAPI/app/services/ai/ai_model_router.py` | ~370 | mixin مسیریابی مدل |
+| `abanAPI/app/services/ai/ai_usage_meter.py` | ~370 | mixin سهمیه و لاگ مصرف |
+| `abanAPI/adapters/api/v1/ai/chat.py` | ~2500 | API چت |
 | `hesabixUI/.../ai_chat_dialog.dart` | ~2586 | UI و state |
-| `hesabixAPI/app/services/ai/function_registry.py` | ~1900 | ثبت ابزار |
+| `abanAPI/app/services/ai/function_registry.py` | ~1900 | ثبت ابزار |
 | `hesabixUI/.../ai_service.dart` | ~1700 | کلاینت API |
 | بستهٔ `app/services/ai/` | ۱۰۷ فایل | زیرسیستم‌ها |
 

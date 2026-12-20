@@ -164,7 +164,7 @@ Future<void> _submitForm() async {
 برای فعال‌سازی در دیتابیس:
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 alembic upgrade head
 ```
 

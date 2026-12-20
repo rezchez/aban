@@ -28,10 +28,10 @@
 ### Backend (Python)
 
 #### API Endpoints
-- `hesabixAPI/adapters/api/v1/expense_income.py` - تمام endpoint های مورد نیاز
+- `abanAPI/adapters/api/v1/expense_income.py` - تمام endpoint های مورد نیاز
 
 #### سرویس‌ها
-- `hesabixAPI/app/services/expense_income_service.py` - منطق کسب و کار
+- `abanAPI/app/services/expense_income_service.py` - منطق کسب و کار
 
 ## ویژگی‌های پیاده‌سازی شده
 

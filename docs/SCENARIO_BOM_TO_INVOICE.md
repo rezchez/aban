@@ -274,7 +274,7 @@ if (bomId != null) {
    - بررسی نیاز به اضافه کردن فیلد `bomId` یا استفاده از `extra_info`
 
 #### Backend:
-4. **`hesabixAPI/app/services/invoice_service.py`**:
+4. **`abanAPI/app/services/invoice_service.py`**:
    - ✅ اعتبارسنجی در `create_invoice` برای فاکتور تولید:
      - بررسی وجود حداقل یک ردیف با `movement: "out"`
      - بررسی وجود حداقل یک ردیف با `movement: "in"`

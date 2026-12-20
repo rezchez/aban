@@ -18,7 +18,7 @@ services:
       retries: 10
 
   api:
-    build: ./hesabixAPI
+    build: ./abanAPI
     container_name: hesabix-api
     restart: unless-stopped
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
@@ -38,7 +38,7 @@ services:
     ports:
       - "0.0.0.0:8000:8000"
     volumes:
-      - ./hesabixAPI/assets:/app/assets
+      - ./abanAPI/assets:/app/assets
     depends_on:
       db:
         condition: service_healthy

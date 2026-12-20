@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 from typing import Optional
 from fastapi import Depends, Header, Request
 from sqlalchemy.orm import Session
@@ -525,15 +526,32 @@ def get_current_user(
 	import logging
 	logger = logging.getLogger(__name__)
 	
-	# Get authorization from request headers
+	# Get authorization from request headers first (Flutter/API clients),
+	# then fall back to HttpOnly cookie (web clients) with CSRF protection.
 	auth_header = request.headers.get("Authorization")
 	logger.debug("Authorization header present: %s", bool(auth_header))
-	
-	if not auth_header or not auth_header.startswith("ApiKey "):
+
+	used_cookie = False
+	if auth_header and auth_header.startswith("ApiKey "):
+		api_key = auth_header[len("ApiKey ") :].strip()
+	elif not auth_header:
+		cookie_token = (request.cookies.get("auth_token") or "").strip()
+		if not cookie_token:
+			logger.warning("Missing Authorization header and auth_token cookie")
+			raise ApiError("UNAUTHORIZED", "Missing or invalid API key", http_status=401)
+		api_key = cookie_token
+		used_cookie = True
+	else:
 		logger.warning("Missing or invalid Authorization header format")
 		raise ApiError("UNAUTHORIZED", "Missing or invalid API key", http_status=401)
 
-	api_key = auth_header[len("ApiKey ") :].strip()
+	if used_cookie and request.method.upper() in {"POST", "PUT", "PATCH", "DELETE"}:
+		csrf_cookie = request.cookies.get("csrf_token") or ""
+		csrf_header = request.headers.get("X-CSRF-Token") or ""
+		if not csrf_cookie or not csrf_header or not hmac.compare_digest(csrf_cookie, csrf_header):
+			logger.warning("CSRF validation failed for cookie-authenticated %s %s", request.method, request.url.path)
+			raise ApiError("CSRF_INVALID", "Invalid or missing CSRF token", http_status=403)
+
 	key_hash = hash_api_key(api_key)
 	
 	# تلاش برای دریافت از cache

@@ -185,7 +185,7 @@ log_ok "Source updated."
 log_info "Step 2: Backend – install deps, migrations, restart services..."
 configure_pip_hesabix_mirror
 ensure_api_journalctl_env
-api_dir="${APP_ROOT}/app/hesabixAPI"
+api_dir="${APP_ROOT}/app/abanAPI"
 if [[ ! -d "${api_dir}/.venv" ]]; then
   log_err "Backend venv not found. Run full deploy first."
   exit 1

@@ -1,6 +1,7 @@
 # Removed __future__ annotations to fix OpenAPI schema generation
 
 import datetime
+import secrets
 from fastapi import APIRouter, Depends, Request, Query
 from fastapi.responses import Response, HTMLResponse
 from sqlalchemy.orm import Session
@@ -29,6 +30,42 @@ from app.services.auth_dynamic_rate_limit import enforce_auth_rate_limit
 
 
 router = APIRouter(prefix="/auth", tags=["احراز هویت"])
+
+
+def _is_https_request(request: Request) -> bool:
+	forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+	if forwarded_proto:
+		return forwarded_proto == "https"
+	return (request.url.scheme or "").lower() == "https"
+
+
+def _set_auth_cookies(response: Response, request: Request, api_key: str) -> None:
+	"""تنظیم کوکی HttpOnly برای احراز هویت وب و کوکی csrf_token برای Double-Submit CSRF."""
+	secure = _is_https_request(request)
+	csrf_token = secrets.token_urlsafe(32)
+	response.set_cookie(
+		key="auth_token",
+		value=api_key,
+		httponly=True,
+		samesite="lax",
+		secure=secure,
+		path="/",
+	)
+	response.set_cookie(
+		key="csrf_token",
+		value=csrf_token,
+		httponly=False,
+		samesite="lax",
+		secure=secure,
+		path="/",
+	)
+
+
+def _clear_auth_cookies(response: Response, request: Request) -> None:
+	"""پاک‌کردن کوکی‌های نشست وب."""
+	secure = _is_https_request(request)
+	response.delete_cookie(key="auth_token", path="/", samesite="lax", secure=secure)
+	response.delete_cookie(key="csrf_token", path="/", samesite="lax", secure=secure)
 
 
 def _otp_in_response(otp_code: str | None) -> dict:
@@ -369,7 +406,7 @@ async def register(request: Request, payload: RegisterRequest, db: Session = Dep
 		}
 	}
 )
-async def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)) -> dict:
+async def login(request: Request, response: Response, payload: LoginRequest, db: Session = Depends(get_db)) -> dict:
 	enforce_auth_rate_limit(
 		request,
 		db,
@@ -403,9 +440,40 @@ async def login(request: Request, payload: LoginRequest, db: Session = Depends(g
 		user_obj = repo.db.get(User, user['id'])
 	if user_obj is not None:
 		user["referral_code"] = getattr(user_obj, "referral_code", None)
+	_set_auth_cookies(response, request, api_key)
 	response_data = {"api_key": api_key, "expires_at": expires_at, "user": user}
 	formatted_data = format_datetime_fields(response_data, request)
 	return success_response(formatted_data, request)
+
+
+@router.post(
+	"/logout",
+	summary="خروج از حساب کاربری",
+	description="باطل‌کردن کلید جلسه فعلی (در صورت ارسال) و پاک‌کردن کوکی‌های HttpOnly/CSRF وب",
+	response_model=SuccessResponse,
+)
+async def logout(request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
+	from app.core.security import hash_api_key
+	from adapters.db.repositories.api_key_repo import ApiKeyRepository
+
+	auth_header = request.headers.get("Authorization") or ""
+	raw_key = ""
+	if auth_header.startswith("ApiKey "):
+		raw_key = auth_header[len("ApiKey "):].strip()
+	else:
+		raw_key = (request.cookies.get("auth_token") or "").strip()
+
+	if raw_key:
+		try:
+			repo = ApiKeyRepository(db)
+			key_obj = repo.get_by_hash(hash_api_key(raw_key))
+			if key_obj and getattr(key_obj, "revoked_at", None) is None:
+				revoke_key(db, getattr(key_obj, "user_id"), key_obj.id)
+		except Exception:
+			pass
+
+	_clear_auth_cookies(response, request)
+	return success_response({"logged_out": True}, request)
 
 
 @router.post("/forgot-password", 
@@ -2131,6 +2199,7 @@ def send_login_otp(
 )
 def verify_login_otp(
 	request: Request,
+	response: Response,
 	session_id: str = Query(..., description="شناسه session"),
 	otp_code: str = Query(..., description="کد OTP 6 رقمی"),
 	device_id: str = Query(None, description="شناسه دستگاه (اختیاری)"),
@@ -2158,6 +2227,7 @@ def verify_login_otp(
 		if not success or not user_data or not api_key:
 			raise ApiError("OTP_VERIFICATION_FAILED", "تایید OTP ناموفق بود", http_status=400)
 		
+		_set_auth_cookies(response, request, api_key)
 		response_data = {
 			"api_key": api_key,
 			"expires_at": None,  # اگر expires_at نیاز باشد، باید از service برگردانده شود

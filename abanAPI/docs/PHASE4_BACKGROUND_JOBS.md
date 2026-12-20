@@ -43,7 +43,7 @@
 ### 1. نصب Dependencies
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 source .venv/bin/activate
 pip install -e .
 ```
@@ -56,7 +56,7 @@ Redis باید نصب و راه‌اندازی شده باشد. برای راه�
 
 #### دستی:
 ```bash
-cd hesabixAPI
+cd abanAPI
 source .venv/bin/activate
 python rq_worker.py
 ```

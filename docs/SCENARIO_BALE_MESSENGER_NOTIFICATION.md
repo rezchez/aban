@@ -24,7 +24,7 @@
 ### ۲.۱ لایه دیتابیس و مدل‌ها
 
 #### ۲.۱.۱ مدل User
-- **فایل:** `hesabixAPI/adapters/db/models/user.py`
+- **فایل:** `abanAPI/adapters/db/models/user.py`
 - **تغییرات:**
   - افزودن فیلد `bale_chat_id: Mapped[int | None]` (مشابه `telegram_chat_id`، نوع `BigInteger` در صورت نیاز API بله).
   - افزودن فیلد `bale_connected_at: Mapped[datetime | None]` (اختیاری، برای نمایش زمان اتصال).
@@ -33,7 +33,7 @@
 #### ۲.۱.۲ توکن اتصال بله (مشابه تلگرام)
 - **جدول جدید (پیشنهاد):** `bale_link_tokens` با ساختار مشابه `telegram_link_tokens`:
   - `id`, `user_id`, `token`, `expires_at`, `used_at`, `created_ip`, `user_agent`, `created_at`
-- **فایل مدل:** مثلاً `hesabixAPI/adapters/db/models/bale.py` (یا اضافه کردن به یک فایل integrations).
+- **فایل مدل:** مثلاً `abanAPI/adapters/db/models/bale.py` (یا اضافه کردن به یک فایل integrations).
 - **Repository:** `BaleRepository` با متدهای `create_link_token`, `get_by_token`, `mark_used` (مشابه `TelegramRepository`).
 
 #### ۲.۱.۳ جداول نوتیفیکیشن (بدون تغییر اساسی)
@@ -48,7 +48,7 @@
 ### ۲.۲ تنظیمات سیستم (Admin)
 
 #### ۲.۲.۱ Environment و Settings
-- **فایل:** `hesabixAPI/app/core/settings.py`
+- **فایل:** `abanAPI/app/core/settings.py`
 - **تغییرات:** افزودن متغیرهای محیطی (اختیاری، برای override از env):
   - `bale_bot_token: str | None = None`
   - `bale_bot_username: str | None = None` (برای ساخت deep link)
@@ -56,14 +56,14 @@
   - در صورت استفاده از پروکسی برای بله: `bale_proxy_enabled`, `bale_proxy_base_url`, `bale_proxy_api_key`
 
 #### ۲.۲.۲ System Settings Service
-- **فایل:** `hesabixAPI/app/services/system_settings_service.py`
+- **فایل:** `abanAPI/app/services/system_settings_service.py`
 - **ثابت‌ها:** تعریف کلیدهایی مثل `NOTIFY_BALE_BOT_TOKEN`, `NOTIFY_BALE_BOT_USERNAME`, `NOTIFY_BALE_WEBHOOK_SECRET`, و در صورت نیاز پروکسی بله.
 - **تابع `get_notifications_settings(db)`:** خواندن مقادیر این کلیدها از جدول `system_settings` و برگرداندن در دیکشنری (مثلاً `bale_bot_token`, `bale_bot_username`, ...).
 - **تابع `get_effective_notifications_settings(db)`:** ادغام مقادیر DB با env (مشابه تلگرام) و برگرداندن کلیدهای بله در خروجی.
 - **تابع `set_notifications_settings(...)`:** پذیرش پارامترهای اختیاری `bale_bot_token`, `bale_bot_username`, `bale_webhook_secret` و ذخیره در DB.
 
 #### ۲.۲.۳ API ادمین
-- **فایل:** `hesabixAPI/adapters/api/v1/admin/system_settings.py`
+- **فایل:** `abanAPI/adapters/api/v1/admin/system_settings.py`
 - **Payload:** در `NotificationsConfigPayload` فیلدهای `bale_bot_token`, `bale_bot_username`, `bale_webhook_secret` (و در صورت نیاز پروکسی بله) اضافه شود.
 - **Endpoint PUT `/notifications`:** در فراخوانی `set_notifications_settings` این پارامترها پاس داده شوند.
 - **Endpoint GET `/notifications`:** خروجی `get_notifications_settings` از قبل شامل مقادیر بله می‌شود اگر در سرویس اضافه شده باشد.
@@ -74,7 +74,7 @@
 ### ۲.۳ Provider ارسال پیام (Backend)
 
 #### ۲.۳.۱ BaleProvider
-- **فایل جدید:** `hesabixAPI/app/services/providers/bale_provider.py`
+- **فایل جدید:** `abanAPI/app/services/providers/bale_provider.py`
 - **الگو:** مشابه `TelegramProvider` با توجه به [API بله](https://tapi.bale.ai):
   - متد `__init__(self, *, bot_token=None, proxy_config=None)`.
   - متد `is_configured() -> bool`.
@@ -83,7 +83,7 @@
 - **نکته:** مستندات رسمی API بله (مثلاً sendMessage، فرمت chat_id و پاسخ) باید ملاک نهایی باشد.
 
 #### ۲.۳.۲ NotificationService
-- **فایل:** `hesabixAPI/app/services/notification_service.py`
+- **فایل:** `abanAPI/app/services/notification_service.py`
 - **در `__init__`:** خواندن `notify_cfg = get_effective_notifications_settings(db)` و ساخت `self.bale = BaleProvider(bot_token=notify_cfg.get("bale_bot_token"), proxy_config=notify_cfg.get("bale_proxy"))`.
 - **در متد `send`:**
   - در لیست پیش‌فرض کانال‌ها، اضافه کردن `"bale"` در جای مناسب (مثلاً بعد از telegram: `["telegram", "bale", "sms", "email", "inapp"]`).
@@ -99,7 +99,7 @@
 ### ۲.۴ قالب‌های نوتیفیکیشن (سیستم)
 
 - **Repository قالب‌ها:** `NotificationTemplateRepository` با متد `get(event_key=..., channel=..., locale=...)`. با ذخیره قالب‌هایی که `channel='bale'` باشند، بدون تغییر در repository کار می‌کند.
-- **ادمین قالب‌ها:** در `hesabixAPI/adapters/api/v1/admin/notification_templates.py` (یا هر جایی که لیست/فیلتر کانال دارد)، مقدار `"bale"` به انتخاب‌های کانال اضافه شود تا بتوان برای رویدادهایی مثل `auth.otp_login`, `support.operator_reply` و غیره قالب مخصوص بله تعریف کرد.
+- **ادمین قالب‌ها:** در `abanAPI/adapters/api/v1/admin/notification_templates.py` (یا هر جایی که لیست/فیلتر کانال دارد)، مقدار `"bale"` به انتخاب‌های کانال اضافه شود تا بتوان برای رویدادهایی مثل `auth.otp_login`, `support.operator_reply` و غیره قالب مخصوص بله تعریف کرد.
 - **Seed/داده اولیه:** در صورت وجود اسکریپت seed برای قالب‌های پیش‌فرض، یک قالب برای `channel='bale'` برای رویدادهای مهم (مثلاً `auth.otp_login`, `system.test`) اضافه شود.
 
 ---
@@ -107,7 +107,7 @@
 ### ۲.۵ API تنظیمات نوتیفیکیشن کاربر و تست
 
 #### ۲.۵.۱ تنظیمات کاربر (فعال/غیرفعال کردن کانال)
-- **فایل:** `hesabixAPI/adapters/api/v1/notifications.py`
+- **فایل:** `abanAPI/adapters/api/v1/notifications.py`
 - **`SettingsPayload`:** فیلد `bale_enabled: Optional[bool] = None` اضافه شود.
 - **GET `/notifications/settings`:** در دیکشنری پاسخ، مقدار `bale_enabled` با منطق مشابه تلگرام (خواندن از `user_notification_settings` برای `channel='bale'`، پیش‌فرض True) اضافه شود.
 - **PUT `/notifications/settings`:** در صورت ارسال `payload.bale_enabled`، فراخوانی `repo.upsert(user_id=..., channel="bale", event_key=None, enabled=payload.bale_enabled)`.
@@ -120,7 +120,7 @@
 ### ۲.۶ اتصال/قطع اتصال کاربر به بله (Integrations)
 
 #### ۲.۶.۱ API اتصال بله
-- **مسیر پیشنهادی:** `hesabixAPI/adapters/api/v1/integrations/bale.py` (یا زیرمجموعه یک router یکپارچه integrations).
+- **مسیر پیشنهادی:** `abanAPI/adapters/api/v1/integrations/bale.py` (یا زیرمجموعه یک router یکپارچه integrations).
 - **Endpoints (مشابه تلگرام):**
   - **POST `/integrations/bale/link`:**  
     - بررسی پیکربندی: `get_effective_notifications_settings(db)` و وجود `bale_bot_token`.  
@@ -138,18 +138,18 @@
     - برگرداندن پاسخ مناسب برای API بله.
 
 #### ۲.۶.۲ ثبت router
-- در `hesabixAPI/app/main.py` (یا جایی که روترهای v1 شامل می‌شوند)، روتر `integrations/bale` به API اضافه شود.
+- در `abanAPI/app/main.py` (یا جایی که روترهای v1 شامل می‌شوند)، روتر `integrations/bale` به API اضافه شود.
 
 ---
 
 ### ۲.۷ ورود با OTP و کانال‌های موجود
 
-- **فایل:** `hesabixAPI/app/services/otp_login_service.py`
+- **فایل:** `abanAPI/app/services/otp_login_service.py`
 - **`get_available_channels`:**  
   - اگر ربات بله پیکربندی شده باشد و کاربر پیدا شده و `user.bale_chat_id` داشته باشد، کانال `"bale"` به `available_channels` اضافه شود (مشابه تلگرام).
 - **`send_login_otp`:**  
   - در شاخه `channel == "bale"`: بررسی پیکربندی بله و وجود `user.bale_chat_id`، سپس ارسال OTP با استفاده از `BaleProvider.send_text` (یا از طریق NotificationService با `preferred_channels=["bale"]` تا از قالب و outbox یکسان استفاده شود).
-- **فایل:** `hesabixAPI/adapters/api/v1/auth.py`
+- **فایل:** `abanAPI/adapters/api/v1/auth.py`
 - در پاسخ endpoint ارسال OTP، در `available_channels` و `channel_names` مقدار `"bale"` و نام نمایشی «بله» اضافه شود.
 - **مدل/Repo OTP:** در `otp_login_session.channel` و هر جای دیگری که مقدار کانال ذخیره می‌شود، مقدار `"bale"` مجاز باشد.
 

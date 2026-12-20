@@ -54,7 +54,7 @@ def main():
     if not operators:
         print("❌ هیچ اپراتور پشتیبانی یافت نشد!")
         print("\n💡 راه حل: باید حداقل یک کاربر را به عنوان اپراتور تعیین کنید:")
-        print("   cd /var/www/ark/hesabixAPI")
+        print("   cd /var/www/ark/abanAPI")
         print("   python scripts/grant_operator_permission.py <email> grant")
     else:
         print(f"✅ تعداد {len(operators)} اپراتور یافت شد:")

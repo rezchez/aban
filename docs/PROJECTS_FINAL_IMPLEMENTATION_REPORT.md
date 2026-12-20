@@ -202,7 +202,7 @@ POST /businesses/{id}/reports/general-ledger    ✅ + project_id
 
 ### 1. Migration
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 alembic upgrade head
 ```
 

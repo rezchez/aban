@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# دانلود wheelهای وابستگی voice در hesabixAPI/vendor/voice_wheels/
+# دانلود wheelهای وابستگی voice در abanAPI/vendor/voice_wheels/
 # روی ماشین با دسترسی به PyPI اجرا کنید؛ سپس پوشه را به سرور production منتقل کنید.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="${ROOT}/hesabixAPI/vendor/voice_wheels"
+OUT="${ROOT}/abanAPI/vendor/voice_wheels"
 REQ="${ROOT}/scripts/pypi_voice_requirements.txt"
 INDEX="${VOICE_WHEELS_INDEX_URL:-https://pypi.org/simple}"
 PY_VER="${VOICE_WHEELS_PY:-312}"
@@ -39,4 +39,4 @@ else
 fi
 
 log "Done. Wheel count: $(find "${OUT}" -maxdepth 1 -name '*.whl' | wc -l)"
-log "Sync to server: rsync -av ${OUT}/ root@SERVER:/opt/hesabix/app/hesabixAPI/vendor/voice_wheels/"
+log "Sync to server: rsync -av ${OUT}/ root@SERVER:/opt/hesabix/app/abanAPI/vendor/voice_wheels/"

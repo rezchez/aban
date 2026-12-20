@@ -500,7 +500,7 @@ Content-Type: application/json
 
 [program:notification_moderation_worker]
 command=python -m app.workers.notification_moderation_worker
-directory=/var/www/ark/hesabixAPI
+directory=/var/www/ark/abanAPI
 autostart=true
 autorestart=true
 user=www-data

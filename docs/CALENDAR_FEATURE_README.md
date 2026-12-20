@@ -77,7 +77,7 @@ if (calendarController.isJalali) {
 
 ### Backend
 ```bash
-cd hesabixAPI
+cd abanAPI
 pip install jdatetime
 python3 -c "import jdatetime; print('jdatetime imported successfully')"
 ```

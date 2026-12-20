@@ -3,8 +3,8 @@
 پاک‌سازی کسب‌وکارهای نیمه‌مانده از import بکاپ ناموفق (CLI).
 
 مثال:
-  cd hesabixAPI && .venv/bin/python scripts/cleanup_orphan_backup_businesses.py --dry-run
-  cd hesabixAPI && .venv/bin/python scripts/cleanup_orphan_backup_businesses.py --execute --min-age-hours 24
+  cd abanAPI && .venv/bin/python scripts/cleanup_orphan_backup_businesses.py --dry-run
+  cd abanAPI && .venv/bin/python scripts/cleanup_orphan_backup_businesses.py --execute --min-age-hours 24
 """
 from __future__ import annotations
 

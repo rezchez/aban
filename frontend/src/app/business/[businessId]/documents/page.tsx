@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import {
@@ -27,7 +28,13 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DataTable, type DataTableColumn } from "@/components/common/DataTable";
-import { DocumentOrganizationModal } from "@/components/documents/DocumentOrganizationModal";
+const DocumentOrganizationModal = dynamic(
+  () =>
+    import("@/components/documents/DocumentOrganizationModal").then(
+      (mod) => mod.DocumentOrganizationModal
+    ),
+  { ssr: false }
+);
 import { useBusiness } from "@/components/business/BusinessContext";
 import { apiRequest } from "@/lib/api/client";
 import { isoToJalali, toApiDate } from "@/lib/jalali";

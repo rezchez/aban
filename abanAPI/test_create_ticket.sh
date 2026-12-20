@@ -47,7 +47,7 @@ if [ -n "$TICKET_ID" ] && [ "$TICKET_ID" != "" ]; then
     echo "در حال بررسی نوتیفیکیشن‌ها..."
     sleep 2
     
-    cd /var/www/ark/hesabixAPI
+    cd /var/www/ark/abanAPI
     source venv/bin/activate
     python3 check_notification_issue.py
 else

@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -16,7 +17,7 @@ import {
 import { ApiError } from "@/lib/api/client";
 import {
   FISCAL_YEAR_ID_KEY,
-  getAuthToken,
+  hasClientSession,
   setSelectedBusiness,
 } from "@/lib/auth";
 import type { FiscalYear } from "@/types/dashboard";
@@ -56,8 +57,7 @@ export function BusinessProvider({
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const token = getAuthToken();
-    if (!token) {
+    if (!hasClientSession()) {
       router.replace("/login");
       return;
     }
@@ -111,7 +111,7 @@ export function BusinessProvider({
 
   const canReadSection = useCallback(
     (section: string): boolean => {
-      if (!info) return true;
+      if (!info) return false;
       if (info.is_owner) return true;
       const perms = info.user_permissions?.[section];
       if (!perms) return false;
@@ -145,24 +145,39 @@ export function BusinessProvider({
     [info]
   );
 
+  const contextValue = useMemo<BusinessContextValue>(
+    () => ({
+      businessId,
+      businessName: info?.business_info.name || `کسب‌وکار #${businessId}`,
+      isOwner: info?.is_owner ?? false,
+      permissions: info?.user_permissions ?? {},
+      fiscalYears,
+      selectedFiscalYearId,
+      setSelectedFiscalYearId,
+      canReadSection,
+      canAddSection,
+      canDeleteSection,
+      loading,
+      error,
+      reload: load,
+    }),
+    [
+      businessId,
+      info,
+      fiscalYears,
+      selectedFiscalYearId,
+      setSelectedFiscalYearId,
+      canReadSection,
+      canAddSection,
+      canDeleteSection,
+      loading,
+      error,
+      load,
+    ]
+  );
+
   return (
-    <BusinessContext.Provider
-      value={{
-        businessId,
-        businessName: info?.business_info.name || `کسب‌وکار #${businessId}`,
-        isOwner: info?.is_owner ?? false,
-        permissions: info?.user_permissions ?? {},
-        fiscalYears,
-        selectedFiscalYearId,
-        setSelectedFiscalYearId,
-        canReadSection,
-        canAddSection,
-        canDeleteSection,
-        loading,
-        error,
-        reload: load,
-      }}
-    >
+    <BusinessContext.Provider value={contextValue}>
       {children}
     </BusinessContext.Provider>
   );

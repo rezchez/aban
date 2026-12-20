@@ -852,7 +852,7 @@ subprocess.run(
 PY
 }
 
-# Merge production keys into hesabixAPI .env (values with special chars are quoted for dotenv).
+# Merge production keys into abanAPI .env (values with special chars are quoted for dotenv).
 merge_hesabix_api_env_file() {
   local env_file="$1"
   export MERGE_ENV_PATH="${env_file}"
@@ -2251,7 +2251,7 @@ hesabix_ensure_alembic_revision_after_seed() {
 
 deploy_backend() {
   log_step "Deploying backend..."
-  local api_dir="${APP_ROOT}/app/hesabixAPI"
+  local api_dir="${APP_ROOT}/app/abanAPI"
   
   if [[ ! -d "${api_dir}" ]]; then
     log_error "Backend path not found: ${api_dir}"
@@ -2834,7 +2834,7 @@ ensure_flutter_sdk() {
   fi
   log_info "Running flutter doctor (first run may download Dart SDK from mirror)..."
   if ! flutter doctor -v 2>&1; then
-    log_warning "flutter doctor had issues; continuing. If build fails, check f.mirror.hesabix.ir and hesabixAPI/f.mirror.hesabix.ir.conf."
+    log_warning "flutter doctor had issues; continuing. If build fails, check f.mirror.hesabix.ir and abanAPI/f.mirror.hesabix.ir.conf."
   fi
   log_success "Flutter SDK ready at /opt/flutter."
 }

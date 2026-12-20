@@ -47,7 +47,7 @@
 ## 📂 فایل‌های ایجاد شده
 
 ```
-hesabixAPI/
+abanAPI/
 ├── assets/
 │   └── swagger/
 │       ├── custom.css              # استایل‌های اصلی (16.6 KB)

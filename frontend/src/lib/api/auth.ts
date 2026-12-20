@@ -128,6 +128,12 @@ export const authApi = {
     });
   },
 
+  logout() {
+    return apiRequest<{ logged_out?: boolean }>("/api/v1/auth/logout", {
+      method: "POST",
+    });
+  },
+
   getUserBusinessesPaginated(params: {
     take?: number;
     skip?: number;

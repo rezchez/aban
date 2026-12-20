@@ -56,7 +56,7 @@
 
 ### 1.1 ایجاد Endpoint های جدید
 
-**فایل:** `hesabixAPI/adapters/api/v1/admin/users_permissions.py` (جدید)
+**فایل:** `abanAPI/adapters/api/v1/admin/users_permissions.py` (جدید)
 
 ```python
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -321,7 +321,7 @@ async def remove_support_operator(
 
 ### 1.2 ثبت Router جدید
 
-**فایل:** `hesabixAPI/app/main.py`
+**فایل:** `abanAPI/app/main.py`
 
 ```python
 # اضافه کردن import
@@ -908,7 +908,7 @@ GoRoute(
 در صورت بروز مشکل یا سوال:
 - مستندات API: `/docs` (Swagger UI)
 - لاگ‌های سیستم: `journalctl -u hesabix-api -f`
-- لاگ‌های اپلیکیشن: فایل‌های log در `hesabixAPI/logs/`
+- لاگ‌های اپلیکیشن: فایل‌های log در `abanAPI/logs/`
 
 ---
 

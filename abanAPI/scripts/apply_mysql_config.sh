@@ -195,9 +195,9 @@ EOF
     fi
 else
     echo -e "${YELLOW}   ⚠️  فایل کانفیگ MySQL پیدا نشد${NC}"
-    echo -e "${YELLOW}   فایل mysql.conf در دایرکتوری hesabixAPI ایجاد شده است${NC}"
+    echo -e "${YELLOW}   فایل mysql.conf در دایرکتوری abanAPI ایجاد شده است${NC}"
     echo -e "${YELLOW}   لطفاً آن را به مسیر مناسب کپی کنید:${NC}"
-    echo -e "${YELLOW}      sudo cp hesabixAPI/mysql.conf /etc/mysql/conf.d/hesabix-optimization.cnf${NC}"
+    echo -e "${YELLOW}      sudo cp abanAPI/mysql.conf /etc/mysql/conf.d/hesabix-optimization.cnf${NC}"
 fi
 
 # ============================================

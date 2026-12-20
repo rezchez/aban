@@ -8,15 +8,15 @@ Requires=postgresql.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/arc/hesabixAPI
+WorkingDirectory=/var/www/arc/abanAPI
 
 # Environment
 Environment="PYTHONUNBUFFERED=1"
-Environment="PYTHONPATH=/var/www/arc/hesabixAPI"
-Environment="PATH=/var/www/arc/hesabixAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/var/www/arc/abanAPI"
+Environment="PATH=/var/www/arc/abanAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
 
 # اجرای Worker
-ExecStart=/var/www/arc/hesabixAPI/.venv/bin/python -m app.workers.notification_moderation_worker
+ExecStart=/var/www/arc/abanAPI/.venv/bin/python -m app.workers.notification_moderation_worker
 
 # Restart settings
 Restart=always

@@ -12,8 +12,8 @@ _env: Environment | None = None
 
 
 def _get_templates_dir() -> Path:
-	# .../hesabixAPI/app/services/pdf/template_renderer.py
-	# -> .../hesabixAPI/templates
+	# .../abanAPI/app/services/pdf/template_renderer.py
+	# -> .../abanAPI/templates
 	return Path(__file__).resolve().parents[3] / "templates"
 
 

@@ -14,7 +14,7 @@
 
 ### 1️⃣ Schema Models (API Request/Response)
 
-#### فایل: `hesabixAPI/adapters/api/v1/schema_models/invoice.py`
+#### فایل: `abanAPI/adapters/api/v1/schema_models/invoice.py`
 ```python
 # اضافه شد به InvoiceCreateRequest
 project_id: Optional[int] = Field(None, description="شناسه پروژه", gt=0)
@@ -26,7 +26,7 @@ project_id: Optional[int] = Field(None, description="شناسه پروژه", gt=
 project_id: Optional[int]
 ```
 
-#### فایل: `hesabixAPI/adapters/api/v1/schema_models/document.py`
+#### فایل: `abanAPI/adapters/api/v1/schema_models/document.py`
 ```python
 # اضافه شد به CreateManualDocumentRequest
 project_id: Optional[int] = Field(default=None, description="شناسه پروژه", gt=0)
@@ -35,7 +35,7 @@ project_id: Optional[int] = Field(default=None, description="شناسه پروژ
 project_id: Optional[int] = Field(default=None, description="شناسه پروژه", gt=0)
 ```
 
-#### فایل: `hesabixAPI/adapters/api/v1/schema_models/receipt_payment.py`
+#### فایل: `abanAPI/adapters/api/v1/schema_models/receipt_payment.py`
 ```python
 # اضافه شد به ReceiptPaymentCreateRequest
 project_id: Optional[int] = Field(None, description="شناسه پروژه", gt=0)
@@ -43,7 +43,7 @@ project_id: Optional[int] = Field(None, description="شناسه پروژه", gt=
 
 ### 2️⃣ Services (Business Logic)
 
-#### فایل: `hesabixAPI/app/services/invoice_service.py`
+#### فایل: `abanAPI/app/services/invoice_service.py`
 
 **در تابع `create_invoice`:** (خط 1227-1236)
 ```python
@@ -79,7 +79,7 @@ if "project_id" in data:
 "project_id": document.project_id,
 ```
 
-#### فایل: `hesabixAPI/app/services/document_service.py`
+#### فایل: `abanAPI/app/services/document_service.py`
 
 **در تابع `create_manual_document`:** (خط 412-421)
 ```python
@@ -113,12 +113,12 @@ if project_id is not None:
 ```
 
 #### فایل‌های دیگر (قبلاً پشتیبانی داشتند):
-- ✅ `hesabixAPI/app/services/expense_income_service.py` - از خط 169
-- ✅ `hesabixAPI/app/services/receipt_payment_service.py` - از خط 388
+- ✅ `abanAPI/app/services/expense_income_service.py` - از خط 169
+- ✅ `abanAPI/app/services/receipt_payment_service.py` - از خط 388
 
 ### 3️⃣ Repository Layer
 
-#### فایل: `hesabixAPI/adapters/db/repositories/document_repository.py`
+#### فایل: `abanAPI/adapters/db/repositories/document_repository.py`
 
 **در تابع `to_dict`:** (خط 282)
 ```python
@@ -127,7 +127,7 @@ if project_id is not None:
 
 ### 4️⃣ Database Model (قبلاً موجود بود)
 
-#### فایل: `hesabixAPI/adapters/db/models/document.py` (خط 30)
+#### فایل: `abanAPI/adapters/db/models/document.py` (خط 30)
 ```python
 project_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True)
 ```

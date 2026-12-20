@@ -98,7 +98,7 @@ def run_phase13_evaluation(*, write_files: bool = False) -> Dict[str, Any]:
                     "- Production Recall is never copied from Gold Recall.",
                     "",
                     "```bash",
-                    "cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_phase13_eval",
+                    "cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_phase13_eval",
                     "```",
                     "",
                 ]

@@ -8,7 +8,7 @@ PG_LOG="/home/hosein/hesabix_pg.log"
 UVICORN_BIN="/home/hosein/hesabix_env/bin/uvicorn"
 NODE_BIN="/home/hosein/.local/node/bin"
 
-API_DIR="$ROOT_DIR/hesabixAPI"
+API_DIR="$ROOT_DIR/abanAPI"
 FRONTEND_DIR="$ROOT_DIR/frontend"
 API_LOG="/tmp/aban_api.log"
 FRONTEND_LOG="/tmp/aban_frontend.log"
@@ -56,8 +56,12 @@ else
   echo "[..] Starting Next.js frontend on http://localhost:3005 ..."
   (
     cd "$FRONTEND_DIR"
-    export PATH="$NODE_BIN:$PATH"
-    nohup npm run dev >"$FRONTEND_LOG" 2>&1 &
+    export PATH="$HOME/.bun/bin:$NODE_BIN:$PATH"
+    if command -v bun >/dev/null 2>&1; then
+      nohup bun run dev >"$FRONTEND_LOG" 2>&1 &
+    else
+      nohup npm run dev >"$FRONTEND_LOG" 2>&1 &
+    fi
   )
   sleep 2
   echo "[OK] Next.js started (log: $FRONTEND_LOG)."

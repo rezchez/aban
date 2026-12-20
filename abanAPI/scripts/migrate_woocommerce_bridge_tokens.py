@@ -3,7 +3,7 @@
 
 اجرای دستی پس از ارتقای API (مستقل از WOOCOMMERCE_DEV_MODE).
 
-  cd hesabixAPI && python3 scripts/migrate_woocommerce_bridge_tokens.py
+  cd abanAPI && python3 scripts/migrate_woocommerce_bridge_tokens.py
 """
 
 from __future__ import annotations

@@ -50,13 +50,13 @@ def run_migration_1404():
     print(f"=== Starting Year 1404 Migration for Business: {b.id} ({b.name}) ===")
 
     # 1. Load exported data
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
         base_accounts_data = {item['code']: item for item in json.load(f)}
 
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
         index_codes_data = {item['code']: item for item in json.load(f)}
 
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/hesabixAPI/assets/husha_export/documents_1404.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/documents_1404.json', 'r', encoding='utf-8-sig') as f:
         docs_1404 = json.load(f)
 
     # 2. Existing entities in Hesabix

@@ -2,7 +2,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-API_DIR="$SCRIPT_DIR/hesabixAPI"
+API_DIR="$SCRIPT_DIR/abanAPI"
 
 cd "$API_DIR"
 

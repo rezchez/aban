@@ -295,7 +295,7 @@
 
 ### 1. Backend:
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 
 # بررسی syntax

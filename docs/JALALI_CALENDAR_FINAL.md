@@ -142,7 +142,7 @@ flutter analyze
 flutter build web
 
 # تست Backend
-cd hesabixAPI
+cd abanAPI
 python -m pytest tests/
 ```
 

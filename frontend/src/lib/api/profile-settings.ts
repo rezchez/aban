@@ -1,44 +1,10 @@
-import { clearAuthSession, getAuthToken } from "@/lib/auth";
-
-interface ApiEnvelope<T> {
-  success?: boolean;
-  message?: string;
-  data?: T;
-}
+import { apiRequest } from "@/lib/api/client";
 
 export async function settingsRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = getAuthToken();
-  const res = await fetch(path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `ApiKey ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
-
-  const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (!res.ok) {
-    if (res.status === 401 && typeof window !== "undefined") {
-      clearAuthSession();
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.replace("/login");
-      }
-      throw new Error("نشست کاربری منقضی شده است. لطفاً دوباره وارد شوید.");
-    }
-    const detail = (json as unknown as { detail?: string })?.detail;
-    if (res.status === 403) {
-      throw new Error(detail ? `عدم دسترسی: ${detail}` : "شما مجوز دسترسی به این بخش را ندارید.");
-    }
-    throw new Error(json?.message || detail || `خطا در ارتباط با سرور (${res.status})`);
-  }
-  if (json && json.success === false) {
-    throw new Error(json.message || "عملیات ناموفق بود");
-  }
-  return (json?.data ?? (json as unknown)) as T;
+  return apiRequest<T>(path, { ...options, fiscalYearId: null });
 }
 
 export interface ApiKeyItem {

@@ -809,7 +809,7 @@ Actions پیشنهادی: ایجاد وظیفه، ارسال اعلان، ایج
 ### ۱۱.۱ Backend
 
 ```
-hesabixAPI/
+abanAPI/
   adapters/db/models/telephony.py
   adapters/db/repositories/telephony_*.py
   adapters/api/v1/telephony/

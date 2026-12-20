@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-# از hesabixAPI/tests دو سطح بالاتر = ریشهٔ workspace (آنجا basalam.json قرار دارد)
+# از abanAPI/tests دو سطح بالاتر = ریشهٔ workspace (آنجا basalam.json قرار دارد)
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _OPENAPI_PATH = _REPO_ROOT / "basalam.json"
 

@@ -35,7 +35,7 @@
 
 ```bash
 # 1. رفتن به پوشه API
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 
 # 2. فعال‌سازی virtual environment
 source venv/bin/activate

@@ -498,7 +498,7 @@ elif invoice_type in (INVOICE_DIRECT_CONSUMPTION, INVOICE_WASTE, INVOICE_PRODUCT
 
 ## خلاصه تغییرات
 
-### فایل: `hesabixAPI/app/services/invoice_service.py`
+### فایل: `abanAPI/app/services/invoice_service.py`
 
 **بخش:** تابع `create_invoice`، خط 1266-1269
 

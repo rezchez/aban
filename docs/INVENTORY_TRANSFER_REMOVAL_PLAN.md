@@ -46,21 +46,21 @@
 ### Backend
 
 #### فایل‌های حذف شونده:
-1. `hesabixAPI/app/services/inventory_transfer_service.py` - سرویس ایجاد انتقال
-2. `hesabixAPI/adapters/api/v1/inventory_transfers.py` - API endpoints
-3. `hesabixAPI/app/main.py` - حذف router
+1. `abanAPI/app/services/inventory_transfer_service.py` - سرویس ایجاد انتقال
+2. `abanAPI/adapters/api/v1/inventory_transfers.py` - API endpoints
+3. `abanAPI/app/main.py` - حذف router
 
 #### فایل‌های نیاز به تغییر:
-1. `hesabixAPI/app/services/warehouse_service.py`
+1. `abanAPI/app/services/warehouse_service.py`
    - **تغییر در `post_warehouse_document`**: 
      - اگر `doc_type='transfer'` باشد، یک سند حسابداری ایجاد شود
      - خطوط `DocumentLine` با `inventory_tracked: True` ایجاد شود
      - لینک بین سند حسابداری و Warehouse Document برقرار شود
 
-2. `hesabixAPI/app/services/kardex_service.py`
+2. `abanAPI/app/services/kardex_service.py`
    - حذف `inventory_transfer` از mapping (اما همچنان از `document_type='inventory_transfer'` استفاده می‌شود)
 
-3. `hesabixAPI/adapters/db/repositories/document_repository.py`
+3. `abanAPI/adapters/db/repositories/document_repository.py`
    - حذف `inventory_transfer` از mapping (اما همچنان از `document_type='inventory_transfer'` استفاده می‌شود)
 
 ### Frontend
@@ -80,7 +80,7 @@
 
 ### 1. تغییر `post_warehouse_document` برای ایجاد سند حسابداری
 
-**فایل**: `hesabixAPI/app/services/warehouse_service.py`
+**فایل**: `abanAPI/app/services/warehouse_service.py`
 
 **تغییر در `post_warehouse_document`**:
 ```python

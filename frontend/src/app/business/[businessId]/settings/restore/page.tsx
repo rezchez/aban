@@ -1,0 +1,498 @@
+"use client";
+
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Archive,
+  CheckCircle2,
+  History,
+  Loader2,
+  RefreshCw,
+  Upload,
+} from "lucide-react";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { useBusiness } from "@/components/business/BusinessContext";
+import { buildBusinessPath } from "@/lib/business-route";
+import {
+  businessBackupApi,
+  extractJobErrorMessage,
+  formatBackupDate,
+  formatBackupSize,
+  isJobFailedState,
+  isJobSuccessState,
+  normalizeJobState,
+  type BusinessBackupItem,
+  type RestoreMode,
+} from "@/lib/api/business-backup";
+
+type RestoreSource = "stored" | "file";
+
+function BusinessRestoreContent() {
+  const { businessId } = useBusiness();
+  const searchParams = useSearchParams();
+  const initialBackupId = searchParams.get("backupId");
+
+  const [source, setSource] = useState<RestoreSource>("stored");
+  const [mode, setMode] = useState<RestoreMode>("new_business");
+  const [items, setItems] = useState<BusinessBackupItem[]>([]);
+  const [selectedBackupId, setSelectedBackupId] = useState<string>(initialBackupId ?? "");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const [jobRunning, setJobRunning] = useState(false);
+  const [jobProgress, setJobProgress] = useState(0);
+  const [jobMessage, setJobMessage] = useState<string | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, [stopPolling]);
+
+  const loadBackups = useCallback(
+    async (silent = false) => {
+      if (businessId == null) return;
+      if (silent) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+      try {
+        const list = await businessBackupApi.list(businessId);
+        setItems(list);
+        if (initialBackupId && list.some((x) => x.id === initialBackupId)) {
+          setSelectedBackupId(initialBackupId);
+        } else if (!selectedBackupId && list.length > 0) {
+          setSelectedBackupId(list[0].id);
+        }
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "خطا در دریافت لیست بکاپ‌ها");
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [businessId, initialBackupId, selectedBackupId]
+  );
+
+  useEffect(() => {
+    void loadBackups();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [businessId]);
+
+  const startPolling = useCallback(
+    (activeJobId: string) => {
+      stopPolling();
+      setJobId(activeJobId);
+      setJobRunning(true);
+      setJobProgress(5);
+      setJobMessage("در حال آماده‌سازی عملیات بازیابی...");
+
+      pollTimerRef.current = setInterval(async () => {
+        try {
+          const status = await businessBackupApi.getJobStatus(activeJobId);
+          const state = normalizeJobState(status);
+          if (typeof status.progress === "number") {
+            setJobProgress((prev) => Math.max(prev, Math.min(100, status.progress!)));
+          }
+          if (typeof status.message === "string" && status.message.trim()) {
+            setJobMessage(status.message);
+          }
+
+          if (isJobSuccessState(state)) {
+            stopPolling();
+            setJobRunning(false);
+            setJobProgress(100);
+            setJobMessage("عملیات بازیابی با موفقیت انجام شد.");
+            setSuccess(
+              mode === "new_business"
+                ? "کسب‌وکار جدید از روی فایل بکاپ با موفقیت ایجاد شد."
+                : "داده‌های کسب‌وکار جاری با موفقیت از روی بکاپ جایگزین شدند."
+            );
+          } else if (isJobFailedState(state)) {
+            stopPolling();
+            setJobRunning(false);
+            const msg = extractJobErrorMessage(status, "بازیابی نسخه پشتیبان ناموفق بود.");
+            setError(msg);
+            setJobMessage(msg);
+          }
+        } catch {
+          // Ignore transient polling errors
+        }
+      }, 1500);
+    },
+    [mode, stopPolling]
+  );
+
+  const canSubmit =
+    !restoring &&
+    !jobRunning &&
+    (source === "stored" ? Boolean(selectedBackupId) : Boolean(selectedFile));
+
+  const handleRestore = async () => {
+    if (businessId == null || !canSubmit) return;
+    setError(null);
+    setSuccess(null);
+
+    const confirmText =
+      mode === "replace"
+        ? "هشدار جدی: با انتخاب حالت «جایگزینی»، داده‌های فعلی این کسب‌وکار با اطلاعات فایل بکاپ جایگزین خواهند شد. آیا کاملاً مطمئن هستید؟"
+        : "یک کسب‌وکار جدید از روی نسخه پشتیبان انتخاب‌شده ایجاد خواهد شد. آیا ادامه می‌دهید؟";
+
+    if (!window.confirm(confirmText)) return;
+
+    setRestoring(true);
+    try {
+      let newJobId = "";
+      if (source === "file" && selectedFile) {
+        newJobId = await businessBackupApi.startRestoreFromFileAsync(
+          businessId,
+          selectedFile,
+          mode
+        );
+      } else if (source === "stored" && selectedBackupId) {
+        newJobId = await businessBackupApi.startRestoreFromBackupIdAsync(
+          businessId,
+          selectedBackupId,
+          mode
+        );
+      }
+      if (!newJobId) {
+        setSuccess("درخواست بازیابی ثبت شد.");
+      } else {
+        startPolling(newJobId);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "خطا در شروع عملیات بازیابی");
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  if (businessId == null) return null;
+
+  return (
+    <DashboardShell pageTitle="بازیابی نسخه پشتیبان">
+      <div dir="rtl" className="mx-auto max-w-[960px] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="mb-1 flex items-center gap-2 text-xs text-slate-500">
+              <Link
+                href={buildBusinessPath(businessId, "settings")}
+                className="hover:text-emerald-700"
+              >
+                تنظیمات کسب‌وکار
+              </Link>
+              <span>/</span>
+              <span className="text-slate-700">بازیابی بکاپ</span>
+            </div>
+            <h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <History className="h-5 w-5 text-emerald-700" />
+              بازیابی نسخه پشتیبان
+            </h1>
+            <p className="mt-1 text-xs text-slate-500">
+              بازگردانی داده‌ها از بکاپ‌های ذخیره‌شده روی سرور یا آپلود مستقیم فایل بکاپ (.abn / .hbx / .zip)
+            </p>
+          </div>
+
+          <Link
+            href={buildBusinessPath(businessId, "settings/backup")}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Archive className="h-4 w-4 text-slate-500" />
+            لیست بکاپ‌ها
+          </Link>
+        </div>
+
+        {error && (
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {success && (
+          <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{success}</span>
+          </div>
+        )}
+
+        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+          <div>
+            <h2 className="mb-2.5 text-sm font-semibold text-slate-900">
+              ۱. منبع نسخه پشتیبان
+            </h2>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setSource("stored")}
+                className={`flex items-center gap-3 rounded-xl border p-3.5 text-right transition ${
+                  source === "stored"
+                    ? "border-emerald-600 bg-emerald-50/70 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Archive className="h-5 w-5 shrink-0" />
+                <div>
+                  <div className="text-xs font-semibold">انتخاب از بکاپ‌های سرور</div>
+                  <div className="text-[11px] opacity-75">
+                    استفاده از نسخه‌های ذخیره‌شده همین کسب‌وکار
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSource("file")}
+                className={`flex items-center gap-3 rounded-xl border p-3.5 text-right transition ${
+                  source === "file"
+                    ? "border-emerald-600 bg-emerald-50/70 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Upload className="h-5 w-5 shrink-0" />
+                <div>
+                  <div className="text-xs font-semibold">آپلود فایل بکاپ</div>
+                  <div className="text-[11px] opacity-75">
+                    انتخاب فایل با پسوند .abn یا .hbx / .zip از سیستم
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {source === "stored" ? (
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <label className="text-xs font-medium text-slate-700">
+                  انتخاب نسخه پشتیبان
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void loadBackups(true)}
+                  disabled={refreshing || loading}
+                  className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-emerald-700"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+                  بروزرسانی لیست
+                </button>
+              </div>
+              {loading ? (
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-4 text-xs text-slate-500">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  در حال دریافت لیست بکاپ‌ها...
+                </div>
+              ) : items.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
+                  هیچ بکاپ ذخیره‌شده‌ای یافت نشد. می‌توانید از گزینه «آپلود فایل بکاپ» استفاده کنید.
+                </div>
+              ) : (
+                <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                  {items.map((item) => {
+                    const checked = selectedBackupId === item.id;
+                    return (
+                      <label
+                        key={item.id}
+                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-xs transition ${
+                          checked
+                            ? "border-emerald-500 bg-emerald-50/70"
+                            : "border-transparent hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <input
+                            type="radio"
+                            name="selectedBackup"
+                            checked={checked}
+                            onChange={() => setSelectedBackupId(item.id)}
+                            className="h-4 w-4 text-emerald-700 focus:ring-emerald-600"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate font-mono text-[11px] font-medium text-slate-800">
+                              {item.filename}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {formatBackupDate(item.created_at)}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[11px] text-slate-500">
+                          {formatBackupSize(item.size)}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div>
+              <label className="mb-2 block text-xs font-medium text-slate-700">
+                انتخاب فایل از سیستم
+              </label>
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition hover:border-emerald-500 hover:bg-emerald-50/30">
+                <Upload className="h-7 w-7 text-slate-400" />
+                <span className="text-xs font-medium text-slate-700">
+                  {selectedFile ? selectedFile.name : "برای انتخاب فایل بکاپ کلیک کنید"}
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  {selectedFile
+                    ? formatBackupSize(selectedFile.size)
+                    : "فرمت‌های مجاز: .abn، .hbx و .zip"}
+                </span>
+                <input
+                  type="file"
+                  accept=".abn,.hbx,.zip,application/zip,application/octet-stream"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setSelectedFile(file);
+                  }}
+                />
+              </label>
+            </div>
+          )}
+
+          <div>
+            <h2 className="mb-2.5 text-sm font-semibold text-slate-900">
+              ۲. روش بازیابی
+            </h2>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <label
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-xs transition ${
+                  mode === "new_business"
+                    ? "border-emerald-600 bg-emerald-50/70 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="restoreMode"
+                  checked={mode === "new_business"}
+                  onChange={() => setMode("new_business")}
+                  className="mt-0.5 h-4 w-4 text-emerald-700 focus:ring-emerald-600"
+                />
+                <div>
+                  <div className="font-semibold">ایجاد کسب‌وکار جدید (پیشنهادی)</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">
+                    اطلاعات بکاپ در یک کسب‌وکار کاملاً جدید بارگذاری می‌شود و به کسب‌وکار فعلی آسیبی نمی‌رسد.
+                  </div>
+                </div>
+              </label>
+
+              <label
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-xs transition ${
+                  mode === "replace"
+                    ? "border-amber-500 bg-amber-50 text-amber-950"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="restoreMode"
+                  checked={mode === "replace"}
+                  onChange={() => setMode("replace")}
+                  className="mt-0.5 h-4 w-4 text-amber-600 focus:ring-amber-500"
+                />
+                <div>
+                  <div className="font-semibold">جایگزینی داده‌های کسب‌وکار جاری</div>
+                  <div className="mt-0.5 text-[11px] opacity-80">
+                    داده‌های فعلی این کسب‌وکار بازنویسی و با محتوای بکاپ جایگزین می‌شوند.
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            {mode === "replace" && (
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>
+                  پیشنهاد می‌شود پیش از جایگزینی، یک نسخه پشتیبان تازه از وضعیت فعلی کسب‌وکار تهیه کنید.
+                </span>
+              </div>
+            )}
+          </div>
+
+          {(jobRunning || (jobId && jobProgress === 100)) && (
+            <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3">
+              <div className="mb-1.5 flex items-center justify-between text-xs text-emerald-900">
+                <span className="flex items-center gap-1.5 font-medium">
+                  {jobRunning ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                  )}
+                  {jobMessage || "در حال بازیابی..."}
+                </span>
+                <span className="font-mono">{jobProgress}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                  style={{ width: `${jobProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-end border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleRestore()}
+              disabled={!canSubmit}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-xs font-medium text-white disabled:opacity-50 ${
+                mode === "replace"
+                  ? "bg-amber-600 hover:bg-amber-700"
+                  : "bg-emerald-700 hover:bg-emerald-800"
+              }`}
+            >
+              {restoring || jobRunning ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <History className="h-4 w-4" />
+              )}
+              {jobRunning ? "در حال بازیابی..." : "شروع بازیابی"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </DashboardShell>
+  );
+}
+
+export default function BusinessRestorePage() {
+  return (
+    <Suspense
+      fallback={
+        <DashboardShell pageTitle="بازیابی نسخه پشتیبان">
+          <div
+            dir="rtl"
+            className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500"
+          >
+            <Loader2 className="h-4 w-4 animate-spin" />
+            در حال بارگذاری...
+          </div>
+        </DashboardShell>
+      }
+    >
+      <BusinessRestoreContent />
+    </Suspense>
+  );
+}

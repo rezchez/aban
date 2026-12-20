@@ -1,0 +1,173 @@
+import { apiDownloadFile, apiRequest } from "@/lib/api/client";
+
+export interface BusinessBackupItem {
+  id: string;
+  filename: string;
+  size: number | null;
+  created_at: string | null;
+  checksum?: string | null;
+  mime_type?: string | null;
+  ftp_uploaded?: boolean;
+  ftp_remote_filename?: string | null;
+  ftp_transport?: string | null;
+}
+
+export type RestoreMode = "new_business" | "replace";
+
+export interface BackupJobStatus {
+  id?: string;
+  job_id?: string;
+  state?: string;
+  status?: string;
+  progress?: number;
+  message?: string | null;
+  error?: unknown;
+  error_data?: {
+    error?: string;
+    message?: string;
+  } | null;
+  result?: Record<string, unknown> | null;
+}
+
+export function normalizeJobState(job: BackupJobStatus | null | undefined): string {
+  return String(job?.state ?? job?.status ?? "").toLowerCase();
+}
+
+export function isJobSuccessState(state: string): boolean {
+  const s = state.toLowerCase();
+  return s === "success" || s === "succeeded" || s === "completed" || s === "done" || s === "finished";
+}
+
+export function isJobFailedState(state: string): boolean {
+  const s = state.toLowerCase();
+  return s === "failed" || s === "error" || s === "cancelled" || s === "canceled";
+}
+
+export function extractJobErrorMessage(
+  job: BackupJobStatus | null | undefined,
+  fallback = "عملیات ناموفق بود."
+): string {
+  if (!job) return fallback;
+  const errData = job.error_data;
+  if (errData && typeof errData === "object" && typeof errData.message === "string" && errData.message.trim()) {
+    return errData.message;
+  }
+  if (typeof job.error === "string" && job.error.trim()) {
+    return job.error;
+  }
+  if (job.error && typeof job.error === "object") {
+    const maybeMsg = (job.error as { message?: unknown }).message;
+    if (typeof maybeMsg === "string" && maybeMsg.trim()) return maybeMsg;
+  }
+  return fallback;
+}
+
+export function formatBackupSize(bytes: number | null | undefined): string {
+  if (bytes == null || Number.isNaN(bytes) || bytes < 0) return "—";
+  if (bytes < 1024) return `${bytes.toLocaleString("fa-IR")} بایت`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toLocaleString("fa-IR", { maximumFractionDigits: 1 })} کیلوبایت`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toLocaleString("fa-IR", { maximumFractionDigits: 2 })} مگابایت`;
+  const gb = mb / 1024;
+  return `${gb.toLocaleString("fa-IR", { maximumFractionDigits: 2 })} گیگابایت`;
+}
+
+export function formatBackupDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}
+
+export const businessBackupApi = {
+  async list(businessId: number): Promise<BusinessBackupItem[]> {
+    const data = await apiRequest<{ items?: BusinessBackupItem[] }>(
+      `/api/v1/businesses/${businessId}/backups`,
+      { method: "GET" }
+    );
+    return Array.isArray(data?.items) ? data.items : [];
+  },
+
+  async startBackupAsync(businessId: number, uploadToFtp = false): Promise<string> {
+    const data = await apiRequest<{ job_id?: string }>(
+      `/api/v1/businesses/${businessId}/backups?async_mode=true`,
+      {
+        method: "POST",
+        body: JSON.stringify({ upload_to_ftp: uploadToFtp }),
+      }
+    );
+    return data?.job_id ?? "";
+  },
+
+  async downloadDirect(businessId: number, fallbackFilename = "backup.abn"): Promise<void> {
+    await apiDownloadFile(
+      `/api/v1/businesses/${businessId}/backups/direct-download`,
+      { method: "POST" },
+      fallbackFilename
+    );
+  },
+
+  async download(businessId: number, backupId: string, fallbackFilename = "backup.abn"): Promise<void> {
+    await apiDownloadFile(
+      `/api/v1/businesses/${businessId}/backups/${encodeURIComponent(backupId)}/download`,
+      { method: "GET" },
+      fallbackFilename
+    );
+  },
+
+  async remove(businessId: number, backupId: string): Promise<boolean> {
+    const data = await apiRequest<{ deleted?: boolean }>(
+      `/api/v1/businesses/${businessId}/backups/${encodeURIComponent(backupId)}`,
+      { method: "DELETE" }
+    );
+    return Boolean(data?.deleted);
+  },
+
+  async startRestoreFromBackupIdAsync(
+    businessId: number,
+    backupId: string,
+    mode: RestoreMode = "new_business"
+  ): Promise<string> {
+    const data = await apiRequest<{ job_id?: string }>(
+      `/api/v1/businesses/${businessId}/backups/restore?async_mode=true`,
+      {
+        method: "POST",
+        body: JSON.stringify({ backup_id: backupId, mode }),
+      }
+    );
+    return data?.job_id ?? "";
+  },
+
+  async startRestoreFromFileAsync(
+    businessId: number,
+    file: File,
+    mode: RestoreMode = "new_business"
+  ): Promise<string> {
+    const form = new FormData();
+    form.append("mode", mode);
+    form.append("file", file, file.name || "backup.abn");
+    const data = await apiRequest<{ job_id?: string }>(
+      `/api/v1/businesses/${businessId}/backups/restore?async_mode=true`,
+      {
+        method: "POST",
+        body: form,
+      }
+    );
+    return data?.job_id ?? "";
+  },
+
+  async getJobStatus(jobId: string): Promise<BackupJobStatus> {
+    const res = await apiRequest<BackupJobStatus | { job?: BackupJobStatus }>(
+      `/api/v1/jobs/${encodeURIComponent(jobId)}`,
+      { method: "GET" }
+    );
+    return (res as { job?: BackupJobStatus })?.job ?? (res as BackupJobStatus);
+  },
+};

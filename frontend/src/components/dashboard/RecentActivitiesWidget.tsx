@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { Activity as ActivityIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Activity } from "@/types/dashboard";
@@ -8,7 +10,7 @@ interface RecentActivitiesWidgetProps {
   activities: Activity[];
 }
 
-export function RecentActivitiesWidget({
+export const RecentActivitiesWidget = memo(function RecentActivitiesWidget({
   activities,
 }: RecentActivitiesWidgetProps) {
   return (
@@ -46,4 +48,4 @@ export function RecentActivitiesWidget({
       </CardContent>
     </Card>
   );
-}
+});

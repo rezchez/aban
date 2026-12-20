@@ -13,7 +13,7 @@ import {
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authApi, type CaptchaData, type PublicAuthConfig } from "@/lib/api/auth";
-import { setAuthToken } from "@/lib/auth";
+import { clearLegacyTokenStorage } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -95,7 +95,8 @@ export default function LoginPage() {
       });
       const token = res.api_key || res.token || res.access_token;
       if (!token) throw new Error("توکن ورود از سرور دریافت نشد");
-      setAuthToken(token);
+      // Server sets HttpOnly auth_token and csrf_token cookies automatically.
+      clearLegacyTokenStorage();
       router.push("/user/profile/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در ورود به حساب");
@@ -141,7 +142,8 @@ export default function LoginPage() {
       });
       const token = res.api_key || res.token || res.access_token;
       if (!token) throw new Error("توکن ورود از سرور دریافت نشد");
-      setAuthToken(token);
+      // Server sets HttpOnly auth_token and csrf_token cookies automatically.
+      clearLegacyTokenStorage();
       router.push("/user/profile/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "کد تایید نامعتبر است");

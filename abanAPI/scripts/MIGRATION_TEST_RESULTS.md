@@ -52,7 +52,7 @@
 
 ### اجرای migration:
 ```bash
-cd /var/www/arc/hesabixAPI
+cd /var/www/arc/abanAPI
 python3 scripts/migrate_mysql_to_postgresql.py
 ```
 

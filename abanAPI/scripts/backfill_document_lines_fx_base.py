@@ -2,7 +2,7 @@
 """Backfill نرم P2.5: پر کردن debit_base/credit_base/exchange_rate برای اسناد دارای fx یا ارز پایه.
 
 استفاده:
-  cd hesabixAPI && .venv/bin/python scripts/backfill_document_lines_fx_base.py
+  cd abanAPI && .venv/bin/python scripts/backfill_document_lines_fx_base.py
   .venv/bin/python scripts/backfill_document_lines_fx_base.py --business-id 1
   .venv/bin/python scripts/backfill_document_lines_fx_base.py --infer-missing
 """

@@ -145,11 +145,11 @@
 ## 📁 فهرست کامل فایل‌های تغییر یافته
 
 ### Backend (5 فایل):
-1. ✅ `hesabixAPI/app/services/workflow/triggers/document_triggers.py`
-2. ✅ `hesabixAPI/app/services/workflow/triggers/person_triggers.py`
-3. ✅ `hesabixAPI/app/services/workflow/triggers/scheduled_triggers.py`
-4. ✅ `hesabixAPI/app/services/workflow/triggers/webhook_triggers.py`
-5. ✅ `hesabixAPI/app/services/workflow/actions/communication_actions.py`
+1. ✅ `abanAPI/app/services/workflow/triggers/document_triggers.py`
+2. ✅ `abanAPI/app/services/workflow/triggers/person_triggers.py`
+3. ✅ `abanAPI/app/services/workflow/triggers/scheduled_triggers.py`
+4. ✅ `abanAPI/app/services/workflow/triggers/webhook_triggers.py`
+5. ✅ `abanAPI/app/services/workflow/actions/communication_actions.py`
 
 ### Frontend (3 فایل):
 1. ✅ `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`

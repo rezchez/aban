@@ -42,7 +42,7 @@ case "$choice" in
         ;;
     4)
         echo "در حال راه‌اندازی محیط پایتون برای بک‌اند..."
-        cd hesabixAPI
+        cd abanAPI
         if [ ! -d "venv" ]; then
             python3 -m venv venv
         fi

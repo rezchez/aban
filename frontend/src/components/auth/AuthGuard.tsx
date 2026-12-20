@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { getAuthToken } from "@/lib/auth";
+import { hasClientSession } from "@/lib/auth";
 
 const PUBLIC_PATHS = ["/login"];
 
@@ -28,8 +28,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const token = getAuthToken();
-    if (!token) {
+    if (!hasClientSession()) {
       setAuthorized(false);
       router.replace("/login");
       return;

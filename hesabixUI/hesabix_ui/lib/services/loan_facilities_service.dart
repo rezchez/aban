@@ -1,6 +1,6 @@
 import '../core/api_client.dart';
 
-/// تسهیلات دریافتی — API هم‌سو با `hesabixAPI/adapters/api/v1/received_loan_facilities.py`
+/// تسهیلات دریافتی — API هم‌سو با `abanAPI/adapters/api/v1/received_loan_facilities.py`
 class LoanFacilitiesService {
   final ApiClient _api;
 

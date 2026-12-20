@@ -276,7 +276,7 @@ translations_map = {
 ### مرحله 3: استخراج و صادرات
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 python scripts/extract_workflow_translations.py
 ```
@@ -322,7 +322,7 @@ flutter pub run build_runner build --delete-conflicting-outputs
 ### Backend:
 
 ```
-hesabixAPI/
+abanAPI/
 ├── app/
 │   └── services/
 │       └── workflow/

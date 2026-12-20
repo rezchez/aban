@@ -85,7 +85,7 @@ from app.services.person_service import create_person
 
 ## 📋 تغییرات فایل
 
-### `/var/www/ark/hesabixAPI/app/services/quick_sales_service.py`
+### `/var/www/ark/abanAPI/app/services/quick_sales_service.py`
 
 1. **افزودن Import ها** (خط 11-13):
    - `PersonCreateRequest` برای ساخت درخواست ایجاد مشتری

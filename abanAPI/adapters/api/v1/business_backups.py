@@ -543,7 +543,7 @@ def _perform_backup(db: Session, ctx: AuthContext, business_id: int, job_id: str
         if job_id:
             jm.update(job_id, 70, "Saving file")
         buf.seek(0)
-        filename = f"business_{business_id}_backup_{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.hbx"
+        filename = f"business_{business_id}_backup_{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.abn"
         # اینجا فقط خروجی ساخت ZIP را برمی‌گردانیم.
         result = {
             "zip_bytes": buf.getvalue(),
@@ -686,7 +686,7 @@ def run_workflow_business_backup(
     if upload_to_ftp:
         tmp_path: str | None = None
         try:
-            with tempfile.NamedTemporaryFile(suffix=".hbx", delete=False) as tf:
+            with tempfile.NamedTemporaryFile(suffix=".abn", delete=False) as tf:
                 tf.write(data["zip_bytes"])
                 tmp_path = tf.name
             ftp_info = upload_saved_backup_to_ftp(
@@ -769,7 +769,7 @@ async def create_backup(
                         jm.update(job_id, 94, "Uploading to FTP")
                         tmp_path: str | None = None
                         try:
-                            with tempfile.NamedTemporaryFile(suffix=".hbx", delete=False) as tf:
+                            with tempfile.NamedTemporaryFile(suffix=".abn", delete=False) as tf:
                                 tf.write(data["zip_bytes"])
                                 tmp_path = tf.name
                             ftp_info = upload_saved_backup_to_ftp(
@@ -846,7 +846,7 @@ async def create_backup(
         if upload_to_ftp:
             tmp_path: str | None = None
             try:
-                with tempfile.NamedTemporaryFile(suffix=".hbx", delete=False) as tf:
+                with tempfile.NamedTemporaryFile(suffix=".abn", delete=False) as tf:
                     tf.write(data["zip_bytes"])
                     tmp_path = tf.name
                 ftp_info = upload_saved_backup_to_ftp(
@@ -865,6 +865,28 @@ async def create_backup(
             if fid:
                 _merge_backup_ftp_metadata(db, str(fid), ftp_info)
         return success_response(out, request=request, message="Backup created")
+
+
+@router.post("/direct-download", dependencies=[Depends(require_business_access_dep)])
+async def direct_download_backup(
+    request: Request,
+    business_id: int,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    """
+    تولید بکاپ (.abn) و ارسال مستقیم به کاربر بدون نیاز به ذخیره در FileStorage سرور.
+    """
+    data = _perform_backup(db, ctx, business_id, job_id=None)
+    filename = data["filename"]
+    return StreamingResponse(
+        io.BytesIO(data["zip_bytes"]),
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Backup-Filename": filename,
+        },
+    )
 
 
 @router.get("/{backup_id}/download", dependencies=[Depends(require_business_access_dep)])

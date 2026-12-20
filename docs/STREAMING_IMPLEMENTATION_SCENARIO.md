@@ -26,7 +26,7 @@
 
 ### ۱.۱. اضافه کردن متد Streaming به Base Class
 
-**فایل**: `hesabixAPI/app/services/ai/ai_provider.py`
+**فایل**: `abanAPI/app/services/ai/ai_provider.py`
 
 - اضافه کردن متد abstract `chat_completion_stream()` به `AIProviderBase`
 - این متد باید یک generator/yield کننده باشد که chunks را به صورت تدریجی برمی‌گرداند
@@ -54,7 +54,7 @@ async def chat_completion_stream(
 
 ### ۱.۲. پیاده‌سازی در OpenAIProvider
 
-**فایل**: `hesabixAPI/app/services/ai/ai_provider.py`
+**فایل**: `abanAPI/app/services/ai/ai_provider.py`
 
 - استفاده از `stream=True` در `openai.ChatCompletion.create()`
 - Iterate روی response chunks
@@ -89,7 +89,7 @@ async def chat_completion_stream(
 
 ### ۲.۱. اضافه کردن متد Streaming به AIService
 
-**فایل**: `hesabixAPI/app/services/ai/ai_service.py`
+**فایل**: `abanAPI/app/services/ai/ai_service.py`
 
 **متد جدید**: `chat_completion_stream()`
 
@@ -139,7 +139,7 @@ async def chat_completion_stream(
 
 ### ۳.۱. Endpoint جدید برای Streaming
 
-**فایل**: `hesabixAPI/adapters/api/v1/ai/chat.py`
+**فایل**: `abanAPI/adapters/api/v1/ai/chat.py`
 
 **دو رویکرد ممکن**:
 

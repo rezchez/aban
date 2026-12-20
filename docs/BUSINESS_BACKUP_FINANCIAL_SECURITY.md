@@ -59,7 +59,7 @@
 | داده tenant خالی (سند/شخص/کالا = ۰) | اختیاری (`include_empty_shell`) |
 | حداقل سن | ۱ ساعت (`min_age_hours`) |
 
-CLI: `hesabixAPI/scripts/cleanup_orphan_backup_businesses.py --dry-run` سپس `--execute`.
+CLI: `abanAPI/scripts/cleanup_orphan_backup_businesses.py --dry-run` سپس `--execute`.
 
 ## اعتبارسنجی مالک
 
@@ -84,7 +84,7 @@ CLI: `hesabixAPI/scripts/cleanup_orphan_backup_businesses.py --dry-run` سپس `
 `20260621_000001_business_backup_import_security` — جدول `business_backup_import_logs`.
 
 ```bash
-cd hesabixAPI && alembic upgrade head
+cd abanAPI && alembic upgrade head
 ```
 
 ## خطاهای API

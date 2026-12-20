@@ -57,11 +57,11 @@
 
 | لایه | مسیر |
 |------|------|
-| WS و ارکستراسیون | `hesabixAPI/adapters/api/v1/ai/voice_ws.py` |
-| STT | `hesabixAPI/app/services/voice/stt.py` (`WhisperSTT`) |
-| TTS | `hesabixAPI/app/services/voice/tts.py` (`TTSFactory`: piper / coqui / dummy) |
-| VAD | `hesabixAPI/app/services/voice/vad.py` |
-| تنظیمات | `hesabixAPI/app/core/settings.py` فیلدهای `voice_*` |
+| WS و ارکستراسیون | `abanAPI/adapters/api/v1/ai/voice_ws.py` |
+| STT | `abanAPI/app/services/voice/stt.py` (`WhisperSTT`) |
+| TTS | `abanAPI/app/services/voice/tts.py` (`TTSFactory`: piper / coqui / dummy) |
+| VAD | `abanAPI/app/services/voice/vad.py` |
+| تنظیمات | `abanAPI/app/core/settings.py` فیلدهای `voice_*` |
 | بازخورد | `POST /api/v1/ai/voice/interactions/{id}/feedback` + جدول `ai_voice_interactions` |
 | کلاینت | `VoiceChatController` (io/web) + `AIChatVoiceSessionController` + composer میکروفون |
 

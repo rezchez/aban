@@ -1,4 +1,4 @@
-p = 'C:/Users/X2/source/hesabix/arc/hesabixAPI/app/services/pnl_account_classification.py'
+p = 'C:/Users/X2/source/hesabix/arc/abanAPI/app/services/pnl_account_classification.py'
 with open(p, 'r', encoding='utf-8') as f:
     c = f.read().replace('\r\n', '\n')
 

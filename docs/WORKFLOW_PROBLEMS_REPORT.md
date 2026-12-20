@@ -10,7 +10,7 @@
 ## 🔴 مشکلات امنیتی (Critical)
 
 ### 1. استفاده از `eval()` در workflow_engine.py
-**فایل:** `hesabixAPI/app/services/workflow/workflow_engine.py:672`  
+**فایل:** `abanAPI/app/services/workflow/workflow_engine.py:672`  
 **مشکل:** استفاده از `eval()` برای اجرای expression در condition nodes که یک خطر امنیتی جدی است.  
 **ریسک:** امکان اجرای کد دلخواه توسط کاربران  
 **کد مشکل‌دار:**
@@ -24,7 +24,7 @@ result = eval(expression, {"__builtins__": {}}, env)
 ## ⚠️ مشکلات عملکردی (Performance)
 
 ### 2. شمارش ناکارآمد در list_workflow_executions
-**فایل:** `hesabixAPI/adapters/api/v1/workflows.py:287`  
+**فایل:** `abanAPI/adapters/api/v1/workflows.py:287`  
 **مشکل:** استفاده از `len(list(...))` برای شمارش که تمام رکوردها را از دیتابیس می‌خواند  
 **کد مشکل‌دار:**
 ```python
@@ -33,7 +33,7 @@ total_count = len(list(db.execute(stmt).scalars().all()))
 **راه‌حل پیشنهادی:** استفاده از `func.count()` قبل از offset/limit
 
 ### 3. Cache بدون Thread Safety
-**فایل:** `hesabixAPI/app/services/workflow/workflow_engine.py:33-34`  
+**فایل:** `abanAPI/app/services/workflow/workflow_engine.py:33-34`  
 **مشکل:** Cache در سطح کلاس است اما `_cache_lock` مقدار `None` دارد و thread-safe نیست  
 **کد مشکل‌دار:**
 ```python
@@ -48,7 +48,7 @@ _cache_lock = None  # برای thread safety
 ## 🐛 مشکلات منطقی (Logic Errors)
 
 ### 4. استفاده از مقدار hardcoded فارسی برای status
-**فایل:** `hesabixAPI/app/services/workflow/workflow_trigger_service.py:70`  
+**فایل:** `abanAPI/app/services/workflow/workflow_trigger_service.py:70`  
 **مشکل:** استفاده از رشته فارسی hardcoded به جای enum  
 **کد مشکل‌دار:**
 ```python
@@ -58,7 +58,7 @@ if execution.status.value == "تکمیل شده":
 **راه‌حل پیشنهادی:** استفاده از `WorkflowExecutionStatus.COMPLETED`
 
 ### 5. استفاده از raw SQL که database-agnostic نیست
-**فایل:** `hesabixAPI/adapters/api/v1/workflows.py:481-488`  
+**فایل:** `abanAPI/adapters/api/v1/workflows.py:481-488`  
 **مشکل:** استفاده از `TIMESTAMPDIFF` که syntax خاص MySQL است  
 **کد مشکل‌دار:**
 ```python
@@ -68,7 +68,7 @@ text("TIMESTAMPDIFF(SECOND, workflow_executions.started_at, workflow_executions.
 **راه‌حل پیشنهادی:** استفاده از SQLAlchemy functions یا database-agnostic approach
 
 ### 6. عدم اعتبارسنجی ساختار workflow_data قبل از ذخیره
-**فایل:** `hesabixAPI/adapters/api/v1/workflows.py:49-51, 185-186`  
+**فایل:** `abanAPI/adapters/api/v1/workflows.py:49-51, 185-186`  
 **مشکل:** فقط بررسی می‌کند که `workflow_data` وجود دارد، اما ساختار آن را validate نمی‌کند  
 **کد مشکل‌دار:**
 ```python
@@ -90,7 +90,7 @@ if not workflow_data:
 ## 🔧 مشکلات کدنویسی (Code Quality)
 
 ### 8. عدم مدیریت صحیح Transaction در error cases
-**فایل:** `hesabixAPI/app/services/workflow/workflow_engine.py`  
+**فایل:** `abanAPI/app/services/workflow/workflow_engine.py`  
 **مشکل:** در برخی موارد خطا، transaction rollback نمی‌شود  
 **مثال:** در خط 142-192، اگر exception رخ دهد، ممکن است execution record ذخیره شود اما workflow کامل نشود
 
@@ -154,7 +154,7 @@ SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflow
 ## 🔄 مشکلات همگام‌سازی (Synchronization)
 
 ### 15. عدم بررسی concurrent modifications
-**فایل:** `hesabixAPI/adapters/api/v1/workflows.py:174-197`  
+**فایل:** `abanAPI/adapters/api/v1/workflows.py:174-197`  
 **مشکل:** در `update_workflow`، بررسی نمی‌شود که workflow توسط کاربر دیگری تغییر نکرده باشد  
 **ریسک:** Overwrite کردن تغییرات همزمان  
 **راه‌حل پیشنهادی:** استفاده از optimistic locking با `updated_at` یا version field
@@ -169,13 +169,13 @@ SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflow
 ## 📊 مشکلات داده (Data Issues)
 
 ### 17. عدم پاکسازی cache منقضی شده به صورت دوره‌ای
-**فایل:** `hesabixAPI/app/services/workflow/workflow_engine.py:506-520`  
+**فایل:** `abanAPI/app/services/workflow/workflow_engine.py:506-520`  
 **مشکل:** `_cleanup_cache` فقط زمانی فراخوانی می‌شود که cache بیش از 1000 entry داشته باشد  
 **مشکل:** cache entries منقضی شده ممکن است برای مدت طولانی باقی بمانند  
 **راه‌حل پیشنهادی:** اجرای periodic cleanup task
 
 ### 18. عدم محدودیت برای اندازه workflow_data
-**فایل:** `hesabixAPI/adapters/api/v1/workflows.py:49`  
+**فایل:** `abanAPI/adapters/api/v1/workflows.py:49`  
 **مشکل:** هیچ محدودیتی برای اندازه `workflow_data` وجود ندارد  
 **ریسک:** ممکن است workflow_data بسیار بزرگ شود و باعث مشکل در دیتابیس شود  
 **راه‌حل پیشنهادی:** اضافه کردن validation برای حداکثر اندازه

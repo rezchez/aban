@@ -22,7 +22,7 @@
 برای اعمال تنظیمات بدون Restart MySQL:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 mysql -u root -p < scripts/apply_mysql_10000_connections.sql
 ```
 
@@ -51,7 +51,7 @@ mysql --help | grep "Default options" -A 1
 # فایل mysql.conf در پروژه است
 
 # اگر MySQL مستقیماً نصب شده:
-sudo cp /var/www/ark/hesabixAPI/mysql.conf /etc/mysql/conf.d/hesabix.conf
+sudo cp /var/www/ark/abanAPI/mysql.conf /etc/mysql/conf.d/hesabix.conf
 ```
 
 #### 3. Restart MySQL

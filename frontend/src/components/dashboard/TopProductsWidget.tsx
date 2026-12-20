@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { useState } from "react";
 import { BarChart3, List } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +13,7 @@ interface TopProductsWidgetProps {
   currencySymbol?: string;
 }
 
-export function TopProductsWidget({
+export const TopProductsWidget = memo(function TopProductsWidget({
   products,
   currencySymbol = "ریال",
 }: TopProductsWidgetProps) {
@@ -99,4 +101,4 @@ export function TopProductsWidget({
       </CardContent>
     </Card>
   );
-}
+});

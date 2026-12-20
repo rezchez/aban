@@ -10,7 +10,7 @@
 ``systemd-journal`` (یا معادل) باشد. ری‌استارت واحد معمولاً نیاز به مجوز مدیریت systemd
 (مثلاً اجرای سرویس API با sudoers محدود یا capability) دارد.
 
-راهنمای استقرار: ``hesabixAPI/docs/SERVICE_LOGS_ADMIN_API.md``.
+راهنمای استقرار: ``abanAPI/docs/SERVICE_LOGS_ADMIN_API.md``.
 """
 from __future__ import annotations
 

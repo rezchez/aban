@@ -232,7 +232,7 @@ FROM ...
 ### 1. اجرای Migration
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 alembic upgrade head
 ```
 

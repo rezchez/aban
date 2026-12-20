@@ -15,7 +15,7 @@ hesabix_update_share_link_base_url() {
   local ui_scheme
   ui_scheme="$(hesabix_resolve_ui_public_scheme)"
   local share_url="${ui_scheme}://${UI_DOMAIN}/p"
-  local env_file="${APP_ROOT}/app/hesabixAPI/.env"
+  local env_file="${APP_ROOT}/app/abanAPI/.env"
   [[ -f "${env_file}" ]] || return 0
   hesabix_patch_env_file "${env_file}" "SHARE_LINK_PUBLIC_BASE_URL=${share_url}"
   echo ">> Updated SHARE_LINK_PUBLIC_BASE_URL=${share_url}"

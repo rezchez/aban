@@ -24,7 +24,7 @@
 ابتدا باید جداول مورد نیاز را ایجاد کنید:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 alembic upgrade head
 ```
 
@@ -39,7 +39,7 @@ python3 -m alembic upgrade head
 حساب هزینه سرویس‌های استعلامات (70509) باید ایجاد شود:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python3 scripts/ensure_zohal_accounts.py
 ```
 
@@ -50,7 +50,7 @@ python3 scripts/ensure_zohal_accounts.py
 سرویس‌ها را از فایل `docs/zohal.json` بارگذاری کنید:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python3 scripts/load_zohal_services.py
 ```
 

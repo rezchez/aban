@@ -18,7 +18,7 @@
 ### 1. ساختار SMS Provider
 
 سیستم فعلی یک `SmsProvider` پایه دارد که در مسیر زیر قرار دارد:
-- **Backend**: `hesabixAPI/app/services/providers/sms_provider.py`
+- **Backend**: `abanAPI/app/services/providers/sms_provider.py`
 - این Provider فعلاً یک stub است و فقط `send_text()` را به صورت placeholder پیاده‌سازی کرده است.
 
 ### 2. ساختار تنظیمات سیستم
@@ -40,7 +40,7 @@
 ### 3. ساختار اطلاعات تماس
 
 اطلاعات تماس مشتریان و طرف‌های حساب در مدل `Person` ذخیره می‌شود:
-- **مدل**: `hesabixAPI/adapters/db/models/person.py`
+- **مدل**: `abanAPI/adapters/db/models/person.py`
 - **فیلدهای مرتبط**:
   - `mobile: Mapped[str | None]` - شماره موبایل
   - `phone: Mapped[str | None]` - تلفن ثابت
@@ -75,7 +75,7 @@
 
 #### 1.1 به‌روزرسانی Backend Settings
 
-**فایل**: `hesabixAPI/app/services/system_settings_service.py`
+**فایل**: `abanAPI/app/services/system_settings_service.py`
 
 **تغییرات مورد نیاز**:
 1. افزودن کلیدهای جدید:
@@ -93,7 +93,7 @@
 
 #### 1.2 به‌روزرسانی API Endpoints
 
-**فایل**: `hesabixAPI/adapters/api/v1/admin/system_settings.py`
+**فایل**: `abanAPI/adapters/api/v1/admin/system_settings.py`
 
 **تغییرات مورد نیاز**:
 1. به‌روزرسانی `NotificationsConfigPayload` برای شامل کردن:
@@ -122,7 +122,7 @@
 
 #### 2.1 ایجاد کلاس BehinSmsProvider
 
-**فایل جدید**: `hesabixAPI/app/services/providers/behin_sms_provider.py`
+**فایل جدید**: `abanAPI/app/services/providers/behin_sms_provider.py`
 
 **ساختار کلی**:
 ```python
@@ -179,7 +179,7 @@ class BehinSmsProvider:
 
 #### 2.2 به‌روزرسانی SmsProvider اصلی
 
-**فایل**: `hesabixAPI/app/services/providers/sms_provider.py`
+**فایل**: `abanAPI/app/services/providers/sms_provider.py`
 
 **تغییرات**:
 ```python
@@ -212,7 +212,7 @@ class SmsProvider:
 
 #### 2.3 به‌روزرسانی NotificationService
 
-**فایل**: `hesabixAPI/app/services/notification_service.py`
+**فایل**: `abanAPI/app/services/notification_service.py`
 
 **تغییرات**:
 ```python
@@ -284,7 +284,7 @@ BEHINSMS_ERROR_CODES = {
 
 #### 5.1 ایجاد API Endpoint جدید
 
-**فایل**: `hesabixAPI/adapters/api/v1/business/persons.py` (یا فایل مشابه)
+**فایل**: `abanAPI/adapters/api/v1/business/persons.py` (یا فایل مشابه)
 
 **Endpoint پیشنهادی**:
 ```python
@@ -332,7 +332,7 @@ class SendSmsPayload(BaseModel):
 
 #### 5.3 ایجاد Service Layer
 
-**فایل جدید**: `hesabixAPI/app/services/person_sms_service.py`
+**فایل جدید**: `abanAPI/app/services/person_sms_service.py`
 
 ```python
 class PersonSmsService:
@@ -367,7 +367,7 @@ class PersonSmsService:
 
 #### 6.1 ایجاد مدل برای تاریخچه ارسال پیامک
 
-**فایل جدید**: `hesabixAPI/adapters/db/models/person_sms_history.py`
+**فایل جدید**: `abanAPI/adapters/db/models/person_sms_history.py`
 
 ```python
 class PersonSmsHistory(Base):
@@ -408,7 +408,7 @@ def get_person_sms_history(...):
 
 ##### 7.1.1 ایجاد مدل Mobile Verification
 
-**فایل جدید**: `hesabixAPI/adapters/db/models/mobile_verification.py`
+**فایل جدید**: `abanAPI/adapters/db/models/mobile_verification.py`
 
 ```python
 class MobileVerificationToken(Base):
@@ -438,7 +438,7 @@ op.add_column('users', sa.Column('mobile_verified', sa.Boolean(),
 
 ##### 7.1.3 Service برای Mobile Verification
 
-**فایل جدید**: `hesabixAPI/app/services/mobile_verification_service.py`
+**فایل جدید**: `abanAPI/app/services/mobile_verification_service.py`
 
 ```python
 class MobileVerificationService:
@@ -487,7 +487,7 @@ class MobileVerificationService:
 
 ##### 7.1.4 API Endpoints
 
-**فایل**: `hesabixAPI/adapters/api/v1/auth.py`
+**فایل**: `abanAPI/adapters/api/v1/auth.py`
 
 ```python
 @router.post("/auth/send-mobile-verification")
@@ -531,7 +531,7 @@ def resend_mobile_verification(
 
 ##### 7.1.5 به‌روزرسانی ثبت‌نام
 
-**فایل**: `hesabixAPI/app/services/auth_service.py`
+**فایل**: `abanAPI/app/services/auth_service.py`
 
 ```python
 def register_user(...):
@@ -563,7 +563,7 @@ def register_user(...):
 
 ##### 7.2.1 به‌روزرسانی Password Reset Service
 
-**فایل**: `hesabixAPI/app/services/auth_service.py`
+**فایل**: `abanAPI/app/services/auth_service.py`
 
 ```python
 def create_password_reset(*, db: Session, identifier: str, ...):
@@ -626,7 +626,7 @@ def verify_password_reset_otp(
 
 ##### 7.3.1 ایجاد Service
 
-**فایل جدید**: `hesabixAPI/app/services/otp_login_service.py`
+**فایل جدید**: `abanAPI/app/services/otp_login_service.py`
 
 ```python
 class OtpLoginService:
@@ -663,7 +663,7 @@ class OtpLoginService:
 
 ##### 7.3.2 مدل برای Login Session
 
-**فایل جدید**: `hesabixAPI/adapters/db/models/otp_login_session.py`
+**فایل جدید**: `abanAPI/adapters/db/models/otp_login_session.py`
 
 ```python
 class OtpLoginSession(Base):
@@ -732,7 +732,7 @@ op.add_column('users', sa.Column('two_factor_mobile', sa.String(32), nullable=Tr
 
 ##### 7.4.2 Service برای 2FA
 
-**فایل جدید**: `hesabixAPI/app/services/two_factor_service.py`
+**فایل جدید**: `abanAPI/app/services/two_factor_service.py`
 
 ```python
 class TwoFactorService:
@@ -763,7 +763,7 @@ class TwoFactorService:
 
 ##### 7.4.3 به‌روزرسانی Login Flow
 
-**فایل**: `hesabixAPI/app/services/auth_service.py`
+**فایل**: `abanAPI/app/services/auth_service.py`
 
 ```python
 def login_user(...):

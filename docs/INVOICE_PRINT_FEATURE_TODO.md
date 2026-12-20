@@ -175,8 +175,8 @@ html.window.print();
 - `hesabixUI/hesabix_ui/lib/services/invoice_service.dart` - سرویس فاکتور
 - `hesabixUI/hesabix_ui/lib/services/business_api_service.dart` - سرویس کسب‌وکار
 - `hesabixUI/hesabix_ui/lib/core/api_client.dart` - کلاینت API
-- `hesabixAPI/adapters/api/v1/invoices.py` - API endpoint فاکتورها
-- `hesabixAPI/app/services/business_service.py` - سرویس کسب‌وکار (backend)
+- `abanAPI/adapters/api/v1/invoices.py` - API endpoint فاکتورها
+- `abanAPI/app/services/business_service.py` - سرویس کسب‌وکار (backend)
 
 ### مدل‌های مرتبط:
 - `BusinessPrintSettings` - تنظیمات چاپ کسب‌وکار

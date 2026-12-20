@@ -4,7 +4,7 @@
 
 ### 1. Backend Schema - ✅ صحیح
 
-فایل: `hesabixAPI/app/services/workflow/triggers/document_triggers.py`
+فایل: `abanAPI/app/services/workflow/triggers/document_triggers.py`
 
 ```python
 "currency_id": {

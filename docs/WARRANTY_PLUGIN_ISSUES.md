@@ -5,7 +5,7 @@
 ## مشکلات بک‌اند (Backend)
 
 ### 1. مشکل استفاده از `person.id` بدون بررسی None
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **خط**: 518
 
 **مشکل**: در تابع `activate_warranty`، زمانی که `settings.enable_tracking_link` فعال است و `person` وجود دارد، از `person.id` استفاده می‌شود اما بررسی نشده که آیا `person` None است یا خیر.
@@ -30,7 +30,7 @@ if settings.enable_tracking_link and person:
 ---
 
 ### 2. مشکل کارایی در `list_warranty_codes_by_person`
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **خطوط**: 723-781
 
 **مشکل**: این تابع همه کدهای گارانتی را از دیتابیس می‌گیرد و سپس در حافظه فیلتر می‌کند. این روش:
@@ -54,14 +54,14 @@ person_codes = [
 ---
 
 ### 3. مشکل در Repository - عدم وجود متد `list_by_person`
-**فایل**: `hesabixAPI/adapters/db/repositories/warranty_repository.py`
+**فایل**: `abanAPI/adapters/db/repositories/warranty_repository.py`
 
 **مشکل**: متدی برای دریافت کدهای گارانتی بر اساس `person_id` وجود ندارد. باید این متد اضافه شود.
 
 ---
 
 ### 4. مشکل در Cache Timeout
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **خط**: 407
 
 **مشکل**: در تابع `_check_activation_attempts`، timeout برای cache به درستی محاسبه نشده است:
@@ -75,7 +75,7 @@ cache.set(cache_key, attempts + 1, timeout=lockout_minutes * 60 if settings.acti
 ---
 
 ### 5. مشکل در بررسی انقضای گارانتی
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **خط**: 456-459
 
 **مشکل**: وقتی گارانتی منقضی می‌شود، status به "expired" تغییر می‌کند و commit می‌شود، اما این تغییر ممکن است در تراکنش فعلی مشکل ایجاد کند.
@@ -83,7 +83,7 @@ cache.set(cache_key, attempts + 1, timeout=lockout_minutes * 60 if settings.acti
 ---
 
 ### 6. عدم بررسی `business_id` در فعال‌سازی عمومی
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **تابع**: `activate_warranty`
 
 **مشکل**: در endpoint عمومی فعال‌سازی، بررسی نمی‌شود که آیا پلاگین برای کسب و کار مرتبط فعال است یا خیر. این می‌تواند باعث فعال‌سازی در کسب و کارهای بدون پلاگین شود.
@@ -91,7 +91,7 @@ cache.set(cache_key, attempts + 1, timeout=lockout_minutes * 60 if settings.acti
 ---
 
 ### 7. مشکل در تولید کد ترتیبی
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **خط**: 50-82
 
 **مشکل**: تابع `_generate_sequential_code` ممکن است در حالت race condition مشکل داشته باشد. اگر دو درخواست همزمان برای تولید کد ترتیبی ارسال شود، ممکن است کد تکراری تولید شود.
@@ -99,7 +99,7 @@ cache.set(cache_key, attempts + 1, timeout=lockout_minutes * 60 if settings.acti
 ---
 
 ### 8. مشکل در `track_warranty_by_link`
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **خط**: 656-658
 
 **مشکل**: import درون تابع انجام شده که می‌تواند به مشکل منجر شود:
@@ -192,7 +192,7 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ## مشکلات API Endpoints
 
 ### 17. مشکل در endpoint بررسی کد گارانتی
-**فایل**: `hesabixAPI/adapters/api/v1/warranty.py`  
+**فایل**: `abanAPI/adapters/api/v1/warranty.py`  
 **خط**: 218-258
 
 **مشکل**: endpoint `/public/check/{code}` وجود دارد اما در فرانت‌اند استفاده نمی‌شود. همچنین این endpoint به کسب و کار خاصی وابسته نیست که می‌تواند مشکل امنیتی ایجاد کند.
@@ -200,14 +200,14 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ---
 
 ### 18. عدم وجود endpoint برای لغو/بازگردانی گارانتی
-**فایل**: `hesabixAPI/adapters/api/v1/warranty.py`
+**فایل**: `abanAPI/adapters/api/v1/warranty.py`
 
 **مشکل**: endpoint‌هایی برای تغییر وضعیت گارانتی (مثلاً revoke, expire) وجود ندارد. این قابلیت‌ها باید اضافه شوند.
 
 ---
 
 ### 19. عدم وجود endpoint برای به‌روزرسانی اطلاعات گارانتی
-**فایل**: `hesabixAPI/adapters/api/v1/warranty.py`
+**فایل**: `abanAPI/adapters/api/v1/warranty.py`
 
 **مشکل**: پس از فعال‌سازی گارانتی، امکان به‌روزرسانی اطلاعات مشتری یا محصول وجود ندارد.
 
@@ -216,7 +216,7 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ## مشکلات دیتابیس و مدل‌ها
 
 ### 20. عدم وجود index برای جستجوی سریع
-**فایل**: `hesabixAPI/adapters/db/models/warranty.py`
+**فایل**: `abanAPI/adapters/db/models/warranty.py`
 
 **مشکل**: 
 - در جدول `warranty_codes`، index برای `activated_by_person_id` وجود ندارد که برای `list_by_person` مهم است.
@@ -225,7 +225,7 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ---
 
 ### 21. مشکل در مدل - عدم وجود cascade برای برخی relationships
-**فایل**: `hesabixAPI/adapters/db/models/warranty.py`
+**فایل**: `abanAPI/adapters/db/models/warranty.py`
 
 **مشکل**: برخی از relationships ممکن است نیاز به تنظیمات cascade داشته باشند که وجود ندارد.
 
@@ -234,7 +234,7 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ## مشکلات امنیتی
 
 ### 22. عدم بررسی rate limiting در endpoint های عمومی
-**فایل**: `hesabixAPI/adapters/api/v1/warranty.py`
+**فایل**: `abanAPI/adapters/api/v1/warranty.py`
 
 **مشکل**: endpoint های عمومی (`/public/activate`, `/public/track`) دارای rate limiting نیستند که می‌تواند باعث حملات DDoS شود.
 
@@ -250,14 +250,14 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ## مشکلات عملکردی
 
 ### 24. عدم استفاده از cache برای تنظیمات گارانتی
-**فایل**: `hesabixAPI/app/services/warranty_service.py`
+**فایل**: `abanAPI/app/services/warranty_service.py`
 
 **مشکل**: در هر درخواست، تنظیمات گارانتی از دیتابیس خوانده می‌شود. بهتر است از cache استفاده شود.
 
 ---
 
 ### 25. عدم batch processing برای تولید کدهای انبوه
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **تابع**: `generate_warranty_codes`
 
 **مشکل**: برای تولید تعداد زیاد کد (مثلاً 1000 کد)، همه کدها در یک تراکنش ایجاد می‌شوند که می‌تواند باعث timeout شود.

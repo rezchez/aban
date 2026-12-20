@@ -13,17 +13,17 @@
 - استفاده از async OpenAI client برای streaming
 
 **فایل‌های تغییر یافته:**
-- `hesabixAPI/app/services/ai/ai_service.py`
+- `abanAPI/app/services/ai/ai_service.py`
   - اضافه شدن `_executor = ThreadPoolExecutor(...)`
   - تبدیل `chat_completion()` به async
   - اضافه شدن `handle_function_calls_async()` برای اجرای parallel function calls
   - تبدیل `generate_chat_title()` به async
   
-- `hesabixAPI/app/services/ai/ai_provider.py`
+- `abanAPI/app/services/ai/ai_provider.py`
   - اضافه شدن `async_client` برای OpenAI streaming
   - بهبود `chat_completion_stream()` برای استفاده از async client
 
-- `hesabixAPI/adapters/api/v1/ai/chat.py`
+- `abanAPI/adapters/api/v1/ai/chat.py`
   - استفاده از `await` برای `chat_completion()`
   - استفاده از `await` برای `generate_chat_title()`
 
@@ -54,7 +54,7 @@
 - بهبود error handling در streaming
 
 **فایل‌های تغییر یافته:**
-- `hesabixAPI/app/services/ai/ai_provider.py`
+- `abanAPI/app/services/ai/ai_provider.py`
   - استفاده از `AsyncOpenAI` برای streaming
   
 - `hesabixUI/hesabix_ui/lib/services/ai_service.dart`
@@ -69,7 +69,7 @@
 - اجرای function calls در thread pool برای جلوگیری از blocking
 
 **فایل‌های تغییر یافته:**
-- `hesabixAPI/app/services/ai/ai_service.py`
+- `abanAPI/app/services/ai/ai_service.py`
   - پیاده‌سازی `handle_function_calls_async()` با استفاده از `asyncio.gather()`
   - اجرای هر function call در thread pool
 

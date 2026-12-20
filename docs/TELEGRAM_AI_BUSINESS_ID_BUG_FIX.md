@@ -87,7 +87,7 @@ elif plan.plan_type == "pay_as_go":
 
 ### **Fix ۱: اجباری کردن `business_id` در تلگرام**
 
-**فایل**: `hesabixAPI/app/services/telegram_ai_chat_service.py`
+**فایل**: `abanAPI/app/services/telegram_ai_chat_service.py`
 
 **قبل**:
 ```python
@@ -139,7 +139,7 @@ async def process_message(self, text: str, user_context: AuthContext) -> bool:
 
 ### **Fix ۲: validation در `check_availability`**
 
-**فایل**: `hesabixAPI/app/services/ai/ai_service.py`
+**فایل**: `abanAPI/app/services/ai/ai_service.py`
 
 **اضافه شده در خط 222**:
 ```python
@@ -165,7 +165,7 @@ elif plan.plan_type in ["pay_as_go", "hybrid"]:
 
 ### **Fix ۳: validation در `check_quota_and_charge`**
 
-**فایل**: `hesabixAPI/app/services/ai/ai_service.py`
+**فایل**: `abanAPI/app/services/ai/ai_service.py`
 
 **اضافه شده در خط 449**:
 ```python
@@ -200,7 +200,7 @@ elif plan.plan_type == "hybrid":
 
 ### **Fix ۴: بهبود warning در `_get_active_subscription`**
 
-**فایل**: `hesabixAPI/app/services/ai/ai_service.py`
+**فایل**: `abanAPI/app/services/ai/ai_service.py`
 
 **قبل**:
 ```python
@@ -324,12 +324,12 @@ assert exc.value.error_code == "BUSINESS_REQUIRED"
 
 ## 📝 فایل‌های تغییر یافته
 
-1. ✅ `hesabixAPI/app/services/telegram_ai_chat_service.py`
+1. ✅ `abanAPI/app/services/telegram_ai_chat_service.py`
    - اضافه شدن چک `business_id` در `process_message`
    - حذف `try-except` گسترده
    - بهبود پیام‌های خطا
 
-2. ✅ `hesabixAPI/app/services/ai/ai_service.py`
+2. ✅ `abanAPI/app/services/ai/ai_service.py`
    - اضافه شدن validation در `check_availability` برای پلن‌های پرداختی
    - اضافه شدن validation در `check_quota_and_charge`
    - بهبود `_get_active_subscription` با warning

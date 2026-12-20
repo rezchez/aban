@@ -63,4 +63,4 @@ API پیش از ایجاد شخص، کاندیداهای همان کسب‌وک�
 - تجزیهٔ نام و موبایل: `hesabixUI/hesabix_ui/lib/utils/customer_quick_entry.dart`
 - فراخوانی API: `hesabixUI/hesabix_ui/lib/services/customer_service.dart`
 - endpoint: `POST /api/v1/customers/quick-resolve`
-- منطق تطبیق و ایجاد: `hesabixAPI/app/services/customer_quick_entry_service.py`
+- منطق تطبیق و ایجاد: `abanAPI/app/services/customer_quick_entry_service.py`

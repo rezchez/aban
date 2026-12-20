@@ -62,7 +62,7 @@
 ### تست پذیرش فاز ۱
 
 ```bash
-cd hesabixAPI && pytest tests/test_hscript_runtime.py tests/test_hscript_pdf_renderer.py -q
+cd abanAPI && pytest tests/test_hscript_runtime.py tests/test_hscript_pdf_renderer.py -q
 alembic upgrade head   # اعمال migration
 ```
 
@@ -161,7 +161,7 @@ alembic upgrade head   # اعمال migration
 
 ### تست
 ```bash
-cd hesabixAPI && pytest tests/test_hscript_phase8.py tests/test_hscript_runtime.py -q
+cd abanAPI && pytest tests/test_hscript_phase8.py tests/test_hscript_runtime.py -q
 ```
 
 ---
@@ -178,7 +178,7 @@ cd hesabixAPI && pytest tests/test_hscript_phase8.py tests/test_hscript_runtime.
 
 ### تست
 ```bash
-cd hesabixAPI && pytest tests/test_hscript_phase9.py -q
+cd abanAPI && pytest tests/test_hscript_phase9.py -q
 alembic upgrade head
 ```
 

@@ -36,7 +36,7 @@
 ## 📂 ساختار فایل‌ها
 
 ```
-hesabixAPI/
+abanAPI/
 ├── app/
 │   └── main.py                          # تغییرات اصلی
 ├── assets/

@@ -13,7 +13,7 @@ Endpoint `/api/v1/warranty/public/business/51/info` خطای 500 می‌داد.
 
 ### 1. رفع خطای Endpoint
 
-**فایل**: `hesabixAPI/adapters/api/v1/warranty.py`
+**فایل**: `abanAPI/adapters/api/v1/warranty.py`
 
 **تغییرات**:
 - حذف فیلد `code` که در مدل Business وجود نداشت
@@ -110,7 +110,7 @@ UI: هدایت به /404 (صفحه خطای 404)
 
 ## فایل‌های تغییر یافته
 
-1. ✅ `hesabixAPI/adapters/api/v1/warranty.py`
+1. ✅ `abanAPI/adapters/api/v1/warranty.py`
    - رفع AttributeError
    - استفاده از فیلدهای صحیح مدل Business
 

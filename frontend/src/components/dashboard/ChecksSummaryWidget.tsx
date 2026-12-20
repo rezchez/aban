@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { ArrowDownLeft, ArrowUpRight, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatNumber } from "@/lib/utils";
@@ -10,7 +12,7 @@ interface ChecksSummaryWidgetProps {
   currencySymbol?: string;
 }
 
-export function ChecksSummaryWidget({
+export const ChecksSummaryWidget = memo(function ChecksSummaryWidget({
   summary,
   currencySymbol = "ریال",
 }: ChecksSummaryWidgetProps) {
@@ -54,4 +56,4 @@ export function ChecksSummaryWidget({
       </CardContent>
     </Card>
   );
-}
+});

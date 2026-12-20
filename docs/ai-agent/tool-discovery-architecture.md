@@ -2,7 +2,7 @@
 
 **وضعیت:** Target State مشخص است. Phase 0–14 در کد پیاده شده‌اند. Indexed Retrieval روی Canary ۵٪ است و **Promotion به ۱۰٪ HOLD** است تا ترافیک زنده جمع شود. Adaptive K / Hybrid / Progressive خاموش‌اند.  
 **تاریخ:** ۲۱ اوت ۲۰۲۶  
-**Source of Truth کد:** `hesabixAPI/app/services/ai/`  
+**Source of Truth کد:** `abanAPI/app/services/ai/`  
 **مرتبط:** [`dynamic-tool-discovery.md`](dynamic-tool-discovery.md)
 
 > LLM فقط حداقل Tool و Schema لازم برای Task جاری را می‌بیند. مقیاس هدف ۱۲۰۰+ است؛ ۱۸۰ Tool فعلی نقطهٔ شروع مهاجرت است نه سقف طراحی.

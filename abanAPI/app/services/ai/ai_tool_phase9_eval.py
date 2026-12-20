@@ -254,8 +254,8 @@ def run_phase9_evaluation(*, write_files: bool = False) -> Dict[str, Any]:
                     "`ADAPTIVE_K_ROLLOUT_PERCENT`.",
                     "",
                     "```bash",
-                    "cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_phase9_eval",
-                    "cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_scale_bench",
+                    "cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_phase9_eval",
+                    "cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_scale_bench",
                     "```",
                     "",
                 ]

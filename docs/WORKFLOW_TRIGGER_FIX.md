@@ -30,7 +30,7 @@ except Exception as e:
 
 ### تغییرات کد:
 
-در فایل `/var/www/ark/hesabixAPI/app/services/invoice_service.py` (خط ~1888)، **قبل از return**، کد زیر اضافه شد:
+در فایل `/var/www/ark/abanAPI/app/services/invoice_service.py` (خط ~1888)، **قبل از return**، کد زیر اضافه شد:
 
 ```python
 # فراخوانی workflow triggers برای فاکتور ایجاد شده

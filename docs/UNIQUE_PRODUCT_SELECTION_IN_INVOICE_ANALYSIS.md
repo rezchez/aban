@@ -532,14 +532,14 @@ String formatAttributeValue(
 ## 8. فایل‌های کلیدی برای تغییر
 
 ### Backend:
-1. `hesabixAPI/app/services/invoice_service.py`
+1. `abanAPI/app/services/invoice_service.py`
    - تابع `create_invoice`: اعتبارسنجی `selected_instance_ids`
    - تابع `update_invoice`: اعتبارسنجی `selected_instance_ids`
 
-2. `hesabixAPI/app/services/warehouse_service.py`
+2. `abanAPI/app/services/warehouse_service.py`
    - تابع `create_from_invoice`: خواندن و انتقال `selected_instance_ids`
 
-3. `hesabixAPI/adapters/api/v1/warehouse_docs.py`
+3. `abanAPI/adapters/api/v1/warehouse_docs.py`
    - تابع `_load_invoice_lines`: احتمالاً تغییری نیاز نیست
 
 ### Frontend:

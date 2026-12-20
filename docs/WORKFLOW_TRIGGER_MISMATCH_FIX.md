@@ -37,7 +37,7 @@ else:
 
 ### تغییر در منطق trigger
 
-فایل: `/var/www/ark/hesabixAPI/app/services/workflow/workflow_trigger_service.py`
+فایل: `/var/www/ark/abanAPI/app/services/workflow/workflow_trigger_service.py`
 
 **قبل:**
 ```python

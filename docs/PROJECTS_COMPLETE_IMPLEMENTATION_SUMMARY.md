@@ -72,7 +72,7 @@ Documentation:
 
 #### 🆕 فایل‌های جدید (9 فایل)
 ```
-hesabixAPI/
+abanAPI/
 ├── adapters/
 │   ├── db/
 │   │   ├── models/
@@ -94,7 +94,7 @@ hesabixAPI/
 
 #### ♻️ فایل‌های تغییر یافته (7 فایل)
 ```
-hesabixAPI/
+abanAPI/
 ├── adapters/
 │   ├── db/
 │   │   └── models/
@@ -259,7 +259,7 @@ ALTER TABLE documents ADD INDEX ix_documents_project_id (project_id);
 
 ### 1. اجرای Migration
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 alembic upgrade head
 ```
 

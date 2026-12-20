@@ -74,7 +74,7 @@
 
 #### Backend (Python)
 
-**فایل**: `hesabixAPI/adapters/api/v1/invoices.py`
+**فایل**: `abanAPI/adapters/api/v1/invoices.py`
 
 **Endpoints پیاده‌سازی شده**:
 
@@ -144,7 +144,7 @@ POST /business/{business_id}/tax-workspace/remove-batch
 
 #### وضعیت فعلی
 
-**فایل**: `hesabixAPI/adapters/api/v1/invoices.py` (خط 1719-1732)
+**فایل**: `abanAPI/adapters/api/v1/invoices.py` (خط 1719-1732)
 
 ```python
 def _simulate_send_to_tax_system(doc: Document, db: Session) -> None:

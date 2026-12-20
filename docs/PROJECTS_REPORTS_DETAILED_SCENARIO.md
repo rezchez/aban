@@ -450,7 +450,7 @@ DataTableConfig(
 
 **1. به‌روزرسانی Service:**
 ```python
-# hesabixAPI/app/services/pnl_service.py
+# abanAPI/app/services/pnl_service.py
 
 def get_pnl_period_report(
     db: Session,
@@ -497,7 +497,7 @@ def get_pnl_period_report(
 
 **2. به‌روزرسانی Endpoint:**
 ```python
-# hesabixAPI/adapters/api/v1/documents.py (خط 2335)
+# abanAPI/adapters/api/v1/documents.py (خط 2335)
 
 @router.post("/businesses/{business_id}/reports/pnl-period")
 async def pnl_period_report_endpoint(

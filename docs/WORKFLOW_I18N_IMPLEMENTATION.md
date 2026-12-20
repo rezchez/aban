@@ -47,7 +47,7 @@
 
 ```bash
 # Backend
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 
 # ری‌استارت API
@@ -133,7 +133,7 @@ __all__ = [
 ### مرحله 2: استخراج (Script)
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python scripts/extract_workflow_translations.py
 
 # خروجی:
@@ -495,7 +495,7 @@ DropdownMenuItem(
 ### تست Backend:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 python -c "
 from app.services.workflow.i18n import get_translation
@@ -545,7 +545,7 @@ testWidgets('Workflow translations', (tester) async {
 ### برای استفاده در فایل‌های arb:
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python scripts/extract_workflow_translations.py
 
 # خروجی:

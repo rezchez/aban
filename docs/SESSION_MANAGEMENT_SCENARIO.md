@@ -111,7 +111,7 @@
 ### 2. Backend - Service Layer
 
 #### 2.1. Session Service
-**فایل:** `hesabixAPI/app/services/session_service.py`
+**فایل:** `abanAPI/app/services/session_service.py`
 
 **توابع:**
 ```python
@@ -155,7 +155,7 @@ def revoke_other_sessions(db: Session, user_id: int, current_api_key_hash: str) 
 ```
 
 #### 2.2. Device Detection Utility
-**فایل:** `hesabixAPI/app/utils/device_detection.py`
+**فایل:** `abanAPI/app/utils/device_detection.py`
 
 **توابع:**
 ```python
@@ -191,7 +191,7 @@ def format_device_name(user_agent: str | None, device_id: str | None) -> str:
 **نکته:** می‌توان از کتابخانه‌های Python مثل `user-agents` استفاده کرد.
 
 #### 2.3. Repository Extension
-**فایل:** `hesabixAPI/adapters/db/repositories/api_key_repo.py`
+**فایل:** `abanAPI/adapters/db/repositories/api_key_repo.py`
 
 **متدهای جدید:**
 ```python
@@ -307,7 +307,7 @@ class SessionInfo {
 ### 4. Route Configuration
 
 #### 4.1. Backend Route
-**فایل:** `hesabixAPI/adapters/api/v1/auth.py`
+**فایل:** `abanAPI/adapters/api/v1/auth.py`
 
 **افزودن routes:**
 ```python

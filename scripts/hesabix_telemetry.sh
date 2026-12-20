@@ -121,7 +121,7 @@ hesabix_telemetry_git_commit() {
 hesabix_telemetry_app_version() {
   _HIS_APP_VERSION=""
   local candidates=(
-    "${APP_ROOT:-/opt/hesabix}/app/hesabixAPI/VERSION"
+    "${APP_ROOT:-/opt/hesabix}/app/abanAPI/VERSION"
     "${APP_ROOT:-/opt/hesabix}/app/VERSION"
   )
   local f

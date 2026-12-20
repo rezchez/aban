@@ -3,15 +3,14 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { getAuthToken, getSelectedBusinessId } from "@/lib/auth";
+import { hasClientSession, getSelectedBusinessId } from "@/lib/auth";
 import { buildBusinessPath } from "@/lib/business-route";
 
 export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) {
+    if (!hasClientSession()) {
       router.replace("/login");
       return;
     }

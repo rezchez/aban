@@ -137,12 +137,12 @@
 
 #### مدل‌های دیتابیس
 
-**Business Model** (`hesabixAPI/adapters/db/models/business.py`):
+**Business Model** (`abanAPI/adapters/db/models/business.py`):
 - جدول `businesses` شامل فیلدهای تنظیمات کسب و کار
 - فیلدهای موجود: `default_credit_limit`, `check_credit_enabled_by_default`
 - نیاز به اضافه کردن فیلدهای جدید برای تنظیمات محاسبه سود
 
-**Product Model** (`hesabixAPI/adapters/db/models/product.py`):
+**Product Model** (`abanAPI/adapters/db/models/product.py`):
 - محصولات دارای `base_purchase_price` (قیمت خرید) و `base_sales_price` (قیمت فروش)
 - این قیمت‌ها برای محاسبه سود استفاده می‌شوند
 
@@ -153,7 +153,7 @@
 
 #### سرویس‌های موجود
 
-**Invoice Service** (`hesabixAPI/app/services/invoice_service.py`):
+**Invoice Service** (`abanAPI/app/services/invoice_service.py`):
 - تابع `create_invoice`: ایجاد فاکتور جدید
 - تابع `update_invoice`: ویرایش فاکتور
 - محاسبه `cost_price` از `extra_info` یا قیمت خرید محصول
@@ -238,7 +238,7 @@ ALTER TABLE businesses ADD COLUMN invoice_profit_calculation_type VARCHAR(20) DE
 
 #### Schema در Backend:
 
-**Business Model** (`hesabixAPI/adapters/db/models/business.py`):
+**Business Model** (`abanAPI/adapters/db/models/business.py`):
 ```python
 # فیلدهای جدید
 invoice_profit_calculation_method: Mapped[str | None] = mapped_column(
@@ -280,7 +280,7 @@ invoice_profit_calculation_type: Mapped[str | None] = mapped_column(
 )
 ```
 
-**Business Schema** (`hesabixAPI/adapters/api/v1/schemas.py`):
+**Business Schema** (`abanAPI/adapters/api/v1/schemas.py`):
 ```python
 class BusinessUpdateRequest(BaseModel):
     # ... فیلدهای موجود ...
@@ -768,7 +768,7 @@ def _empty_profit_response() -> Dict[str, Any]:
 
 #### اضافه کردن سود به Response:
 
-**Invoice Response Schema** (`hesabixAPI/adapters/api/v1/schema_models/invoice.py`):
+**Invoice Response Schema** (`abanAPI/adapters/api/v1/schema_models/invoice.py`):
 ```python
 class InvoiceResponse(BaseModel):
     # ... فیلدهای موجود ...
@@ -1489,9 +1489,9 @@ DataCell(
 ## 📚 منابع و مراجع
 
 - فایل‌های مرتبط:
-  - `hesabixAPI/adapters/db/models/business.py`
-  - `hesabixAPI/adapters/api/v1/schemas.py`
-  - `hesabixAPI/app/services/invoice_service.py`
+  - `abanAPI/adapters/db/models/business.py`
+  - `abanAPI/adapters/api/v1/schemas.py`
+  - `abanAPI/app/services/invoice_service.py`
   - `hesabixUI/hesabix_ui/lib/pages/business/business_info_settings_page.dart`
   - `hesabixUI/hesabix_ui/lib/pages/business/invoices_list_page.dart`
   - `hesabixUI/hesabix_ui/lib/widgets/document/document_details_dialog.dart`

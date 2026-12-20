@@ -353,7 +353,7 @@ const json = await res.json();
 ## پایگاه داده و مایگریشن (برای ادمین/استقرار)
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 alembic upgrade head
 ```
 

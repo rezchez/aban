@@ -515,14 +515,14 @@ Transaction Rate  = نرخ قفل‌شده روی همان تراکنش/قسط (
 ## ۱۰. نقشه فایل‌های کلیدی (مرجع سریع)
 
 ### Backend
-- `hesabixAPI/adapters/db/models/currency.py`
-- `hesabixAPI/adapters/db/models/business_currency_rate.py`
-- `hesabixAPI/app/services/business_currency_rate_service.py`
-- `hesabixAPI/app/services/invoice_fx_revaluation.py`
-- `hesabixAPI/app/services/invoice_service.py` (پرداخت و validation ارز)
-- `hesabixAPI/app/services/transfer_service.py`
-- `hesabixAPI/app/services/person_service.py`
-- `hesabixAPI/adapters/api/v1/business_currency_rates.py`
+- `abanAPI/adapters/db/models/currency.py`
+- `abanAPI/adapters/db/models/business_currency_rate.py`
+- `abanAPI/app/services/business_currency_rate_service.py`
+- `abanAPI/app/services/invoice_fx_revaluation.py`
+- `abanAPI/app/services/invoice_service.py` (پرداخت و validation ارز)
+- `abanAPI/app/services/transfer_service.py`
+- `abanAPI/app/services/person_service.py`
+- `abanAPI/adapters/api/v1/business_currency_rates.py`
 
 ### Frontend
 - `hesabixUI/hesabix_ui/lib/core/auth_store.dart` (افزودن flag)

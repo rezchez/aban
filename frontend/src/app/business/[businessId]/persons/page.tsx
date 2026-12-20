@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,8 +32,20 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
-import { PersonGroupsModal } from "@/components/persons/PersonGroupsModal";
-import { QuickPersonModal } from "@/components/persons/QuickPersonModal";
+const PersonGroupsModal = dynamic(
+  () =>
+    import("@/components/persons/PersonGroupsModal").then(
+      (mod) => mod.PersonGroupsModal
+    ),
+  { ssr: false }
+);
+const QuickPersonModal = dynamic(
+  () =>
+    import("@/components/persons/QuickPersonModal").then(
+      (mod) => mod.QuickPersonModal
+    ),
+  { ssr: false }
+);
 import { personsApi } from "@/lib/api/persons";
 import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 import { buildBusinessPath } from "@/lib/business-route";

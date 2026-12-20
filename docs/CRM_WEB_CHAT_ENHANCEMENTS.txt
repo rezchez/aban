@@ -20,7 +20,7 @@ A) Analysis summary
 
 B) Done in repo (this branch/session where writable)
 -----------------------------------------------------
-- hesabixAPI/adapters/api/v1/schema_models/crm_chat.py — added optional
+- abanAPI/adapters/api/v1/schema_models/crm_chat.py — added optional
   device_type on CrmChatConversationStartPublic.
 - docs/_apply_crm_web_chat_enhancements.py — applies crm_chat_service +
   crm_chat_public in one run (use sudo; both files need owner write).

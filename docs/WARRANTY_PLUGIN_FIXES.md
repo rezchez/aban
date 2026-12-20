@@ -7,13 +7,13 @@
 ### مشکلات بک‌اند
 
 #### ✅ 1. رفع مشکل Import درون تابع
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **تغییرات**: Import `WarrantyCodeRepository` از داخل تابع `track_warranty_by_link` به ابتدای فایل منتقل شد.
 
 #### ✅ 2. بهبود کارایی `list_warranty_codes_by_person`
 **فایل**: 
-- `hesabixAPI/app/services/warranty_service.py`
-- `hesabixAPI/adapters/db/repositories/warranty_repository.py`
+- `abanAPI/app/services/warranty_service.py`
+- `abanAPI/adapters/db/repositories/warranty_repository.py`
 
 **تغییرات**:
 - متدهای `list_by_person` و `count_by_person` به Repository اضافه شدند
@@ -21,15 +21,15 @@
 - Pagination اکنون به درستی کار می‌کند
 
 #### ✅ 3. رفع مشکل Cache Timeout
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **تغییرات**: مشکل در محاسبه timeout برطرف شد. حالا `lockout_minutes` قبل از استفاده محاسبه می‌شود.
 
 #### ✅ 4. اضافه کردن بررسی فعال بودن پلاگین در فعال‌سازی عمومی
-**فایل**: `hesabixAPI/app/services/warranty_service.py`  
+**فایل**: `abanAPI/app/services/warranty_service.py`  
 **تغییرات**: بررسی فعال بودن پلاگین گارانتی برای کسب و کار در endpoint فعال‌سازی عمومی اضافه شد.
 
 #### ✅ 5. اضافه کردن Index برای کارایی بهتر
-**فایل**: `hesabixAPI/adapters/db/models/warranty.py`  
+**فایل**: `abanAPI/adapters/db/models/warranty.py`  
 **تغییرات**: 
 - Index برای `activated_by_person_id` اضافه شد
 - Index ترکیبی برای `business_id` و `activated_by_person_id` اضافه شد

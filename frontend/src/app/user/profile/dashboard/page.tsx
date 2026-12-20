@@ -19,7 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProfileShell } from "@/components/profile/ProfileShell";
 import { profileDashboardApi } from "@/lib/api/profile-dashboard";
-import { getAuthToken, setSelectedBusiness } from "@/lib/auth";
+import { hasClientSession, setSelectedBusiness } from "@/lib/auth";
 import type {
   DashboardLayoutItem,
   ProfileAnnouncementItem,
@@ -84,8 +84,7 @@ export default function ProfileDashboardPage() {
   );
 
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) {
+    if (!hasClientSession()) {
       router.replace("/login");
       return;
     }

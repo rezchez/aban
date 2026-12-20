@@ -446,7 +446,13 @@ export default function BusinessInfoSettingsPage() {
                     <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
                       {logoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={logoUrl} alt="لوگو" className="max-h-24 max-w-full object-contain" />
+                        <img
+                          src={logoUrl}
+                          alt="لوگو"
+                          loading="lazy"
+                          decoding="async"
+                          className="max-h-24 max-w-full object-contain"
+                        />
                       ) : (
                         <span className="text-xs text-slate-400">تصویری انتخاب نشده است</span>
                       )}
@@ -480,7 +486,13 @@ export default function BusinessInfoSettingsPage() {
                     <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
                       {stampUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={stampUrl} alt="مهر" className="max-h-24 max-w-full object-contain" />
+                        <img
+                          src={stampUrl}
+                          alt="مهر"
+                          loading="lazy"
+                          decoding="async"
+                          className="max-h-24 max-w-full object-contain"
+                        />
                       ) : (
                         <span className="text-xs text-slate-400">تصویری انتخاب نشده است</span>
                       )}

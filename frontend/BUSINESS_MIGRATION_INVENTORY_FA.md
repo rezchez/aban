@@ -95,7 +95,7 @@
 
 ## نمونه‌های endpoint که در Next و backend قابل تطبیق‌اند
 
-این‌ها endpointهای تأییدشده برای صفحه‌های موجودند؛ برای مقصدهای دیگر endpoint را از روی slug نسازید. routerهای FastAPI در `hesabixAPI/adapters/api/v1/` مرجع قرارداد هستند و در `hesabixAPI/app/main.py` ثبت می‌شوند.
+این‌ها endpointهای تأییدشده برای صفحه‌های موجودند؛ برای مقصدهای دیگر endpoint را از روی slug نسازید. routerهای FastAPI در `abanAPI/adapters/api/v1/` مرجع قرارداد هستند و در `abanAPI/app/main.py` ثبت می‌شوند.
 
 | قابلیت | endpoint فعلی | منبع Next |
 |---|---|---|
@@ -108,14 +108,14 @@
 | بانک | `POST /api/v1/checks/businesses/{businessId}/checks` و `POST /api/v1/petty-cash/businesses/{businessId}/petty-cash` | `src/lib/api/banking.ts` |
 | گزارش | آمار از `/api/v1/business/{businessId}/statistics` و موجودی از `/api/v1/warehouses/business/{businessId}/stock-report` | `src/lib/api/reports.ts` |
 
-احراز هویت `Authorization: ApiKey ...` با `hesabixAPI/app/core/auth_dependency.py` سازگار است. برای عملیات وابسته به سال مالی، header `X-Fiscal-Year-ID` هم در کلاینت‌های فعلی استفاده می‌شود. پاسخ endpointها را از schema و `success_response` همان router بخوانید؛ همهٔ APIها الزاماً یک شکل داده ندارند.
+احراز هویت `Authorization: ApiKey ...` با `abanAPI/app/core/auth_dependency.py` سازگار است. برای عملیات وابسته به سال مالی، header `X-Fiscal-Year-ID` هم در کلاینت‌های فعلی استفاده می‌شود. پاسخ endpointها را از schema و `success_response` همان router بخوانید؛ همهٔ APIها الزاماً یک شکل داده ندارند.
 
 ## دستور اجرای مهاجرت
 
 برای هر route-tail از جدول، یک ردیف مستقل در نقشهٔ پیاده‌سازی ایجاد کنید و این موارد را از نسخهٔ Flutter و backend ثبت کنید:
 
 1. route کامل Flutter، widget مقصد و همهٔ لینک‌های داخلی آن صفحه (افزودن، ویرایش، جزئیات، برگشت و queryها).
-2. نام router در `hesabixAPI/app/main.py`، مسیر و روش هر endpoint، schema ورودی/خروجی، headerهای لازم و مجوزهای `require_business_*`.
+2. نام router در `abanAPI/app/main.py`، مسیر و روش هر endpoint، schema ورودی/خروجی، headerهای لازم و مجوزهای `require_business_*`.
 3. عملیات صفحه: فهرست/جستجو/صفحه‌بندی، خواندن جزئیات، ایجاد، ویرایش، حذف، خروجی/ورودی فایل و عملیات ویژه؛ فقط مواردی که backend واقعاً عرضه می‌کند.
 4. وضعیت Next: صفحهٔ موجود، صفحهٔ ناقص، مقصد ناموجود یا قابلیت مشروط به افزونه/مجوز.
 5. رفتار خطا و حالت‌ها: loading، خالی، validation، 401، 403، خطای شبکه، موفقیت و بارگذاری مجدد داده از backend.
@@ -148,8 +148,8 @@
 - ساخت URL کسب‌وکار: `hesabixUI/hesabix_ui/lib/core/business_nav.dart` و `business_route_paths.dart`
 - منوی فعلی Next: `frontend/src/components/dashboard/DashboardShell.tsx`
 - انتخاب و ذخیره کسب‌وکار Next: `frontend/src/app/businesses/page.tsx` و `frontend/src/lib/auth.ts`
-- ثبت routerهای backend: `hesabixAPI/app/main.py`
-- احراز هویت و مجوز کسب‌وکار: `hesabixAPI/app/core/auth_dependency.py` و `hesabixAPI/app/core/permissions.py`
+- ثبت routerهای backend: `abanAPI/app/main.py`
+- احراز هویت و مجوز کسب‌وکار: `abanAPI/app/core/auth_dependency.py` و `abanAPI/app/core/permissions.py`
 
 
 ## پیوست: فهرست route-tailهای تعریف‌شده در Flutter

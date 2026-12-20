@@ -2,9 +2,9 @@
 """
 One-shot patch for CRM web chat metadata (visitor IP + device_type).
 
-1) hesabixAPI/app/services/crm_chat_service.py — extra_metadata on conversation dict,
+1) abanAPI/app/services/crm_chat_service.py — extra_metadata on conversation dict,
    start_conversation_public(..., client_ip=, device_type=), meta on insert.
-2) hesabixAPI/adapters/api/v1/public/crm_chat_public.py — get_client_ip + pass-through.
+2) abanAPI/adapters/api/v1/public/crm_chat_public.py — get_client_ip + pass-through.
 
 Schema (CrmChatConversationStartPublic.device_type) should already exist.
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def patch_service() -> None:
-	svc = ROOT / "hesabixAPI" / "app" / "services" / "crm_chat_service.py"
+	svc = ROOT / "abanAPI" / "app" / "services" / "crm_chat_service.py"
 	t = svc.read_text(encoding="utf-8")
 	if '"extra_metadata": c.extra_metadata' not in t:
 		t = t.replace(
@@ -53,7 +53,7 @@ def patch_service() -> None:
 
 
 def patch_public_router() -> None:
-	pub = ROOT / "hesabixAPI" / "adapters" / "api" / "v1" / "public" / "crm_chat_public.py"
+	pub = ROOT / "abanAPI" / "adapters" / "api" / "v1" / "public" / "crm_chat_public.py"
 	pt = pub.read_text(encoding="utf-8")
 	if "from app.core.rate_limiter import get_client_ip" not in pt:
 		pt = pt.replace(

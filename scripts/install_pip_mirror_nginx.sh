@@ -7,8 +7,8 @@ set -euo pipefail
 
 CONF_NAME="p-mirror-pypi.conf"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC_SITE="${REPO_ROOT}/hesabixAPI/${CONF_NAME}"
-SNIPPET_SRC="${REPO_ROOT}/hesabixAPI/nginx-snippets/p.mirror-pypi-location.inc"
+SRC_SITE="${REPO_ROOT}/abanAPI/${CONF_NAME}"
+SNIPPET_SRC="${REPO_ROOT}/abanAPI/nginx-snippets/p.mirror-pypi-location.inc"
 SNIPPET_DST="/etc/nginx/snippets/p-mirror-pypi-location.conf"
 DST_AVAILABLE="/etc/nginx/sites-available/${CONF_NAME}"
 DST_ENABLED="/etc/nginx/sites-enabled/${CONF_NAME}"
@@ -16,8 +16,8 @@ CACHE_DIR="/var/cache/nginx/pypi"
 SSL_DIR="/etc/nginx/ssl"
 SSL_KEY="${SSL_DIR}/p.mirror.hesabix.ir.key"
 SSL_FULL="${SSL_DIR}/p.mirror.hesabix.ir.fullchain.pem"
-CONF_D_CACHE="${REPO_ROOT}/hesabixAPI/nginx-conf.d/pypi-cache.conf"
-CONF_D_RL="${REPO_ROOT}/hesabixAPI/nginx-conf.d/rate-limit-pypi.conf"
+CONF_D_CACHE="${REPO_ROOT}/abanAPI/nginx-conf.d/pypi-cache.conf"
+CONF_D_RL="${REPO_ROOT}/abanAPI/nginx-conf.d/rate-limit-pypi.conf"
 
 if [[ $EUID -ne 0 ]]; then
   echo "با root یا sudo اجرا کنید: sudo bash $0" >&2

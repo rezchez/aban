@@ -48,7 +48,7 @@
 ### Backend (14 فایل)
 
 ```
-📂 hesabixAPI/
+📂 abanAPI/
 ├── 📂 migrations/versions/
 │   ├── 20251206_120000_* (حذف شد - نیاز به بازسازی)
 │   └── 7eb721d41dea_merge_heads.py
@@ -111,7 +111,7 @@
 ### مرحله 1: ایجاد جداول دیتابیس
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 
 # روش 1: با MySQL مستقیم
 mysql -u [DB_USER] -p hesabix_db < scripts/create_notification_tables_manually.sql
@@ -139,7 +139,7 @@ notification_daily_stats
 ### مرحله 2: Seed کردن Event Types
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source .venv/bin/activate
 python3 scripts/seed_notification_event_types.py
 ```
@@ -168,7 +168,7 @@ systemctl status hesabix-api
 
 ```bash
 # کپی service file
-sudo cp /var/www/ark/hesabixAPI/deployment/systemd/hesabix-notification-moderation.service /etc/systemd/system/
+sudo cp /var/www/ark/abanAPI/deployment/systemd/hesabix-notification-moderation.service /etc/systemd/system/
 
 # فعال‌سازی
 sudo systemctl daemon-reload
@@ -317,7 +317,7 @@ systemctl restart hesabix-api
 journalctl -u hesabix-api -f | grep "notification_moderation"
 
 # یا اجرای دستی
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source .venv/bin/activate
 python3 -m app.workers.notification_moderation_worker
 ```

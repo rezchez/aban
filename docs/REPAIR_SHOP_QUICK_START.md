@@ -3,7 +3,7 @@
 ## مرحله 1: اجرای Migration
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 
 # فعال‌سازی محیط مجازی (اگر دارید)
 source venv/bin/activate

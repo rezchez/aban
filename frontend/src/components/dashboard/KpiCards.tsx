@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import {
   TrendingUp,
   ShoppingBag,
@@ -14,7 +16,7 @@ interface KpiCardsProps {
   statistics: BusinessStatistics;
 }
 
-export function KpiCards({ statistics }: KpiCardsProps) {
+export const KpiCards = memo(function KpiCards({ statistics }: KpiCardsProps) {
   const currencySymbol = statistics.currency?.symbol || "ریال";
 
   const items = [
@@ -64,4 +66,4 @@ export function KpiCards({ statistics }: KpiCardsProps) {
       })}
     </div>
   );
-}
+});

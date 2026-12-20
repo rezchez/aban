@@ -92,7 +92,7 @@ Call siteهای auditشده:
 
 ## 3. Schema Loader API
 
-`hesabixAPI/app/services/ai/ai_tool_schema.py`
+`abanAPI/app/services/ai/ai_tool_schema.py`
 
 ```python
 load_tool_schemas(

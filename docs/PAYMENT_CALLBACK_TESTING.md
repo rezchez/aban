@@ -167,7 +167,7 @@ journalctl -u hesabix-api | grep "create_top_up_request_completed"
 
 ### بررسی تراکنش در دیتابیس:
 ```bash
-cd /var/www/ark/hesabixAPI && source .venv/bin/activate
+cd /var/www/ark/abanAPI && source .venv/bin/activate
 python3 << 'EOF'
 from sqlalchemy import create_engine, text
 engine = create_engine("mysql+pymysql://root:your_password@localhost:3306/hesabixpy")
@@ -259,7 +259,7 @@ EOF
 
 برای سوالات یا مشکلات، به مستندات زیر مراجعه کنید:
 - `/var/www/ark/hesabixUI/DEEP_LINK_INTEGRATION.md`
-- `/var/www/ark/hesabixAPI/templates/payment/`
-- `/var/www/ark/hesabixAPI/app/core/payment_response.py`
+- `/var/www/ark/abanAPI/templates/payment/`
+- `/var/www/ark/abanAPI/app/core/payment_response.py`
 
 

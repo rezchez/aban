@@ -163,7 +163,7 @@ API کامل در `adapters/api/v1/report_templates.py`:
 
 | موضوع | مسیر |
 |--------|------|
-| ثبت tools | `hesabixAPI/app/services/ai/function_registry.py`, `ai_function_extensions_phase*.py` |
+| ثبت tools | `abanAPI/app/services/ai/function_registry.py`, `ai_function_extensions_phase*.py` |
 | گزارش یکپارچه | `ai_function_extensions_phase4.py` → `get_report` |
 | باشگاه | `ai_function_extensions_phase3.py`, `adapters/api/v1/customer_club.py` |
 | باسلام | `adapters/api/v1/basalam_integration.py` |

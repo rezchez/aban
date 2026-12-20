@@ -342,7 +342,7 @@ setState() برای به‌روزرسانی UI
 ## 📁 فایل‌های تغییر یافته
 
 ### Backend:
-- ✅ `hesabixAPI/app/services/workflow/triggers/document_triggers.py` (قبلاً آماده بود)
+- ✅ `abanAPI/app/services/workflow/triggers/document_triggers.py` (قبلاً آماده بود)
 
 ### Frontend:
 - ✅ `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`

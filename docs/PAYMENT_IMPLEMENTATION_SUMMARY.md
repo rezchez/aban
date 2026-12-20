@@ -23,7 +23,7 @@
 
 ### 1️⃣ رفع مشکل Commit (حیاتی)
 
-**فایل:** `/var/www/ark/hesabixAPI/adapters/db/session.py`
+**فایل:** `/var/www/ark/abanAPI/adapters/db/session.py`
 
 ```python
 def get_db() -> Generator[Session, None, None]:
@@ -60,7 +60,7 @@ def get_db() -> Generator[Session, None, None]:
 
 ### 3️⃣ تشخیص هوشمند منبع
 
-**فایل:** `/var/www/ark/hesabixAPI/app/core/payment_response.py`
+**فایل:** `/var/www/ark/abanAPI/app/core/payment_response.py`
 
 **قابلیت‌ها:**
 ```python
@@ -86,7 +86,7 @@ def detect_source(request, source_param):
 
 ### 4️⃣ Callback Endpoints اصلاح شده
 
-**فایل:** `/var/www/ark/hesabixAPI/adapters/api/v1/payment_callbacks.py`
+**فایل:** `/var/www/ark/abanAPI/adapters/api/v1/payment_callbacks.py`
 
 **تغییرات:**
 - ✅ اضافه شدن پارامتر `source` به تمام callbacks
@@ -138,7 +138,7 @@ def bitpay_callback(
 
 ### 6️⃣ ارسال Source از اپ
 
-**فایل:** `/var/www/ark/hesabixAPI/app/services/wallet_service.py`
+**فایل:** `/var/www/ark/abanAPI/app/services/wallet_service.py`
 
 ```python
 def create_top_up_request(..., payload: Dict):
@@ -151,7 +151,7 @@ def create_top_up_request(..., payload: Dict):
     }
 ```
 
-**فایل:** `/var/www/ark/hesabixAPI/app/services/payment_service.py`
+**فایل:** `/var/www/ark/abanAPI/app/services/payment_service.py`
 
 ```python
 # source را به callback URL اضافه می‌کند
@@ -198,16 +198,16 @@ q["source"] = source  # ✅ ارسال به بانک
 ### Backend (Python/FastAPI)
 
 1. **تغییر یافته:**
-   - `/var/www/ark/hesabixAPI/adapters/db/session.py` ⭐ حیاتی
-   - `/var/www/ark/hesabixAPI/adapters/api/v1/payment_callbacks.py`
-   - `/var/www/ark/hesabixAPI/app/services/wallet_service.py`
-   - `/var/www/ark/hesabixAPI/app/services/payment_service.py`
+   - `/var/www/ark/abanAPI/adapters/db/session.py` ⭐ حیاتی
+   - `/var/www/ark/abanAPI/adapters/api/v1/payment_callbacks.py`
+   - `/var/www/ark/abanAPI/app/services/wallet_service.py`
+   - `/var/www/ark/abanAPI/app/services/payment_service.py`
 
 2. **ایجاد شده:**
-   - `/var/www/ark/hesabixAPI/app/core/payment_response.py`
-   - `/var/www/ark/hesabixAPI/templates/payment/base.html`
-   - `/var/www/ark/hesabixAPI/templates/payment/success.html`
-   - `/var/www/ark/hesabixAPI/templates/payment/failed.html`
+   - `/var/www/ark/abanAPI/app/core/payment_response.py`
+   - `/var/www/ark/abanAPI/templates/payment/base.html`
+   - `/var/www/ark/abanAPI/templates/payment/success.html`
+   - `/var/www/ark/abanAPI/templates/payment/failed.html`
 
 ### Frontend (Flutter)
 

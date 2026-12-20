@@ -222,7 +222,7 @@ repair_orders
 
 ### 1. اجرای Migration
 ```bash
-cd hesabixAPI
+cd abanAPI
 alembic upgrade head
 ```
 

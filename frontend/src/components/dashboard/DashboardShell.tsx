@@ -7,7 +7,7 @@ import { useSidebarState } from "@/lib/use-sidebar-state";
 import { useOptionalBusiness } from "@/components/business/BusinessContext";
 import { buildBusinessPath, parseBusinessId } from "@/lib/business-route";
 import { authApi, type LoginResponse } from "@/lib/api/auth";
-import { getAuthToken } from "@/lib/auth";
+import { hasClientSession } from "@/lib/auth";
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
 import {
@@ -768,8 +768,7 @@ export function DashboardShell({
   const [isUserLoading, setIsUserLoading] = useState(true);
 
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) {
+    if (!hasClientSession()) {
       setCurrentUser(null);
       setIsUserLoading(false);
       return;

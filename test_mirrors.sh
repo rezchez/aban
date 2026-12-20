@@ -38,5 +38,5 @@ if [[ "$pub_ok" -eq 1 && "$gcs_ok" -eq 1 ]]; then
   echo ""
   exit 0
 fi
-echo "آینه در دسترس نیست — فایروال، DNS و Nginx (hesabixAPI/f.mirror.hesabix.ir.conf) را بررسی کنید."
+echo "آینه در دسترس نیست — فایروال، DNS و Nginx (abanAPI/f.mirror.hesabix.ir.conf) را بررسی کنید."
 exit 1

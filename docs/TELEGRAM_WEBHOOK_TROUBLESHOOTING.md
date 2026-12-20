@@ -36,7 +36,7 @@
 
 3. **از طریق اسکریپت:**
    ```bash
-   cd /var/www/ark/hesabixAPI
+   cd /var/www/ark/abanAPI
    python scripts/check_telegram_webhook.py
    ```
 

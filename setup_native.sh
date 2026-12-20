@@ -19,7 +19,7 @@ fi
 REAL_USER="${SUDO_USER:-$USER}"
 REAL_HOME=$(eval echo "~$REAL_USER")
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-API_DIR="$SCRIPT_DIR/hesabixAPI"
+API_DIR="$SCRIPT_DIR/abanAPI"
 
 echo "۱. به‌روزرسانی مخازن و نصب پیش‌نیازها..."
 apt update

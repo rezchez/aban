@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -25,7 +26,13 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { QuickSalesParkedBar } from "@/components/quick-sales/QuickSalesParkedBar";
-import { QuickSalesPaymentComposer } from "@/components/quick-sales/QuickSalesPaymentComposer";
+const QuickSalesPaymentComposer = dynamic(
+  () =>
+    import("@/components/quick-sales/QuickSalesPaymentComposer").then(
+      (mod) => mod.QuickSalesPaymentComposer
+    ),
+  { ssr: false }
+);
 import {
   DiscountMode,
   MAX_PARKED_SALES,

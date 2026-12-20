@@ -4,5 +4,5 @@
 - Gold Recall is never Production Recall.
 
 ```bash
-cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_phase14_eval
+cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_phase14_eval
 ```

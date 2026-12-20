@@ -18,7 +18,7 @@
 - این میگریشن دو branch را merge می‌کند
 
 **فایل ایجاد شده:**
-- `hesabixAPI/migrations/versions/20260102_000002_merge_branches_after_4d60f85a6561.py`
+- `abanAPI/migrations/versions/20260102_000002_merge_branches_after_4d60f85a6561.py`
 
 ### 2. رفع مشکل ترتیب زمانی `20250108_000001`
 
@@ -29,7 +29,7 @@
 - ✅ یک نکته توضیحی اضافه شد که این میگریشن بعد از `20251207_000001` اجرا می‌شود
 
 **فایل اصلاح شده:**
-- `hesabixAPI/migrations/versions/20250108_000001_optimize_ticket_indexes.py`
+- `abanAPI/migrations/versions/20250108_000001_optimize_ticket_indexes.py`
 
 ---
 
@@ -88,10 +88,10 @@
 ## 📝 فایل‌های تغییر یافته
 
 ### فایل‌های جدید:
-- `hesabixAPI/migrations/versions/20260102_000002_merge_branches_after_4d60f85a6561.py`
+- `abanAPI/migrations/versions/20260102_000002_merge_branches_after_4d60f85a6561.py`
 
 ### فایل‌های اصلاح شده:
-- `hesabixAPI/migrations/versions/20250108_000001_optimize_ticket_indexes.py`
+- `abanAPI/migrations/versions/20250108_000001_optimize_ticket_indexes.py`
 
 ---
 

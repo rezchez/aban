@@ -27,7 +27,7 @@
 
 ### مرحله 2: جستجوی کد گارانتی در دیتابیس
 
-**فایل**: `hesabixAPI/app/services/warranty_service.py` (خط 433-438)
+**فایل**: `abanAPI/app/services/warranty_service.py` (خط 433-438)
 
 ```python
 def activate_warranty(...):

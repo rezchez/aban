@@ -94,7 +94,7 @@ After=network.target mysql.service redis.service
 [Service]
 Type=simple
 User=www-data
-WorkingDirectory=/var/www/ark/hesabixAPI
+WorkingDirectory=/var/www/ark/abanAPI
 ExecStart=/usr/bin/python3 -m app.workers.notification_moderation_worker
 Restart=always
 StandardOutput=journal
@@ -432,7 +432,7 @@ Worker در سیستم monitoring بررسی می‌شود و در صورت بر
 
 ```bash
 # فقط API را start کنید
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 python -m app.main
 
 # Worker به صورت خودکار start می‌شود

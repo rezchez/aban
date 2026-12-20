@@ -41,7 +41,7 @@
 
 ## تنظیمات (ENV / Settings)
 
-در `hesabixAPI/app/core/settings.py`:
+در `abanAPI/app/core/settings.py`:
 
 - `voice_enabled`
 - `voice_*` برای VAD/STT/TTS
@@ -70,7 +70,7 @@
 ### دستی
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 sudo apt install -y libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libswscale-dev libavdevice-dev pkg-config
 pip install -e ".[voice]"
 ```
@@ -81,7 +81,7 @@ pip install -e ".[voice]"
 
 | راه‌حل | دستور |
 |--------|--------|
-| wheel آفلاین | `bash scripts/populate_voice_wheels_vendor.sh` → rsync به `hesabixAPI/vendor/voice_wheels/` |
+| wheel آفلاین | `bash scripts/populate_voice_wheels_vendor.sh` → rsync به `abanAPI/vendor/voice_wheels/` |
 | آپلود به Nexus | `scripts/pypi_voice_packages.txt` |
 | CPU قدیمی (بدون x86-64-v2) | خودکار: `numpy<2` از `https://pypi.devneeds.ir/simple/` (`VOICE_PIP_FALLBACK_INDEX_URL`) |
 | PyPI مستقیم | `export VOICE_PIP_EXTRA_INDEX_URL=https://pypi.org/simple` |

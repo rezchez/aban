@@ -356,7 +356,7 @@ python scripts/migrate_users_from_old_db.py [OPTIONS]
 
 **1. تست اولیه (dry-run)**:
 ```bash
-cd hesabixAPI
+cd abanAPI
 python scripts/migrate_users_from_old_db.py --dry-run --limit 10
 ```
 

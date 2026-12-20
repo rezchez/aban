@@ -4,17 +4,17 @@
 
 ### 🔧 Backend (FastAPI)
 
-#### 1. **Jalali Date Converter** (`/hesabixAPI/app/core/calendar.py`)
+#### 1. **Jalali Date Converter** (`/abanAPI/app/core/calendar.py`)
 - تبدیل تاریخ میلادی به شمسی و بالعکس
 - پشتیبانی از سال‌های کبیسه
 - نام ماه‌ها و روزهای هفته به فارسی
 - فرمت‌های مختلف تاریخ
 
-#### 2. **Calendar Middleware** (`/hesabixAPI/app/core/calendar_middleware.py`)
+#### 2. **Calendar Middleware** (`/abanAPI/app/core/calendar_middleware.py`)
 - تشخیص نوع تقویم از هدر `X-Calendar-Type`
 - تنظیم پیش‌فرض بر اساس locale
 
-#### 3. **Response Formatting** (`/hesabixAPI/app/core/responses.py`)
+#### 3. **Response Formatting** (`/abanAPI/app/core/responses.py`)
 - فرمت‌بندی خودکار تاریخ‌ها در پاسخ‌ها
 - اضافه کردن فیلدهای `_raw` برای تاریخ اصلی
 
@@ -142,7 +142,7 @@ flutter analyze
 flutter build web
 
 # تست Backend
-cd hesabixAPI
+cd abanAPI
 python -m pytest tests/
 ```
 

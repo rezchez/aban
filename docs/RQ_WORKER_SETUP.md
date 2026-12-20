@@ -107,7 +107,7 @@ redis-cli ping
 ### مرحله 2: بررسی Dependencies
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 
 # بررسی نصب RQ
@@ -259,7 +259,7 @@ exit
 ### روش 5: تست دستی Worker
 
 ```bash
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 
 # اجرای دستی Worker
@@ -291,14 +291,14 @@ Starting RQ worker for queues: high, default, email, reports, exports, low
 sudo journalctl -u hesabix-rq-worker -n 50
 
 # بررسی دسترسی فایل
-ls -la /var/www/ark/hesabixAPI/rq_worker.py
-ls -la /var/www/ark/hesabixAPI/venv/bin/python
+ls -la /var/www/ark/abanAPI/rq_worker.py
+ls -la /var/www/ark/abanAPI/venv/bin/python
 
 # بررسی دسترسی کاربر
-sudo -u www-data ls -la /var/www/ark/hesabixAPI/rq_worker.py
+sudo -u www-data ls -la /var/www/ark/abanAPI/rq_worker.py
 
 # تست دستی
-sudo -u www-data /var/www/ark/hesabixAPI/venv/bin/python /var/www/ark/hesabixAPI/rq_worker.py
+sudo -u www-data /var/www/ark/abanAPI/venv/bin/python /var/www/ark/abanAPI/rq_worker.py
 ```
 
 ### مشکل 2: Redis Connection Error
@@ -319,7 +319,7 @@ redis-cli ping
 # در تنظیمات سیستم → Redis Configuration
 
 # تست Connection از Python
-cd /var/www/ark/hesabixAPI
+cd /var/www/ark/abanAPI
 source venv/bin/activate
 python -c "from app.core.queue import get_redis_connection; conn = get_redis_connection(); print('OK' if conn else 'FAILED')"
 ```
@@ -379,13 +379,13 @@ PermissionError: [Errno 13] Permission denied
 
 ```bash
 # بررسی مالکیت فایل‌ها
-ls -la /var/www/ark/hesabixAPI/
+ls -la /var/www/ark/abanAPI/
 
 # تنظیم مالکیت
-sudo chown -R www-data:www-data /var/www/ark/hesabixAPI/
+sudo chown -R www-data:www-data /var/www/ark/abanAPI/
 
 # بررسی دسترسی
-sudo -u www-data ls -la /var/www/ark/hesabixAPI/
+sudo -u www-data ls -la /var/www/ark/abanAPI/
 ```
 
 ---
@@ -407,10 +407,10 @@ Wants=redis.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/ark/hesabixAPI
-Environment=PATH=/var/www/ark/hesabixAPI/venv/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/var/www/ark/abanAPI
+Environment=PATH=/var/www/ark/abanAPI/venv/bin:/usr/local/bin:/usr/bin:/bin
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/var/www/ark/hesabixAPI/venv/bin/python /var/www/ark/hesabixAPI/rq_worker.py
+ExecStart=/var/www/ark/abanAPI/venv/bin/python /var/www/ark/abanAPI/rq_worker.py
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -421,7 +421,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/www/ark/hesabixAPI
+ReadWritePaths=/var/www/ark/abanAPI
 
 [Install]
 WantedBy=multi-user.target
@@ -464,10 +464,10 @@ Wants=redis.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/ark/hesabixAPI
-Environment=PATH=/var/www/ark/hesabixAPI/venv/bin
+WorkingDirectory=/var/www/ark/abanAPI
+Environment=PATH=/var/www/ark/abanAPI/venv/bin
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/var/www/ark/hesabixAPI/venv/bin/python /var/www/ark/hesabixAPI/rq_worker.py
+ExecStart=/var/www/ark/abanAPI/venv/bin/python /var/www/ark/abanAPI/rq_worker.py
 Restart=always
 RestartSec=10
 StandardOutput=journal

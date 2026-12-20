@@ -24,7 +24,7 @@
 - پشتیبانی از Sandbox و Production
 
 **فایل‌های تغییر یافته**:
-- `hesabixAPI/app/integrations/moadian/client.py`
+- `abanAPI/app/integrations/moadian/client.py`
 
 ---
 
@@ -40,7 +40,7 @@
 - پشتیبانی از فیلدهای اختیاری و validation
 
 **فایل‌های جدید**:
-- `hesabixAPI/app/integrations/moadian/dto.py`
+- `abanAPI/app/integrations/moadian/dto.py`
 
 ---
 
@@ -57,7 +57,7 @@
 - `extract_moadian_error_message()`: تبدیل کدهای خطا به پیام فارسی
 
 **فایل‌های جدید**:
-- `hesabixAPI/app/integrations/moadian/utils.py`
+- `abanAPI/app/integrations/moadian/utils.py`
 
 ---
 
@@ -74,7 +74,7 @@
 - محاسبه خودکار نرخ مالیات
 
 **فایل‌های جدید**:
-- `hesabixAPI/app/integrations/moadian/invoice_builder.py`
+- `abanAPI/app/integrations/moadian/invoice_builder.py`
 
 ---
 
@@ -89,7 +89,7 @@
 - ساختار صحیح payload امضا شده
 
 **فایل‌های تغییر یافته**:
-- `hesabixAPI/app/integrations/moadian/client.py`
+- `abanAPI/app/integrations/moadian/client.py`
 
 ---
 
@@ -106,7 +106,7 @@
 - پیام‌های خطای دقیق با شماره ردیف و نام کالا
 
 **فایل‌های تغییر یافته**:
-- `hesabixAPI/app/services/tax_validation_service.py`
+- `abanAPI/app/services/tax_validation_service.py`
 
 ---
 
@@ -122,10 +122,10 @@
 - استفاده از PBKDF2 برای derive کردن کلید از secret
 
 **فایل‌های جدید**:
-- `hesabixAPI/app/services/encryption_service.py`
+- `abanAPI/app/services/encryption_service.py`
 
 **فایل‌های تغییر یافته**:
-- `hesabixAPI/app/services/tax_setting_service.py`
+- `abanAPI/app/services/tax_setting_service.py`
 
 ---
 
@@ -139,7 +139,7 @@
 - ذخیره نتیجه با جزئیات بیشتر
 
 **فایل‌های تغییر یافته**:
-- `hesabixAPI/app/services/tax_submission_service.py`
+- `abanAPI/app/services/tax_submission_service.py`
 
 ---
 
@@ -154,7 +154,7 @@
 - بازگشت جزئیات اتصال
 
 **فایل‌های تغییر یافته**:
-- `hesabixAPI/adapters/api/v1/tax_settings.py`
+- `abanAPI/adapters/api/v1/tax_settings.py`
 
 ---
 
@@ -177,7 +177,7 @@
 ## 📁 فایل‌های جدید
 
 ```
-hesabixAPI/
+abanAPI/
 ├── app/
 │   ├── integrations/
 │   │   └── moadian/
@@ -193,7 +193,7 @@ hesabixAPI/
 ## 📝 فایل‌های تغییر یافته
 
 ```
-hesabixAPI/
+abanAPI/
 ├── app/
 │   ├── integrations/
 │   │   └── moadian/

@@ -9,7 +9,7 @@
 ## ✅ فایل‌های ایجاد شده
 
 ### Backend (Python/FastAPI):
-1. ✅ `/var/www/ark/hesabixAPI/adapters/api/v1/admin/users_permissions.py`
+1. ✅ `/var/www/ark/abanAPI/adapters/api/v1/admin/users_permissions.py`
    - API کامل برای مدیریت App Permissions
    - Endpoints برای CRUD عملیات روی دسترسی‌ها
    - Endpoints ویژه برای مدیریت اپراتورها

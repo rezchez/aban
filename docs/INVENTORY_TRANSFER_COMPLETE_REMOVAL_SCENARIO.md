@@ -101,15 +101,15 @@
 
 ### Backend
 
-1. **`hesabixAPI/app/services/warehouse_service.py`**:
+1. **`abanAPI/app/services/warehouse_service.py`**:
    - تغییر `document_type="inventory_transfer"` به `document_type="warehouse_transfer"`
    - تغییر prefix کد سند از `"ITR"` به `"WHT"` (اختیاری)
 
-2. **`hesabixAPI/app/services/kardex_service.py`**:
+2. **`abanAPI/app/services/kardex_service.py`**:
    - حذف `"inventory_transfer": "انتقال موجودی"`
    - اضافه کردن `"warehouse_transfer": "انتقال موجودی"`
 
-3. **`hesabixAPI/adapters/db/repositories/document_repository.py`**:
+3. **`abanAPI/adapters/db/repositories/document_repository.py`**:
    - حذف `"inventory_transfer": "انتقال موجودی"`
    - اضافه کردن `"warehouse_transfer": "انتقال موجودی"`
 
@@ -132,7 +132,7 @@
 
 ### تغییرات:
 
-1. **`hesabixAPI/app/services/warehouse_service.py`**:
+1. **`abanAPI/app/services/warehouse_service.py`**:
    - حذف کامل بخش ایجاد سند حسابداری از `post_warehouse_document`
    - فقط تغییر وضعیت Warehouse Document به `posted`
 

@@ -6,6 +6,6 @@
 - [`latest.json`](latest.json) — combined
 
 ```bash
-cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_phase8_eval
-cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_scale_bench
+cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_phase8_eval
+cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_scale_bench
 ```

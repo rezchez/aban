@@ -72,7 +72,7 @@ CREATE TABLE business_document_numbering_settings (
 
 ### 2.1. مدل SQLAlchemy
 
-**مسیر:** `hesabixAPI/adapters/db/models/document_numbering.py`
+**مسیر:** `abanAPI/adapters/db/models/document_numbering.py`
 
 ```python
 from sqlalchemy import String, Integer, Boolean, DateTime, ForeignKey, UniqueConstraint
@@ -115,7 +115,7 @@ class BusinessDocumentNumberingSetting(Base):
 
 ### 2.2. Schema (Pydantic)
 
-**مسیر:** `hesabixAPI/adapters/api/v1/schemas.py`
+**مسیر:** `abanAPI/adapters/api/v1/schemas.py`
 
 ```python
 class DocumentNumberingSettingRequest(BaseModel):
@@ -151,7 +151,7 @@ class DocumentNumberingSettingResponse(BaseModel):
 
 ### 2.3. API Endpoints
 
-**مسیر:** `hesabixAPI/adapters/api/v1/document_numbering.py`
+**مسیر:** `abanAPI/adapters/api/v1/document_numbering.py`
 
 ```python
 @router.get("/businesses/{business_id}/document-numbering-settings")
@@ -293,7 +293,7 @@ def _get_default_setting(document_type: str) -> dict:
 
 ### 2.4. سرویس تولید شماره سند
 
-**مسیر:** `hesabixAPI/app/services/document_numbering_service.py`
+**مسیر:** `abanAPI/app/services/document_numbering_service.py`
 
 ```python
 from app.core.calendar import CalendarConverter

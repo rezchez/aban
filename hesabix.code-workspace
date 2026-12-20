@@ -6,7 +6,7 @@
     },
     {
       "name": "Backend (FastAPI)",
-      "path": "hesabixAPI"
+      "path": "abanAPI"
     },
     {
       "name": "Frontend (Flutter UI)",

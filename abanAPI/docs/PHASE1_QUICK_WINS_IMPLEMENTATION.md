@@ -79,13 +79,13 @@ DB_POOL_RECYCLE=3600
 فایل `mysql.conf` آماده است. فقط دایرکتوری `mysql-logs` را ایجاد کنید:
 
 ```bash
-mkdir -p hesabixAPI/mysql-logs
+mkdir -p abanAPI/mysql-logs
 ```
 
 سپس Docker Compose را restart کنید:
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 docker-compose down
 docker-compose up -d
 ```

@@ -1,8 +1,54 @@
 import {
   clearAuthSession,
   getAuthToken,
+  getCsrfToken,
   getSelectedFiscalYearId,
+  redirectToLogin,
 } from "@/lib/auth";
+
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+function isMutatingMethod(method?: string): boolean {
+  return MUTATING_METHODS.has((method || "GET").toUpperCase());
+}
+
+const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
+
+function createTimeoutController(
+  externalSignal?: AbortSignal | null,
+  timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS
+): { signal: AbortSignal; cleanup: () => void; didTimeout: () => boolean } {
+  const controller = new AbortController();
+  let timedOut = false;
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new DOMException("Request timed out", "AbortError"));
+  }, timeoutMs);
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      if (externalSignal) {
+        externalSignal.removeEventListener("abort", onExternalAbort);
+      }
+    },
+    didTimeout: () => timedOut,
+  };
+}
+
+function sanitizeDownloadFilename(raw: string, fallback: string): string {
+  const base = raw.split(/[\\/]/).pop() ?? "";
+  const cleaned = base.replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, "_").trim();
+  return cleaned || fallback;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -79,6 +125,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { fiscalYearId, skipAuth, ...fetchOptions } = options;
   const token = skipAuth ? null : getAuthToken();
+  const csrfToken = !skipAuth && isMutatingMethod(fetchOptions.method) ? getCsrfToken() : null;
   const isFormData =
     typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
 
@@ -87,23 +134,33 @@ export async function apiRequest<T>(
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `ApiKey ${token}` } : {}),
+    ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
     ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
       ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
       : {}),
     ...((fetchOptions.headers as Record<string, string>) || {}),
   };
 
+  const { signal, cleanup, didTimeout } = createTimeoutController(
+    fetchOptions.signal
+  );
   let res: Response;
   try {
     res = await fetch(path, {
       ...fetchOptions,
+      credentials: fetchOptions.credentials ?? "include",
       headers,
+      signal,
     });
   } catch {
     throw new ApiError(
-      "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
+      didTimeout()
+        ? "زمان پاسخ‌گویی سرور به پایان رسید. لطفاً دوباره تلاش کنید."
+        : "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
       0
     );
+  } finally {
+    cleanup();
   }
 
   const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
@@ -111,9 +168,7 @@ export async function apiRequest<T>(
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
       clearAuthSession();
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.replace("/login");
-      }
+      redirectToLogin();
     }
     throw new ApiError(
       extractErrorMessage(json, res.status),
@@ -140,6 +195,7 @@ export async function apiDownloadFile(
 ): Promise<void> {
   const { fiscalYearId, skipAuth, ...fetchOptions } = options;
   const token = skipAuth ? null : getAuthToken();
+  const csrfToken = !skipAuth && isMutatingMethod(fetchOptions.method) ? getCsrfToken() : null;
   const isFormData =
     typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
 
@@ -148,29 +204,40 @@ export async function apiDownloadFile(
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `ApiKey ${token}` } : {}),
+    ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
     ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
       ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
       : {}),
     ...((fetchOptions.headers as Record<string, string>) || {}),
   };
 
+  const { signal, cleanup, didTimeout } = createTimeoutController(
+    fetchOptions.signal
+  );
   let res: Response;
   try {
     res = await fetch(path, {
       ...fetchOptions,
+      credentials: fetchOptions.credentials ?? "include",
       headers,
+      signal,
     });
   } catch {
     throw new ApiError(
-      "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
+      didTimeout()
+        ? "زمان پاسخ‌گویی سرور به پایان رسید. لطفاً دوباره تلاش کنید."
+        : "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
       0
     );
+  } finally {
+    cleanup();
   }
 
   if (!res.ok) {
     const json = (await res.json().catch(() => null)) as ApiEnvelope<unknown> | null;
     if (res.status === 401 && typeof window !== "undefined" && !skipAuth) {
       clearAuthSession();
+      redirectToLogin();
     }
     throw new ApiError(
       extractErrorMessage(json, res.status),
@@ -183,9 +250,15 @@ export async function apiDownloadFile(
   const disposition = res.headers.get("content-disposition") || "";
   const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
   const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
-  const filename = utf8Match?.[1]
-    ? decodeURIComponent(utf8Match[1])
-    : plainMatch?.[1] || defaultFilename;
+  let rawFilename = plainMatch?.[1] || defaultFilename;
+  if (utf8Match?.[1]) {
+    try {
+      rawFilename = decodeURIComponent(utf8Match[1]);
+    } catch {
+      rawFilename = plainMatch?.[1] || defaultFilename;
+    }
+  }
+  const filename = sanitizeDownloadFilename(rawFilename, defaultFilename);
 
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

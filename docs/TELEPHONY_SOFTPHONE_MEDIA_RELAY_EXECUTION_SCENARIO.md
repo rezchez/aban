@@ -622,11 +622,11 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 
 #### فایل‌های کلیدی اضافه‌شده/تغییریافته در R1
 
-- `hesabixAPI/migrations/versions/20260806_000003_telephony_softphone_media_relay.py`
-- `hesabixAPI/app/services/telephony/media_hub.py`
-- `hesabixAPI/app/services/telephony/softphone_service.py`
-- `hesabixAPI/adapters/api/v1/telephony_softphone_ws.py`
-- `hesabixAPI/adapters/api/v1/telephony.py` (endpointهای softphone)
+- `abanAPI/migrations/versions/20260806_000003_telephony_softphone_media_relay.py`
+- `abanAPI/app/services/telephony/media_hub.py`
+- `abanAPI/app/services/telephony/softphone_service.py`
+- `abanAPI/adapters/api/v1/telephony_softphone_ws.py`
+- `abanAPI/adapters/api/v1/telephony.py` (endpointهای softphone)
 - `extraScripts/HesabixTelephonyConnector/app/media_audiosocket.py`
 - `extraScripts/HesabixTelephonyConnector/app/media_tunnel.py`
 - `extraScripts/HesabixTelephonyConnector/app/main.py`

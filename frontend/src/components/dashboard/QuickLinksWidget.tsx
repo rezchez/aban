@@ -112,9 +112,24 @@ function getIconComponent(iconName: string) {
   }
 }
 
+function sanitizeExternalUrl(raw?: string | null): string {
+  if (!raw) return "#";
+  const trimmed = raw.trim();
+  if (!trimmed) return "#";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+    return "#";
+  } catch {
+    return "#";
+  }
+}
+
 function resolveHref(businessId: number, item: QuickLinkResolvedItem): string {
   if (item.kind === "external") {
-    return item.url || "#";
+    return sanitizeExternalUrl(item.url);
   }
   const routeName = item.route_name ?? "";
   const subPath = ROUTE_NAME_MAP[routeName] ?? routeName.replace(/^business_/, "").replace(/_/g, "-");

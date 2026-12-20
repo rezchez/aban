@@ -11,7 +11,7 @@
 ## 1) تحلیل ریشه مشکل (Root Cause)
 
 ### 1.1 مشکل اصلی FIFO/LIFO در بک‌اند
-- در `hesabixAPI/app/services/invoice_service.py`، توابع `_calculate_fifo_cost` و `_calculate_lifo_cost` فقط لایه‌های `in` را می‌دیدند و `out`‌های تاریخی را از لایه‌ها کم نمی‌کردند.
+- در `abanAPI/app/services/invoice_service.py`، توابع `_calculate_fifo_cost` و `_calculate_lifo_cost` فقط لایه‌های `in` را می‌دیدند و `out`‌های تاریخی را از لایه‌ها کم نمی‌کردند.
 - نتیجه: هزینه‌ی خروج فعلی بر اساس «ورودی‌های تاریخی اولیه» محاسبه می‌شد، نه «موجودی باقی‌مانده واقعی».
 
 ### 1.2 نشت فیلتر انبار
@@ -53,7 +53,7 @@
 
 ### 2.4 تست رگرسیون
 - افزودن تست جدید:
-  - `hesabixAPI/tests/test_invoice_profit_costing.py`
+  - `abanAPI/tests/test_invoice_profit_costing.py`
 - پوشش تست:
   - مصرف درست لایه‌ها در FIFO
   - مصرف درست لایه‌ها در LIFO
@@ -65,9 +65,9 @@
 ## 3) تغییرات اعمال‌شده
 
 ### 3.1 فایل‌های تغییر یافته
-- `hesabixAPI/app/services/invoice_service.py`
-- `hesabixAPI/adapters/api/v1/schemas.py`
-- `hesabixAPI/tests/test_invoice_profit_costing.py` (جدید)
+- `abanAPI/app/services/invoice_service.py`
+- `abanAPI/adapters/api/v1/schemas.py`
+- `abanAPI/tests/test_invoice_profit_costing.py` (جدید)
 
 ### 3.2 جزئیات فنی تغییرات
 - جایگزینی منطق قدیمی `_calculate_fifo_cost` / `_calculate_lifo_cost` با لایه‌سازی واقعی مبتنی بر in/out.

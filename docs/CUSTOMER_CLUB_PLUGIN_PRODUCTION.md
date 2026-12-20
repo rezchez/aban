@@ -137,10 +137,10 @@
 
 ## ۸. دستورات استقرار (خلاصهٔ عملیاتی)
 
-در ریشهٔ پروژهٔ API (`hesabixAPI`):
+در ریشهٔ پروژهٔ API (`abanAPI`):
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 alembic upgrade head
 python scripts/add_customer_club_plugin.py
 ```

@@ -22,7 +22,7 @@
 
 ```bash
 # کپی فایل service به systemd
-sudo cp /var/www/ark/hesabixAPI/deployment/systemd/hesabix-notification-moderation.service \
+sudo cp /var/www/ark/abanAPI/deployment/systemd/hesabix-notification-moderation.service \
     /etc/systemd/system/
 
 # تنظیم مجوزها

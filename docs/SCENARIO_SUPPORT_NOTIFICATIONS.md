@@ -35,7 +35,7 @@
 
 ### 1. ایجاد تیکت جدید (`create_ticket`)
 
-**فایل:** `hesabixAPI/adapters/api/v1/support/tickets.py`  
+**فایل:** `abanAPI/adapters/api/v1/support/tickets.py`  
 **تابع:** `create_ticket` (خطوط 97-137)
 
 **تغییرات مورد نیاز:**
@@ -61,7 +61,7 @@ context = {
 
 ### 2. پاسخ کاربر به تیکت (`send_message`)
 
-**فایل:** `hesabixAPI/adapters/api/v1/support/tickets.py`  
+**فایل:** `abanAPI/adapters/api/v1/support/tickets.py`  
 **تابع:** `send_message` (خطوط 164-197)
 
 **تغییرات مورد نیاز:**
@@ -88,7 +88,7 @@ context = {
 
 ### 3. پاسخ اپراتور به تیکت (`send_operator_message`)
 
-**فایل:** `hesabixAPI/adapters/api/v1/support/operator.py`  
+**فایل:** `abanAPI/adapters/api/v1/support/operator.py`  
 **تابع:** `send_operator_message` (خطوط 198-236)
 
 **تغییرات مورد نیاز:**
@@ -113,7 +113,7 @@ context = {
 
 ### 4. پاسخ خودکار AI (`ai_auto_reply`)
 
-**فایل:** `hesabixAPI/adapters/api/v1/support/ai_tickets.py`  
+**فایل:** `abanAPI/adapters/api/v1/support/ai_tickets.py`  
 **تابع:** `ai_auto_reply` (خطوط 115-151)
 
 **تغییرات مورد نیاز:**
@@ -127,7 +127,7 @@ context = {
 
 ### 1. دریافت لیست اپراتورهای پشتیبانی
 
-**ایجاد تابع جدید در:** `hesabixAPI/adapters/db/repositories/user_repo.py`
+**ایجاد تابع جدید در:** `abanAPI/adapters/db/repositories/user_repo.py`
 
 ```python
 def get_support_operators(self) -> List[User]:
@@ -143,7 +143,7 @@ def get_support_operators(self) -> List[User]:
 
 ### 2. تابع کمکی ارسال ناتیفیکیشن به اپراتورها
 
-**ایجاد تابع جدید در:** `hesabixAPI/app/services/notification_service.py` یا فایل جداگانه
+**ایجاد تابع جدید در:** `abanAPI/app/services/notification_service.py` یا فایل جداگانه
 
 ```python
 def notify_support_operators(
@@ -199,7 +199,7 @@ def notify_support_operators(
 
 ### سیستم موجود
 
-سیستم مدیریت قالب‌ها از قبل در `hesabixAPI/adapters/api/v1/admin/notification_templates.py` پیاده‌سازی شده است.
+سیستم مدیریت قالب‌ها از قبل در `abanAPI/adapters/api/v1/admin/notification_templates.py` پیاده‌سازی شده است.
 
 **Endpoint های موجود:**
 - `GET /api/v1/admin/notification-templates` - لیست قالب‌ها
@@ -357,11 +357,11 @@ def notify_support_operators(
 ## 📚 فایل‌های مورد تغییر
 
 ### فایل‌های بکند:
-1. `hesabixAPI/adapters/db/repositories/user_repo.py` - افزودن `get_support_operators()`
-2. `hesabixAPI/app/services/notification_service.py` - افزودن `notify_support_operators()`
-3. `hesabixAPI/adapters/api/v1/support/tickets.py` - افزودن ناتیفیکیشن در `create_ticket` و `send_message`
-4. `hesabixAPI/adapters/api/v1/support/operator.py` - افزودن ناتیفیکیشن در `send_operator_message`
-5. `hesabixAPI/adapters/api/v1/support/ai_tickets.py` - افزودن ناتیفیکیشن در `ai_auto_reply`
+1. `abanAPI/adapters/db/repositories/user_repo.py` - افزودن `get_support_operators()`
+2. `abanAPI/app/services/notification_service.py` - افزودن `notify_support_operators()`
+3. `abanAPI/adapters/api/v1/support/tickets.py` - افزودن ناتیفیکیشن در `create_ticket` و `send_message`
+4. `abanAPI/adapters/api/v1/support/operator.py` - افزودن ناتیفیکیشن در `send_operator_message`
+5. `abanAPI/adapters/api/v1/support/ai_tickets.py` - افزودن ناتیفیکیشن در `ai_auto_reply`
 
 ### فایل‌های فرانت:
 - **نیازی به تغییر نیست** - سیستم ناتیفیکیشن از قبل در فرانت پیاده‌سازی شده است

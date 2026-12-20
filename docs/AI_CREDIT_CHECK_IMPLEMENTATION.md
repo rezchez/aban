@@ -11,7 +11,7 @@
 ### **۱. بکند (Backend)**
 
 #### **الف) افزودن متد `check_availability` به `AIService`**
-**فایل**: `hesabixAPI/app/services/ai/ai_service.py`
+**فایل**: `abanAPI/app/services/ai/ai_service.py`
 
 متدی که **قبل از ارسال پیام** امکان استفاده از AI را چک می‌کند:
 
@@ -43,7 +43,7 @@ def check_availability(self, estimated_tokens: int = 1000) -> Dict[str, Any]:
 - ✅ پیشنهادات عملی برای حل مشکل
 
 #### **ب) افزودن endpoint جدید**
-**فایل**: `hesabixAPI/adapters/api/v1/ai/chat.py`
+**فایل**: `abanAPI/adapters/api/v1/ai/chat.py`
 
 ```
 POST /api/v1/ai/chat/check-availability
@@ -113,7 +113,7 @@ raise ApiError(
 ```
 
 #### **د) پیاده‌سازی در تلگرام**
-**فایل**: `hesabixAPI/app/services/telegram_ai_chat_service.py`
+**فایل**: `abanAPI/app/services/telegram_ai_chat_service.py`
 
 - ✅ چک اعتبار قبل از ارسال پیام
 - ✅ نمایش پیام‌های فارسی و زیبا در تلگرام
@@ -132,7 +132,7 @@ raise ApiError(
 ```
 
 #### **ه) پیاده‌سازی در تیکت‌های پشتیبانی**
-**فایل**: `hesabixAPI/adapters/api/v1/support/ai_tickets.py`
+**فایل**: `abanAPI/adapters/api/v1/support/ai_tickets.py`
 
 - ✅ چک اعتبار قبل از پیشنهاد پاسخ AI
 - ✅ پیام‌های خطای مناسب برای اپراتورها

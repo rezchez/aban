@@ -61,7 +61,7 @@ sudo nano /etc/systemd/system/hesabix-api.service
 
 سپس خط `ExecStart` را ویرایش کنید:
 ```ini
-ExecStart=/var/www/ark/hesabixAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
+ExecStart=/var/www/ark/abanAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
 بعد از تغییر، سرویس را reload کنید:

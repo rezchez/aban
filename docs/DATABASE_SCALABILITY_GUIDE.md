@@ -19,7 +19,7 @@
 
 #### وضعیت فعلی:
 ```python
-# hesabixAPI/app/core/settings.py
+# abanAPI/app/core/settings.py
 db_pool_size: int = 20          # اتصالات پایه
 db_max_overflow: int = 30       # اتصالات اضافی
 # حداکثر: 50 اتصال per worker
@@ -71,7 +71,7 @@ db_max_overflow: int = 30       # اتصالات اضافی
 
 #### 1.1 افزایش Pool Size
 
-**فایل**: `hesabixAPI/app/core/settings.py`
+**فایل**: `abanAPI/app/core/settings.py`
 
 ```python
 # تنظیمات پیشنهادی برای Production
@@ -88,7 +88,7 @@ class Settings(BaseSettings):
 
 #### 1.2 بهبود Session Management
 
-**فایل**: `hesabixAPI/adapters/db/session.py`
+**فایل**: `abanAPI/adapters/db/session.py`
 
 ```python
 from sqlalchemy import create_engine, event
@@ -152,7 +152,7 @@ def receive_checkin(dbapi_conn, connection_record):
 
 #### 1.3 Connection Pool Monitoring
 
-**فایل جدید**: `hesabixAPI/app/core/db_pool_monitor.py`
+**فایل جدید**: `abanAPI/app/core/db_pool_monitor.py`
 
 ```python
 """
@@ -207,7 +207,7 @@ def on_checkout(dbapi_conn, connection_record, connection_proxy):
 
 #### 2.1 ساختار Database Routing
 
-**فایل جدید**: `hesabixAPI/adapters/db/routing.py`
+**فایل جدید**: `abanAPI/adapters/db/routing.py`
 
 ```python
 """
@@ -355,7 +355,7 @@ def get_write_db() -> Generator[Session, None, None]:
 
 #### 2.2 افزودن Settings برای Read Replicas
 
-**فایل**: `hesabixAPI/app/core/settings.py`
+**فایل**: `abanAPI/app/core/settings.py`
 
 ```python
 class Settings(BaseSettings):
@@ -373,7 +373,7 @@ class Settings(BaseSettings):
 
 #### 2.3 استفاده از Read Replicas در Endpoints
 
-**مثال**: `hesabixAPI/adapters/api/v1/products.py`
+**مثال**: `abanAPI/adapters/api/v1/products.py`
 
 ```python
 from adapters.db.routing import get_read_db, get_write_db
@@ -404,7 +404,7 @@ async def create_product(
 
 #### 3.1 Partitioning Strategy
 
-**Migration File**: `hesabixAPI/migrations/versions/add_partitioning.py`
+**Migration File**: `abanAPI/migrations/versions/add_partitioning.py`
 
 ```python
 """Partitioning جداول بزرگ برای بهبود Performance"""
@@ -468,7 +468,7 @@ def downgrade():
 
 #### 3.2 Partition Maintenance Script
 
-**فایل جدید**: `hesabixAPI/scripts/maintain_partitions.py`
+**فایل جدید**: `abanAPI/scripts/maintain_partitions.py`
 
 ```python
 """
@@ -754,7 +754,7 @@ echo "✅ Replication setup completed!"
 
 #### 5.1 Database Health Check Endpoint
 
-**فایل**: `hesabixAPI/adapters/api/v1/health.py` (بهبود یافته)
+**فایل**: `abanAPI/adapters/api/v1/health.py` (بهبود یافته)
 
 ```python
 from sqlalchemy import text

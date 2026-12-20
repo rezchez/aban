@@ -9,13 +9,13 @@ Wants=redis.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/arc/hesabixAPI
+WorkingDirectory=/var/www/arc/abanAPI
 
 # Environment
 Environment="PYTHONUNBUFFERED=1"
 Environment="TZ=UTC"
-Environment="PYTHONPATH=/var/www/arc/hesabixAPI"
-Environment="PATH=/var/www/arc/hesabixAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/var/www/arc/abanAPI"
+Environment="PATH=/var/www/arc/abanAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
 # Python Optimization Flags برای بیشترین کارایی
 Environment="PYTHONOPTIMIZE=1"  # حذف assertions (نه docstrings - برای سازگاری با pycparser)
 Environment="PYTHONDONTWRITEBYTECODE=1"  # جلوگیری از نوشتن .pyc files
@@ -26,9 +26,9 @@ Environment="PYTHONHASHSEED=0"  # استفاده از hash randomization برا�
 # با 12 هسته CPU: 24 worker برای بهینه‌سازی عملکرد و کاهش تاخیر
 # ! = اجرا با root: daemon-reload + در صورت نبود وابستگی، نصب از آینه (مثل deploy.sh)
 TimeoutStartSec=300
-ExecStartPre=!/var/www/arc/hesabixAPI/deployment/systemd/hesabix-api-prestart.sh
-ExecStartPre=/var/www/arc/hesabixAPI/.venv/bin/python -m alembic -c /var/www/arc/hesabixAPI/alembic.ini upgrade head
-ExecStart=/var/www/arc/hesabixAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 24 --log-level warning
+ExecStartPre=!/var/www/arc/abanAPI/deployment/systemd/hesabix-api-prestart.sh
+ExecStartPre=/var/www/arc/abanAPI/.venv/bin/python -m alembic -c /var/www/arc/abanAPI/alembic.ini upgrade head
+ExecStart=/var/www/arc/abanAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 24 --log-level warning
 
 # Restart settings
 Restart=always

@@ -20,7 +20,7 @@
 ### Backend
 
 ```
-hesabixAPI/
+abanAPI/
 ├── adapters/db/models/email_config.py          # مدل دیتابیس
 ├── adapters/db/repositories/email_config_repository.py  # Repository
 ├── adapters/api/v1/schema_models/email.py      # Schema models

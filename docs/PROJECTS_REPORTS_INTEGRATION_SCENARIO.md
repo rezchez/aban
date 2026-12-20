@@ -152,7 +152,7 @@
 ### Backend Architecture
 
 ```
-hesabixAPI/
+abanAPI/
 ├── app/
 │   └── services/
 │       └── reports/
@@ -201,7 +201,7 @@ hesabixUI/lib/
 **مثال: سرویس دفتر کل**
 
 ```python
-# hesabixAPI/app/services/general_ledger_service.py
+# abanAPI/app/services/general_ledger_service.py
 
 def get_general_ledger(
     db: Session,
@@ -247,7 +247,7 @@ def get_general_ledger(
 **مثال: سرویس سود و زیان**
 
 ```python
-# hesabixAPI/app/services/pnl_service.py
+# abanAPI/app/services/pnl_service.py
 
 def calculate_pnl(
     db: Session,
@@ -307,7 +307,7 @@ def calculate_pnl(
 #### ب) به‌روزرسانی API Endpoints
 
 ```python
-# hesabixAPI/adapters/api/v1/reports/financial_reports.py
+# abanAPI/adapters/api/v1/reports/financial_reports.py
 
 @router.get("/businesses/{business_id}/reports/general-ledger")
 async def general_ledger_report(

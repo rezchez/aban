@@ -8,8 +8,8 @@ Wants=postgresql.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/opt/hesabix/app/hesabixAPI
-Environment=PATH=/usr/bin:/usr/local/bin:/opt/hesabix/app/hesabixAPI/.venv/bin
+WorkingDirectory=/opt/hesabix/app/abanAPI
+Environment=PATH=/usr/bin:/usr/local/bin:/opt/hesabix/app/abanAPI/.venv/bin
 Environment=PYTHONUNBUFFERED=1
 Environment=TZ=UTC
 Environment=HESABIX_PROCESS_ROLE=media_edge
@@ -21,7 +21,7 @@ Environment=HESABIX_BACKGROUND_JOBS_ENABLED=false
 LimitNOFILE=65535
 TimeoutStartSec=120
 # یک worker اجباری: media_hub در حافظه است و کلاینت WS + تونل Connector + REST تماس باید هم‌نود باشند
-ExecStart=/opt/hesabix/app/hesabixAPI/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1 --limit-concurrency 2000 --backlog 2048
+ExecStart=/opt/hesabix/app/abanAPI/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1 --limit-concurrency 2000 --backlog 2048
 Restart=always
 RestartSec=5
 StandardOutput=journal

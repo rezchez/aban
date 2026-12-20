@@ -175,7 +175,7 @@
 برای اجرای migration:
 
 ```bash
-cd hesabixAPI
+cd abanAPI
 alembic upgrade head
 ```
 

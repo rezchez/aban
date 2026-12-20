@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { ProfileShell } from "@/components/profile/ProfileShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { setAuthToken } from "@/lib/auth";
+import { clearLegacyTokenStorage } from "@/lib/auth";
 import {
   adminUsersApi,
   type AdminUserItem,
@@ -281,7 +281,7 @@ export default function SystemUsersPage() {
       const res = await adminUsersApi.impersonateUser(user.id, 24);
       const token = res.api_key || res.token || res.access_token;
       if (token) {
-        setAuthToken(token);
+        clearLegacyTokenStorage();
         showToast("ورود به عنوان کاربر انجام شد.");
         router.push("/user/profile/dashboard");
       } else {

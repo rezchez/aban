@@ -2,10 +2,10 @@
 
 Gold: `2026-08-19.v1` (۴۴۳ match queries). Discovery همان Phase 6 است؛ این eval فقط هزینهٔ schema را جدا می‌کند.
 
-منبع: `hesabixAPI/app/services/ai/ai_tool_schema_eval.py`
+منبع: `abanAPI/app/services/ai/ai_tool_schema_eval.py`
 
 ```bash
-cd hesabixAPI && .venv/bin/python -m app.services.ai.ai_tool_schema_eval
+cd abanAPI && .venv/bin/python -m app.services.ai.ai_tool_schema_eval
 ```
 
 ## Modes
