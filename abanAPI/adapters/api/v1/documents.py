@@ -46,7 +46,15 @@ from app.services.pnl_export_service import pnl_excel_response, pnl_pdf_response
 from app.services.account_review_service import get_accounts_review_report
 from app.services.journal_ledger_service import get_journal_ledger_report
 from app.services.journal_ledger_electronic_export_service import export_electronic_journal_books
-from app.services.general_ledger_electronic_export_service import export_electronic_general_ledger_books
+from app.services.general_ledger_electronic_export_service import (
+    export_electronic_general_ledger_books,
+    validate_electronic_general_ledger,
+)
+from app.services.general_ledger_export_service import (
+    build_general_ledger_csv_bytes,
+    build_general_ledger_excel_bytes,
+    build_general_ledger_pdf_html_and_css,
+)
 from app.core.cache import get_cache
 from app.core.i18n import negotiate_locale
 from app.services.pdf.template_renderer import render_template, load_farsi_font_data_uris
@@ -4514,10 +4522,185 @@ async def export_trial_balance_report_pdf(
     )
 
 
+def _parse_int_opt(val: Any) -> Optional[int]:
+    if val is None or val == "":
+        return None
+    try:
+        return int(val)
+    except (ValueError, TypeError):
+        return None
+
+
+def _parse_gl_request_params(request: Request, body: Dict[str, Any]) -> Dict[str, Any]:
+    """استخراج مشترک پارامترهای گزارش دفتر کل و خروجی‌های آن."""
+    all_accounts = bool(body.get("all_accounts", False))
+    account_ids = body.get("account_ids")
+    if not all_accounts:
+        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
+            raise ApiError(
+                "ACCOUNT_IDS_REQUIRED",
+                "account_ids الزامی است یا باید all_accounts=true ارسال شود",
+                http_status=400,
+            )
+        try:
+            account_ids = [int(aid) for aid in account_ids if aid is not None]
+        except (ValueError, TypeError):
+            raise ApiError(
+                "INVALID_ACCOUNT_IDS",
+                "account_ids باید لیستی از اعداد صحیح باشد",
+                http_status=400,
+            )
+    else:
+        account_ids = None
+
+    fiscal_year_id: Optional[int] = None
+    fy_header = request.headers.get("X-Fiscal-Year-ID")
+    if fy_header:
+        fiscal_year_id = _parse_int_opt(fy_header)
+    if "fiscal_year_id" in body:
+        if body.get("fiscal_year_id"):
+            fiscal_year_id = _parse_int_opt(body.get("fiscal_year_id"))
+        elif body.get("fiscal_year_id") is None:
+            fiscal_year_id = None
+
+    raw_include_group_items = body.get("include_group_items")
+    include_group_items = None if raw_include_group_items is None else bool(raw_include_group_items)
+
+    return {
+        "all_accounts": all_accounts,
+        "account_ids": account_ids,
+        "fiscal_year_id": fiscal_year_id,
+        "date_from": body.get("date_from") or None,
+        "date_to": body.get("date_to") or None,
+        "doc_code_from": body.get("doc_code_from") or None,
+        "doc_code_to": body.get("doc_code_to") or None,
+        "amount_from": body.get("amount_from"),
+        "amount_to": body.get("amount_to"),
+        "currency_id": _parse_int_opt(body.get("currency_id")),
+        "person_id": _parse_int_opt(body.get("person_id")),
+        "project_id": _parse_int_opt(body.get("project_id")),
+        "tafsil2_id": _parse_int_opt(body.get("tafsil2_id")),
+        "tafsil3_id": _parse_int_opt(body.get("tafsil3_id")),
+        "document_type": body.get("document_type") or None,
+        "search": body.get("search") or None,
+        "include_proforma": bool(body.get("include_proforma", False)),
+        "include_descendants": bool(body.get("include_descendants", True)),
+        "include_opening_entry": bool(body.get("include_opening_entry", True)),
+        "separate_opening_entry": bool(body.get("separate_opening_entry", True)),
+        "include_closing_entry": bool(body.get("include_closing_entry", True)),
+        "group_by_general": bool(body.get("group_by_general", False)),
+        "include_group_items": include_group_items,
+        "review_level": str(body.get("review_level") or "general"),
+        "balance_scope": str(body.get("balance_scope") or "with_balance"),
+        "detail_mode": str(body.get("detail_mode") or "full"),
+        "description_mode": str(body.get("description_mode") or "line"),
+        "aggregate_by_doc_account": bool(body.get("aggregate_by_doc_account", False)),
+        "hide_zero_opening_row": bool(body.get("hide_zero_opening_row", False)),
+        "sort_by": body.get("sort_by") or None,
+        "sort_desc": bool(body.get("sort_desc", False)),
+        "group_page": max(1, _parse_int_opt(body.get("group_page")) or 1),
+        "group_per_page": max(1, min(500, _parse_int_opt(body.get("group_per_page")) or 50)),
+    }
+
+
+def _resolve_gl_export_filter_labels(
+    db: Session,
+    business_id: int,
+    params: Dict[str, Any],
+    is_fa: bool,
+    format_date_fn: Any,
+) -> List[Tuple[str, str]]:
+    from adapters.db.models.currency import Currency
+    from adapters.db.models.fiscal_year import FiscalYear
+    from adapters.db.models.floating_tafsil import FloatingTafsil
+    from adapters.db.models.person import Person
+    from adapters.db.models.project import Project
+
+    filters: List[Tuple[str, str]] = []
+    if params.get("fiscal_year_id"):
+        try:
+            fy_obj = (
+                db.query(FiscalYear)
+                .filter(
+                    FiscalYear.id == int(params["fiscal_year_id"]),
+                    FiscalYear.business_id == int(business_id),
+                )
+                .first()
+            )
+            filters.append(("سال مالی" if is_fa else "Fiscal Year", fy_obj.title if fy_obj else str(params["fiscal_year_id"])))
+        except Exception:
+            pass
+    if params.get("date_from"):
+        filters.append(("از تاریخ" if is_fa else "From", format_date_fn(params["date_from"])))
+    if params.get("date_to"):
+        filters.append(("تا تاریخ" if is_fa else "To", format_date_fn(params["date_to"])))
+    if params.get("doc_code_from") or params.get("doc_code_to"):
+        filters.append((
+            "بازه شماره سند" if is_fa else "Doc Range",
+            f"{params.get('doc_code_from') or '…'} - {params.get('doc_code_to') or '…'}",
+        ))
+    if params.get("currency_id"):
+        cur_label = str(params["currency_id"])
+        try:
+            cur = db.query(Currency).filter(Currency.id == int(params["currency_id"])).first()
+            if cur is not None:
+                cur_label = (cur.title or cur.name or "") if is_fa else (cur.code or cur.name or "")
+                if cur.symbol:
+                    cur_label = f"{cur_label} ({cur.symbol})" if cur_label else cur.symbol
+        except Exception:
+            pass
+        filters.append(("ارز" if is_fa else "Currency", cur_label))
+    if params.get("person_id"):
+        p_label = str(params["person_id"])
+        try:
+            p = db.query(Person).filter(Person.id == int(params["person_id"])).first()
+            if p is not None:
+                p_label = p.alias_name or p.name or p_label
+        except Exception:
+            pass
+        filters.append(("شخص / طرف حساب" if is_fa else "Person", p_label))
+    if params.get("project_id"):
+        pr_label = str(params["project_id"])
+        try:
+            pr = db.query(Project).filter(Project.id == int(params["project_id"])).first()
+            if pr is not None:
+                pr_label = getattr(pr, "name", None) or getattr(pr, "title", None) or pr_label
+        except Exception:
+            pass
+        filters.append(("پروژه" if is_fa else "Project", pr_label))
+    for key, label_fa, label_en in (
+        ("tafsil2_id", "تفصیلی ۲", "Tafsil 2"),
+        ("tafsil3_id", "تفصیلی ۳", "Tafsil 3"),
+    ):
+        if params.get(key):
+            ft_label = str(params[key])
+            try:
+                ft = db.query(FloatingTafsil).filter(FloatingTafsil.id == int(params[key])).first()
+                if ft is not None:
+                    ft_label = f"{ft.code} - {ft.name}" if ft.code else ft.name
+            except Exception:
+                pass
+            filters.append((label_fa if is_fa else label_en, ft_label))
+
+    acc_ids = params.get("account_ids")
+    if params.get("all_accounts") or not acc_ids:
+        filters.append(("حساب‌ها" if is_fa else "Accounts", "همه حساب‌ها" if is_fa else "All Accounts"))
+    else:
+        filters.append(("تعداد حساب" if is_fa else "Accounts", str(len(acc_ids))))
+
+    if params.get("include_proforma"):
+        filters.append(("شامل پیش‌نویس" if is_fa else "Include Proforma", "بله" if is_fa else "Yes"))
+    if not params.get("include_closing_entry", True):
+        filters.append(("اسناد اختتامیه" if is_fa else "Closing Entry", "حذف‌شده" if is_fa else "Excluded"))
+    if params.get("aggregate_by_doc_account"):
+        filters.append(("نحوه نمایش" if is_fa else "Mode", "تجمیع در سند" if is_fa else "Aggregated by Doc"))
+    return filters
+
+
 @router.post(
     "/businesses/{business_id}/reports/general-ledger",
     summary="گزارش دفتر کل",
-    description="گزارش دفتر کل برای حساب‌های حسابداری",
+    description="گزارش دفتر کل و مرور حساب‌ها مطابق استاندارد حسابداری ایران",
 )
 @require_business_access("business_id")
 async def general_ledger_report_endpoint(
@@ -4528,127 +4711,48 @@ async def general_ledger_report_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """گزارش دفتر کل برای حساب‌های حسابداری"""
-    # بررسی دسترسی
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
-    
-    # account_ids یا all_accounts
-    all_accounts = bool(body.get('all_accounts', False))
-    account_ids = body.get('account_ids')
-    if not all_accounts:
-        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-            raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است یا باید all_accounts=true ارسال شود", http_status=400)
-        try:
-            account_ids = [int(aid) for aid in account_ids if aid is not None]
-        except (ValueError, TypeError):
-            raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
-    else:
-        account_ids = None
 
-    # دریافت سال مالی از header یا body
-    fiscal_year_id = None
-    fy_header = request.headers.get('X-Fiscal-Year-ID')
-    if fy_header:
-        try:
-            fiscal_year_id = int(fy_header)
-        except (ValueError, TypeError):
-            pass
+    params = _parse_gl_request_params(request, body)
 
-    if body.get('fiscal_year_id'):
-        try:
-            fiscal_year_id = int(body['fiscal_year_id'])
-        except (ValueError, TypeError):
-            pass
-
-    # استخراج پارامترها از body
-    date_from = body.get('date_from')
-    date_to = body.get('date_to')
-    currency_id = body.get('currency_id')
-    person_id = body.get('person_id')
-    project_id = body.get('project_id')
-    document_type = body.get('document_type') or None
-    search = body.get('search') or None
-    include_proforma = bool(body.get('include_proforma', False))
-    include_descendants = bool(body.get('include_descendants', True))
-    separate_opening_entry = bool(body.get('separate_opening_entry', True))
-    group_by_general = bool(body.get('group_by_general', False))
-
-    if currency_id is not None:
-        try:
-            currency_id = int(currency_id)
-        except (ValueError, TypeError):
-            currency_id = None
-
-    if person_id is not None:
-        try:
-            person_id = int(person_id)
-        except (ValueError, TypeError):
-            person_id = None
-
-    if project_id is not None:
-        try:
-            project_id = int(project_id)
-        except (ValueError, TypeError):
-            project_id = None
-
-    # Pagination
-    skip = body.get('skip', 0)
-    take = body.get('take', 50)
-    try:
-        skip = int(skip)
-        take = int(take)
-        if take > 500:
-            take = 500
-        if take < 1:
-            take = 50
-        if skip < 0:
-            skip = 0
-    except (ValueError, TypeError):
-        skip = 0
+    skip = _parse_int_opt(body.get("skip", 0)) or 0
+    take = _parse_int_opt(body.get("take", 50)) or 50
+    if take > 500:
+        take = 500
+    if take < 1:
         take = 50
+    if skip < 0:
+        skip = 0
 
     result = get_general_ledger_report(
         db=db,
         business_id=business_id,
-        account_ids=account_ids,
-        all_accounts=all_accounts,
-        fiscal_year_id=fiscal_year_id,
-        currency_id=currency_id,
-        date_from=date_from,
-        date_to=date_to,
-        person_id=person_id,
-        project_id=project_id,
-        document_type=document_type,
-        search=search,
-        include_proforma=include_proforma,
-        include_descendants=include_descendants,
-        separate_opening_entry=separate_opening_entry,
-        group_by_general=group_by_general,
         skip=skip,
         take=take,
+        **params,
     )
 
-    items = result.get('items', [])
-    items = [format_datetime_fields(item, request) for item in items]
-    result['items'] = items
+    items = [format_datetime_fields(item, request) for item in result.get("items", [])]
+    result["items"] = items
 
-    if group_by_general and result.get('groups'):
-        for grp in result['groups']:
-            if isinstance(grp.get('items'), list):
-                grp['items'] = [format_datetime_fields(it, request) for it in grp['items']]
-    
+    if result.get("groups"):
+        for grp in result["groups"]:
+            if isinstance(grp.get("items"), list):
+                grp["items"] = [format_datetime_fields(it, request) for it in grp["items"]]
+
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="General ledger report retrieved successfully" if locale != 'fa' else "گزارش دفتر کل با موفقیت دریافت شد",
-        request=request
+        message="General ledger report retrieved successfully" if locale != "fa" else "گزارش دفتر کل با موفقیت دریافت شد",
+        request=request,
     )
 
 
 @router.post(
     "/businesses/{business_id}/reports/general-ledger/export/excel",
     summary="خروجی Excel گزارش دفتر کل",
-    description="خروجی Excel گزارش دفتر کل با قابلیت فیلتر، انتخاب سطرها و رعایت ترتیب/نمایش ستون‌ها",
+    description="خروجی Excel گزارش دفتر کل با قابلیت فیلتر، انتخاب سطرها، حفظ اعشار ارزی و شیت مرور حساب‌ها",
 )
 @require_business_access("business_id")
 async def export_general_ledger_report_excel(
@@ -4660,160 +4764,33 @@ async def export_general_ledger_report_excel(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی Excel گزارش دفتر کل"""
-    import io
-    import json
-    import datetime
     import re
     from fastapi.responses import Response
-    from openpyxl import Workbook
-    from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
     from adapters.db.models.business import Business
 
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
-    # account_ids یا all_accounts
-    all_accounts = bool(body.get("all_accounts", False))
-    account_ids = body.get("account_ids")
-    if not all_accounts:
-        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-            raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است یا باید all_accounts=true ارسال شود", http_status=400)
-        try:
-            account_ids = [int(aid) for aid in account_ids if aid is not None]
-        except (ValueError, TypeError):
-            raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
-    else:
-        account_ids = None
+    params = _parse_gl_request_params(request, body)
+    params["include_group_items"] = False
+    max_export_records = 50000
 
-    # Fiscal year from header/body
-    fiscal_year_id = None
-    fy_header = request.headers.get("X-Fiscal-Year-ID")
-    if fy_header:
-        try:
-            fiscal_year_id = int(fy_header)
-        except (ValueError, TypeError):
-            pass
-    if body.get("fiscal_year_id"):
-        try:
-            fiscal_year_id = int(body["fiscal_year_id"])
-        except (ValueError, TypeError):
-            pass
-
-    # Filters
-    date_from = body.get("date_from")
-    date_to = body.get("date_to")
-    currency_id = body.get("currency_id")
-    person_id = body.get("person_id")
-    project_id = body.get("project_id")
-    document_type = body.get("document_type") or None
-    search = body.get("search") or None
-    include_proforma = bool(body.get("include_proforma", False))
-    include_descendants = bool(body.get("include_descendants", True))
-    separate_opening_entry = bool(body.get("separate_opening_entry", True))
-
-    if currency_id is not None:
-        try:
-            currency_id = int(currency_id)
-        except (ValueError, TypeError):
-            currency_id = None
-    if person_id is not None:
-        try:
-            person_id = int(person_id)
-        except (ValueError, TypeError):
-            person_id = None
-    if project_id is not None:
-        try:
-            project_id = int(project_id)
-        except (ValueError, TypeError):
-            project_id = None
-
-    # Fetch all (limited)
-    max_export_records = 10000
     result = get_general_ledger_report(
         db=db,
         business_id=business_id,
-        account_ids=account_ids,
-        all_accounts=all_accounts,
-        fiscal_year_id=fiscal_year_id,
-        currency_id=currency_id,
-        date_from=date_from,
-        date_to=date_to,
-        person_id=person_id,
-        project_id=project_id,
-        document_type=document_type,
-        search=search,
-        include_proforma=include_proforma,
-        include_descendants=include_descendants,
-        separate_opening_entry=separate_opening_entry,
-        skip=0,
-        take=max_export_records,
+        disable_pagination=True,
+        disable_group_pagination=True,
+        **params,
     )
-    items = result.get("items", [])
-    summary = result.get("summary") or {}
-    items = [format_datetime_fields(item, request) for item in items]
+    items = [format_datetime_fields(item, request) for item in result.get("items", [])]
+    truncated_warning = None
+    if len(items) > max_export_records:
+        items = items[:max_export_records]
+        truncated_warning = f"تعداد سطرها از سقف {max_export_records:,} بیشتر بود و فقط {max_export_records:,} سطر اول خروجی گرفته شد."
+    result["items"] = items
 
-    # Selected rows
-    selected_only = bool(body.get("selected_only", False))
-    selected_indices = body.get("selected_indices")
-    if selected_only and selected_indices is not None:
-        indices = None
-        if isinstance(selected_indices, str):
-            try:
-                indices = json.loads(selected_indices)
-            except (json.JSONDecodeError, TypeError):
-                indices = None
-        elif isinstance(selected_indices, list):
-            indices = selected_indices
-        if isinstance(indices, list):
-            items = [items[i] for i in indices if isinstance(i, int) and 0 <= i < len(items)]
-
-    def _nature_fa(btype: str | None) -> str:
-        if btype == "debit":
-            return "بد"
-        if btype == "credit":
-            return "بس"
-        return "-"
-
-    # Columns
-    headers: list[str] = []
-    keys: list[str] = []
-    export_columns = body.get("export_columns")
-    if export_columns:
-        for col in export_columns:
-            key = col.get("key")
-            label = col.get("label", key)
-            if key:
-                keys.append(str(key))
-                headers.append(str(label))
-    else:
-        default_columns = [
-            ("document_date", "تاریخ"),
-            ("document_code", "شماره سند"),
-            ("document_type_name", "نوع سند"),
-            ("general_account_code", "کد کل"),
-            ("general_account_name", "حساب کل"),
-            ("subsidiary_account_name", "حساب معین"),
-            ("counterpart_name", "تفصیلی / طرف حساب"),
-            ("description", "شرح"),
-            ("debit", "بدهکار"),
-            ("credit", "بستانکار"),
-            ("balance_type_fa", "تشخیص"),
-            ("balance_abs", "مانده"),
-        ]
-        for k, label in default_columns:
-            keys.append(k)
-            headers.append(label)
-
-    # Enrich items with balance_type_fa and balance_abs for standard Excel export
-    enriched_items = []
-    for item in items:
-        row_copy = dict(item)
-        row_copy["balance_type_fa"] = _nature_fa(item.get("balance_type"))
-        bal_val = item.get("balance")
-        row_copy["balance_abs"] = abs(float(bal_val)) if bal_val is not None else 0
-        enriched_items.append(row_copy)
-
-    # Business metadata for report header
+    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    is_fa = locale == "fa"
     biz_name = ""
     try:
         b = db.query(Business).filter(Business.id == business_id).first()
@@ -4822,163 +4799,19 @@ async def export_general_ledger_report_excel(
     except Exception:
         biz_name = ""
 
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "دفتر کل"
-    try:
-        ws.sheet_view.rightToLeft = True
-    except Exception:
-        pass
-
-    title_font = Font(bold=True, size=13, color="1E293B")
-    header_font = Font(bold=True, color="FFFFFF")
-    header_fill = PatternFill(start_color="3730A3", end_color="3730A3", fill_type="solid")
-    sub_fill = PatternFill(start_color="EEF2FF", end_color="EEF2FF", fill_type="solid")
-    total_fill = PatternFill(start_color="E2E8F0", end_color="E2E8F0", fill_type="solid")
-    thin = Side(border_style="thin", color="CBD5E1")
-    border = Border(left=thin, right=thin, top=thin, bottom=thin)
-
-    col_count = max(1, len(headers))
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=col_count)
-    title_cell = ws.cell(row=1, column=1, value=f"گزارش دفتر کل استاندارد{' - ' + biz_name if biz_name else ''}")
-    title_cell.font = title_font
-    title_cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws.row_dimensions[1].height = 24
-
-    ws.append(headers)
-    header_row_idx = 2
-    for col_idx in range(1, len(headers) + 1):
-        cell = ws.cell(row=header_row_idx, column=col_idx)
-        cell.font = header_font
-        cell.fill = header_fill
-        cell.border = border
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    numeric_keys = {"debit", "credit", "balance", "balance_abs"}
-
-    def _normalize_number(val: object) -> object:
-        if val is None or val == "":
-            return ""
-        if isinstance(val, bool):
-            return 1 if val else 0
-        if isinstance(val, int):
-            return val
-        if isinstance(val, float):
-            try:
-                return int(val) if val.is_integer() else val
-            except Exception:
-                return val
-        if isinstance(val, str):
-            s = val.strip()
-            if not s:
-                return ""
-            try:
-                f = float(s)
-                return int(f) if f.is_integer() else f
-            except Exception:
-                return val
-        return val
-
-    # Opening balance row
-    op_val = float(summary.get("opening_balance") or 0)
-    op_type = _nature_fa(summary.get("opening_balance_type"))
-    op_row = []
-    for key in keys:
-        if key == "description":
-            op_row.append("مانده منقول از قبل (ابتدای دوره)")
-        elif key == "balance_type_fa":
-            op_row.append(op_type)
-        elif key == "balance_abs":
-            op_row.append(_normalize_number(abs(op_val)))
-        elif key == "balance":
-            op_row.append(_normalize_number(op_val))
-        else:
-            op_row.append("")
-    ws.append(op_row)
-    op_row_idx = ws.max_row
-    for c in range(1, len(keys) + 1):
-        cell = ws.cell(row=op_row_idx, column=c)
-        cell.fill = sub_fill
-        cell.border = border
-        cell.font = Font(bold=True, color="1E293B")
-        if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
-            cell.number_format = "#,##0"
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    for item in enriched_items:
-        row_values = []
-        for key in keys:
-            value = item.get(key, "")
-            if key in numeric_keys:
-                value = _normalize_number(value)
-            if isinstance(value, list):
-                value = ", ".join(str(v) for v in value)
-            elif isinstance(value, dict):
-                value = json.dumps(value, ensure_ascii=False)
-            row_values.append(value)
-        ws.append(row_values)
-
-    # Format data cells
-    for r in range(op_row_idx + 1, ws.max_row + 1):
-        for c in range(1, ws.max_column + 1):
-            cell = ws.cell(row=r, column=c)
-            cell.border = border
-            if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
-                cell.number_format = "#,##0"
-                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-            elif keys[c - 1] == "description":
-                cell.alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
-            else:
-                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    # Total & closing balance row
-    tot_debit = float(summary.get("total_debit") or 0)
-    tot_credit = float(summary.get("total_credit") or 0)
-    cl_val = float(summary.get("closing_balance") or 0)
-    cl_type = _nature_fa(summary.get("closing_balance_type"))
-    tot_row = []
-    for key in keys:
-        if key == "description":
-            tot_row.append("جمع کل گردش و مانده پایان دوره")
-        elif key == "debit":
-            tot_row.append(_normalize_number(tot_debit))
-        elif key == "credit":
-            tot_row.append(_normalize_number(tot_credit))
-        elif key == "balance_type_fa":
-            tot_row.append(cl_type)
-        elif key == "balance_abs":
-            tot_row.append(_normalize_number(abs(cl_val)))
-        elif key == "balance":
-            tot_row.append(_normalize_number(cl_val))
-        else:
-            tot_row.append("")
-    ws.append(tot_row)
-    tot_row_idx = ws.max_row
-    for c in range(1, len(keys) + 1):
-        cell = ws.cell(row=tot_row_idx, column=c)
-        cell.fill = total_fill
-        cell.border = border
-        cell.font = Font(bold=True, color="0F172A")
-        if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
-            cell.number_format = "#,##0"
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    # Auto width
-    for column in ws.columns:
-        max_length = 0
-        column_letter = column[0].column_letter
-        for cell in column:
-            try:
-                if cell.value is not None:
-                    max_length = max(max_length, len(str(cell.value)))
-            except Exception:
-                pass
-        ws.column_dimensions[column_letter].width = min(max(max_length + 3, 10), 50)
-
-    buffer = io.BytesIO()
-    wb.save(buffer)
-    buffer.seek(0)
-    content = buffer.getvalue()
+    selected_only = bool(body.get("selected_only", False))
+    content = build_general_ledger_excel_bytes(
+        result,
+        business_name=biz_name,
+        date_from=params.get("date_from"),
+        date_to=params.get("date_to"),
+        all_accounts=bool(params.get("all_accounts")),
+        selected_only=selected_only,
+        selected_indices=body.get("selected_indices"),
+        export_columns=body.get("export_columns"),
+        is_fa=is_fa,
+        truncated_warning=truncated_warning,
+    )
 
     def slugify(text: str) -> str:
         return re.sub(r"[^A-Za-z0-9_-]+", "_", text).strip("_")
@@ -4990,14 +4823,123 @@ async def export_general_ledger_report_excel(
         base += "_selected"
     filename = f"{base}_{export_filename_timestamp(business_id)}.xlsx"
 
+    headers = {
+        "Content-Disposition": f"attachment; filename={filename}",
+        "Content-Length": str(len(content)),
+        "Access-Control-Expose-Headers": "Content-Disposition, X-Export-Truncated",
+        "X-Export-Truncated": "true" if truncated_warning else "false",
+    }
     return Response(
         content=content,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers=headers,
+    )
+
+
+@router.post(
+    "/businesses/{business_id}/reports/general-ledger/export/csv",
+    summary="خروجی CSV گزارش دفتر کل",
+    description="خروجی CSV (UTF-8 BOM) گزارش دفتر کل استاندارد",
+)
+@require_business_access("business_id")
+async def export_general_ledger_report_csv(
+    request: Request,
+    business_id: int,
+    body: Dict[str, Any] = Body(default={}),
+    ctx: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    _: None = Depends(require_business_permission_dep("reports", "export")),
+):
+    import re
+    from fastapi.responses import Response
+    from adapters.db.models.business import Business
+
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
+        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+
+    params = _parse_gl_request_params(request, body)
+    params["include_group_items"] = False
+    result = get_general_ledger_report(
+        db=db,
+        business_id=business_id,
+        disable_pagination=True,
+        disable_group_pagination=True,
+        **params,
+    )
+    result["items"] = [format_datetime_fields(item, request) for item in result.get("items", [])]
+
+    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    is_fa = locale == "fa"
+    selected_only = bool(body.get("selected_only", False))
+    content = build_general_ledger_csv_bytes(
+        result,
+        all_accounts=bool(params.get("all_accounts")),
+        selected_only=selected_only,
+        selected_indices=body.get("selected_indices"),
+        export_columns=body.get("export_columns"),
+        is_fa=is_fa,
+    )
+
+    biz_name = ""
+    try:
+        b = db.query(Business).filter(Business.id == business_id).first()
+        if b is not None:
+            biz_name = b.name or ""
+    except Exception:
+        biz_name = ""
+
+    base = "general_ledger_report"
+    if biz_name:
+        base += f"_{re.sub(r'[^A-Za-z0-9_-]+', '_', biz_name).strip('_')}"
+    filename = f"{base}_{export_filename_timestamp(business_id)}.csv"
+
+    return Response(
+        content=content,
+        media_type="text/csv; charset=utf-8",
         headers={
             "Content-Disposition": f"attachment; filename={filename}",
             "Content-Length": str(len(content)),
             "Access-Control-Expose-Headers": "Content-Disposition",
         },
+    )
+
+
+@router.post(
+    "/businesses/{business_id}/reports/general-ledger/electronic-books/preview",
+    summary="پیش‌نمایش و اعتبارسنجی دفتر کل الکترونیکی",
+    description="بررسی تراز بودن، اسناد ارزی، سطرهای دوطرفه و پیش‌نمایش ۹ ستونه پیش از دریافت فایل مالیاتی",
+)
+@require_business_access("business_id")
+async def preview_general_ledger_electronic_books(
+    request: Request,
+    business_id: int,
+    body: Dict[str, Any] = Body(default={}),
+    ctx: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
+        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+
+    fiscal_year_id = _parse_int_opt(request.headers.get("X-Fiscal-Year-ID"))
+    if body.get("fiscal_year_id"):
+        fiscal_year_id = _parse_int_opt(body.get("fiscal_year_id"))
+
+    data = validate_electronic_general_ledger(
+        db,
+        business_id=business_id,
+        fiscal_year_id=fiscal_year_id,
+        currency_id=_parse_int_opt(body.get("currency_id")),
+        date_from=body.get("date_from") or None,
+        date_to=body.get("date_to") or None,
+        document_type=body.get("document_type") or None,
+        include_proforma=bool(body.get("include_proforma", False)),
+        mode=str(body.get("mode") or "detailed"),
+        preview_limit=int(body.get("preview_limit") or 50),
+    )
+    return success_response(
+        data=data,
+        message="پیش‌نمایش دفتر کل الکترونیکی آماده شد",
+        request=request,
     )
 
 
@@ -5016,55 +4958,34 @@ async def export_general_ledger_electronic_books(
     body: Dict[str, Any] = Body(default={}),
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
+    _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی دفتر کل الکترونیکی برای بارگذاری در سامانه مالیاتی"""
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
-    fiscal_year_id = None
-    fy_header = request.headers.get("X-Fiscal-Year-ID")
-    if fy_header:
-        try:
-            fiscal_year_id = int(fy_header)
-        except (ValueError, TypeError):
-            pass
-
+    fiscal_year_id = _parse_int_opt(request.headers.get("X-Fiscal-Year-ID"))
     if body.get("fiscal_year_id"):
-        try:
-            fiscal_year_id = int(body["fiscal_year_id"])
-        except (ValueError, TypeError):
-            pass
-
-    date_from = body.get("date_from")
-    date_to = body.get("date_to")
-    currency_id = body.get("currency_id")
-    document_type = body.get("document_type")
-    include_proforma = body.get("include_proforma", False)
-    export_format = body.get("format", "auto")
-
-    if currency_id is not None:
-        try:
-            currency_id = int(currency_id)
-        except (ValueError, TypeError):
-            currency_id = None
+        fiscal_year_id = _parse_int_opt(body.get("fiscal_year_id"))
 
     return export_electronic_general_ledger_books(
         db,
         business_id=business_id,
         fiscal_year_id=fiscal_year_id,
-        currency_id=currency_id,
-        date_from=date_from,
-        date_to=date_to,
-        document_type=document_type,
-        include_proforma=include_proforma,
-        export_format=str(export_format),
+        currency_id=_parse_int_opt(body.get("currency_id")),
+        date_from=body.get("date_from") or None,
+        date_to=body.get("date_to") or None,
+        document_type=body.get("document_type") or None,
+        include_proforma=bool(body.get("include_proforma", False)),
+        export_format=str(body.get("format", "auto")),
+        mode=str(body.get("mode", "detailed")),
     )
 
 
 @router.post(
     "/businesses/{business_id}/reports/general-ledger/export/pdf",
     summary="خروجی PDF گزارش دفتر کل",
-    description="خروجی PDF گزارش دفتر کل با قابلیت فیلتر، انتخاب سطرها و رعایت ترتیب/نمایش ستون‌ها",
+    description="خروجی PDF چاپی استاندارد گزارش دفتر کل با ستون‌های وزنی، افتتاحیه، جمع نهایی، تشخیص و محل امضا",
 )
 @require_business_access("business_id")
 async def export_general_ledger_report_pdf(
@@ -5076,207 +4997,55 @@ async def export_general_ledger_report_pdf(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     """خروجی PDF گزارش دفتر کل"""
-    import json
-    import datetime
+    import datetime as _dt
     import re
     from fastapi.responses import Response
-    from weasyprint import HTML, CSS
-    from app.services.pdf.template_renderer import get_cached_font_config
-    from html import escape
+    from weasyprint import CSS, HTML
     from adapters.db.models.business import Business
-    from adapters.db.models.fiscal_year import FiscalYear
-    from adapters.db.models.currency import Currency
+    from app.services.pdf.template_renderer import get_cached_font_config, load_farsi_font_data_uris
 
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
-    # account_ids یا all_accounts
-    all_accounts = bool(body.get("all_accounts", False))
-    account_ids = body.get("account_ids")
-    if not all_accounts:
-        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-            raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است یا باید all_accounts=true ارسال شود", http_status=400)
-        try:
-            account_ids = [int(aid) for aid in account_ids if aid is not None]
-        except (ValueError, TypeError):
-            raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
-    else:
-        account_ids = None
+    params = _parse_gl_request_params(request, body)
+    params["include_group_items"] = False
+    max_pdf_records = 15000
 
-    # Fiscal year from header/body
-    fiscal_year_id = None
-    fy_header = request.headers.get("X-Fiscal-Year-ID")
-    if fy_header:
-        try:
-            fiscal_year_id = int(fy_header)
-        except (ValueError, TypeError):
-            pass
-    if body.get("fiscal_year_id"):
-        try:
-            fiscal_year_id = int(body["fiscal_year_id"])
-        except (ValueError, TypeError):
-            pass
-
-    # Filters
-    date_from = body.get("date_from")
-    date_to = body.get("date_to")
-    currency_id = body.get("currency_id")
-    person_id = body.get("person_id")
-    project_id = body.get("project_id")
-    document_type = body.get("document_type") or None
-    search = body.get("search") or None
-    include_proforma = bool(body.get("include_proforma", False))
-    include_descendants = bool(body.get("include_descendants", True))
-    separate_opening_entry = bool(body.get("separate_opening_entry", True))
-
-    if currency_id is not None:
-        try:
-            currency_id = int(currency_id)
-        except (ValueError, TypeError):
-            currency_id = None
-    if person_id is not None:
-        try:
-            person_id = int(person_id)
-        except (ValueError, TypeError):
-            person_id = None
-    if project_id is not None:
-        try:
-            project_id = int(project_id)
-        except (ValueError, TypeError):
-            project_id = None
-
-    # Fetch all (limited)
-    max_export_records = 10000
     result = get_general_ledger_report(
         db=db,
         business_id=business_id,
-        account_ids=account_ids,
-        all_accounts=all_accounts,
-        fiscal_year_id=fiscal_year_id,
-        currency_id=currency_id,
-        date_from=date_from,
-        date_to=date_to,
-        person_id=person_id,
-        project_id=project_id,
-        document_type=document_type,
-        search=search,
-        include_proforma=include_proforma,
-        include_descendants=include_descendants,
-        separate_opening_entry=separate_opening_entry,
-        skip=0,
-        take=max_export_records,
+        disable_pagination=True,
+        disable_group_pagination=True,
+        **params,
     )
-    items = result.get("items", [])
-    items = [format_datetime_fields(item, request) for item in items]
+    items = [format_datetime_fields(item, request) for item in result.get("items", [])]
+    truncated_warning = None
+    if len(items) > max_pdf_records:
+        items = items[:max_pdf_records]
+        truncated_warning = f"تعداد سطرها از سقف {max_pdf_records:,} بیشتر بود و فقط {max_pdf_records:,} سطر اول در PDF درج شد."
+    result["items"] = items
 
-    # Selected rows
-    selected_only = bool(body.get("selected_only", False))
-    selected_indices = body.get("selected_indices")
-    if selected_only and selected_indices is not None:
-        indices = None
-        if isinstance(selected_indices, str):
-            try:
-                indices = json.loads(selected_indices)
-            except (json.JSONDecodeError, TypeError):
-                indices = None
-        elif isinstance(selected_indices, list):
-            indices = selected_indices
-        if isinstance(indices, list):
-            items = [items[i] for i in indices if isinstance(i, int) and 0 <= i < len(items)]
-
-    # Columns
-    headers: list[str] = []
-    keys: list[str] = []
-    export_columns = body.get("export_columns")
-    if export_columns:
-        for col in export_columns:
-            key = col.get("key")
-            label = col.get("label", key)
-            if key:
-                keys.append(str(key))
-                headers.append(str(label))
-    else:
-        default_columns = [
-            ("document_date", "تاریخ سند"),
-            ("document_code", "کد سند"),
-            ("document_type_name", "نوع سند"),
-            ("account_code", "کد حساب"),
-            ("account_name", "نام حساب"),
-            ("counterpart_code", "کد طرف حساب"),
-            ("counterpart_name", "نام طرف حساب"),
-            ("description", "شرح"),
-            ("debit", "بدهکار"),
-            ("credit", "بستانکار"),
-            ("balance", "مانده"),
-        ]
-        if items:
-            for k, label in default_columns:
-                if k in items[0]:
-                    keys.append(k)
-                    headers.append(label)
-
-    # Calendar type + locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
-    calendar_type = None
-    try:
-        if hasattr(request.state, "calendar_type") and request.state.calendar_type:
-            calendar_type = request.state.calendar_type
-    except Exception:
-        calendar_type = None
-    if not calendar_type:
-        cal_header = (request.headers.get("X-Calendar-Type", "jalali") or "jalali").lower()
-        calendar_type = "jalali" if cal_header in ["jalali", "persian", "shamsi"] else "gregorian"
-
-    def esc(v: object) -> str:
-        return escape("" if v is None else str(v))
+    calendar_type = getattr(request.state, "calendar_type", None) or (
+        "jalali"
+        if (request.headers.get("X-Calendar-Type", "jalali") or "jalali").lower() in ("jalali", "persian", "shamsi")
+        else "gregorian"
+    )
 
     def format_date_for_report(value: object) -> str:
         if value is None:
             return ""
-        import datetime as _dt
-        dt_obj: _dt.datetime | None = None
-        if isinstance(value, _dt.datetime):
-            dt_obj = value
-        elif isinstance(value, _dt.date):
-            dt_obj = _dt.datetime.combine(value, _dt.datetime.min.time())
-        elif isinstance(value, str):
-            s = value.strip()
-            if not s:
-                return ""
-            try:
-                if "T" in s:
-                    dt_obj = _dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
-                else:
-                    d = _dt.date.fromisoformat(s.split(" ")[0].split("T")[0])
-                    dt_obj = _dt.datetime.combine(d, _dt.datetime.min.time())
-            except Exception:
-                return s
-        else:
-            return str(value)
         try:
+            d = _dt.date.fromisoformat(str(value).split(" ")[0].split("T")[0])
+            dt_obj = _dt.datetime.combine(d, _dt.datetime.min.time())
             from app.core.calendar import CalendarConverter
-            out = CalendarConverter.format_datetime(dt_obj, calendar_type)
-            return out.get("date_only") or (out.get("formatted", "").split(" ")[0]) or dt_obj.strftime("%Y/%m/%d")
-        except Exception:
-            return dt_obj.strftime("%Y/%m/%d")
 
-    def format_num(value: object) -> str:
-        if value is None or value == "":
-            return ""
-        try:
-            n = float(value)
-            if n.is_integer():
-                s = f"{int(n):,}"
-            else:
-                s = f"{n:,.2f}"
-            if is_fa:
-                s = s.replace(",", "٬")
-            return s
+            out = CalendarConverter.format_datetime(dt_obj, calendar_type)
+            return out.get("date_only") or dt_obj.strftime("%Y/%m/%d")
         except Exception:
             return str(value)
 
-    # Business name
     business_name = ""
     try:
         b = db.query(Business).filter(Business.id == business_id).first()
@@ -5285,83 +5054,12 @@ async def export_general_ledger_report_pdf(
     except Exception:
         business_name = ""
 
-    # Filters summary
-    filters: list[tuple[str, str]] = []
-    fy_obj = None
-    if fiscal_year_id:
-        try:
-            fy_obj = db.query(FiscalYear).filter(FiscalYear.id == int(fiscal_year_id), FiscalYear.business_id == int(business_id)).first()
-        except Exception:
-            fy_obj = None
-        filters.append(("سال مالی" if is_fa else "Fiscal Year", (fy_obj.title if fy_obj else str(fiscal_year_id))))
-    if date_from:
-        filters.append(("از تاریخ" if is_fa else "From", format_date_for_report(date_from)))
-    if date_to:
-        filters.append(("تا تاریخ" if is_fa else "To", format_date_for_report(date_to)))
-    if currency_id:
-        cur_label = ""
-        try:
-            cur = db.query(Currency).filter(Currency.id == int(currency_id)).first()
-            if cur is not None:
-                cur_label = (cur.title or cur.name or "") if is_fa else (cur.code or cur.name or cur.title or "")
-                if cur.symbol:
-                    cur_label = f"{cur_label} ({cur.symbol})" if cur_label else cur.symbol
-        except Exception:
-            cur_label = ""
-        filters.append(("ارز" if is_fa else "Currency", cur_label or str(currency_id)))
-    if person_id:
-        filters.append(("شخص" if is_fa else "Person", str(person_id)))
-    if project_id:
-        filters.append(("پروژه" if is_fa else "Project", str(project_id)))
-    filters.append(("تعداد حساب" if is_fa else "Accounts", str(len(account_ids))))
-    if ("include_proforma" in body) or include_proforma:
-        filters.append((
-            "شامل پیش‌نویس" if is_fa else "Include Proforma",
-            ("بله" if include_proforma else "خیر") if is_fa else ("Yes" if include_proforma else "No"),
-        ))
-
-    filters_html = ""
-    if filters:
-        parts = []
-        for k, v in filters:
-            if v:
-                parts.append(f"<span class='filter-item'><strong>{esc(k)}:</strong> {esc(v)}</span>")
-        if parts:
-            filters_html = f"<div class='filters'>{''.join(parts)}</div>"
-
-    # Rows html
-    rows_html = []
-    numeric_keys = {"debit", "credit", "balance"}
-    for item in items:
-        tds = []
-        for k in keys:
-            v = item.get(k, "")
-            if k == "document_date":
-                v = format_date_for_report(v)
-            if k in numeric_keys:
-                v = format_num(v)
-            if isinstance(v, list):
-                v = ", ".join(str(x) for x in v)
-            elif isinstance(v, dict):
-                v = json.dumps(v, ensure_ascii=False)
-            tds.append(f"<td>{esc(v)}</td>")
-        rows_html.append(f"<tr>{''.join(tds)}</tr>")
-    headers_html = "".join(f"<th>{esc(h)}</th>" for h in headers)
-
-    # Date report (calendar-aware)
+    filters = _resolve_gl_export_filter_labels(db, business_id, params, is_fa, format_date_for_report)
     now_str = format_generated_at_for_pdf(business_id, calendar_type)
 
-    title_text = "گزارش دفتر کل" if is_fa else "General Ledger Report"
-    label_biz = "نام کسب‌وکار" if is_fa else "Business Name"
-    label_date = "تاریخ گزارش" if is_fa else "Report Date"
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
-
-    # Embed fonts like invoice PDFs
     fa_reg, fa_bold = None, None
     try:
         if is_fa:
-            from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
     except Exception:
         fa_reg, fa_bold = None, None
@@ -5385,128 +5083,33 @@ async def export_general_ledger_report_pdf(
           font-style: normal;
         }}
         """
+    preferred_stack = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
 
-    preferred_stack = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if (is_fa or html_dir == "rtl") else "Arial, sans-serif"
-    injected_style = (
-        "<style id=\"hesabix-font-inject\">"
-        + (font_face_css or "")
-        + f"\nhtml, body, body * {{ font-family: {preferred_stack} !important; }}\n"
-        + "</style>"
+    table_html, css_str = build_general_ledger_pdf_html_and_css(
+        result,
+        business_name=business_name,
+        filters=filters,
+        is_fa=is_fa,
+        calendar_type=calendar_type,
+        now_str=now_str,
+        font_face_css=font_face_css,
+        preferred_stack=preferred_stack,
+        all_accounts=bool(params.get("all_accounts")),
+        selected_only=bool(body.get("selected_only", False)),
+        selected_indices=body.get("selected_indices"),
+        export_columns=body.get("export_columns"),
+        paper_orientation=str(body.get("paper_orientation") or "landscape"),
+        show_signatures=bool(body.get("show_signatures", True)),
+        truncated_warning=truncated_warning,
     )
 
-    table_html = f"""
-    <html lang="{ 'fa' if is_fa else 'en' }" dir="{ 'rtl' if is_fa else 'ltr' }">
-      <head>
-        <meta charset="utf-8">
-        {injected_style}
-      </head>
-      <body>
-        <div class="header">
-          <div class="title">{esc(title_text)}</div>
-          <div class="meta">
-            <div><strong>{esc(label_biz)}:</strong> {esc(business_name)}</div>
-            <div><strong>{esc(label_date)}:</strong> {esc(now_str)}</div>
-          </div>
-        </div>
-        {filters_html}
-        <div class="table-wrapper">
-          <table class="report-table">
-            <thead><tr>{headers_html}</tr></thead>
-            <tbody>{''.join(rows_html)}</tbody>
-          </table>
-        </div>
-      </body>
-    </html>
-    """
-
-    css = CSS(string=f"""
-      {font_face_css}
-      html, body, body * {{ font-family: {preferred_stack} !important; }}
-      @page {{
-        size: A4 landscape;
-        margin: 12mm;
-        @bottom-{'left' if is_fa else 'right'} {{
-          content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
-          font-size: 10px;
-          color: #666;
-          font-family: {preferred_stack} !important;
-        }}
-      }}
-      body {{
-        font-size: 11px;
-        color: #222;
-      }}
-      .header {{
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 10px;
-        border-bottom: 2px solid #444;
-        padding-bottom: 6px;
-        gap: 12px;
-      }}
-      .title {{
-        font-size: 16px;
-        font-weight: 700;
-      }}
-      .meta {{
-        font-size: 11px;
-        color: #555;
-        text-align: {'right' if is_fa else 'left'};
-      }}
-      .filters {{
-        margin: 8px 0 10px;
-        font-size: 10.5px;
-        color: #444;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 10px;
-      }}
-      .filters .filter-item {{
-        background: #f7f9fc;
-        border: 1px solid #e2e8f0;
-        padding: 3px 6px;
-        border-radius: 6px;
-        white-space: nowrap;
-      }}
-      table.report-table {{
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
-      }}
-      thead th {{
-        background: #f0f3f7;
-        border: 1px solid #c7cdd6;
-        padding: 5px 4px;
-        text-align: center;
-        font-weight: 700;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        line-height: 1.2;
-        font-size: 10px;
-      }}
-      tbody td {{
-        border: 1px solid #d7dde6;
-        padding: 5px 4px;
-        vertical-align: top;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        /* پیش‌فرض: وسط‌چین */
-        text-align: center;
-      }}
-    """)
-
     font_config = get_cached_font_config()
-    pdf_bytes = HTML(string=table_html).write_pdf(stylesheets=[css], font_config=font_config)
-
-    def slugify(text: str) -> str:
-        return re.sub(r"[^A-Za-z0-9_-]+", "_", (text or "")).strip("_")
+    pdf_bytes = HTML(string=table_html).write_pdf(stylesheets=[CSS(string=css_str)], font_config=font_config)
 
     base = "general_ledger_report"
     if business_name:
-        base += f"_{slugify(business_name)}"
-    if selected_only:
+        base += f"_{re.sub(r'[^A-Za-z0-9_-]+', '_', business_name).strip('_')}"
+    if body.get("selected_only"):
         base += "_selected"
     filename = f"{base}_{export_filename_timestamp(business_id)}.pdf"
 
@@ -5516,7 +5119,8 @@ async def export_general_ledger_report_pdf(
         headers={
             "Content-Disposition": f"attachment; filename={filename}",
             "Content-Length": str(len(pdf_bytes)),
-            "Access-Control-Expose-Headers": "Content-Disposition",
+            "Access-Control-Expose-Headers": "Content-Disposition, X-Export-Truncated",
+            "X-Export-Truncated": "true" if truncated_warning else "false",
         },
     )
 

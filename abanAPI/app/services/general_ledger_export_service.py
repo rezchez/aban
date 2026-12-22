@@ -1,0 +1,852 @@
+"""خروجی‌های استاندارد Excel، CSV و PDF گزارش دفتر کل (الهام‌گرفته از سپیدار، راهکاران و هلو)."""
+from __future__ import annotations
+
+import csv
+import datetime as _dt
+import io
+import json
+from decimal import Decimal
+from html import escape
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
+
+def nature_fa(btype: Optional[str]) -> str:
+    if btype == "debit":
+        return "بد"
+    if btype == "credit":
+        return "بس"
+    if btype == "filtered":
+        return "—"
+    return "—"
+
+
+def nature_en(btype: Optional[str]) -> str:
+    if btype == "debit":
+        return "Dr"
+    if btype == "credit":
+        return "Cr"
+    return "-"
+
+
+def _nature_label(btype: Optional[str], is_fa: bool) -> str:
+    return nature_fa(btype) if is_fa else nature_en(btype)
+
+
+def _excel_number_format(decimal_places: int) -> str:
+    dp = max(0, min(6, int(decimal_places or 0)))
+    if dp == 0:
+        return "#,##0"
+    return "#,##0." + ("0" * dp)
+
+
+def _format_num_text(val: Any, decimal_places: int = 0, is_fa: bool = True) -> str:
+    if val is None or val == "":
+        return ""
+    try:
+        n = float(val)
+    except Exception:
+        return str(val)
+    dp = max(0, min(6, int(decimal_places or 0)))
+    if dp == 0 and n.is_integer():
+        s = f"{int(n):,}"
+    else:
+        s = f"{n:,.{dp}f}"
+    if is_fa:
+        s = s.replace(",", "٬")
+    return s
+
+
+def _normalize_number(val: object) -> object:
+    if val is None or val == "":
+        return ""
+    if isinstance(val, bool):
+        return 1 if val else 0
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        return int(val) if val.is_integer() else val
+    if isinstance(val, Decimal):
+        f = float(val)
+        return int(f) if f.is_integer() else f
+    if isinstance(val, str):
+        s = val.strip().replace(",", "")
+        if not s:
+            return ""
+        try:
+            f = float(s)
+            return int(f) if f.is_integer() else f
+        except Exception:
+            return val
+    return val
+
+
+def _apply_selected_indices(
+    items: List[Dict[str, Any]],
+    selected_only: bool,
+    selected_indices: Any,
+) -> Tuple[List[Dict[str, Any]], bool]:
+    if not selected_only or selected_indices is None:
+        return items, False
+    indices = None
+    if isinstance(selected_indices, str):
+        try:
+            indices = json.loads(selected_indices)
+        except (json.JSONDecodeError, TypeError):
+            indices = None
+    elif isinstance(selected_indices, list):
+        indices = selected_indices
+    if isinstance(indices, list):
+        filtered = [items[i] for i in indices if isinstance(i, int) and 0 <= i < len(items)]
+        return filtered, True
+    return items, False
+
+
+def _resolve_columns(
+    export_columns: Any,
+    is_fa: bool,
+    all_accounts: bool,
+) -> Tuple[List[str], List[str]]:
+    if export_columns:
+        keys: List[str] = []
+        headers: List[str] = []
+        for col in export_columns:
+            key = col.get("key")
+            label = col.get("label", key)
+            if key:
+                keys.append(str(key))
+                headers.append(str(label))
+        if keys:
+            return keys, headers
+
+    if all_accounts:
+        cols = [
+            ("document_date", "تاریخ" if is_fa else "Date"),
+            ("document_code", "شماره سند" if is_fa else "Doc #"),
+            ("document_type_name", "نوع سند" if is_fa else "Type"),
+            ("general_account_code", "کد کل" if is_fa else "GL Code"),
+            ("general_account_name", "حساب کل" if is_fa else "GL Account"),
+            ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
+            ("floating_tafsil_name", "تفصیلی / طرف حساب" if is_fa else "Detail / Counterpart"),
+            ("description", "شرح" if is_fa else "Description"),
+            ("debit", "بدهکار" if is_fa else "Debit"),
+            ("credit", "بستانکار" if is_fa else "Credit"),
+            ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+            ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
+        ]
+    else:
+        cols = [
+            ("document_date", "تاریخ" if is_fa else "Date"),
+            ("document_code", "شماره سند" if is_fa else "Doc #"),
+            ("reference_code", "عطف" if is_fa else "Ref"),
+            ("document_type_name", "نوع سند" if is_fa else "Type"),
+            ("subsidiary_account_code", "کد معین" if is_fa else "Sub Code"),
+            ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
+            ("floating_tafsil_name", "تفصیلی / طرف حساب" if is_fa else "Detail / Counterpart"),
+            ("description", "شرح" if is_fa else "Description"),
+            ("debit", "بدهکار" if is_fa else "Debit"),
+            ("credit", "بستانکار" if is_fa else "Credit"),
+            ("balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+            ("balance_abs", "مانده" if is_fa else "Balance"),
+        ]
+    return [c[0] for c in cols], [c[1] for c in cols]
+
+
+def _enrich_item(item: Dict[str, Any], is_fa: bool) -> Dict[str, Any]:
+    row = dict(item)
+    row["balance_type_fa"] = _nature_label(item.get("balance_type"), is_fa)
+    bal = item.get("balance")
+    row["balance_abs"] = abs(float(bal)) if bal is not None else None
+    row["account_balance_type_fa"] = _nature_label(item.get("account_balance_type"), is_fa)
+    abal = item.get("account_balance")
+    row["account_balance_abs"] = abs(float(abal)) if abal is not None else None
+    if not row.get("floating_tafsil_name"):
+        row["floating_tafsil_name"] = row.get("counterpart_name") or row.get("person_name") or ""
+    if not row.get("reference_code"):
+        row["reference_code"] = row.get("document_code") or ""
+    return row
+
+
+def _weighted_col_width_percent(key: str) -> float:
+    weights = {
+        "document_date": 8.0,
+        "document_code": 6.5,
+        "reference_code": 5.5,
+        "document_type_name": 8.0,
+        "general_account_code": 5.5,
+        "general_account_name": 10.5,
+        "subsidiary_account_code": 6.0,
+        "subsidiary_account_name": 10.0,
+        "account_code": 6.0,
+        "account_name": 10.5,
+        "floating_tafsil_name": 10.0,
+        "counterpart_name": 10.0,
+        "counterpart_code": 5.5,
+        "description": 18.0,
+        "debit": 11.5,
+        "credit": 11.5,
+        "balance": 12.0,
+        "balance_abs": 12.0,
+        "account_balance": 12.0,
+        "account_balance_abs": 12.0,
+        "balance_type_fa": 4.2,
+        "account_balance_type_fa": 4.2,
+    }
+    return weights.get(key, 8.0)
+
+
+def _format_date_for_pdf(value: object, calendar_type: str) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str) and value.strip().startswith(("13", "14")) and "/" in value:
+        return value.strip().split(" ")[0]
+    dt_obj: Optional[_dt.datetime] = None
+    if isinstance(value, _dt.datetime):
+        dt_obj = value
+    elif isinstance(value, _dt.date):
+        dt_obj = _dt.datetime.combine(value, _dt.datetime.min.time())
+    elif isinstance(value, str):
+        s = value.strip()
+        if not s:
+            return ""
+        try:
+            if "T" in s:
+                dt_obj = _dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+            else:
+                d = _dt.date.fromisoformat(s.split(" ")[0].split("T")[0])
+                dt_obj = _dt.datetime.combine(d, _dt.datetime.min.time())
+        except Exception:
+            return s
+    else:
+        return str(value)
+    try:
+        from app.core.calendar import CalendarConverter
+
+        out = CalendarConverter.format_datetime(dt_obj, calendar_type)
+        return out.get("date_only") or (out.get("formatted", "").split(" ")[0]) or dt_obj.strftime("%Y/%m/%d")
+    except Exception:
+        return dt_obj.strftime("%Y/%m/%d")
+
+
+def build_general_ledger_excel_bytes(
+    result: Dict[str, Any],
+    *,
+    business_name: str = "",
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    all_accounts: bool = False,
+    decimal_places: Optional[int] = None,
+    selected_only: bool = False,
+    selected_indices: Any = None,
+    export_columns: Any = None,
+    is_fa: bool = True,
+    truncated_warning: Optional[str] = None,
+) -> bytes:
+    summary = result.get("summary") or {}
+    groups = result.get("groups") or []
+    raw_items = result.get("items") or []
+    items, was_selected = _apply_selected_indices(raw_items, selected_only, selected_indices)
+
+    dp = (
+        int(decimal_places)
+        if decimal_places is not None
+        else int(summary.get("base_currency_decimal_places") or 0)
+    )
+    num_fmt = _excel_number_format(dp)
+    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts)
+    enriched = [_enrich_item(it, is_fa) for it in items]
+    is_filtered = bool(summary.get("is_filtered_view"))
+
+    numeric_keys = {"debit", "credit", "balance", "balance_abs", "account_balance", "account_balance_abs"}
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "دفتر کل" if is_fa else "General Ledger"
+    try:
+        ws.sheet_view.rightToLeft = is_fa
+    except Exception:
+        pass
+
+    title_font = Font(bold=True, size=13, color="1E293B")
+    meta_font = Font(size=9.5, color="475569")
+    header_font = Font(bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="3730A3", end_color="3730A3", fill_type="solid")
+    sub_fill = PatternFill(start_color="EEF2FF", end_color="EEF2FF", fill_type="solid")
+    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    total_fill = PatternFill(start_color="E2E8F0", end_color="E2E8F0", fill_type="solid")
+    warn_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+    thin = Side(border_style="thin", color="CBD5E1")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    col_count = max(1, len(headers))
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=col_count)
+    title_prefix = "گزارش دفتر کل استاندارد" if is_fa else "Standard General Ledger Report"
+    title_cell = ws.cell(row=1, column=1, value=f"{title_prefix}{' - ' + business_name if business_name else ''}")
+    title_cell.font = title_font
+    title_cell.alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[1].height = 26
+
+    # سطر متادیتا (بازه تاریخ / ارز / هشدارها)
+    meta_parts: List[str] = []
+    if date_from:
+        meta_parts.append(f"{'از' if is_fa else 'From'}: {date_from}")
+    if date_to:
+        meta_parts.append(f"{'تا' if is_fa else 'To'}: {date_to}")
+    if summary.get("base_currency_symbol"):
+        meta_parts.append(f"{'واحد' if is_fa else 'Unit'}: {summary.get('base_currency_symbol')}")
+    if was_selected:
+        meta_parts.append("فقط سطرهای منتخب" if is_fa else "Selected rows only")
+    if is_filtered:
+        meta_parts.append("نمای فیلترشده (بدون مانده واقعی)" if is_fa else "Filtered view")
+    if truncated_warning:
+        meta_parts.append(truncated_warning)
+
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=col_count)
+    meta_cell = ws.cell(row=2, column=1, value=" | ".join(meta_parts))
+    meta_cell.font = meta_font
+    if truncated_warning:
+        meta_cell.fill = warn_fill
+    meta_cell.alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[2].height = 18
+
+    ws.append(headers)
+    header_row_idx = 3
+    for col_idx in range(1, col_count + 1):
+        cell = ws.cell(row=header_row_idx, column=col_idx)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.border = border
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    ws.row_dimensions[header_row_idx].height = 24
+    ws.freeze_panes = f"A{header_row_idx + 1}"
+
+    # ردیف مانده ابتدای دوره (فقط در حالت غیرفیلترشده و غیرانتخابی و تک‌حسابی)
+    if not was_selected and not is_filtered and not all_accounts:
+        op_val = float(summary.get("opening_balance") or 0)
+        op_type = _nature_label(summary.get("opening_balance_type"), is_fa)
+        op_row: List[Any] = []
+        for key in keys:
+            if key == "description":
+                op_row.append("مانده منقول از قبل (ابتدای دوره)" if is_fa else "Opening Balance")
+            elif key in ("balance_type_fa", "account_balance_type_fa"):
+                op_row.append(op_type)
+            elif key in ("balance_abs", "account_balance_abs"):
+                op_row.append(_normalize_number(abs(op_val)))
+            elif key in ("balance", "account_balance"):
+                op_row.append(_normalize_number(op_val))
+            else:
+                op_row.append("")
+        ws.append(op_row)
+        op_r = ws.max_row
+        for c in range(1, col_count + 1):
+            cell = ws.cell(row=op_r, column=c)
+            cell.fill = sub_fill
+            cell.border = border
+            cell.font = Font(bold=True, color="1E293B")
+            if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
+                cell.number_format = num_fmt
+                cell.alignment = Alignment(horizontal="left", vertical="center")
+            elif keys[c - 1] == "description":
+                cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center")
+            else:
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+
+    first_data_row = ws.max_row + 1
+    for idx, item in enumerate(enriched):
+        row_values: List[Any] = []
+        for key in keys:
+            value = item.get(key, "")
+            if key in numeric_keys:
+                value = _normalize_number(value)
+            if isinstance(value, list):
+                value = ", ".join(str(v) for v in value)
+            elif isinstance(value, dict):
+                value = json.dumps(value, ensure_ascii=False)
+            row_values.append(value)
+        ws.append(row_values)
+        cur_r = ws.max_row
+        fill = zebra_fill if idx % 2 == 1 else None
+        for c in range(1, col_count + 1):
+            cell = ws.cell(row=cur_r, column=c)
+            cell.border = border
+            if fill is not None:
+                cell.fill = fill
+            if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
+                cell.number_format = num_fmt
+                cell.alignment = Alignment(horizontal="left", vertical="center")
+            elif keys[c - 1] in ("description", "general_account_name", "subsidiary_account_name", "floating_tafsil_name"):
+                cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center", wrap_text=True)
+            else:
+                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    # ردیف جمع کل
+    if was_selected:
+        tot_debit = float(sum((Decimal(str(it.get("debit") or 0)) for it in items), Decimal(0)))
+        tot_credit = float(sum((Decimal(str(it.get("credit") or 0)) for it in items), Decimal(0)))
+        cl_val = None
+        cl_type = "-"
+        tot_label = "جمع سطرهای منتخب" if is_fa else "Total (Selected Rows)"
+    else:
+        tot_debit = float(summary.get("total_debit") or 0)
+        tot_credit = float(summary.get("total_credit") or 0)
+        cl_val = None if (is_filtered or all_accounts) else float(summary.get("closing_balance") or 0)
+        cl_type = "-" if (is_filtered or all_accounts) else _nature_label(summary.get("closing_balance_type"), is_fa)
+        tot_label = (
+            "جمع کل نتایج فیلترشده"
+            if (is_fa and is_filtered)
+            else ("جمع کل گردش دوره" if (is_fa and all_accounts) else ("جمع کل گردش و مانده پایان دوره" if is_fa else "Total & Closing Balance"))
+        )
+
+    tot_row: List[Any] = []
+    for key in keys:
+        if key == "description":
+            tot_row.append(tot_label)
+        elif key == "debit":
+            tot_row.append(_normalize_number(tot_debit))
+        elif key == "credit":
+            tot_row.append(_normalize_number(tot_credit))
+        elif key in ("balance_type_fa", "account_balance_type_fa"):
+            tot_row.append(cl_type)
+        elif key in ("balance_abs", "account_balance_abs"):
+            tot_row.append(_normalize_number(abs(cl_val)) if cl_val is not None else "")
+        elif key in ("balance", "account_balance"):
+            tot_row.append(_normalize_number(cl_val) if cl_val is not None else "")
+        else:
+            tot_row.append("")
+    ws.append(tot_row)
+    tot_r = ws.max_row
+    for c in range(1, col_count + 1):
+        cell = ws.cell(row=tot_r, column=c)
+        cell.fill = total_fill
+        cell.border = border
+        cell.font = Font(bold=True, color="0F172A")
+        if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
+            cell.number_format = num_fmt
+            cell.alignment = Alignment(horizontal="left", vertical="center")
+        elif keys[c - 1] == "description":
+            cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center")
+        else:
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+
+    # محاسبه دقیق عرض ستون با درنظر گرفتن فرمت هزارگان (جلوگیری از ###)
+    for col_idx in range(1, col_count + 1):
+        col_letter = get_column_letter(col_idx)
+        key = keys[col_idx - 1]
+        max_len = len(str(headers[col_idx - 1]))
+        for r in range(header_row_idx + 1, ws.max_row + 1):
+            val = ws.cell(row=r, column=col_idx).value
+            if val is None or val == "":
+                continue
+            if key in numeric_keys and isinstance(val, (int, float)):
+                formatted = f"{val:,.{dp}f}"
+                max_len = max(max_len, len(formatted) + 2)
+            else:
+                max_len = max(max_len, len(str(val)))
+        min_w = 18 if key in numeric_keys else (28 if key == "description" else 12)
+        ws.column_dimensions[col_letter].width = min(max(max_len + 3, min_w), 56)
+
+    # شیت دوم: مرور حساب‌های کل در حالت all_accounts
+    if all_accounts and groups:
+        ws_sum = wb.create_sheet(title="مرور حساب‌ها" if is_fa else "Account Summary")
+        try:
+            ws_sum.sheet_view.rightToLeft = is_fa
+        except Exception:
+            pass
+        sum_headers = (
+            [
+                "کد حساب",
+                "عنوان حساب",
+                "اول دوره بدهکار",
+                "اول دوره بستانکار",
+                "گردش بدهکار",
+                "گردش بستانکار",
+                "مانده بدهکار",
+                "مانده بستانکار",
+                "وضعیت",
+                "تعداد گردش",
+            ]
+            if is_fa
+            else [
+                "Code",
+                "Account",
+                "Open Dr",
+                "Open Cr",
+                "Period Dr",
+                "Period Cr",
+                "Close Dr",
+                "Close Cr",
+                "Status",
+                "Lines",
+            ]
+        )
+        ws_sum.append(sum_headers)
+        for c in range(1, len(sum_headers) + 1):
+            cell = ws_sum.cell(row=1, column=c)
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.border = border
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        ws_sum.freeze_panes = "A2"
+        for idx, grp in enumerate(groups):
+            status_txt = "خلاف ماهیت" if (is_fa and grp.get("abnormal_balance")) else ("Abnormal" if grp.get("abnormal_balance") else ("عادی" if is_fa else "Normal"))
+            ws_sum.append([
+                grp.get("account_code") or grp.get("general_account_code") or "",
+                grp.get("account_name") or grp.get("general_account_name") or "",
+                _normalize_number(grp.get("opening_debit") or 0),
+                _normalize_number(grp.get("opening_credit") or 0),
+                _normalize_number(grp.get("total_debit") or 0),
+                _normalize_number(grp.get("total_credit") or 0),
+                _normalize_number(grp.get("closing_debit") or 0),
+                _normalize_number(grp.get("closing_credit") or 0),
+                status_txt,
+                int(grp.get("row_count") or 0),
+            ])
+            r = ws_sum.max_row
+            for c in range(1, len(sum_headers) + 1):
+                cell = ws_sum.cell(row=r, column=c)
+                cell.border = border
+                if idx % 2 == 1:
+                    cell.fill = zebra_fill
+                if c in (3, 4, 5, 6, 7, 8):
+                    cell.number_format = num_fmt
+                    cell.alignment = Alignment(horizontal="left", vertical="center")
+                elif c == 2:
+                    cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center")
+                else:
+                    cell.alignment = Alignment(horizontal="center", vertical="center")
+        for c_idx in range(1, len(sum_headers) + 1):
+            ws_sum.column_dimensions[get_column_letter(c_idx)].width = 20 if c_idx in (2, 3, 4, 5, 6, 7, 8) else 13
+
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    return buffer.getvalue()
+
+
+def build_general_ledger_csv_bytes(
+    result: Dict[str, Any],
+    *,
+    all_accounts: bool = False,
+    decimal_places: Optional[int] = None,
+    selected_only: bool = False,
+    selected_indices: Any = None,
+    export_columns: Any = None,
+    is_fa: bool = True,
+) -> bytes:
+    summary = result.get("summary") or {}
+    raw_items = result.get("items") or []
+    items, _ = _apply_selected_indices(raw_items, selected_only, selected_indices)
+    dp = (
+        int(decimal_places)
+        if decimal_places is not None
+        else int(summary.get("base_currency_decimal_places") or 0)
+    )
+    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts)
+    numeric_keys = {"debit", "credit", "balance", "balance_abs", "account_balance", "account_balance_abs"}
+
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(headers)
+    for it in items:
+        row = _enrich_item(it, is_fa)
+        csv_row: List[Any] = []
+        for k in keys:
+            v = row.get(k, "")
+            if k in numeric_keys and v is not None and v != "":
+                n = float(v)
+                csv_row.append(int(n) if (dp == 0 and n.is_integer()) else round(n, dp))
+            else:
+                csv_row.append("" if v is None else v)
+        writer.writerow(csv_row)
+    return output.getvalue().encode("utf-8-sig")
+
+
+def build_general_ledger_pdf_html_and_css(
+    result: Dict[str, Any],
+    *,
+    business_name: str,
+    filters: Sequence[Tuple[str, str]],
+    is_fa: bool,
+    calendar_type: str,
+    now_str: str,
+    font_face_css: str,
+    preferred_stack: str,
+    all_accounts: bool = False,
+    selected_only: bool = False,
+    selected_indices: Any = None,
+    export_columns: Any = None,
+    decimal_places: Optional[int] = None,
+    paper_orientation: str = "landscape",
+    show_signatures: bool = True,
+    truncated_warning: Optional[str] = None,
+) -> Tuple[str, str]:
+    summary = result.get("summary") or {}
+    groups = result.get("groups") or []
+    raw_items = result.get("items") or []
+    items, was_selected = _apply_selected_indices(raw_items, selected_only, selected_indices)
+
+    dp = (
+        int(decimal_places)
+        if decimal_places is not None
+        else int(summary.get("base_currency_decimal_places") or 0)
+    )
+    is_filtered = bool(summary.get("is_filtered_view"))
+    html_dir = "rtl" if is_fa else "ltr"
+    page_size = "A4 portrait" if paper_orientation == "portrait" else "A4 landscape"
+
+    def esc(v: object) -> str:
+        return escape("" if v is None else str(v))
+
+    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts)
+    numeric_keys = {"debit", "credit", "balance", "balance_abs", "account_balance", "account_balance_abs"}
+    text_right_keys = {"description", "general_account_name", "subsidiary_account_name", "floating_tafsil_name", "counterpart_name"}
+
+    raw_weights = [_weighted_col_width_percent(k) for k in keys]
+    w_sum = sum(raw_weights) or 1.0
+    colgroup_html = "".join(f"<col style='width:{(w / w_sum) * 100:.2f}%'>" for w in raw_weights)
+    headers_html = "".join(f"<th>{esc(h)}</th>" for h in headers)
+
+    enriched = [_enrich_item(it, is_fa) for it in items]
+
+    rows_html: List[str] = []
+    # سطر مانده ابتدای دوره (در حالت تک‌حسابی غیرفیلترشده)
+    if not was_selected and not is_filtered and not all_accounts:
+        op_val = float(summary.get("opening_balance") or 0)
+        op_type = _nature_label(summary.get("opening_balance_type"), is_fa)
+        tds: List[str] = []
+        for k in keys:
+            if k == "description":
+                tds.append(f"<td class='desc'>{'مانده منقول از قبل (ابتدای دوره)' if is_fa else 'Opening Balance'}</td>")
+            elif k in ("balance_type_fa", "account_balance_type_fa"):
+                tds.append(f"<td class='ctr'>{esc(op_type)}</td>")
+            elif k in ("balance_abs", "account_balance_abs"):
+                tds.append(f"<td class='num' dir='ltr'>{esc(_format_num_text(abs(op_val), dp, is_fa))}</td>")
+            elif k in ("balance", "account_balance"):
+                tds.append(f"<td class='num' dir='ltr'>{esc(_format_num_text(op_val, dp, is_fa))}</td>")
+            else:
+                tds.append("<td class='ctr'>-</td>")
+        rows_html.append(f"<tr class='opening-row'>{''.join(tds)}</tr>")
+
+    for idx, item in enumerate(enriched):
+        row_cls = "zebra" if idx % 2 == 1 else ""
+        tds = []
+        for k in keys:
+            v = item.get(k, "")
+            if k == "document_date":
+                v = _format_date_for_pdf(v, calendar_type)
+                tds.append(f"<td class='ctr nowrap' dir='ltr'>{esc(v)}</td>")
+            elif k in numeric_keys:
+                txt = _format_num_text(v, dp, is_fa) if v not in (None, "") else "—"
+                if k == "debit" and (v or 0) == 0:
+                    txt = "—"
+                if k == "credit" and (v or 0) == 0:
+                    txt = "—"
+                color_cls = " debit" if k == "debit" and (v or 0) > 0 else (" credit" if k == "credit" and (v or 0) > 0 else "")
+                tds.append(f"<td class='num nowrap{color_cls}' dir='ltr'>{esc(txt)}</td>")
+            elif k in text_right_keys:
+                tds.append(f"<td class='desc'>{esc(v)}</td>")
+            else:
+                tds.append(f"<td class='ctr'>{esc(v)}</td>")
+        rows_html.append(f"<tr class='{row_cls}'>{''.join(tds)}</tr>")
+
+    # سطر جمع نهایی
+    if was_selected:
+        tot_debit = float(sum((Decimal(str(it.get("debit") or 0)) for it in items), Decimal(0)))
+        tot_credit = float(sum((Decimal(str(it.get("credit") or 0)) for it in items), Decimal(0)))
+        cl_val: Optional[float] = None
+        cl_type = "-"
+        tot_label = "جمع سطرهای منتخب" if is_fa else "Total (Selected Rows)"
+    else:
+        tot_debit = float(summary.get("total_debit") or 0)
+        tot_credit = float(summary.get("total_credit") or 0)
+        cl_val = None if (is_filtered or all_accounts) else float(summary.get("closing_balance") or 0)
+        cl_type = "-" if (is_filtered or all_accounts) else _nature_label(summary.get("closing_balance_type"), is_fa)
+        tot_label = (
+            "جمع نتایج فیلترشده"
+            if (is_fa and is_filtered)
+            else ("جمع کل گردش دوره" if (is_fa and all_accounts) else ("جمع کل و مانده پایان دوره" if is_fa else "Total & Closing Balance"))
+        )
+    tot_tds: List[str] = []
+    for k in keys:
+        if k == "description":
+            tot_tds.append(f"<td class='desc'>{esc(tot_label)}</td>")
+        elif k == "debit":
+            tot_tds.append(f"<td class='num nowrap debit' dir='ltr'>{esc(_format_num_text(tot_debit, dp, is_fa))}</td>")
+        elif k == "credit":
+            tot_tds.append(f"<td class='num nowrap credit' dir='ltr'>{esc(_format_num_text(tot_credit, dp, is_fa))}</td>")
+        elif k in ("balance_type_fa", "account_balance_type_fa"):
+            tot_tds.append(f"<td class='ctr'>{esc(cl_type)}</td>")
+        elif k in ("balance_abs", "account_balance_abs"):
+            tot_tds.append(
+                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(abs(cl_val), dp, is_fa)) if cl_val is not None else '—'}</td>"
+            )
+        elif k in ("balance", "account_balance"):
+            tot_tds.append(
+                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(cl_val, dp, is_fa)) if cl_val is not None else '—'}</td>"
+            )
+        else:
+            tot_tds.append("<td></td>")
+    foot_html = f"<tfoot><tr class='total-row'>{''.join(tot_tds)}</tr></tfoot>"
+
+    # جدول خلاصه مرور حساب‌ها در حالت all_accounts
+    summary_section_html = ""
+    if all_accounts and groups and not was_selected:
+        g_rows = []
+        for idx, g in enumerate(groups):
+            g_cls = "zebra" if idx % 2 == 1 else ""
+            abn_tag = f" <span class='abn'>{'⚠ خلاف ماهیت' if is_fa else '⚠'}</span>" if g.get("abnormal_balance") else ""
+            g_rows.append(
+                f"<tr class='{g_cls}'>"
+                f"<td class='ctr nowrap' dir='ltr'>{esc(g.get('account_code') or g.get('general_account_code'))}</td>"
+                f"<td class='desc'>{esc(g.get('account_name') or g.get('general_account_name'))}{abn_tag}</td>"
+                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('opening_debit') or 0, dp, is_fa))}</td>"
+                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('opening_credit') or 0, dp, is_fa))}</td>"
+                f"<td class='num nowrap debit' dir='ltr'>{esc(_format_num_text(g.get('total_debit') or 0, dp, is_fa))}</td>"
+                f"<td class='num nowrap credit' dir='ltr'>{esc(_format_num_text(g.get('total_credit') or 0, dp, is_fa))}</td>"
+                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('closing_debit') or 0, dp, is_fa))}</td>"
+                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('closing_credit') or 0, dp, is_fa))}</td>"
+                f"</tr>"
+            )
+        summary_section_html = f"""
+        <div class="section-title">{'خلاصه مرور حساب‌ها' if is_fa else 'Accounts Summary'}</div>
+        <table class="report-table" style="margin-bottom: 12px;">
+          <colgroup>
+            <col style="width:9%"><col style="width:23%">
+            <col style="width:11%"><col style="width:11%">
+            <col style="width:11%"><col style="width:11%">
+            <col style="width:12%"><col style="width:12%">
+          </colgroup>
+          <thead><tr>
+            <th>{'کد حساب' if is_fa else 'Code'}</th>
+            <th>{'عنوان حساب' if is_fa else 'Account'}</th>
+            <th>{'اول دوره بد' if is_fa else 'Open Dr'}</th>
+            <th>{'اول دوره بس' if is_fa else 'Open Cr'}</th>
+            <th>{'گردش بد' if is_fa else 'Period Dr'}</th>
+            <th>{'گردش بس' if is_fa else 'Period Cr'}</th>
+            <th>{'مانده بد' if is_fa else 'Close Dr'}</th>
+            <th>{'مانده بس' if is_fa else 'Close Cr'}</th>
+          </tr></thead>
+          <tbody>{''.join(g_rows)}</tbody>
+        </table>
+        <div class="section-title">{'ریز گردش حساب‌ها' if is_fa else 'Detailed Ledger Lines'}</div>
+        """
+
+    filters_html = ""
+    parts = [
+        f"<span class='filter-item'><strong>{esc(k)}:</strong> {esc(v)}</span>"
+        for k, v in filters
+        if v
+    ]
+    if truncated_warning:
+        parts.append(f"<span class='filter-item warn'>{esc(truncated_warning)}</span>")
+    if parts:
+        filters_html = f"<div class='filters'>{''.join(parts)}</div>"
+
+    signatures_html = ""
+    if show_signatures:
+        signatures_html = f"""
+        <div class="signatures">
+          <div>{'تنظیم‌کننده' if is_fa else 'Prepared By'}</div>
+          <div>{'حسابدار' if is_fa else 'Accountant'}</div>
+          <div>{'مدیر مالی' if is_fa else 'Finance Manager'}</div>
+        </div>
+        """
+
+    title_text = "گزارش دفتر کل استاندارد" if is_fa else "Standard General Ledger Report"
+    label_biz = "نام کسب‌وکار" if is_fa else "Business Name"
+    label_date = "تاریخ گزارش" if is_fa else "Report Date"
+    page_label_left = "صفحه " if is_fa else "Page "
+    page_label_of = " از " if is_fa else " of "
+
+    html = f"""
+    <html lang="{'fa' if is_fa else 'en'}" dir="{html_dir}">
+      <head>
+        <meta charset="utf-8">
+        <style id="hesabix-font-inject">
+          {font_face_css}
+          html, body, body * {{ font-family: {preferred_stack} !important; }}
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div>
+            <div class="title">{esc(title_text)}</div>
+            <div class="subtitle">{esc(business_name)}</div>
+          </div>
+          <div class="meta">
+            <div><strong>{esc(label_biz)}:</strong> {esc(business_name)}</div>
+            <div><strong>{esc(label_date)}:</strong> {esc(now_str)}</div>
+            {f"<div><strong>{'واحد' if is_fa else 'Unit'}:</strong> {esc(summary.get('base_currency_symbol'))}</div>" if summary.get('base_currency_symbol') else ""}
+          </div>
+        </div>
+        {filters_html}
+        {summary_section_html}
+        <table class="report-table">
+          <colgroup>{colgroup_html}</colgroup>
+          <thead><tr>{headers_html}</tr></thead>
+          <tbody>{''.join(rows_html) or f"<tr><td colspan='{len(keys)}' class='ctr'>{'داده‌ای یافت نشد' if is_fa else 'No data found'}</td></tr>"}</tbody>
+          {foot_html}
+        </table>
+        {signatures_html}
+      </body>
+    </html>
+    """
+
+    css = f"""
+      {font_face_css}
+      html, body, body * {{ font-family: {preferred_stack} !important; }}
+      @page {{
+        size: {page_size};
+        margin: 10mm 10mm 14mm 10mm;
+        @bottom-{'left' if is_fa else 'right'} {{
+          content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
+          font-size: 9px;
+          color: #64748b;
+          font-family: {preferred_stack} !important;
+        }}
+      }}
+      body {{ font-size: 9.5px; color: #0f172a; margin: 0; }}
+      .header {{
+        display: flex; justify-content: space-between; align-items: flex-start;
+        border-bottom: 2px solid #3730a3; padding-bottom: 6px; margin-bottom: 8px; gap: 12px;
+      }}
+      .title {{ font-size: 15px; font-weight: 700; color: #1e1b4b; }}
+      .subtitle {{ font-size: 10px; color: #475569; margin-top: 2px; }}
+      .meta {{ font-size: 9.5px; color: #334155; text-align: {'right' if is_fa else 'left'}; line-height: 1.6; }}
+      .filters {{ display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; font-size: 9px; }}
+      .filter-item {{ background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; }}
+      .filter-item.warn {{ background: #fef3c7; border-color: #f59e0b; color: #92400e; }}
+      .section-title {{ font-size: 10.5px; font-weight: 700; color: #1e293b; margin: 6px 0 4px; }}
+      table.report-table {{ width: 100%; border-collapse: collapse; table-layout: fixed; }}
+      thead {{ display: table-header-group; }}
+      tfoot {{ display: table-row-group; }}
+      tr {{ break-inside: avoid; page-break-inside: avoid; }}
+      thead th {{
+        background: #3730a3; color: #ffffff; border: 1px solid #312e81;
+        padding: 4px 3px; text-align: center; font-weight: 700; font-size: 8.5px; line-height: 1.3;
+      }}
+      tbody td, tfoot td {{
+        border: 1px solid #cbd5e1; padding: 3.5px 4px; vertical-align: middle; font-size: 8.2px;
+      }}
+      td.ctr {{ text-align: center; }}
+      td.desc {{ text-align: {'right' if is_fa else 'left'}; word-wrap: break-word; overflow-wrap: break-word; }}
+      td.num {{ text-align: left; font-variant-numeric: tabular-nums; }}
+      td.nowrap {{ white-space: nowrap; }}
+      td.debit {{ color: #047857; font-weight: 600; }}
+      td.credit {{ color: #be123c; font-weight: 600; }}
+      tr.zebra td {{ background: #f8fafc; }}
+      tr.opening-row td {{ background: #eef2ff; font-weight: 700; color: #1e1b4b; }}
+      tr.total-row td {{ background: #e2e8f0; font-weight: 700; color: #0f172a; border-top: 2px solid #475569; }}
+      .abn {{ color: #b45309; font-weight: 700; font-size: 7.5px; }}
+      .signatures {{
+        display: flex; justify-content: space-around; margin-top: 22px; padding-top: 8px;
+        font-size: 9.5px; color: #334155; font-weight: 600;
+      }}
+      .signatures > div {{
+        min-width: 120px; text-align: center; border-top: 1px dashed #64748b; padding-top: 4px;
+      }}
+    """
+    return html, css

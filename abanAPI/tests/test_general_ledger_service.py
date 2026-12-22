@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -13,13 +13,21 @@ from adapters.db.models.currency import Currency
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.fiscal_year import FiscalYear
+from adapters.db.models.floating_tafsil import FloatingTafsil
 from adapters.db.models.person import Person
 from adapters.db.models.user import User
 from adapters.db.session import Base
 from app.services.account_hierarchy import (
+    account_sort_key,
     collect_descendant_account_ids,
     compute_branch_max_depths,
+    natural_sort_key,
     resolve_account_levels,
+)
+from app.services.general_ledger_export_service import (
+    build_general_ledger_csv_bytes,
+    build_general_ledger_excel_bytes,
+    build_general_ledger_pdf_html_and_css,
 )
 from app.services.general_ledger_service import (
     _get_document_type_name,
@@ -39,12 +47,19 @@ def _four_level_accounts_map() -> dict:
     }
 
 
-def test_document_type_name_includes_manual_expense_income():
+def test_document_type_name_includes_manual_expense_income_and_closing():
     assert _get_document_type_name("manual") == "سند دستی"
     assert _get_document_type_name("manual_document") == "سند دستی"
     assert _get_document_type_name("expense") == "هزینه"
     assert _get_document_type_name("income") == "درآمد"
     assert _get_document_type_name("opening_balance") == "تراز افتتاحیه"
+    assert _get_document_type_name("year_end_closing") == "بستن حساب‌ها / اختتامیه"
+
+
+def test_natural_sort_key_orders_numeric_document_codes():
+    codes = ["100", "2", "10", "1", "20"]
+    assert sorted(codes, key=natural_sort_key) == ["1", "2", "10", "20", "100"]
+    assert account_sort_key("2", "ب") < account_sort_key("10", "الف")
 
 
 def test_collect_descendant_account_ids_expands_general_account():
@@ -53,18 +68,26 @@ def test_collect_descendant_account_ids_expands_general_account():
     assert expanded == [2, 3, 4]
 
 
-def test_resolve_account_levels_four_level():
+def test_resolve_account_levels_four_level_and_mixed_depth_branch():
     accounts = _four_level_accounts_map()
     depths = compute_branch_max_depths(accounts)
     levels = resolve_account_levels(4, accounts, depths)
+    assert levels["group_account_code"] == "1"
     assert levels["general_account_code"] == "11"
     assert levels["subsidiary_account_code"] == "1101"
     assert levels["detail_account_code"] == "110101"
+
+    # Mixed-depth branch (5 -> 6 only depth 2) must NOT promote group 5 to general!
+    eq_levels = resolve_account_levels(6, accounts, depths)
+    assert eq_levels["group_account_code"] == "3"
+    assert eq_levels["general_account_code"] == "31"
+    assert eq_levels["subsidiary_account_code"] == ""
 
 
 def test_matches_search_checks_code_desc_and_counterpart():
     item = {
         "document_code": "105",
+        "reference_code": "REF-99",
         "document_type_name": "سند دستی",
         "description": "پرداخت اجاره سالن",
         "account_code": "110101",
@@ -77,16 +100,19 @@ def test_matches_search_checks_code_desc_and_counterpart():
         "detail_account_name": "بانک ملت",
         "counterpart_name": "آقای رضایی",
         "counterpart_code": "P-1",
+        "tafsil2_name": "مرکز تهران",
+        "check_number": "123456",
     }
     assert _matches_search(item, "اجاره") is True
     assert _matches_search(item, "105") is True
     assert _matches_search(item, "رضایی") is True
+    assert _matches_search(item, "مرکز تهران") is True
+    assert _matches_search(item, "123456") is True
     assert _matches_search(item, "ناموجود") is False
 
 
-def test_general_ledger_service_opening_balance_and_hierarchy():
+def _seed_ledger_db():
     engine = create_engine("sqlite:///:memory:")
-    # Create only the tables needed for general ledger tests
     tables = [
         User.__table__,
         Currency.__table__,
@@ -94,6 +120,7 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
         FiscalYear.__table__,
         Account.__table__,
         Person.__table__,
+        FloatingTafsil.__table__,
         Document.__table__,
         DocumentLine.__table__,
     ]
@@ -101,106 +128,135 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
     SessionLocal = sessionmaker(bind=engine)
     db = SessionLocal()
 
+    user = User(
+        id=1,
+        email="test@example.com",
+        password_hash="x",
+        referral_code="TESTREF1",
+        is_active=True,
+    )
+    cur = Currency(id=1, code="IRR", name="ریال", title="ریال", symbol="ریال", decimal_places=0)
+    cur_usd = Currency(id=2, code="USD", name="دلار", title="دلار", symbol="$", decimal_places=2)
+    biz = Business(
+        id=1,
+        name="تست حسابداری",
+        business_type=BusinessType.COMPANY,
+        business_field=BusinessField.SERVICE,
+        owner_id=1,
+        default_currency_id=1,
+    )
+    fy = FiscalYear(
+        id=1,
+        business_id=1,
+        title="سال مالی 1405",
+        start_date=date(2026, 3, 21),
+        end_date=date(2027, 3, 20),
+        is_last=True,
+    )
+    # 4-level chart where branch 3 -> 31 intentionally has NO depth-4 child (tests mixed-depth fix!)
+    g_asset = Account(id=1, business_id=1, code="1", name="دارایی‌ها", account_type="asset")
+    kl_cash = Account(id=2, business_id=1, code="11", name="موجودی نقد و بانک", account_type="asset", parent_id=1)
+    mo_bank = Account(id=3, business_id=1, code="1101", name="بانک‌ها", account_type="asset", parent_id=2)
+    tf_mellat = Account(id=4, business_id=1, code="110101", name="بانک ملت", account_type="asset", parent_id=3)
+    g_eq = Account(id=5, business_id=1, code="3", name="حقوق صاحبان سهام", account_type="equity")
+    kl_cap = Account(id=6, business_id=1, code="31", name="سرمایه", account_type="equity", parent_id=5)
+    person = Person(id=1, business_id=1, code=1001, alias_name="مشتری نمونه", person_types='["customer"]')
+    t2 = FloatingTafsil(id=1, business_id=1, level=2, code="C01", name="شعبه مرکزی")
+
+    db.add_all([user, cur, cur_usd, biz, fy, g_asset, kl_cash, mo_bank, tf_mellat, g_eq, kl_cap, person, t2])
+    db.flush()
+
+    # Opening balance document
+    ob_doc = Document(
+        id=1,
+        code="1",
+        business_id=1,
+        fiscal_year_id=1,
+        currency_id=1,
+        created_by_user_id=1,
+        document_date=date(2026, 3, 21),
+        document_type="opening_balance",
+        is_proforma=False,
+        description="تراز افتتاحیه",
+    )
+    db.add(ob_doc)
+    db.flush()
+    db.add_all([
+        DocumentLine(document_id=1, account_id=4, debit=Decimal("1000"), credit=Decimal("0"), debit_base=Decimal("1000"), credit_base=Decimal("0"), description="مانده اول دوره بانک"),
+        DocumentLine(document_id=1, account_id=6, debit=Decimal("0"), credit=Decimal("1000"), debit_base=Decimal("0"), credit_base=Decimal("1000"), description="سرمایه اول دوره"),
+    ])
+
+    # Document code "10" and "2" on same date to verify numeric sorting
+    doc2 = Document(
+        id=2,
+        code="2",
+        business_id=1,
+        fiscal_year_id=1,
+        currency_id=1,
+        created_by_user_id=1,
+        document_date=date(2026, 3, 25),
+        document_type="manual",
+        is_proforma=False,
+        description="افزایش سرمایه نقدی",
+    )
+    doc10 = Document(
+        id=3,
+        code="10",
+        business_id=1,
+        fiscal_year_id=1,
+        currency_id=1,
+        created_by_user_id=1,
+        document_date=date(2026, 3, 25),
+        document_type="payment",
+        is_proforma=False,
+        description="برداشت دوخطی از بانک",
+    )
+    doc_pf = Document(
+        id=4,
+        code="11",
+        business_id=1,
+        fiscal_year_id=1,
+        currency_id=1,
+        created_by_user_id=1,
+        document_date=date(2026, 3, 26),
+        document_type="payment",
+        is_proforma=True,
+        description="پیش‌نویس پرداخت",
+    )
+    doc_close = Document(
+        id=5,
+        code="12",
+        business_id=1,
+        fiscal_year_id=1,
+        currency_id=1,
+        created_by_user_id=1,
+        document_date=date(2026, 3, 30),
+        document_type="year_end_closing",
+        is_proforma=False,
+        description="سند اختتامیه",
+    )
+    db.add_all([doc2, doc10, doc_pf, doc_close])
+    db.flush()
+    db.add_all([
+        DocumentLine(document_id=2, account_id=4, person_id=1, tafsil2_id=1, debit=Decimal("500"), credit=Decimal("0"), debit_base=Decimal("500"), credit_base=Decimal("0"), description="واریز به بانک"),
+        DocumentLine(document_id=2, account_id=6, debit=Decimal("0"), credit=Decimal("500"), debit_base=Decimal("0"), credit_base=Decimal("500"), description="ثبت سرمایه"),
+        # Two lines for same general account in doc 10 (tests Holoo aggregate_by_doc_account + abnormal balance!)
+        DocumentLine(document_id=3, account_id=4, debit=Decimal("0"), credit=Decimal("1000"), debit_base=Decimal("0"), credit_base=Decimal("1000"), description="برداشت ۱"),
+        DocumentLine(document_id=3, account_id=4, debit=Decimal("0"), credit=Decimal("800"), debit_base=Decimal("0"), credit_base=Decimal("800"), description="برداشت ۲"),
+        DocumentLine(document_id=3, account_id=6, debit=Decimal("1800"), credit=Decimal("0"), debit_base=Decimal("1800"), credit_base=Decimal("0"), description="کاهش سرمایه"),
+        DocumentLine(document_id=4, account_id=4, debit=Decimal("0"), credit=Decimal("200"), debit_base=Decimal("0"), credit_base=Decimal("200"), description="پیش‌نویس"),
+        DocumentLine(document_id=4, account_id=6, debit=Decimal("200"), credit=Decimal("0"), debit_base=Decimal("200"), credit_base=Decimal("0"), description="پیش‌نویس"),
+        DocumentLine(document_id=5, account_id=4, debit=Decimal("300"), credit=Decimal("0"), debit_base=Decimal("300"), credit_base=Decimal("0"), description="بستن بانک"),
+        DocumentLine(document_id=5, account_id=6, debit=Decimal("0"), credit=Decimal("300"), debit_base=Decimal("0"), credit_base=Decimal("300"), description="بستن سرمایه"),
+    ])
+    db.commit()
+    return db
+
+
+def test_general_ledger_service_opening_balance_and_hierarchy():
+    db = _seed_ledger_db()
     try:
-        user = User(
-            id=1,
-            email="test@example.com",
-            password_hash="x",
-            referral_code="TESTREF1",
-            is_active=True,
-        )
-        cur = Currency(id=1, code="IRR", name="ریال", title="ریال", symbol="ریال")
-        biz = Business(
-            id=1,
-            name="تست حسابداری",
-            business_type=BusinessType.COMPANY,
-            business_field=BusinessField.SERVICE,
-            owner_id=1,
-        )
-        fy = FiscalYear(
-            id=1,
-            business_id=1,
-            title="سال مالی 1405",
-            start_date=date(2026, 3, 21),
-            end_date=date(2027, 3, 20),
-            is_last=True,
-        )
-        # 4-level chart: Group -> General -> Subsidiary -> Detail
-        g_asset = Account(id=1, business_id=1, code="1", name="دارایی‌ها", account_type="asset")
-        kl_cash = Account(id=2, business_id=1, code="11", name="موجودی نقد و بانک", account_type="asset", parent_id=1)
-        mo_bank = Account(id=3, business_id=1, code="1101", name="بانک‌ها", account_type="asset", parent_id=2)
-        tf_mellat = Account(id=4, business_id=1, code="110101", name="بانک ملت", account_type="asset", parent_id=3)
-        g_eq = Account(id=5, business_id=1, code="3", name="حقوق صاحبان سهام", account_type="equity")
-        kl_cap = Account(id=6, business_id=1, code="31", name="سرمایه", account_type="equity", parent_id=5)
-        mo_cap = Account(id=7, business_id=1, code="3101", name="سرمایه اولیه", account_type="equity", parent_id=6)
-        tf_cap = Account(id=8, business_id=1, code="310101", name="سرمایه نقدی", account_type="equity", parent_id=7)
-        person = Person(id=1, business_id=1, code=1001, alias_name="مشتری نمونه", person_types='["customer"]')
-
-        db.add_all([user, cur, biz, fy, g_asset, kl_cash, mo_bank, tf_mellat, g_eq, kl_cap, mo_cap, tf_cap, person])
-        db.flush()
-
-        # Opening balance document on fiscal year start date
-        ob_doc = Document(
-            id=1,
-            code="1",
-            business_id=1,
-            fiscal_year_id=1,
-            currency_id=1,
-            created_by_user_id=1,
-            document_date=date(2026, 3, 21),
-            document_type="opening_balance",
-            is_proforma=False,
-            description="تراز افتتاحیه",
-        )
-        db.add(ob_doc)
-        db.flush()
-        db.add_all([
-            DocumentLine(document_id=1, account_id=4, debit=Decimal("1000"), credit=Decimal("0"), debit_base=Decimal("1000"), credit_base=Decimal("0"), description="مانده اول دوره بانک"),
-            DocumentLine(document_id=1, account_id=6, debit=Decimal("0"), credit=Decimal("1000"), debit_base=Decimal("0"), credit_base=Decimal("1000"), description="سرمایه اول دوره"),
-        ])
-
-        # Regular manual document
-        doc2 = Document(
-            id=2,
-            code="2",
-            business_id=1,
-            fiscal_year_id=1,
-            currency_id=1,
-            created_by_user_id=1,
-            document_date=date(2026, 3, 25),
-            document_type="manual",
-            is_proforma=False,
-            description="افزایش سرمایه نقدی",
-        )
-        db.add(doc2)
-        db.flush()
-        db.add_all([
-            DocumentLine(document_id=2, account_id=4, person_id=1, debit=Decimal("500"), credit=Decimal("0"), debit_base=Decimal("500"), credit_base=Decimal("0"), description="واریز به بانک"),
-            DocumentLine(document_id=2, account_id=6, debit=Decimal("0"), credit=Decimal("500"), debit_base=Decimal("0"), credit_base=Decimal("500"), description="ثبت سرمایه"),
-        ])
-
-        # Draft/proforma document (should only appear when include_proforma=True)
-        doc3 = Document(
-            id=3,
-            code="3",
-            business_id=1,
-            fiscal_year_id=1,
-            currency_id=1,
-            created_by_user_id=1,
-            document_date=date(2026, 3, 26),
-            document_type="payment",
-            is_proforma=True,
-            description="پیش‌نویس پرداخت",
-        )
-        db.add(doc3)
-        db.flush()
-        db.add_all([
-            DocumentLine(document_id=3, account_id=4, debit=Decimal("0"), credit=Decimal("200"), debit_base=Decimal("0"), credit_base=Decimal("200"), description="پیش‌نویس"),
-            DocumentLine(document_id=3, account_id=6, debit=Decimal("200"), credit=Decimal("0"), debit_base=Decimal("200"), credit_base=Decimal("0"), description="پیش‌نویس"),
-        ])
-        db.commit()
-
-        # 1) Select General Account 11 (should expand to 1101 -> 110101) and verify NO double-counting!
+        # Exclude closing entry to inspect operational movements
         res = get_general_ledger_report(
             db=db,
             business_id=1,
@@ -210,20 +266,40 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
             date_to="2026-03-31",
             include_descendants=True,
             separate_opening_entry=True,
+            include_closing_entry=False,
         )
         assert res["summary"]["opening_balance"] == 1000.0
         assert res["summary"]["opening_balance_type"] == "debit"
         assert res["summary"]["total_debit"] == 500.0
-        assert res["summary"]["total_credit"] == 0.0
-        assert res["summary"]["closing_balance"] == 1500.0
-        assert len(res["items"]) == 1
-        assert res["items"][0]["document_type_name"] == "سند دستی"
-        assert res["items"][0]["general_account_code"] == "11"
-        assert res["items"][0]["subsidiary_account_code"] == "1101"
-        assert res["items"][0]["detail_account_code"] == "110101"
-        assert res["items"][0]["balance"] == 1500.0
+        assert res["summary"]["total_credit"] == 1800.0
+        assert res["summary"]["closing_balance"] == -300.0
+        # Single-account mode must NOT falsely claim unbalanced ledger
+        assert res["summary"]["balance_applicable"] is False
+        assert res["summary"]["balance_valid"] is True
+        # Natural sort: doc "2" comes before doc "10"
+        assert [it["document_code"] for it in res["items"]] == ["2", "10", "10"]
+        assert res["items"][0]["tafsil2_code"] == "C01"
+        assert res["items"][0]["tafsil2_name"] == "شعبه مرکزی"
+        # Intra-period abnormal balance detected on bank credit balance (-300)
+        assert res["items"][-1]["is_abnormal_at_row"] is True
 
-        # 2) include_proforma=True brings in doc 3
+        # Holoo aggregate_by_doc_account merges the two bank lines of doc "10"
+        res_agg = get_general_ledger_report(
+            db=db,
+            business_id=1,
+            account_ids=[2],
+            fiscal_year_id=1,
+            date_from="2026-03-21",
+            date_to="2026-03-31",
+            include_closing_entry=False,
+            aggregate_by_doc_account=True,
+        )
+        assert len(res_agg["items"]) == 2
+        doc10_item = next(it for it in res_agg["items"] if it["document_code"] == "10")
+        assert doc10_item["credit"] == 1800.0
+        assert doc10_item["aggregated_line_count"] == 2
+
+        # include_proforma=True brings in doc 11
         res_pf = get_general_ledger_report(
             db=db,
             business_id=1,
@@ -231,12 +307,13 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
             fiscal_year_id=1,
             date_from="2026-03-21",
             date_to="2026-03-31",
+            include_closing_entry=False,
             include_proforma=True,
         )
-        assert len(res_pf["items"]) == 2
-        assert res_pf["summary"]["closing_balance"] == 1300.0
+        assert len(res_pf["items"]) == 4
+        assert res_pf["summary"]["closing_balance"] == -500.0
 
-        # 3) all_accounts + group_by_general verifies balance_valid=True and independent group balances
+        # all_accounts + mixed-depth branch verifies group 3 is NOT treated as general!
         res_all = get_general_ledger_report(
             db=db,
             business_id=1,
@@ -244,19 +321,21 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
             fiscal_year_id=1,
             date_from="2026-03-21",
             date_to="2026-03-31",
+            include_closing_entry=False,
             group_by_general=True,
         )
+        assert res_all["summary"]["balance_applicable"] is True
         assert res_all["summary"]["balance_valid"] is True
         assert res_all["summary"]["balance_diff"] == 0.0
-        assert len(res_all["groups"]) == 2
         g11 = next(g for g in res_all["groups"] if g["general_account_code"] == "11")
         g31 = next(g for g in res_all["groups"] if g["general_account_code"] == "31")
         assert g11["opening_balance"] == 1000.0
-        assert g11["closing_balance"] == 1500.0
-        assert g31["opening_balance"] == -1000.0
-        assert g31["closing_balance"] == -1500.0
+        assert g11["closing_balance"] == -300.0
+        assert g11["abnormal_balance"] is True
+        assert g31["closing_balance"] == 300.0
+        assert g31["abnormal_balance"] is True
 
-        # 4) search filter works
+        # search filter switches to safe filtered view (no fake running balance!)
         res_search = get_general_ledger_report(
             db=db,
             business_id=1,
@@ -264,7 +343,61 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
             fiscal_year_id=1,
             search="واریز به بانک",
         )
+        assert res_search["summary"]["is_filtered_view"] is True
+        assert res_search["summary"]["balance_applicable"] is False
         assert len(res_search["items"]) == 1
-        assert res_search["items"][0]["description"] == "واریز به بانک"
+        assert res_search["items"][0]["balance"] is None
+        assert res_search["items"][0]["balance_type"] == "filtered"
+
+        # Group pagination
+        res_gpag = get_general_ledger_report(
+            db=db,
+            business_id=1,
+            all_accounts=True,
+            fiscal_year_id=1,
+            include_group_items=False,
+            group_page=1,
+            group_per_page=1,
+        )
+        assert len(res_gpag["groups"]) == 1
+        assert res_gpag["group_pagination"]["total"] == 2
+        assert res_gpag["group_pagination"]["total_pages"] == 2
+        assert "items" not in res_gpag["groups"][0]
+
+        # Standard Excel, CSV, and PDF HTML builders work crash-free (incl. all_accounts + English!)
+        xlsx = build_general_ledger_excel_bytes(
+            res_all, business_name="تست", all_accounts=True, is_fa=True
+        )
+        assert xlsx[:2] == b"PK"
+        csv_b = build_general_ledger_csv_bytes(res_all, all_accounts=True, is_fa=True)
+        assert csv_b.startswith(b"\xef\xbb\xbf")
+        html_fa, css_fa = build_general_ledger_pdf_html_and_css(
+            res_all,
+            business_name="تست",
+            filters=[("حساب‌ها", "همه حساب‌ها")],
+            is_fa=True,
+            calendar_type="jalali",
+            now_str="1405/01/05",
+            font_face_css="",
+            preferred_stack="Tahoma",
+            all_accounts=True,
+        )
+        assert "خلاصه مرور حساب‌ها" in html_fa
+        assert "تنظیم‌کننده" in html_fa
+        assert "landscape" in css_fa
+
+        html_en, _css_en = build_general_ledger_pdf_html_and_css(
+            res_all,
+            business_name="Test",
+            filters=[("Accounts", "All Accounts")],
+            is_fa=False,
+            calendar_type="gregorian",
+            now_str="2026-03-25",
+            font_face_css="",
+            preferred_stack="Arial",
+            all_accounts=True,
+        )
+        assert "dir=\"ltr\"" in html_en
+        assert "Accounts Summary" in html_en
     finally:
         db.close()

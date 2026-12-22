@@ -1,7 +1,32 @@
 """توابع مشترک استخراج سلسله‌مراتب حساب‌ها (گروه / کل / معین / تفصیلی)."""
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Optional, Set
+import re
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+
+_NATURAL_CHUNK_RE = re.compile(r"(\d+)")
+
+
+def natural_sort_key(value: Optional[str]) -> Tuple[Any, ...]:
+    """کلید مرتب‌سازی طبیعی برای کدهای عددی/ترکیبی (مثل 1, 2, 10, 100)."""
+    text = str(value or "").strip()
+    if not text:
+        return ((1, ""),)
+    parts: List[Tuple[int, Any]] = []
+    for chunk in _NATURAL_CHUNK_RE.split(text):
+        if not chunk:
+            continue
+        if chunk.isdigit():
+            parts.append((0, int(chunk)))
+        else:
+            parts.append((1, chunk.lower()))
+    return tuple(parts)
+
+
+def account_sort_key(code: Optional[str], name: Optional[str] = "") -> Tuple[Any, ...]:
+    """کلید مرتب‌سازی استاندارد حساب‌ها بر اساس کد عددی و سپس عنوان."""
+    return (natural_sort_key(code), str(name or "").strip().lower())
 
 
 def get_ancestor_chain(
@@ -65,27 +90,57 @@ def compute_branch_max_depths(
     return branch_max
 
 
+def chart_has_group_level(branch_max_depths: Dict[int, int]) -> bool:
+    """تشخیص ۴ سطحی بودن کل نمودار حساب (گروه/کل/معین/تفصیل) به‌جای تک‌شاخه."""
+    if not branch_max_depths:
+        return False
+    return max(branch_max_depths.values(), default=0) >= 4
+
+
 def get_group_offset(
     chain: List[Dict[str, Any]],
     branch_max_depths: Dict[int, int],
+    has_group_level: Optional[bool] = None,
 ) -> int:
     """
     آفست سطح گروه در نمودار حساب:
     - نمودار ۴ سطحی (گروه/کل/معین/تفصیل): ۱
     - نمودار ۳ سطحی (کل/معین/تفصیل): ۰
+
+    برای جلوگیری از جابه‌جایی سطح در شاخه‌های ناقص (مثلاً شاخه‌ای با عمق ۳ در نمودار ۴ سطحی)،
+    حداکثر عمق کل نمودار مبنا قرار می‌گیرد مگر اینکه has_group_level صریحاً داده شود.
     """
     if not chain:
         return 0
-    root_id = chain[0]["id"]
-    return 1 if branch_max_depths.get(root_id, len(chain)) >= 4 else 0
+    if has_group_level is not None:
+        return 1 if has_group_level else 0
+    return 1 if chart_has_group_level(branch_max_depths) else 0
+
+
+def find_group_account(
+    account_id: int,
+    accounts_map: Dict[int, Dict[str, Any]],
+    branch_max_depths: Optional[Dict[int, int]] = None,
+    has_group_level: Optional[bool] = None,
+) -> Optional[Dict[str, Any]]:
+    """پیدا کردن حساب گروه در نمودار ۴ سطحی (سطح ۱)."""
+    chain = get_ancestor_chain(account_id, accounts_map)
+    if not chain:
+        return None
+    if branch_max_depths is None:
+        branch_max_depths = compute_branch_max_depths(accounts_map)
+    if get_group_offset(chain, branch_max_depths, has_group_level) == 1:
+        return chain[0]
+    return None
 
 
 def find_general_account(
     account_id: int,
     accounts_map: Dict[int, Dict[str, Any]],
     branch_max_depths: Optional[Dict[int, int]] = None,
+    has_group_level: Optional[bool] = None,
 ) -> Optional[Dict[str, Any]]:
-    """پیدا کردن حساب کل بر اساس عمق درخت (سطح ۲ در نمودار ۴ سطحی، سطح ۱ در نمودار ۳ سطحی)."""
+    """پیدا کردن حساب کل بر اساس عمق کل نمودار (سطح ۲ در نمودار ۴ سطحی، سطح ۱ در نمودار ۳ سطحی)."""
     chain = get_ancestor_chain(account_id, accounts_map)
     if not chain:
         return None
@@ -93,7 +148,7 @@ def find_general_account(
     if branch_max_depths is None:
         branch_max_depths = compute_branch_max_depths(accounts_map)
 
-    general_idx = get_group_offset(chain, branch_max_depths)
+    general_idx = get_group_offset(chain, branch_max_depths, has_group_level)
     if len(chain) > general_idx:
         return chain[general_idx]
     return None
@@ -104,8 +159,9 @@ def find_subsidiary_account(
     accounts_map: Dict[int, Dict[str, Any]],
     general_account: Optional[Dict[str, Any]] = None,
     branch_max_depths: Optional[Dict[int, int]] = None,
+    has_group_level: Optional[bool] = None,
 ) -> Optional[Dict[str, Any]]:
-    """پیدا کردن حساب معین بر اساس عمق درخت (سطح ۳ در نمودار ۴ سطحی، سطح ۲ در نمودار ۳ سطحی)."""
+    """پیدا کردن حساب معین بر اساس عمق کل نمودار (سطح ۳ در نمودار ۴ سطحی، سطح ۲ در نمودار ۳ سطحی)."""
     chain = get_ancestor_chain(account_id, accounts_map)
     if not chain:
         return None
@@ -113,7 +169,7 @@ def find_subsidiary_account(
     if branch_max_depths is None:
         branch_max_depths = compute_branch_max_depths(accounts_map)
 
-    subsidiary_idx = get_group_offset(chain, branch_max_depths) + 1
+    subsidiary_idx = get_group_offset(chain, branch_max_depths, has_group_level) + 1
     if len(chain) > subsidiary_idx:
         return chain[subsidiary_idx]
     return None
@@ -124,6 +180,7 @@ def find_detail_account(
     accounts_map: Dict[int, Dict[str, Any]],
     subsidiary_account: Optional[Dict[str, Any]] = None,
     branch_max_depths: Optional[Dict[int, int]] = None,
+    has_group_level: Optional[bool] = None,
 ) -> Optional[Dict[str, Any]]:
     """
     پیدا کردن حساب تفصیلی:
@@ -140,7 +197,7 @@ def find_detail_account(
     if branch_max_depths is None:
         branch_max_depths = compute_branch_max_depths(accounts_map)
 
-    subsidiary_idx = get_group_offset(chain, branch_max_depths) + 1
+    subsidiary_idx = get_group_offset(chain, branch_max_depths, has_group_level) + 1
     if len(chain) > subsidiary_idx + 1:
         return accounts_map.get(account_id)
     return None
@@ -180,16 +237,21 @@ def resolve_account_levels(
     account_id: int,
     accounts_map: Dict[int, Dict[str, Any]],
     branch_max_depths: Optional[Dict[int, int]] = None,
+    has_group_level: Optional[bool] = None,
 ) -> Dict[str, Any]:
-    """استخراج یکجای کل، معین و تفصیلی یک حساب."""
+    """استخراج یکجای گروه، کل، معین و تفصیلی یک حساب."""
     if branch_max_depths is None:
         branch_max_depths = compute_branch_max_depths(accounts_map)
 
-    general = find_general_account(account_id, accounts_map, branch_max_depths)
-    subsidiary = find_subsidiary_account(account_id, accounts_map, general, branch_max_depths)
-    detail = find_detail_account(account_id, accounts_map, subsidiary, branch_max_depths)
+    group = find_group_account(account_id, accounts_map, branch_max_depths, has_group_level)
+    general = find_general_account(account_id, accounts_map, branch_max_depths, has_group_level)
+    subsidiary = find_subsidiary_account(account_id, accounts_map, general, branch_max_depths, has_group_level)
+    detail = find_detail_account(account_id, accounts_map, subsidiary, branch_max_depths, has_group_level)
 
     return {
+        "group_account_id": group["id"] if group else None,
+        "group_account_code": group["code"] if group else "",
+        "group_account_name": group["name"] if group else "",
         "general_account_id": general["id"] if general else None,
         "general_account_code": general["code"] if general else "",
         "general_account_name": general["name"] if general else "",
