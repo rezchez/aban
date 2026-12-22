@@ -9,6 +9,9 @@ import {
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Cloud,
+  Lock,
+  Headphones,
 } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -158,45 +161,89 @@ export default function LoginPage() {
       : `data:image/png;base64,${captcha.image_base64}`
     : null;
 
+  const trustItems = [
+    { icon: Cloud, label: "ذخیره و دسترسی ابری از همه‌جا" },
+    { icon: Lock, label: "اتصال امن و رمزنگاری‌شده" },
+    { icon: Headphones, label: "پشتیبانی تخصصی حسابداری" },
+  ];
+
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-2">
+    <div className="fixed inset-0 grid h-dvh overflow-hidden bg-background lg:grid-cols-2">
       {/* Brand Panel (inspired by Flutter auth_brand_panel.dart) */}
-      <div className="hidden flex-col justify-between bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 p-10 text-white lg:flex">
+      <div className="hidden h-full flex-col justify-between overflow-hidden bg-gradient-to-bl from-primary/15 via-primary/5 to-background p-10 lg:flex dark:from-primary/25 dark:via-card dark:to-background">
         <div className="flex items-center gap-3">
           <AbanLogo className="h-11 w-11 shrink-0 shadow-sm" />
           <div>
-            <p className="text-lg font-bold">آبان</p>
-            <p className="text-xs text-blue-200">سامانه یکپارچه حسابداری و مدیریت</p>
+            <p className="text-lg font-bold text-foreground">آبان</p>
+            <p className="text-xs text-muted-foreground">سامانه یکپارچه حسابداری و مدیریت</p>
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs">
+        <div className="max-w-lg space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             نسخه جدید وب آبان
           </div>
-          <h2 className="text-3xl font-bold leading-relaxed">
+          <h2 className="text-3xl font-bold leading-relaxed text-foreground">
             مدیریت هوشمند مالی، فروش، انبار و چک‌ها در یک پنل یکپارچه
           </h2>
-          <p className="text-sm text-blue-100/80 leading-7">
+          <p className="text-sm leading-7 text-muted-foreground">
             با اتصال مستقیم به هسته ابری آبان، گزارش‌های لحظه‌ای سود و زیان، صدور
             فاکتور و کنترل موجودی کالا را با سرعت بالا تجربه کنید.
           </p>
+          <p className="text-sm font-semibold text-primary">
+            حسابداری ساده، سریع و مطمئن برای کسب‌وکارهای امروز
+          </p>
+
+          <div className="space-y-3 pt-2">
+            {trustItems.map(({ icon: Icon, label }) => (
+              <div key={label} className="flex items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <span className="text-sm text-muted-foreground">{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-blue-200/70">
-          <ShieldCheck className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <ShieldCheck className="h-4 w-4 text-primary" />
           اتصال امن و رمزنگاری‌شده به سرور آبان
         </div>
       </div>
 
       {/* Form Panel */}
-      <div className="flex items-center justify-center p-4 sm:p-8">
-        <Card className="w-full max-w-md shadow-lg">
-          <CardHeader className="space-y-2 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground text-xl font-bold lg:hidden">
-              آ
+      <div className="flex h-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-primary/10 via-background to-background p-4 sm:p-8 lg:bg-none">
+        {/* Mobile Brand Header (compact adaptation of right-side brand panel) */}
+        <div className="mb-4 flex w-full max-w-md flex-col items-center text-center lg:hidden">
+          <div className="mb-2 flex items-center gap-2.5">
+            <AbanLogo className="h-10 w-10 shrink-0 shadow-sm" />
+            <div className="text-right">
+              <p className="text-base font-bold text-foreground">آبان</p>
+              <p className="text-[11px] text-muted-foreground">
+                سامانه یکپارچه حسابداری و مدیریت
+              </p>
             </div>
+          </div>
+          <p className="mb-2.5 text-xs text-muted-foreground">
+            مدیریت هوشمند مالی، فروش، انبار و چک‌ها در یک پنل یکپارچه
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {trustItems.map(({ icon: Icon, label }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-card/80 px-2.5 py-1 text-[10px] font-medium text-muted-foreground"
+              >
+                <Icon className="h-3 w-3 text-primary" />
+                {label.split(" ").slice(0, 2).join(" ")}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <Card className="w-full max-w-md shadow-lg">
+          <CardHeader className="space-y-1.5 pb-4 text-center">
             <CardTitle className="text-xl">ورود به آبان</CardTitle>
             <p className="text-xs text-muted-foreground">
               مشخصات حساب کاربری خود را وارد کنید
