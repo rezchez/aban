@@ -5,11 +5,14 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
+  BookOpen,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
   FileText,
   FileUp,
+  Laptop,
   Loader2,
   RefreshCw,
   Search,
@@ -123,6 +126,9 @@ export default function JournalLedgerPage() {
   const businessId = useRequiredBusinessId();
   const { fiscalYears, selectedFiscalYearId } = useBusiness();
 
+  // View mode: electronic books vs classic paper ledger
+  const [viewMode, setViewMode] = useState<"electronic" | "paper">("electronic");
+
   // Filters
   const [fiscalYearId, setFiscalYearId] = useState<number | null>(selectedFiscalYearId);
   const [fromDate, setFromDate] = useState("");
@@ -149,7 +155,8 @@ export default function JournalLedgerPage() {
   // Data state
   const [rows, setRows] = useState<JournalRow[]>([]);
   const [summary, setSummary] = useState<JournalSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [hasGenerated, setHasGenerated] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Export states
@@ -208,13 +215,16 @@ export default function JournalLedgerPage() {
     return params;
   }, [fromDate, toDate, fiscalYearId, selectedCurrencyId, selectedDocumentType, includeProforma, debouncedSearch]);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (targetPage?: number, targetPageSize?: number) => {
+    const activePage = targetPage ?? page;
+    const activePageSize = targetPageSize ?? pageSize;
     setLoading(true);
+    setHasGenerated(true);
     setError(null);
     try {
       const payload = {
-        take: pageSize,
-        skip: (page - 1) * pageSize,
+        take: activePageSize,
+        skip: (activePage - 1) * activePageSize,
         sort_by: "document_date",
         sort_desc: false,
         ...buildFilterParams(),
@@ -257,9 +267,16 @@ export default function JournalLedgerPage() {
     }
   }, [businessId, page, pageSize, fiscalYearId, buildFilterParams]);
 
+  const handleGenerateReport = () => {
+    setPage(1);
+    void loadData(1, pageSize);
+  };
+
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!hasGenerated) return;
+    void loadData(page, pageSize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize]);
 
   const formatLedgerAmount = (
     row: JournalRow,
@@ -385,20 +402,50 @@ export default function JournalLedgerPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportElectronic}
-              disabled={exportingElectronic}
-              title="خروجی مطابق قالب سامانه دفاتر الکترونیکی سازمان امور مالیاتی"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
-            >
-              {exportingElectronic ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <FileUp className="h-4 w-4" />
-              )}
-              <span>دفتر الکترونیکی</span>
-            </button>
+            {/* Mode Switcher */}
+            <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("electronic")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  viewMode === "electronic"
+                    ? "bg-white text-indigo-700 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Laptop className="h-3.5 w-3.5" />
+                <span>دفاتر الکترونیک</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("paper")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  viewMode === "paper"
+                    ? "bg-white text-amber-800 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>دفاتر کاغذی</span>
+              </button>
+            </div>
+
+            {viewMode === "electronic" && (
+              <button
+                type="button"
+                onClick={handleExportElectronic}
+                disabled={exportingElectronic}
+                title="خروجی مطابق قالب سامانه دفاتر الکترونیکی سازمان امور مالیاتی"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+              >
+                {exportingElectronic ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FileUp className="h-4 w-4" />
+                )}
+                <span>خروجی الکترونیکی</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -430,8 +477,8 @@ export default function JournalLedgerPage() {
 
             <button
               type="button"
-              onClick={loadData}
-              disabled={loading}
+              onClick={() => void loadData()}
+              disabled={loading || !hasGenerated}
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
               title="بروزرسانی"
             >
@@ -579,72 +626,242 @@ export default function JournalLedgerPage() {
                 />
               </div>
             </div>
+
+            {/* Generate Report Button */}
+            <button
+              type="button"
+              onClick={handleGenerateReport}
+              disabled={loading}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              <span>{hasGenerated ? "بروزرسانی گزارش" : "ایجاد گزارش"}</span>
+            </button>
           </div>
         </div>
 
-        {/* Balance Validation Warning */}
-        {summary && summary.balance_valid === false && (
-          <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
-            <span>تراز برقرار نیست: تفاوت = {formatNumber(summary.balance_diff)}</span>
-          </div>
-        )}
-
-        {/* Summary Cards */}
+        {/* Compact Summary Strip */}
         {summary && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">جمع بدهکار</p>
-              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
-                {formatNumber(summary.total_debit)}
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs shadow-sm">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500">جمع بدهکار:</span>
+                <span className="font-semibold tabular-nums text-emerald-700">
+                  {formatNumber(summary.total_debit)}
+                </span>
+              </div>
+              <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" />
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500">جمع بستانکار:</span>
+                <span className="font-semibold tabular-nums text-rose-700">
+                  {formatNumber(summary.total_credit)}
+                </span>
+              </div>
+              <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" />
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500">تراز:</span>
+                {summary.balance_valid === true ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                    <CheckCircle2 className="h-3 w-3" />
+                    متوازن
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                    <AlertTriangle className="h-3 w-3" />
+                    نامتوازن (اختلاف: {formatNumber(summary.balance_diff)})
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">جمع بستانکار</p>
-              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
-                {formatNumber(summary.total_credit)}
-              </p>
-            </div>
-            <div
-              className={`rounded-2xl border p-4 shadow-sm ${
-                summary.balance_valid === true
-                  ? "border-emerald-200 bg-emerald-50"
-                  : "border-rose-200 bg-rose-50"
-              }`}
-            >
-              <p
-                className={`text-xs font-medium ${
-                  summary.balance_valid === true ? "text-emerald-700" : "text-rose-700"
-                }`}
-              >
-                وضعیت تراز
-              </p>
-              <p
-                className={`mt-1 text-lg font-bold ${
-                  summary.balance_valid === true ? "text-emerald-900" : "text-rose-900"
-                }`}
-              >
-                {summary.balance_valid === true ? "برقرار" : "برقرار نیست"}
-              </p>
-            </div>
+
+            <span className="text-[11px] text-slate-400">
+              {viewMode === "electronic"
+                ? "نمای استاندارد سامانه دفاتر الکترونیکی"
+                : "نمای سنتی دفتر روزنامه کاغذی"}
+            </span>
           </div>
         )}
 
         {/* Table Card */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {error ? (
+        <div
+          className={`overflow-hidden rounded-2xl border shadow-sm ${
+            viewMode === "paper"
+              ? "border-stone-300 bg-[#fffdf9]"
+              : "border-slate-200 bg-white"
+          }`}
+        >
+          {!hasGenerated && !loading ? (
+            <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                {viewMode === "paper" ? (
+                  <BookOpen className="h-6 w-6" />
+                ) : (
+                  <Laptop className="h-6 w-6" />
+                )}
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-slate-800">
+                  فیلترهای مورد نظر را انتخاب و گزارش را ایجاد کنید
+                </p>
+                <p className="text-xs text-slate-500">
+                  برای جلوگیری از بارگذاری خودکار و سنگین، گزارش با زدن دکمه زیر ساخته می‌شود.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleGenerateReport}
+                className="mt-1 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>ایجاد گزارش</span>
+              </button>
+            </div>
+          ) : error ? (
             <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
               <AlertTriangle className="h-10 w-10 text-rose-500" />
               <p className="text-sm font-medium text-slate-700">{error}</p>
               <button
                 type="button"
-                onClick={loadData}
+                onClick={() => void loadData()}
                 className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
               >
                 تلاش مجدد
               </button>
             </div>
+          ) : viewMode === "paper" ? (
+            /* Paper / Classic Standard Journal Ledger */
+            <div className="overflow-x-auto overscroll-x-contain">
+              <table className="min-w-full border-collapse text-right text-xs">
+                <thead>
+                  <tr className="border-b-2 border-stone-400 bg-stone-100/90 text-stone-700">
+                    <th className="w-12 whitespace-nowrap border-l border-stone-300 px-2.5 py-2.5 text-center font-bold">
+                      ردیف
+                    </th>
+                    <th className="w-28 whitespace-nowrap border-l border-stone-300 px-2.5 py-2.5 font-bold">
+                      تاریخ
+                    </th>
+                    <th className="w-24 whitespace-nowrap border-l border-stone-300 px-2.5 py-2.5 font-bold">
+                      شماره سند
+                    </th>
+                    <th className="min-w-[320px] border-l border-stone-300 px-3 py-2.5 font-bold">
+                      شرح حساب / عملیات
+                    </th>
+                    <th className="w-24 whitespace-nowrap border-l border-stone-300 px-2.5 py-2.5 text-center font-bold">
+                      عطف
+                    </th>
+                    <th className="w-40 whitespace-nowrap border-l border-stone-300 px-3 py-2.5 text-left font-bold">
+                      بدهکار
+                    </th>
+                    <th className="w-40 whitespace-nowrap px-3 py-2.5 text-left font-bold">
+                      بستانکار
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-200">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-16 text-center text-stone-500">
+                        <div className="inline-flex items-center gap-2">
+                          <Loader2 className="h-5 w-5 animate-spin text-amber-700" />
+                          <span>در حال بارگذاری دفتر روزنامه کاغذی...</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-6 py-16 text-center text-stone-500">
+                        هیچ رکوردی با فیلترهای انتخاب‌شده یافت نشد.
+                      </td>
+                    </tr>
+                  ) : (
+                    rows.map((row, idx) => {
+                      const isDebit = (Number(row.debit_amount) || 0) > 0;
+                      const accountLabel = isDebit
+                        ? formatAccount(row.debit_account_code, row.debit_account_name)
+                        : formatAccount(row.credit_account_code, row.credit_account_name);
+                      const atfCode =
+                        row.general_account_code ||
+                        row.subsidiary_account_code ||
+                        row.debit_account_code ||
+                        row.credit_account_code ||
+                        "-";
+
+                      return (
+                        <tr
+                          key={`${row.document_code ?? idx}-${idx}`}
+                          className="transition hover:bg-amber-50/40"
+                        >
+                          <td className="whitespace-nowrap border-l border-stone-200 px-2.5 py-2.5 text-center tabular-nums text-stone-400">
+                            {(page - 1) * pageSize + idx + 1}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-stone-200 px-2.5 py-2.5 tabular-nums text-stone-700">
+                            {row.document_date ? isoToJalali(row.document_date) : ""}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-stone-200 px-2.5 py-2.5 font-semibold tabular-nums text-stone-900">
+                            {row.document_code || ""}
+                          </td>
+                          <td
+                            className={`border-l border-stone-200 px-3 py-2.5 ${
+                              !isDebit ? "pr-8" : ""
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                              <span className="font-semibold text-stone-900">
+                                {accountLabel}
+                              </span>
+                              {row.person_name && (
+                                <span className="text-[11px] text-stone-500">
+                                  ({row.person_name})
+                                </span>
+                              )}
+                            </div>
+                            {row.description && (
+                              <p className="mt-0.5 text-[11px] text-stone-500">
+                                {row.description}
+                              </p>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-stone-200 px-2.5 py-2.5 text-center tabular-nums text-stone-600">
+                            {atfCode}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-stone-200 px-3 py-2.5 text-left font-medium tabular-nums text-emerald-800">
+                            {(Number(row.debit_amount) || 0) > 0
+                              ? formatLedgerAmount(row, "debit_amount", "native_debit_amount")
+                              : "-"}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-2.5 text-left font-medium tabular-nums text-rose-800">
+                            {(Number(row.credit_amount) || 0) > 0
+                              ? formatLedgerAmount(row, "credit_amount", "native_credit_amount")
+                              : "-"}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+                {!loading && rows.length > 0 && (
+                  <tfoot>
+                    <tr className="border-t-2 border-stone-400 bg-stone-100/90 font-bold text-stone-900">
+                      <td colSpan={5} className="border-l border-stone-300 px-3 py-2.5 text-left text-xs text-stone-700">
+                        جمع صفحه جاری:
+                      </td>
+                      <td className="whitespace-nowrap border-l border-stone-300 px-3 py-2.5 text-left tabular-nums text-emerald-900">
+                        {formatNumber(pageDebitTotal)} {baseCurrencyUnit}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-left tabular-nums text-rose-900">
+                        {formatNumber(pageCreditTotal)} {baseCurrencyUnit}
+                      </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
           ) : (
+            /* Electronic Books Standard Model */
             <div className="overflow-x-auto overscroll-x-contain">
               <table className="min-w-full border-collapse text-right text-xs">
                 <thead>
