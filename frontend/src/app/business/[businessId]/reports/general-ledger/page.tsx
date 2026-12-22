@@ -62,9 +62,22 @@ function collectAccountOptions(node: unknown, out: Map<number, AccountOption>) {
 }
 
 interface GeneralLedgerRow {
+  document_id?: number;
   document_date?: string | null;
   document_code?: string | null;
+  document_type?: string | null;
+  document_type_name?: string | null;
   description?: string | null;
+  account_id?: number;
+  account_code?: string | null;
+  account_name?: string | null;
+  person_name?: string | null;
+  counterpart_name?: string | null;
+  counterpart_code?: string | null;
+  debit?: number | string | null;
+  credit?: number | string | null;
+  balance?: number | string | null;
+  balance_type?: "debit" | "credit" | "balanced" | string;
   general_account_code?: string | null;
   general_account_name?: string | null;
   subsidiary_account_code?: string | null;
@@ -77,8 +90,12 @@ interface GeneralLedgerRow {
 }
 
 interface GeneralLedgerSummary {
+  opening_balance?: number | string;
+  opening_balance_type?: string;
   total_debit?: number | string;
   total_credit?: number | string;
+  closing_balance?: number | string;
+  closing_balance_type?: string;
   balance_valid?: boolean;
   balance_diff?: number | string;
 }
@@ -240,6 +257,9 @@ export default function GeneralLedgerPage() {
   const buildFilterParams = useCallback(() => {
     const params: Record<string, unknown> = {
       include_proforma: includeProforma,
+      account_ids: selectedAccount
+        ? [selectedAccount.id]
+        : accounts.map((a) => a.id),
     };
     const apiFrom = toApiDate(fromDate);
     const apiTo = toApiDate(toDate);
@@ -247,10 +267,6 @@ export default function GeneralLedgerPage() {
     if (apiTo) params.date_to = apiTo;
     if (fiscalYearId) params.fiscal_year_id = fiscalYearId;
     if (selectedCurrencyId !== null) params.currency_id = selectedCurrencyId;
-    if (selectedAccount) {
-      params.account_id = selectedAccount.id;
-      params.account_ids = [selectedAccount.id];
-    }
     if (debouncedSearch) params.search = debouncedSearch;
     return params;
   }, [
@@ -259,6 +275,7 @@ export default function GeneralLedgerPage() {
     fiscalYearId,
     selectedCurrencyId,
     selectedAccount,
+    accounts,
     includeProforma,
     debouncedSearch,
   ]);
@@ -274,8 +291,6 @@ export default function GeneralLedgerPage() {
         const payload = {
           take: activePageSize,
           skip: (activePage - 1) * activePageSize,
-          sort_by: "document_date",
-          sort_desc: false,
           ...buildFilterParams(),
         };
         const data = await apiRequest<{
@@ -283,8 +298,9 @@ export default function GeneralLedgerPage() {
           rows?: GeneralLedgerRow[];
           total?: number;
           total_count?: number;
+          pagination?: { total?: number; total_pages?: number };
           summary?: GeneralLedgerSummary;
-        }>(`/api/v1/businesses/${businessId}/reports/journal-ledger`, {
+        }>(`/api/v1/businesses/${businessId}/reports/general-ledger`, {
           method: "POST",
           body: JSON.stringify(payload),
           fiscalYearId: fiscalYearId || undefined,
@@ -299,7 +315,9 @@ export default function GeneralLedgerPage() {
           : [];
         setRows(list);
         setTotalCount(
-          typeof data?.total === "number"
+          typeof data?.pagination?.total === "number"
+            ? data.pagination.total
+            : typeof data?.total === "number"
             ? data.total
             : typeof data?.total_count === "number"
             ? data.total_count
@@ -403,25 +421,32 @@ export default function GeneralLedgerPage() {
     }
   };
 
+  const getRowDebit = (row: GeneralLedgerRow) => Number(row.debit ?? row.debit_amount) || 0;
+  const getRowCredit = (row: GeneralLedgerRow) => Number(row.credit ?? row.credit_amount) || 0;
+
   const pageDebitTotal = useMemo(
-    () => rows.reduce((sum, r) => sum + (Number(r.debit_amount) || 0), 0),
+    () => rows.reduce((sum, r) => sum + getRowDebit(r), 0),
     [rows]
   );
   const pageCreditTotal = useMemo(
-    () => rows.reduce((sum, r) => sum + (Number(r.credit_amount) || 0), 0),
+    () => rows.reduce((sum, r) => sum + getRowCredit(r), 0),
     [rows]
   );
 
-  // Running balance for paper view (computed across the current page rows)
+  // Use backend running balance when present; otherwise compute locally
   const paperRowsWithBalance = useMemo(() => {
-    let running = 0;
+    let running = Number(summary?.opening_balance) || 0;
     return rows.map((row) => {
-      const debit = Math.round(Number(row.debit_amount) || 0);
-      const credit = Math.round(Number(row.credit_amount) || 0);
-      running += debit - credit;
+      const debit = Math.round(getRowDebit(row));
+      const credit = Math.round(getRowCredit(row));
+      if (row.balance !== undefined && row.balance !== null) {
+        running = Number(row.balance) || 0;
+      } else {
+        running += debit - credit;
+      }
       return { row, debit, credit, balance: running };
     });
-  }, [rows]);
+  }, [rows, summary?.opening_balance]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
@@ -777,6 +802,24 @@ export default function GeneralLedgerPage() {
         {summary && (
           <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs shadow-sm">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              {summary.opening_balance !== undefined && (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-500">مانده ابتدای دوره:</span>
+                    <span className="font-semibold tabular-nums text-slate-800">
+                      {formatNumber(Math.abs(Number(summary.opening_balance) || 0))}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {summary.opening_balance_type === "debit"
+                        ? "بد"
+                        : summary.opening_balance_type === "credit"
+                        ? "بس"
+                        : ""}
+                    </span>
+                  </div>
+                  <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" />
+                </>
+              )}
               <div className="flex items-center gap-1.5">
                 <span className="text-slate-500">جمع بدهکار:</span>
                 <span className="font-semibold tabular-nums text-emerald-700">
@@ -790,21 +833,24 @@ export default function GeneralLedgerPage() {
                   {formatNumber(summary.total_credit)}
                 </span>
               </div>
-              <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" />
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-500">تراز:</span>
-                {summary.balance_valid === true ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                    <CheckCircle2 className="h-3 w-3" />
-                    متوازن
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                    <AlertTriangle className="h-3 w-3" />
-                    نامتوازن (اختلاف: {formatNumber(summary.balance_diff)})
-                  </span>
-                )}
-              </div>
+              {summary.closing_balance !== undefined && (
+                <>
+                  <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" />
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-500">مانده پایان دوره:</span>
+                    <span className="font-semibold tabular-nums text-indigo-700">
+                      {formatNumber(Math.abs(Number(summary.closing_balance) || 0))}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      {summary.closing_balance_type === "debit"
+                        ? "بد"
+                        : summary.closing_balance_type === "credit"
+                        ? "بس"
+                        : "متوازن"}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
 
             <span className="text-[11px] text-slate-400">
@@ -929,11 +975,11 @@ export default function GeneralLedgerPage() {
                           <td className="border-l border-stone-200 px-3 py-2.5">
                             <div className="flex flex-wrap items-center gap-x-2">
                               <span className="font-semibold text-stone-900">
-                                {row.general_account_name || row.subsidiary_account_name || "-"}
+                                {row.account_name || row.general_account_name || row.subsidiary_account_name || "-"}
                               </span>
-                              {row.general_account_code && (
+                              {(row.account_code || row.general_account_code) && (
                                 <span className="tabular-nums text-[11px] text-stone-500">
-                                  ({row.general_account_code})
+                                  ({row.account_code || row.general_account_code})
                                 </span>
                               )}
                             </div>
@@ -1029,18 +1075,18 @@ export default function GeneralLedgerPage() {
                     </tr>
                   ) : (
                     rows.map((row, idx) => {
-                      const debitVal = Math.round(Number(row.debit_amount) || 0);
-                      const creditVal = Math.round(Number(row.credit_amount) || 0);
+                      const debitVal = Math.round(getRowDebit(row));
+                      const creditVal = Math.round(getRowCredit(row));
                       return (
                         <tr
                           key={`${row.document_code ?? idx}-${idx}`}
                           className="transition hover:bg-slate-50/80"
                         >
                           <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 tabular-nums text-slate-700">
-                            {row.general_account_code || ""}
+                            {row.general_account_code || row.account_code || ""}
                           </td>
                           <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-slate-800">
-                            {row.general_account_name || ""}
+                            {row.general_account_name || row.account_name || ""}
                           </td>
                           <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 tabular-nums text-slate-700">
                             {row.subsidiary_account_code || ""}
@@ -1049,10 +1095,10 @@ export default function GeneralLedgerPage() {
                             {row.subsidiary_account_name || ""}
                           </td>
                           <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 tabular-nums text-slate-700">
-                            {row.detail_account_code || ""}
+                            {row.detail_account_code || row.counterpart_code || ""}
                           </td>
                           <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-slate-800">
-                            {row.detail_account_name || ""}
+                            {row.detail_account_name || row.counterpart_name || ""}
                           </td>
                           <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-left font-medium tabular-nums text-slate-900">
                             {debitVal > 0 ? formatNumber(debitVal, 0) : ""}
