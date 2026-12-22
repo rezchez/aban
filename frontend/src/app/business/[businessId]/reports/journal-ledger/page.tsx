@@ -185,7 +185,7 @@ export default function JournalLedgerPage() {
       try {
         const res = await apiRequest<CurrencyItem[] | { items?: CurrencyItem[] }>(
           `/api/v1/businesses/${businessId}/currencies`,
-          { method: "GET" }
+          { method: "POST", body: JSON.stringify({}) }
         );
         if (!active) return;
         const list = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
@@ -734,10 +734,10 @@ export default function JournalLedgerPage() {
             </div>
           ) : viewMode === "paper" ? (
             /* Paper / Classic Standard Journal Ledger */
-            <div className="overflow-x-auto overscroll-x-contain">
+            <div className="max-h-[70vh] overflow-auto overscroll-contain">
               <table className="min-w-full border-collapse text-right text-xs">
-                <thead>
-                  <tr className="border-b-2 border-stone-400 bg-stone-100/90 text-stone-700">
+                <thead className="sticky top-0 z-10 shadow-sm">
+                  <tr className="border-b-2 border-stone-400 bg-stone-100 text-stone-700">
                     <th className="w-12 whitespace-nowrap border-l border-stone-300 px-2.5 py-2.5 text-center font-bold">
                       ردیف
                     </th>
@@ -861,31 +861,44 @@ export default function JournalLedgerPage() {
               </table>
             </div>
           ) : (
-            /* Electronic Books Standard Model */
-            <div className="overflow-x-auto overscroll-x-contain">
+            /* Electronic Books Standard Model (exact columns from Tax Authority sample file) */
+            <div className="max-h-[70vh] overflow-auto overscroll-contain">
               <table className="min-w-full border-collapse text-right text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">#</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">تاریخ سند</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">نوع سند</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">شماره سند</th>
-                    <th className="min-w-[200px] px-3 py-3 font-semibold">شرح</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">کد حساب کل</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">عنوان حساب کل</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">کد حساب معین</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">عنوان حساب معین</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">حساب بدهکار</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">مبلغ بدهکار</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">حساب بستانکار</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">مبلغ بستانکار</th>
-                    <th className="whitespace-nowrap px-3 py-3 font-semibold">طرف حساب</th>
+                <thead className="sticky top-0 z-10 shadow-sm">
+                  <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-800">
+                    <th className="w-14 whitespace-nowrap border-l border-slate-200 px-3 py-3 text-center font-bold">
+                      ردیف
+                    </th>
+                    <th className="w-28 whitespace-nowrap border-l border-slate-200 px-3 py-3 font-bold">
+                      تاریخ
+                    </th>
+                    <th className="w-28 whitespace-nowrap border-l border-slate-200 px-3 py-3 font-bold">
+                      کد حساب کل
+                    </th>
+                    <th className="min-w-[160px] whitespace-nowrap border-l border-slate-200 px-3 py-3 font-bold">
+                      عنوان حساب کل
+                    </th>
+                    <th className="w-28 whitespace-nowrap border-l border-slate-200 px-3 py-3 font-bold">
+                      کد حساب معین
+                    </th>
+                    <th className="min-w-[160px] whitespace-nowrap border-l border-slate-200 px-3 py-3 font-bold">
+                      عنوان حساب معین
+                    </th>
+                    <th className="min-w-[260px] border-l border-slate-200 px-3 py-3 font-bold">
+                      شرح
+                    </th>
+                    <th className="w-40 whitespace-nowrap border-l border-slate-200 px-3 py-3 text-left font-bold">
+                      مبلغ بدهکار (ریال)
+                    </th>
+                    <th className="w-40 whitespace-nowrap px-3 py-3 text-left font-bold">
+                      مبلغ بستانکار (ریال)
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {loading ? (
                     <tr>
-                      <td colSpan={14} className="px-6 py-16 text-center text-slate-500">
+                      <td colSpan={9} className="px-6 py-16 text-center text-slate-500">
                         <div className="inline-flex items-center gap-2">
                           <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
                           <span>در حال بارگذاری دفتر روزنامه...</span>
@@ -894,76 +907,63 @@ export default function JournalLedgerPage() {
                     </tr>
                   ) : rows.length === 0 ? (
                     <tr>
-                      <td colSpan={14} className="px-6 py-16 text-center text-slate-500">
+                      <td colSpan={9} className="px-6 py-16 text-center text-slate-500">
                         هیچ رکوردی با فیلترهای انتخاب‌شده یافت نشد.
                       </td>
                     </tr>
                   ) : (
-                    rows.map((row, idx) => (
-                      <tr
-                        key={`${row.document_code ?? idx}-${idx}`}
-                        className="transition hover:bg-slate-50/80"
-                      >
-                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-400">
-                          {(page - 1) * pageSize + idx + 1}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-700">
-                          {row.document_date ? isoToJalali(row.document_date) : ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
-                          {row.document_type_name || ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums text-slate-900">
-                          {row.document_code || ""}
-                        </td>
-                        <td className="max-w-[280px] px-3 py-2.5 text-slate-700">
-                          {row.description || ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-600">
-                          {row.general_account_code || ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
-                          {row.general_account_name || ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-600">
-                          {row.subsidiary_account_code || ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
-                          {row.subsidiary_account_name || ""}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
-                          {formatAccount(row.debit_account_code, row.debit_account_name)}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums text-emerald-700">
-                          {formatLedgerAmount(row, "debit_amount", "native_debit_amount")}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
-                          {formatAccount(row.credit_account_code, row.credit_account_name)}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums text-rose-700">
-                          {formatLedgerAmount(row, "credit_amount", "native_credit_amount")}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
-                          {row.person_name || ""}
-                        </td>
-                      </tr>
-                    ))
+                    rows.map((row, idx) => {
+                      const debitVal = Math.round(Number(row.debit_amount) || 0);
+                      const creditVal = Math.round(Number(row.credit_amount) || 0);
+                      return (
+                        <tr
+                          key={`${row.document_code ?? idx}-${idx}`}
+                          className="transition hover:bg-slate-50/80"
+                        >
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-center tabular-nums text-slate-500">
+                            {(page - 1) * pageSize + idx + 1}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 tabular-nums text-slate-800">
+                            {row.document_date ? isoToJalali(row.document_date) : ""}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 tabular-nums text-slate-700">
+                            {row.general_account_code || ""}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-slate-800">
+                            {row.general_account_name || ""}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 tabular-nums text-slate-700">
+                            {row.subsidiary_account_code || ""}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-slate-800">
+                            {row.subsidiary_account_name || ""}
+                          </td>
+                          <td className="max-w-[360px] border-l border-slate-100 px-3 py-2.5 text-slate-700">
+                            {row.description || ""}
+                          </td>
+                          <td className="whitespace-nowrap border-l border-slate-100 px-3 py-2.5 text-left font-medium tabular-nums text-slate-900">
+                            {debitVal > 0 ? formatNumber(debitVal, 0) : ""}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-2.5 text-left font-medium tabular-nums text-slate-900">
+                            {creditVal > 0 ? formatNumber(creditVal, 0) : ""}
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
                 {!loading && rows.length > 0 && (
                   <tfoot>
-                    <tr className="border-t-2 border-slate-200 bg-slate-50 font-bold text-slate-900">
-                      <td colSpan={10} className="px-3 py-3 text-left text-xs text-slate-600">
-                        جمع صفحه جاری:
+                    <tr className="border-t-2 border-slate-300 bg-slate-100 font-bold text-slate-900">
+                      <td colSpan={7} className="border-l border-slate-200 px-3 py-3 text-left text-xs text-slate-700">
+                        جمع صفحه جاری (ریال):
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 tabular-nums text-emerald-800">
-                        {formatNumber(pageDebitTotal)} {baseCurrencyUnit}
+                      <td className="whitespace-nowrap border-l border-slate-200 px-3 py-3 text-left tabular-nums text-emerald-800">
+                        {formatNumber(Math.round(pageDebitTotal), 0)}
                       </td>
-                      <td className="px-3 py-3" />
-                      <td className="whitespace-nowrap px-3 py-3 tabular-nums text-rose-800">
-                        {formatNumber(pageCreditTotal)} {baseCurrencyUnit}
+                      <td className="whitespace-nowrap px-3 py-3 text-left tabular-nums text-rose-800">
+                        {formatNumber(Math.round(pageCreditTotal), 0)}
                       </td>
-                      <td className="px-3 py-3" />
                     </tr>
                   </tfoot>
                 )}
