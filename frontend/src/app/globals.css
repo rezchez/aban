@@ -53,8 +53,11 @@
     @apply bg-background text-foreground antialiased;
   }
 
-  /* Modal Scroll Lock: simplified selector to avoid expensive root-level attribute matching */
-  body:has(.fixed.inset-0.z-50) {
+  /* Modal Scroll Lock: lock both html and body for z-50 and z-[100] overlays */
+  html:has(.fixed.inset-0.z-50),
+  html:has(.fixed.inset-0.z-\[100\]),
+  body:has(.fixed.inset-0.z-50),
+  body:has(.fixed.inset-0.z-\[100\]) {
     overflow: hidden;
   }
 }

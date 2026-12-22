@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Plus, Search, X } from "lucide-react";
+import { ChevronDown, Moon, Plus, Search, Sun, X } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { buildBusinessPath } from "@/lib/business-route";
 
@@ -67,9 +67,38 @@ export const DashboardSidebar = memo(function DashboardSidebar({
 }: DashboardSidebarProps) {
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isDark, setIsDark] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
   const isHorizontalSwipeRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("theme_mode");
+      const root = document.documentElement;
+      const dark =
+        savedTheme === "dark"
+          ? true
+          : savedTheme === "light"
+          ? false
+          : root.classList.contains("dark") ||
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setIsDark(dark);
+    } catch {
+      // ignore
+    }
+  }, [sidebarOpen]);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    try {
+      localStorage.setItem("theme_mode", next ? "dark" : "light");
+    } catch {
+      // ignore
+    }
+    document.documentElement.classList.toggle("dark", next);
+  };
 
   useEffect(() => {
     if (!sidebarOpen) {
@@ -351,6 +380,27 @@ export const DashboardSidebar = memo(function DashboardSidebar({
               })
             )}
           </nav>
+
+          <div className="border-t border-border/60 p-3 lg:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "تغییر به حالت روز" : "تغییر به حالت شب"}
+              className="flex w-full items-center justify-between rounded-lg border border-border/60 bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              <span className="flex items-center gap-2.5">
+                {isDark ? (
+                  <Sun className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <Moon className="h-4 w-4 text-muted-foreground" />
+                )}
+                <span>{isDark ? "حالت روز" : "حالت شب"}</span>
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {isDark ? "روشن" : "تیره"}
+              </span>
+            </button>
+          </div>
         </div>
       </aside>
     </>
