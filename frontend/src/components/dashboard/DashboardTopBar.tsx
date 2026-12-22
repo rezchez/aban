@@ -9,9 +9,11 @@ import {
   ChevronDown,
   LogIn,
   Menu,
+  Moon,
   Pin,
   PinOff,
   RefreshCw,
+  Sun,
   User,
   X,
 } from "lucide-react";
@@ -53,6 +55,7 @@ export function DashboardTopBar({
 }: DashboardTopBarProps) {
   const [fyMenuOpen, setFyMenuOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     try {
@@ -63,6 +66,22 @@ export function DashboardTopBar({
       } else {
         document.documentElement.dataset.topbarSticky = "true";
       }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const savedTheme = localStorage.getItem("theme_mode");
+      const root = document.documentElement;
+      const dark =
+        savedTheme === "dark"
+          ? true
+          : savedTheme === "light"
+          ? false
+          : root.classList.contains("dark") ||
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setIsDark(dark);
+      root.classList.toggle("dark", dark);
     } catch {
       // ignore
     }
@@ -78,6 +97,17 @@ export function DashboardTopBar({
     }
     document.documentElement.dataset.topbarSticky = String(next);
     window.dispatchEvent(new CustomEvent("aban-topbar-sticky-change", { detail: next }));
+  };
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    try {
+      localStorage.setItem("theme_mode", next ? "dark" : "light");
+    } catch {
+      // ignore
+    }
+    document.documentElement.classList.toggle("dark", next);
   };
   const fyDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -251,6 +281,16 @@ export function DashboardTopBar({
               <span className="hidden sm:inline">ورود</span>
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? "تغییر به حالت روز" : "تغییر به حالت شب"}
+            aria-label={isDark ? "تغییر به حالت روز" : "تغییر به حالت شب"}
+            className="hidden items-center gap-1.5 rounded-lg border border-border/60 bg-background px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-secondary/70 hover:text-foreground sm:inline-flex"
+          >
+            {isDark ? <Sun className="h-4 w-4" strokeWidth={1.5} /> : <Moon className="h-4 w-4" strokeWidth={1.5} />}
+          </button>
 
           <button
             type="button"
