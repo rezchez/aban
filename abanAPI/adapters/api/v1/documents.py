@@ -4532,16 +4532,19 @@ async def general_ledger_report_endpoint(
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
     
-    # account_ids اجباری است
+    # account_ids یا all_accounts
+    all_accounts = bool(body.get('all_accounts', False))
     account_ids = body.get('account_ids')
-    if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-        raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است و باید لیستی از شناسه‌های حساب باشد", http_status=400)
-    
-    try:
-        account_ids = [int(aid) for aid in account_ids if aid is not None]
-    except (ValueError, TypeError):
-        raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
-    
+    if not all_accounts:
+        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
+            raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است یا باید all_accounts=true ارسال شود", http_status=400)
+        try:
+            account_ids = [int(aid) for aid in account_ids if aid is not None]
+        except (ValueError, TypeError):
+            raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+    else:
+        account_ids = None
+
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
     fy_header = request.headers.get('X-Fiscal-Year-ID')
@@ -4550,40 +4553,44 @@ async def general_ledger_report_endpoint(
             fiscal_year_id = int(fy_header)
         except (ValueError, TypeError):
             pass
-    
+
     if body.get('fiscal_year_id'):
         try:
             fiscal_year_id = int(body['fiscal_year_id'])
         except (ValueError, TypeError):
             pass
-    
+
     # استخراج پارامترها از body
     date_from = body.get('date_from')
     date_to = body.get('date_to')
     currency_id = body.get('currency_id')
     person_id = body.get('person_id')
-    project_id = body.get('project_id')  # 🆕 فیلتر پروژه
-    include_proforma = body.get('include_proforma', False)
-    
+    project_id = body.get('project_id')
+    document_type = body.get('document_type') or None
+    search = body.get('search') or None
+    include_proforma = bool(body.get('include_proforma', False))
+    include_descendants = bool(body.get('include_descendants', True))
+    separate_opening_entry = bool(body.get('separate_opening_entry', True))
+    group_by_general = bool(body.get('group_by_general', False))
+
     if currency_id is not None:
         try:
             currency_id = int(currency_id)
         except (ValueError, TypeError):
             currency_id = None
-    
+
     if person_id is not None:
         try:
             person_id = int(person_id)
         except (ValueError, TypeError):
             person_id = None
-    
-    # 🆕 تبدیل نوع project_id
+
     if project_id is not None:
         try:
             project_id = int(project_id)
         except (ValueError, TypeError):
             project_id = None
-    
+
     # Pagination
     skip = body.get('skip', 0)
     take = body.get('take', 50)
@@ -4599,26 +4606,36 @@ async def general_ledger_report_endpoint(
     except (ValueError, TypeError):
         skip = 0
         take = 50
-    
+
     result = get_general_ledger_report(
         db=db,
         business_id=business_id,
         account_ids=account_ids,
+        all_accounts=all_accounts,
         fiscal_year_id=fiscal_year_id,
         currency_id=currency_id,
         date_from=date_from,
         date_to=date_to,
         person_id=person_id,
-        project_id=project_id,  # 🆕 پاس دادن به سرویس
+        project_id=project_id,
+        document_type=document_type,
+        search=search,
         include_proforma=include_proforma,
+        include_descendants=include_descendants,
+        separate_opening_entry=separate_opening_entry,
+        group_by_general=group_by_general,
         skip=skip,
         take=take,
     )
-    
+
     items = result.get('items', [])
     items = [format_datetime_fields(item, request) for item in items]
-    
     result['items'] = items
+
+    if group_by_general and result.get('groups'):
+        for grp in result['groups']:
+            if isinstance(grp.get('items'), list):
+                grp['items'] = [format_datetime_fields(it, request) for it in grp['items']]
     
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
@@ -4655,14 +4672,18 @@ async def export_general_ledger_report_excel(
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
-    # account_ids اجباری است
+    # account_ids یا all_accounts
+    all_accounts = bool(body.get("all_accounts", False))
     account_ids = body.get("account_ids")
-    if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-        raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است و باید لیستی از شناسه‌های حساب باشد", http_status=400)
-    try:
-        account_ids = [int(aid) for aid in account_ids if aid is not None]
-    except (ValueError, TypeError):
-        raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+    if not all_accounts:
+        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
+            raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است یا باید all_accounts=true ارسال شود", http_status=400)
+        try:
+            account_ids = [int(aid) for aid in account_ids if aid is not None]
+        except (ValueError, TypeError):
+            raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+    else:
+        account_ids = None
 
     # Fiscal year from header/body
     fiscal_year_id = None
@@ -4684,7 +4705,11 @@ async def export_general_ledger_report_excel(
     currency_id = body.get("currency_id")
     person_id = body.get("person_id")
     project_id = body.get("project_id")
+    document_type = body.get("document_type") or None
+    search = body.get("search") or None
     include_proforma = bool(body.get("include_proforma", False))
+    include_descendants = bool(body.get("include_descendants", True))
+    separate_opening_entry = bool(body.get("separate_opening_entry", True))
 
     if currency_id is not None:
         try:
@@ -4708,17 +4733,23 @@ async def export_general_ledger_report_excel(
         db=db,
         business_id=business_id,
         account_ids=account_ids,
+        all_accounts=all_accounts,
         fiscal_year_id=fiscal_year_id,
         currency_id=currency_id,
         date_from=date_from,
         date_to=date_to,
         person_id=person_id,
         project_id=project_id,
+        document_type=document_type,
+        search=search,
         include_proforma=include_proforma,
+        include_descendants=include_descendants,
+        separate_opening_entry=separate_opening_entry,
         skip=0,
         take=max_export_records,
     )
     items = result.get("items", [])
+    summary = result.get("summary") or {}
     items = [format_datetime_fields(item, request) for item in items]
 
     # Selected rows
@@ -4736,6 +4767,13 @@ async def export_general_ledger_report_excel(
         if isinstance(indices, list):
             items = [items[i] for i in indices if isinstance(i, int) and 0 <= i < len(items)]
 
+    def _nature_fa(btype: str | None) -> str:
+        if btype == "debit":
+            return "بد"
+        if btype == "credit":
+            return "بس"
+        return "-"
+
     # Columns
     headers: list[str] = []
     keys: list[str] = []
@@ -4749,45 +4787,74 @@ async def export_general_ledger_report_excel(
                 headers.append(str(label))
     else:
         default_columns = [
-            ("document_date", "تاریخ سند"),
-            ("document_code", "کد سند"),
+            ("document_date", "تاریخ"),
+            ("document_code", "شماره سند"),
             ("document_type_name", "نوع سند"),
-            ("account_code", "کد حساب"),
-            ("account_name", "نام حساب"),
-            ("counterpart_code", "کد طرف حساب"),
-            ("counterpart_name", "نام طرف حساب"),
+            ("general_account_code", "کد کل"),
+            ("general_account_name", "حساب کل"),
+            ("subsidiary_account_name", "حساب معین"),
+            ("counterpart_name", "تفصیلی / طرف حساب"),
             ("description", "شرح"),
             ("debit", "بدهکار"),
             ("credit", "بستانکار"),
-            ("balance", "مانده"),
+            ("balance_type_fa", "تشخیص"),
+            ("balance_abs", "مانده"),
         ]
-        if items:
-            for k, label in default_columns:
-                if k in items[0]:
-                    keys.append(k)
-                    headers.append(label)
+        for k, label in default_columns:
+            keys.append(k)
+            headers.append(label)
 
-    locale = negotiate_locale(request.headers.get("Accept-Language"))
-    is_fa = locale == "fa"
+    # Enrich items with balance_type_fa and balance_abs for standard Excel export
+    enriched_items = []
+    for item in items:
+        row_copy = dict(item)
+        row_copy["balance_type_fa"] = _nature_fa(item.get("balance_type"))
+        bal_val = item.get("balance")
+        row_copy["balance_abs"] = abs(float(bal_val)) if bal_val is not None else 0
+        enriched_items.append(row_copy)
+
+    # Business metadata for report header
+    biz_name = ""
+    try:
+        b = db.query(Business).filter(Business.id == business_id).first()
+        if b is not None:
+            biz_name = b.name or ""
+    except Exception:
+        biz_name = ""
 
     wb = Workbook()
     ws = wb.active
-    ws.title = "General Ledger"
+    ws.title = "دفتر کل"
+    try:
+        ws.sheet_view.rightToLeft = True
+    except Exception:
+        pass
 
+    title_font = Font(bold=True, size=13, color="1E293B")
     header_font = Font(bold=True, color="FFFFFF")
-    header_fill = PatternFill(start_color="4F81BD", end_color="4F81BD", fill_type="solid")
-    thin = Side(border_style="thin", color="D9D9D9")
+    header_fill = PatternFill(start_color="3730A3", end_color="3730A3", fill_type="solid")
+    sub_fill = PatternFill(start_color="EEF2FF", end_color="EEF2FF", fill_type="solid")
+    total_fill = PatternFill(start_color="E2E8F0", end_color="E2E8F0", fill_type="solid")
+    thin = Side(border_style="thin", color="CBD5E1")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
+    col_count = max(1, len(headers))
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=col_count)
+    title_cell = ws.cell(row=1, column=1, value=f"گزارش دفتر کل استاندارد{' - ' + biz_name if biz_name else ''}")
+    title_cell.font = title_font
+    title_cell.alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[1].height = 24
+
     ws.append(headers)
+    header_row_idx = 2
     for col_idx in range(1, len(headers) + 1):
-        cell = ws.cell(row=1, column=col_idx)
+        cell = ws.cell(row=header_row_idx, column=col_idx)
         cell.font = header_font
         cell.fill = header_fill
         cell.border = border
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
-    numeric_keys = {"debit", "credit", "balance"}
+    numeric_keys = {"debit", "credit", "balance", "balance_abs"}
 
     def _normalize_number(val: object) -> object:
         if val is None or val == "":
@@ -4812,7 +4879,33 @@ async def export_general_ledger_report_excel(
                 return val
         return val
 
-    for item in items:
+    # Opening balance row
+    op_val = float(summary.get("opening_balance") or 0)
+    op_type = _nature_fa(summary.get("opening_balance_type"))
+    op_row = []
+    for key in keys:
+        if key == "description":
+            op_row.append("مانده منقول از قبل (ابتدای دوره)")
+        elif key == "balance_type_fa":
+            op_row.append(op_type)
+        elif key == "balance_abs":
+            op_row.append(_normalize_number(abs(op_val)))
+        elif key == "balance":
+            op_row.append(_normalize_number(op_val))
+        else:
+            op_row.append("")
+    ws.append(op_row)
+    op_row_idx = ws.max_row
+    for c in range(1, len(keys) + 1):
+        cell = ws.cell(row=op_row_idx, column=c)
+        cell.fill = sub_fill
+        cell.border = border
+        cell.font = Font(bold=True, color="1E293B")
+        if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
+            cell.number_format = "#,##0"
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    for item in enriched_items:
         row_values = []
         for key in keys:
             value = item.get(key, "")
@@ -4825,17 +4918,50 @@ async def export_general_ledger_report_excel(
             row_values.append(value)
         ws.append(row_values)
 
-    # Format cells
-    for r in range(2, ws.max_row + 1):
+    # Format data cells
+    for r in range(op_row_idx + 1, ws.max_row + 1):
         for c in range(1, ws.max_column + 1):
             cell = ws.cell(row=r, column=c)
             cell.border = border
             if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
                 cell.number_format = "#,##0"
-                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+            elif keys[c - 1] == "description":
+                cell.alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
             else:
-                # پیش‌فرض: وسط‌چین
                 cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    # Total & closing balance row
+    tot_debit = float(summary.get("total_debit") or 0)
+    tot_credit = float(summary.get("total_credit") or 0)
+    cl_val = float(summary.get("closing_balance") or 0)
+    cl_type = _nature_fa(summary.get("closing_balance_type"))
+    tot_row = []
+    for key in keys:
+        if key == "description":
+            tot_row.append("جمع کل گردش و مانده پایان دوره")
+        elif key == "debit":
+            tot_row.append(_normalize_number(tot_debit))
+        elif key == "credit":
+            tot_row.append(_normalize_number(tot_credit))
+        elif key == "balance_type_fa":
+            tot_row.append(cl_type)
+        elif key == "balance_abs":
+            tot_row.append(_normalize_number(abs(cl_val)))
+        elif key == "balance":
+            tot_row.append(_normalize_number(cl_val))
+        else:
+            tot_row.append("")
+    ws.append(tot_row)
+    tot_row_idx = ws.max_row
+    for c in range(1, len(keys) + 1):
+        cell = ws.cell(row=tot_row_idx, column=c)
+        cell.fill = total_fill
+        cell.border = border
+        cell.font = Font(bold=True, color="0F172A")
+        if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
+            cell.number_format = "#,##0"
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     # Auto width
     for column in ws.columns:
@@ -4847,21 +4973,12 @@ async def export_general_ledger_report_excel(
                     max_length = max(max_length, len(str(cell.value)))
             except Exception:
                 pass
-        ws.column_dimensions[column_letter].width = min(max_length + 2, 60)
+        ws.column_dimensions[column_letter].width = min(max(max_length + 3, 10), 50)
 
     buffer = io.BytesIO()
     wb.save(buffer)
     buffer.seek(0)
     content = buffer.getvalue()
-
-    # Filename
-    biz_name = ""
-    try:
-        b = db.query(Business).filter(Business.id == business_id).first()
-        if b is not None:
-            biz_name = b.name or ""
-    except Exception:
-        biz_name = ""
 
     def slugify(text: str) -> str:
         return re.sub(r"[^A-Za-z0-9_-]+", "_", text).strip("_")
@@ -4973,14 +5090,18 @@ async def export_general_ledger_report_pdf(
     if not has_business_permission_for_business(ctx, db, business_id, "reports", "view"):
         raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
 
-    # account_ids اجباری
+    # account_ids یا all_accounts
+    all_accounts = bool(body.get("all_accounts", False))
     account_ids = body.get("account_ids")
-    if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-        raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است و باید لیستی از شناسه‌های حساب باشد", http_status=400)
-    try:
-        account_ids = [int(aid) for aid in account_ids if aid is not None]
-    except (ValueError, TypeError):
-        raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+    if not all_accounts:
+        if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
+            raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است یا باید all_accounts=true ارسال شود", http_status=400)
+        try:
+            account_ids = [int(aid) for aid in account_ids if aid is not None]
+        except (ValueError, TypeError):
+            raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+    else:
+        account_ids = None
 
     # Fiscal year from header/body
     fiscal_year_id = None
@@ -5002,7 +5123,11 @@ async def export_general_ledger_report_pdf(
     currency_id = body.get("currency_id")
     person_id = body.get("person_id")
     project_id = body.get("project_id")
+    document_type = body.get("document_type") or None
+    search = body.get("search") or None
     include_proforma = bool(body.get("include_proforma", False))
+    include_descendants = bool(body.get("include_descendants", True))
+    separate_opening_entry = bool(body.get("separate_opening_entry", True))
 
     if currency_id is not None:
         try:
@@ -5026,13 +5151,18 @@ async def export_general_ledger_report_pdf(
         db=db,
         business_id=business_id,
         account_ids=account_ids,
+        all_accounts=all_accounts,
         fiscal_year_id=fiscal_year_id,
         currency_id=currency_id,
         date_from=date_from,
         date_to=date_to,
         person_id=person_id,
         project_id=project_id,
+        document_type=document_type,
+        search=search,
         include_proforma=include_proforma,
+        include_descendants=include_descendants,
+        separate_opening_entry=separate_opening_entry,
         skip=0,
         take=max_export_records,
     )

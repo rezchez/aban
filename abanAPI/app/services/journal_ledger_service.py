@@ -14,6 +14,14 @@ from adapters.db.models.fiscal_year import FiscalYear
 from adapters.db.models.person import Person
 from adapters.db.models.currency import Currency
 from app.services.opening_balance_service import _ensure_fiscal_year
+from app.services.account_hierarchy import (
+    compute_branch_max_depths as _compute_branch_max_depths,
+    find_detail_account as _find_detail_account,
+    find_general_account as _find_general_account,
+    find_subsidiary_account as _find_subsidiary_account,
+    get_ancestor_chain as _get_ancestor_chain,
+    get_group_offset as _get_group_offset,
+)
 
 
 def _parse_iso_date(dt: str | date) -> date:
@@ -55,137 +63,6 @@ def _get_document_type_name(doc_type: str | None) -> str:
         'check_delete': 'حذف چک',
     }
     return mapping.get(doc_type, doc_type)
-
-
-def _get_ancestor_chain(account_id: int, accounts_map: Dict[int, Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """زنجیرهٔ اجداد از ریشه تا حساب (شامل خود حساب)."""
-    if account_id not in accounts_map:
-        return []
-
-    chain: List[Dict[str, Any]] = []
-    current_id: Optional[int] = account_id
-    visited: set[int] = set()
-
-    while current_id and current_id in accounts_map:
-        if current_id in visited:
-            break
-        visited.add(current_id)
-        chain.append(accounts_map[current_id])
-        current_id = accounts_map[current_id]["parent_id"]
-
-    chain.reverse()
-    return chain
-
-
-def _compute_branch_max_depths(accounts_map: Dict[int, Dict[str, Any]]) -> Dict[int, int]:
-    """حداکثر عمق هر شاخه از ریشه‌های آن."""
-    children: Dict[int, List[int]] = {}
-    roots: List[int] = []
-
-    for acc_id, acc in accounts_map.items():
-        parent_id = acc["parent_id"]
-        if parent_id is None:
-            roots.append(acc_id)
-        else:
-            children.setdefault(parent_id, []).append(acc_id)
-
-    branch_max: Dict[int, int] = {}
-
-    def max_depth(node_id: int) -> int:
-        kids = children.get(node_id, [])
-        if not kids:
-            return 1
-        return 1 + max(max_depth(child_id) for child_id in kids)
-
-    for root_id in roots:
-        branch_max[root_id] = max_depth(root_id)
-
-    return branch_max
-
-
-def _get_group_offset(
-    chain: List[Dict[str, Any]],
-    branch_max_depths: Dict[int, int],
-) -> int:
-    """
-    آفست سطح گروه در نمودار حساب:
-    - نمودار ۴ سطحی (گروه/کل/معین/تفصیل): ۱
-    - نمودار ۳ سطحی (کل/معین/تفصیل): ۰
-    """
-    if not chain:
-        return 0
-    root_id = chain[0]["id"]
-    return 1 if branch_max_depths.get(root_id, len(chain)) >= 4 else 0
-
-
-def _find_general_account(
-    account_id: int,
-    accounts_map: Dict[int, Dict[str, Any]],
-    branch_max_depths: Optional[Dict[int, int]] = None,
-) -> Optional[Dict[str, Any]]:
-    """
-    پیدا کردن حساب کل بر اساس عمق درخت (سطح ۲ در نمودار ۴ سطحی، سطح ۱ در نمودار ۳ سطحی).
-    """
-    chain = _get_ancestor_chain(account_id, accounts_map)
-    if not chain:
-        return None
-
-    if branch_max_depths is None:
-        branch_max_depths = _compute_branch_max_depths(accounts_map)
-
-    general_idx = _get_group_offset(chain, branch_max_depths)
-    if len(chain) > general_idx:
-        return chain[general_idx]
-    return None
-
-
-def _find_subsidiary_account(
-    account_id: int,
-    accounts_map: Dict[int, Dict[str, Any]],
-    general_account: Optional[Dict[str, Any]] = None,
-    branch_max_depths: Optional[Dict[int, int]] = None,
-) -> Optional[Dict[str, Any]]:
-    """
-    پیدا کردن حساب معین بر اساس عمق درخت (سطح ۳ در نمودار ۴ سطحی، سطح ۲ در نمودار ۳ سطحی).
-    """
-    chain = _get_ancestor_chain(account_id, accounts_map)
-    if not chain:
-        return None
-
-    if branch_max_depths is None:
-        branch_max_depths = _compute_branch_max_depths(accounts_map)
-
-    subsidiary_idx = _get_group_offset(chain, branch_max_depths) + 1
-    if len(chain) > subsidiary_idx:
-        return chain[subsidiary_idx]
-    return None
-
-
-def _find_detail_account(
-    account_id: int,
-    accounts_map: Dict[int, Dict[str, Any]],
-    subsidiary_account: Optional[Dict[str, Any]] = None,
-    branch_max_depths: Optional[Dict[int, int]] = None,
-) -> Optional[Dict[str, Any]]:
-    """
-    پیدا کردن حساب تفصیلی:
-    - اگر حساب ثبت‌شده زیر سطح معین باشد، خود آن حساب تفصیلی است
-    - اگر حساب در سطح کل یا معین باشد، تفصیلی ندارد
-    """
-    if account_id not in accounts_map:
-        return None
-
-    chain = _get_ancestor_chain(account_id, accounts_map)
-    if not chain:
-        return None
-
-    if branch_max_depths is None:
-        branch_max_depths = _compute_branch_max_depths(accounts_map)
-
-    subsidiary_idx = _get_group_offset(chain, branch_max_depths) + 1
-    if len(chain) > subsidiary_idx + 1:
-        return accounts_map.get(account_id)
-    return None
 
 
 def get_journal_ledger_report(
