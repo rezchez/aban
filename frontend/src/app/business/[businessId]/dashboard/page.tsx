@@ -5,6 +5,7 @@ import {
   Check,
   LayoutGrid,
   Loader2,
+  Pencil,
   Plus,
   RotateCcw,
   SlidersHorizontal,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DashboardWidgetCard } from "@/components/dashboard/DashboardWidgetCard";
-import { RecentActivitiesWidget } from "@/components/dashboard/RecentActivitiesWidget";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { dashboardApi } from "@/lib/api/dashboard";
 import type {
@@ -272,7 +272,9 @@ export default function BusinessDashboardPage() {
             <button
               type="button"
               onClick={() => setEditMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+              aria-label={editMode ? "اتمام ویرایش" : "ویرایش چیدمان"}
+              title={editMode ? "اتمام ویرایش" : "ویرایش چیدمان"}
+              className={`inline-flex items-center gap-1.5 rounded-lg border p-2 text-xs font-medium transition-colors sm:px-3 sm:py-2 ${
                 editMode
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border/60 bg-card text-foreground hover:bg-muted/60"
@@ -285,8 +287,9 @@ export default function BusinessDashboardPage() {
                 </>
               ) : (
                 <>
-                  <SlidersHorizontal className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
-                  ویرایش چیدمان
+                  <Pencil className="h-4 w-4 text-muted-foreground sm:hidden" strokeWidth={1.5} />
+                  <SlidersHorizontal className="hidden h-4 w-4 text-muted-foreground sm:block" strokeWidth={1.5} />
+                  <span className="hidden sm:inline">ویرایش چیدمان</span>
                 </>
               )}
             </button>
@@ -347,10 +350,6 @@ export default function BusinessDashboardPage() {
                   />
                 ))}
             </div>
-
-            <RecentActivitiesWidget
-              activities={dashboard.recent_activities || []}
-            />
           </>
         ) : (
           <div className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">

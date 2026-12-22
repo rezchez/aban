@@ -663,7 +663,7 @@ export default function CrmNotesCalendarPage() {
                   نوع یادداشتی تعریف نشده است.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain">
                   <table className="w-full min-w-[640px] text-right text-xs">
                     <thead className="border-b bg-secondary/50 text-muted-foreground">
                       <tr>

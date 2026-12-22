@@ -763,7 +763,7 @@ export default function ExpenseIncomePage() {
 
         {/* Table */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="min-w-full divide-y divide-slate-200 text-start text-xs">
               <thead className="bg-slate-50 text-slate-600">
                 <tr>
@@ -926,14 +926,23 @@ export default function ExpenseIncomePage() {
                 }}
                 className="rounded border border-slate-200 bg-white px-2 py-1 text-xs"
               >
-                {[10, 20, 50, 100].map((s) => (
+                {[10, 20, 25, 50, 75, 100, 500, 1000].map((s) => (
                   <option key={s} value={s}>
                     {s.toLocaleString("fa-IR")}
                   </option>
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {page > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setPage(1)}
+                  className="rounded border border-slate-200 bg-white px-2 py-1 text-xs hover:bg-slate-50"
+                >
+                  اولین صفحه
+                </button>
+              )}
               <button
                 type="button"
                 disabled={page <= 1}
@@ -952,6 +961,14 @@ export default function ExpenseIncomePage() {
                 className="rounded border border-slate-200 bg-white p-1 disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage(totalPages)}
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-xs hover:bg-slate-50 disabled:opacity-40"
+              >
+                آخرین صفحه
               </button>
             </div>
           </div>

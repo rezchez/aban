@@ -17,6 +17,16 @@ import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { buildBusinessPath } from "@/lib/business-route";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
   businessBackupApi,
   extractJobErrorMessage,
   formatBackupDate,
@@ -45,7 +55,9 @@ function BusinessRestoreContent() {
   const [refreshing, setRefreshing] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [jobRunning, setJobRunning] = useState(false);
   const [jobProgress, setJobProgress] = useState(0);
@@ -130,6 +142,7 @@ function BusinessRestoreContent() {
             setJobRunning(false);
             const msg = extractJobErrorMessage(status, "بازیابی نسخه پشتیبان ناموفق بود.");
             setError(msg);
+            setErrorModalOpen(true);
             setJobMessage(msg);
           }
         } catch {
@@ -145,18 +158,16 @@ function BusinessRestoreContent() {
     !jobRunning &&
     (source === "stored" ? Boolean(selectedBackupId) : Boolean(selectedFile));
 
-  const handleRestore = async () => {
+  const handleRestore = () => {
     if (businessId == null || !canSubmit) return;
     setError(null);
     setSuccess(null);
+    setConfirmOpen(true);
+  };
 
-    const confirmText =
-      mode === "replace"
-        ? "هشدار جدی: با انتخاب حالت «جایگزینی»، داده‌های فعلی این کسب‌وکار با اطلاعات فایل بکاپ جایگزین خواهند شد. آیا کاملاً مطمئن هستید؟"
-        : "یک کسب‌وکار جدید از روی نسخه پشتیبان انتخاب‌شده ایجاد خواهد شد. آیا ادامه می‌دهید؟";
-
-    if (!window.confirm(confirmText)) return;
-
+  const confirmRestore = async () => {
+    if (businessId == null || !canSubmit) return;
+    setConfirmOpen(false);
     setRestoring(true);
     try {
       let newJobId = "";
@@ -180,6 +191,7 @@ function BusinessRestoreContent() {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا در شروع عملیات بازیابی");
+      setErrorModalOpen(true);
     } finally {
       setRestoring(false);
     }
@@ -473,6 +485,60 @@ function BusinessRestoreContent() {
           </div>
         </div>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              {mode === "replace" ? (
+                <>
+                  <AlertTriangle className="h-5 w-5 text-red-600" />
+                  <span className="text-red-700">هشدار جدی: جایگزینی اطلاعات</span>
+                </>
+              ) : (
+                <span>تایید ایجاد کسب‌وکار جدید</span>
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {mode === "replace"
+                ? "با انتخاب حالت «جایگزینی»، داده‌های فعلی این کسب‌وکار با اطلاعات فایل بکاپ جایگزین خواهند شد. آیا کاملاً مطمئن هستید؟"
+                : "یک کسب‌وکار جدید از روی نسخه پشتیبان انتخاب‌شده ایجاد خواهد شد. آیا ادامه می‌دهید؟"}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction
+              onClick={confirmRestore}
+              variant={mode === "replace" ? "destructive" : "default"}
+            >
+              {mode === "replace" ? "بله، جایگزین شود" : "تایید و ادامه"}
+            </AlertDialogAction>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmOpen(false)}
+            >
+              انصراف
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={errorModalOpen && Boolean(error)} onOpenChange={setErrorModalOpen}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-700">
+              <AlertCircle className="h-5 w-5 text-red-600" />
+              <span>خطا در بازیابی بکاپ</span>
+            </AlertDialogTitle>
+            <AlertDialogDescription>{error}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setErrorModalOpen(false)}>
+              متوجه شدم
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DashboardShell>
   );
 }

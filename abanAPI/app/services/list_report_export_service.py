@@ -10,10 +10,11 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 from fastapi.responses import Response
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 from weasyprint import CSS, HTML
-from weasyprint.text.fonts import FontConfiguration
 
 from adapters.db.models.business import Business
+from app.services.pdf.template_renderer import get_cached_font_config
 
 
 @dataclass(frozen=True)
@@ -90,28 +91,34 @@ def build_list_excel_bytes(
         cell.border = border
         cell.alignment = center
 
+    max_lens = [len(str(h)) for h in headers]
     for item in items:
-        ws.append([_cell_value(item, c) for c in columns])
-
-    for r in range(header_row + 1, ws.max_row + 1):
-        for c in range(1, len(columns) + 1):
-            cell = ws.cell(row=r, column=c)
+        row_vals = [_cell_value(item, c) for c in columns]
+        row_idx = ws.max_row + 1
+        for col_idx, val in enumerate(row_vals, start=1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=val)
             cell.border = border
             cell.alignment = center
+            if val is not None and val != "":
+                val_len = len(str(val))
+                if val_len > max_lens[col_idx - 1]:
+                    max_lens[col_idx - 1] = val_len
 
     if summary:
         ws.append([])
         ws.append(["خلاصه" if is_fa else "Summary"])
         for k, v in summary.items():
             ws.append([k, v])
+            k_len = len(str(k)) if k is not None else 0
+            if max_lens and k_len > max_lens[0]:
+                max_lens[0] = k_len
+            if len(max_lens) > 1 and v is not None:
+                v_len = len(str(v))
+                if v_len > max_lens[1]:
+                    max_lens[1] = v_len
 
-    for column in ws.columns:
-        letter = column[0].column_letter
-        max_len = 0
-        for cell in column:
-            if cell.value is not None:
-                max_len = max(max_len, len(str(cell.value)))
-        ws.column_dimensions[letter].width = min(max_len + 2, 50)
+    for col_idx, max_len in enumerate(max_lens, start=1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = min(max_len + 2, 50)
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -199,7 +206,7 @@ def build_list_pdf_bytes(
       td {{ border:1px solid #d7dde6; padding:4px; }}
       td.num {{ text-align:center; }}
     """)
-    return HTML(string=table_html).write_pdf(stylesheets=[css], font_config=FontConfiguration())
+    return HTML(string=table_html).write_pdf(stylesheets=[css], font_config=get_cached_font_config())
 
 
 def list_excel_response(

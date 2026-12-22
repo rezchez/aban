@@ -532,7 +532,7 @@ async def get_warehouse_doc_pdf(
 	if not ctx.can_read_section("inventory"):
 		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 	from app.core.i18n import negotiate_locale
 	from html import escape
 	import datetime
@@ -781,7 +781,7 @@ async def get_warehouse_doc_pdf(
 	
 	# تولید PDF
 	try:
-		pdf_bytes = HTML(string=html_content).write_pdf(font_config=FontConfiguration())
+		pdf_bytes = HTML(string=html_content).write_pdf(font_config=get_cached_font_config())
 	except Exception as e:
 		import logging
 		logger = logging.getLogger(__name__)
@@ -815,7 +815,7 @@ async def get_warehouse_postal_label_pdf(
 		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
 
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 	from app.core.i18n import negotiate_locale
 	from app.core.calendar import get_calendar_type_from_header
 	from app.services.pdf.template_renderer import render_template
@@ -926,7 +926,7 @@ async def get_warehouse_postal_label_pdf(
 	html_content = resolved_html or render_template("pdf/warehouse/postal_label.html", default_ctx)
 
 	try:
-		pdf_bytes = HTML(string=html_content).write_pdf(font_config=FontConfiguration())
+		pdf_bytes = HTML(string=html_content).write_pdf(font_config=get_cached_font_config())
 	except Exception as e:
 		logger.error("postal label PDF failed: %s", e, exc_info=True)
 		raise ApiError("PDF_GENERATION_ERROR", "خطا در تولید فایل PDF", http_status=500)

@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from weasyprint import HTML, CSS
-from weasyprint.text.fonts import FontConfiguration
+from app.services.pdf.template_renderer import get_cached_font_config
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.core.calendar import CalendarConverter, CalendarType
@@ -26,7 +26,7 @@ class BasePDFModule(ABC):
             loader=FileSystemLoader(str(self.template_dir)),
             autoescape=select_autoescape(['html', 'xml'])
         )
-        self.font_config = FontConfiguration()
+        self.font_config = get_cached_font_config()
     
     @abstractmethod
     def generate_pdf(

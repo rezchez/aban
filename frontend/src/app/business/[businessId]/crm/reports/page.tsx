@@ -433,7 +433,7 @@ export default function CrmReportsPage() {
                       معامله برده‌ای با دلیل ثبت نشده است.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto overscroll-x-contain">
                       <table className="w-full text-right text-xs">
                         <thead className="border-b bg-secondary/50 text-muted-foreground">
                           <tr>
@@ -472,7 +472,7 @@ export default function CrmReportsPage() {
                       معامله باخته‌ای با دلیل ثبت نشده است.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto overscroll-x-contain">
                       <table className="w-full text-right text-xs">
                         <thead className="border-b bg-secondary/50 text-muted-foreground">
                           <tr>
@@ -515,7 +515,7 @@ export default function CrmReportsPage() {
                     داده‌ای برای نمایش وجود ندارد.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto overscroll-x-contain">
                     <table className="w-full min-w-[720px] text-right text-xs">
                       <thead className="border-b bg-secondary/50 text-muted-foreground">
                         <tr>

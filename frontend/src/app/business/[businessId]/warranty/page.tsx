@@ -582,7 +582,7 @@ export default function WarrantyPage() {
                   کدی یافت نشد. از تب «تولید کد» کد جدید بسازید.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-right text-xs">
                     <thead className="border-b text-muted-foreground">
                       <tr>
@@ -916,7 +916,7 @@ export default function WarrantyPage() {
                   برای این شخص کد گارانتی ثبت نشده است.
                 </p>
               ) : personCodes.length > 0 ? (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-right text-xs">
                     <thead className="border-b text-muted-foreground">
                       <tr>

@@ -549,7 +549,7 @@ async def export_single_transfer_pdf(
 ):
     """خروجی PDF تک سند انتقال"""
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     from html import escape
@@ -827,7 +827,7 @@ async def export_single_transfer_pdf(
         },
     )
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
 
     # Build filename
@@ -1447,7 +1447,7 @@ async def export_transfers_pdf(
     db: Session = Depends(get_db),
 ):
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     from app.core.i18n import negotiate_locale
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
@@ -1725,7 +1725,7 @@ async def export_transfers_pdf(
             </html>
             """
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=resolved_html).write_pdf(font_config=font_config)
     filename = f"transfers_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
     return Response(

@@ -4,7 +4,7 @@
 
 این دفتر، منوی عملیاتی بعد از انتخاب کسب‌وکار را پوشش می‌دهد؛ تنظیمات مدیر کل در `/user/profile/system-settings` سند جداگانهٔ `SYSTEM_SETTINGS_MIGRATION_10_STEPS_FA.md` را دارد.
 
-منبع منوی Flutter، آرایهٔ `allMenuItems` در `hesabixUI/hesabix_ui/lib/pages/business/business_shell.dart` است. در آن ۶۶ ورودی قابل‌کلیک تعریف شده (یک مورد ارز مشروط به چندارزی بودن کسب‌وکار است و برخی ورودی‌ها با مجوز، افزونه یا ترجیح منو فیلتر می‌شوند). منبع routeها `hesabixUI/hesabix_ui/lib/main.dart` است؛ مسیرهای آن علاوه بر صفحات منو، فرم ایجاد/ویرایش، جزئیات، گزارش‌ها، استودیوها و صفحات فرعی را نیز دارد. `business_nav.dart` می‌سازد و `business_route_paths.dart` قالب مسیر را مشخص می‌کند:
+منبع منوی Flutter، آرایهٔ `allMenuItems` در `abanUI/aban_ui/lib/pages/business/business_shell.dart` است. در آن ۶۶ ورودی قابل‌کلیک تعریف شده (یک مورد ارز مشروط به چندارزی بودن کسب‌وکار است و برخی ورودی‌ها با مجوز، افزونه یا ترجیح منو فیلتر می‌شوند). منبع routeها `abanUI/aban_ui/lib/main.dart` است؛ مسیرهای آن علاوه بر صفحات منو، فرم ایجاد/ویرایش، جزئیات، گزارش‌ها، استودیوها و صفحات فرعی را نیز دارد. `business_nav.dart` می‌سازد و `business_route_paths.dart` قالب مسیر را مشخص می‌کند:
 
 ```text
 /business/{businessId}/tab{slot}/{route-tail}
@@ -143,9 +143,9 @@
 
 ## فایل‌های مرجع
 
-- منو و فیلترهای دسترسی Flutter: `hesabixUI/hesabix_ui/lib/pages/business/business_shell.dart`
-- routeها و widgetهای مقصد Flutter: `hesabixUI/hesabix_ui/lib/main.dart`
-- ساخت URL کسب‌وکار: `hesabixUI/hesabix_ui/lib/core/business_nav.dart` و `business_route_paths.dart`
+- منو و فیلترهای دسترسی Flutter: `abanUI/aban_ui/lib/pages/business/business_shell.dart`
+- routeها و widgetهای مقصد Flutter: `abanUI/aban_ui/lib/main.dart`
+- ساخت URL کسب‌وکار: `abanUI/aban_ui/lib/core/business_nav.dart` و `business_route_paths.dart`
 - منوی فعلی Next: `frontend/src/components/dashboard/DashboardShell.tsx`
 - انتخاب و ذخیره کسب‌وکار Next: `frontend/src/app/businesses/page.tsx` و `frontend/src/lib/auth.ts`
 - ثبت routerهای backend: `abanAPI/app/main.py`

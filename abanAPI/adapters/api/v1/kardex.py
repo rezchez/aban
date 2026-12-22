@@ -328,7 +328,7 @@ async def export_kardex_pdf_endpoint(
     from fastapi.responses import Response
     import datetime
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
 
     try:
@@ -966,7 +966,7 @@ async def export_kardex_pdf_endpoint(
     effective_orientation = orientation or "landscape"
     effective_disposition = disposition or "attachment"
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_css = f"""
     {font_face_css}
     @page {{ size: {effective_paper} {effective_orientation}; margin: 12mm; }}

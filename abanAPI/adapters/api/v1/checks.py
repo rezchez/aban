@@ -849,7 +849,7 @@ async def export_checks_pdf(
 ):
     """خروجی PDF لیست چک‌ها"""
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale, locale_dependency, Translator
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     from html import escape
@@ -1208,7 +1208,7 @@ async def export_checks_pdf(
     """
     
     # Generate PDF
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     html_doc = HTML(string=html_content)
     pdf_bytes = html_doc.write_pdf(font_config=font_config)
     

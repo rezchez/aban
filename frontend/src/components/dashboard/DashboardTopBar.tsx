@@ -116,164 +116,158 @@ export function DashboardTopBar({
     <header
       className={`${
         isSticky ? "sticky top-0" : "relative"
-      } z-30 flex h-16 items-center justify-between gap-3 border-b border-border/60 bg-card px-4 lg:px-6`}
+      } z-30 border-b border-border/60 bg-card`}
     >
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground lg:hidden"
-          onClick={onOpenMobileSidebar}
-          aria-label="باز کردن نوار کناری"
-          aria-expanded={sidebarOpen}
-          aria-controls="dashboard-sidebar"
-        >
-          <Menu className="h-5 w-5" strokeWidth={1.5} />
-        </button>
-        <button
-          type="button"
-          className="hidden rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground lg:inline-flex"
-          onClick={onToggleDesktopSidebar}
-          aria-label={desktopSidebarOpen ? "بستن نوار کناری" : "باز کردن نوار کناری"}
-          aria-expanded={desktopSidebarOpen}
-          aria-controls="dashboard-sidebar"
-        >
-          {desktopSidebarOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
-        </button>
-        <h1 className="truncate text-base font-medium text-foreground sm:text-lg">
-          {pageTitle}
-        </h1>
-      </div>
+      {/* Dedicated Mobile TopBar (< 640px) */}
+      <div className="flex h-14 items-center justify-between gap-2 px-2.5 sm:h-16 sm:px-4 lg:px-6">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground lg:hidden"
+            onClick={onOpenMobileSidebar}
+            aria-label="باز کردن نوار کناری"
+            aria-expanded={sidebarOpen}
+            aria-controls="dashboard-sidebar"
+          >
+            <Menu className="h-5 w-5" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            className="hidden rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground lg:inline-flex"
+            onClick={onToggleDesktopSidebar}
+            aria-label={desktopSidebarOpen ? "بستن نوار کناری" : "باز کردن نوار کناری"}
+            aria-expanded={desktopSidebarOpen}
+            aria-controls="dashboard-sidebar"
+          >
+            {desktopSidebarOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
+          </button>
+          <h1 className="truncate text-[15px] font-semibold text-foreground sm:text-lg sm:font-medium">
+            {pageTitle}
+          </h1>
+        </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        {fiscalYears.length > 0 && (
-          <div ref={fyDropdownRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setFyMenuOpen((prev) => !prev)}
-              aria-haspopup="listbox"
-              aria-expanded={fyMenuOpen}
-              aria-label="انتخاب سال مالی"
-              className="inline-flex items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70"
-            >
-              <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-              <span className="max-w-[110px] truncate sm:max-w-[160px]">
-                {selectedFiscalYearLabel}
-              </span>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 ${
-                  fyMenuOpen ? "rotate-180" : ""
-                }`}
-                strokeWidth={1.5}
-              />
-            </button>
-
-            {fyMenuOpen && (
-              <div
-                role="listbox"
-                aria-label="فهرست سال‌های مالی"
-                className="absolute end-0 top-full z-50 mt-2 min-w-[200px] rounded-xl border border-border bg-card p-1.5 text-card-foreground shadow-sm"
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {fiscalYears.length > 0 && (
+            <div ref={fyDropdownRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setFyMenuOpen((prev) => !prev)}
+                aria-haspopup="listbox"
+                aria-expanded={fyMenuOpen}
+                aria-label="انتخاب سال مالی"
+                title={selectedFiscalYearLabel}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary/70 px-2.5 text-[11px] font-medium text-foreground transition-colors hover:bg-secondary sm:h-auto sm:gap-2 sm:rounded-lg sm:border sm:border-border/60 sm:bg-background sm:px-3 sm:py-1.5 sm:text-xs sm:hover:border-border sm:hover:bg-secondary/70"
               >
-                <div className="px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  سال مالی
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground sm:h-4 sm:w-4" strokeWidth={1.5} />
+                <span className="max-w-[72px] truncate sm:hidden">
+                  {selectedFiscalYearLabel.replace("سال مالی", "س.م")}
+                </span>
+                <span className="hidden max-w-[160px] truncate sm:inline">
+                  {selectedFiscalYearLabel}
+                </span>
+                <ChevronDown
+                  className={`hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 sm:block ${
+                    fyMenuOpen ? "rotate-180" : ""
+                  }`}
+                  strokeWidth={1.5}
+                />
+              </button>
+
+              {fyMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label="فهرست سال‌های مالی"
+                  className="absolute end-0 top-full z-50 mt-2 min-w-[200px] rounded-xl border border-border bg-card p-1.5 text-card-foreground shadow-sm"
+                >
+                  <div className="px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    سال مالی
+                  </div>
+                  <div className="max-h-60 space-y-0.5 overflow-y-auto">
+                    {fiscalYears.map((fy) => {
+                      const isSelected = fy.id === selectedFiscalYear?.id;
+                      const label = fy.title || fy.name || `سال مالی ${fy.id}`;
+                      return (
+                        <button
+                          key={fy.id}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            onSelectFiscalYear(fy.id);
+                            setFyMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start text-xs transition-colors ${
+                            isSelected
+                              ? "bg-primary/10 font-medium text-primary"
+                              : "text-foreground hover:bg-secondary/80"
+                          }`}
+                        >
+                          <span className="truncate">{label}</span>
+                          {isSelected && (
+                            <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="max-h-60 space-y-0.5 overflow-y-auto">
-                  {fiscalYears.map((fy) => {
-                    const isSelected = fy.id === selectedFiscalYear?.id;
-                    const label = fy.title || fy.name || `سال مالی ${fy.id}`;
-                    return (
-                      <button
-                        key={fy.id}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => {
-                          onSelectFiscalYear(fy.id);
-                          setFyMenuOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start text-xs transition-colors ${
-                          isSelected
-                            ? "bg-primary/10 font-medium text-primary"
-                            : "text-foreground hover:bg-secondary/80"
-                        }`}
-                      >
-                        <span className="truncate">{label}</span>
-                        {isSelected && (
-                          <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
 
-        <Link
-          href="/businesses"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70"
-          title="تغییر کسب‌وکار"
-        >
-          <Building2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
-          <span className="hidden sm:inline">کسب‌وکارها</span>
-        </Link>
-
-        {isUserLoading ? (
-          <div
-            className="h-8 w-8 rounded-lg border border-border/50 bg-secondary/60 sm:w-24"
-            aria-hidden="true"
-          />
-        ) : userDisplayName ? (
           <Link
-            href="/user/profile/dashboard"
-            className="inline-flex items-center gap-2 rounded-lg border border-border/60 bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70 sm:px-3"
-            title="پروفایل کاربری"
+            href="/businesses"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground sm:h-auto sm:w-auto sm:gap-1.5 sm:rounded-lg sm:border sm:border-border/60 sm:bg-background sm:px-3 sm:py-1.5 sm:text-xs sm:font-medium sm:text-foreground sm:hover:border-border sm:hover:bg-secondary/70"
+            title="تغییر کسب‌وکار"
+            aria-label="تغییر کسب‌وکار"
           >
-            <User className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-            <span className="hidden max-w-[120px] truncate sm:inline">
-              {userDisplayName}
-            </span>
+            <Building2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+            <span className="hidden sm:inline">کسب‌وکارها</span>
           </Link>
-        ) : (
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
-            title="ورود به حساب"
+
+          {isUserLoading ? (
+            <div
+              className="h-9 w-9 rounded-full bg-secondary/60 sm:h-8 sm:w-24 sm:rounded-lg sm:border sm:border-border/50"
+              aria-hidden="true"
+            />
+          ) : userDisplayName ? (
+            <Link
+              href="/user/profile/dashboard"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/80 hover:text-foreground sm:h-auto sm:w-auto sm:gap-2 sm:rounded-lg sm:border sm:border-border/60 sm:bg-background sm:px-3 sm:py-1.5 sm:text-xs sm:font-medium sm:text-foreground sm:hover:border-border sm:hover:bg-secondary/70"
+              title="پروفایل کاربری"
+            >
+              <User className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+              <span className="hidden max-w-[120px] truncate sm:inline">
+                {userDisplayName}
+              </span>
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/15 sm:h-auto sm:w-auto sm:gap-1.5 sm:rounded-lg sm:border sm:border-primary/30 sm:px-3 sm:py-1.5 sm:text-xs sm:font-medium"
+              title="ورود به حساب"
+            >
+              <LogIn className="h-4 w-4" strokeWidth={1.75} />
+              <span className="hidden sm:inline">ورود</span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleSticky}
+            title={isSticky ? "آزادسازی هدر (غیرچسبان)" : "چسباندن هدر به بالا (Sticky)"}
+            aria-label={isSticky ? "آزادسازی هدر" : "چسباندن هدر به بالا"}
+            className={`hidden items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:inline-flex ${
+              isSticky
+                ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                : "border-border/60 bg-background text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground"
+            }`}
           >
-            <LogIn className="h-4 w-4" strokeWidth={1.5} />
-            <span className="hidden sm:inline">ورود</span>
-          </Link>
-        )}
-
-        <button
-          type="button"
-          onClick={toggleSticky}
-          title={isSticky ? "آزادسازی هدر (غیرچسبان)" : "چسباندن هدر به بالا (Sticky)"}
-          aria-label={isSticky ? "آزادسازی هدر" : "چسباندن هدر به بالا"}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
-            isSticky
-              ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
-              : "border-border/60 bg-background text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground"
-          }`}
-        >
-          {isSticky ? <Pin className="h-4 w-4" strokeWidth={1.5} /> : <PinOff className="h-4 w-4" strokeWidth={1.5} />}
-        </button>
-
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isLoading}
-          title="بروزرسانی"
-          aria-label="بروزرسانی"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-secondary/70 disabled:pointer-events-none disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-4 w-4 text-muted-foreground ${isLoading ? "animate-spin text-primary" : ""}`}
-            strokeWidth={1.5}
-          />
-          <span className="hidden sm:inline">بروزرسانی</span>
-        </button>
+            {isSticky ? <Pin className="h-4 w-4" strokeWidth={1.5} /> : <PinOff className="h-4 w-4" strokeWidth={1.5} />}
+          </button>
+        </div>
       </div>
+
     </header>
   );
 }

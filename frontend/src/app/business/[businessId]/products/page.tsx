@@ -549,7 +549,7 @@ export default function BusinessProductsPage() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-right text-sm">
                     <thead>
                       <tr className="border-b text-xs text-muted-foreground">

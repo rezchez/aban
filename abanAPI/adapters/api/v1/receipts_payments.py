@@ -546,7 +546,7 @@ async def export_single_receipt_payment_pdf(
 ):
     """خروجی PDF تک سند دریافت/پرداخت"""
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     
@@ -784,7 +784,7 @@ async def export_single_receipt_payment_pdf(
         },
     )
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
 
     # Build filename
@@ -819,7 +819,7 @@ async def export_receipts_payments_pdf(
 ):
     """خروجی PDF لیست اسناد دریافت و پرداخت"""
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     
@@ -1002,7 +1002,7 @@ async def export_receipts_payments_pdf(
         },
     )
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
 
     # Build meaningful filename

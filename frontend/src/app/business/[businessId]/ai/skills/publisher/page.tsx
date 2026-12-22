@@ -445,7 +445,7 @@ export default function AiSkillsPublisherPage() {
                       placeholder="شرح کامل قابلیت‌های مهارت"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-[11px] font-medium">نسخه</label>
                       <input
@@ -531,7 +531,7 @@ export default function AiSkillsPublisherPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleCreate} className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-[11px] font-medium">نامک (slug) *</label>
                     <input
@@ -578,7 +578,7 @@ export default function AiSkillsPublisherPage() {
                     required
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-[11px] font-medium">برچسب‌ها</label>
                     <input
@@ -724,7 +724,7 @@ export default function AiSkillsPublisherPage() {
                   هنوز فروشی ثبت نشده است.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border">
+                <div className="overflow-x-auto overscroll-x-contain rounded-xl border">
                   <table className="w-full text-right text-xs">
                     <thead className="bg-secondary/60 text-[11px] text-muted-foreground">
                       <tr>

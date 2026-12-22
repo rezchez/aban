@@ -11,9 +11,9 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from sqlalchemy.orm import Session
 from weasyprint import CSS, HTML
-from weasyprint.text.fonts import FontConfiguration
 
 from adapters.db.models.business import Business
+from app.services.pdf.template_renderer import get_cached_font_config
 from adapters.db.models.currency import Currency
 from adapters.db.models.fiscal_year import FiscalYear
 
@@ -413,7 +413,7 @@ def build_balance_sheet_pdf_bytes(
       tr.equation-balanced td {{ background: #ecfdf5; color: {brand_positive}; font-weight: 700; }}
       tr.equation-unbalanced td {{ background: #fff7ed; color: {brand_negative}; font-weight: 700; }}
     """)
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     return HTML(string=table_html).write_pdf(stylesheets=[css], font_config=font_config)
 
 

@@ -744,7 +744,7 @@ export default function KardexReportPage() {
               emptyMessage="هیچ تراکنش یا سطری با فیلترهای فعلی یافت نشد."
               page={page}
               pageSize={pageSize}
-              pageSizeOptions={[10, 25, 50, 100]}
+              pageSizeOptions={[10, 25, 50, 75, 100, 500, 1000]}
               total={total}
               autoFitKey={autoFitKey}
               onPageChange={setPage}
@@ -1057,7 +1057,7 @@ export default function KardexReportPage() {
                 </div>
               ) : docModalTab === "accounts" ? (
                 <div className="space-y-4">
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200">
                     <table className="w-full text-right text-xs">
                       <thead className="bg-slate-50 text-slate-600">
                         <tr>

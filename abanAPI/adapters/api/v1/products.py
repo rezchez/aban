@@ -2569,7 +2569,7 @@ async def export_products_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
 
     # Apply selected rows filter if requested
     selected_only = bool(body.get('selected_only', False))
@@ -2968,7 +2968,7 @@ async def export_products_pdf(
     """
 
     final_html = resolved_html or table_html
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
 
     # Build meaningful filename
@@ -3833,7 +3833,7 @@ async def export_item_movements_report_pdf(
     """خروجی PDF گزارش گردش کالا"""
     import datetime
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.calendar import CalendarConverter
     from app.services.pdf.template_renderer import render_template, load_farsi_font_data_uris
 
@@ -4033,7 +4033,7 @@ async def export_item_movements_report_pdf(
         final_html = resolved_html
 
     page_css = f"@page {{ size: {(paper_size or 'A4')} {(orientation or 'landscape')}; margin: 1cm; }}"
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(
         stylesheets=[CSS(string=page_css)],
         font_config=font_config,
@@ -4804,7 +4804,7 @@ async def export_inventory_stock_report_pdf(
     """خروجی PDF گزارش موجودی انبار"""
     import datetime
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.calendar import CalendarConverter
     from app.services.pdf.template_renderer import render_template, load_farsi_font_data_uris
 
@@ -5048,7 +5048,7 @@ async def export_inventory_stock_report_pdf(
         final_html = resolved_html
 
     page_css = f"@page {{ size: {(paper_size or 'A4')} {(orientation or 'landscape')}; margin: 1cm; }}"
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(
         stylesheets=[CSS(string=page_css)],
         font_config=font_config,
@@ -5522,7 +5522,7 @@ async def export_inventory_kardex_report_pdf(
     from fastapi.responses import Response
     import datetime
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.calendar import CalendarConverter
     from app.services.pdf.template_renderer import render_template, load_farsi_font_data_uris
 
@@ -5829,7 +5829,7 @@ async def export_inventory_kardex_report_pdf(
 
     page_css = f"@page {{ size: {(paper_size or 'A4')} {(orientation or 'landscape')}; margin: 1cm; }}"
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(
         stylesheets=[CSS(string=page_css)],
         font_config=font_config,

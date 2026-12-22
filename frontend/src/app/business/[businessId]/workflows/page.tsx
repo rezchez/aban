@@ -55,24 +55,26 @@ export default function WorkflowsPage() {
               گردش‌کاری ثبت نشده است.
             </div>
           ) : (
-            <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">نام گردش‌کار</th>
-                  <th className="px-4 py-3">وضعیت</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((wf) => (
-                  <tr key={wf.id}>
-                    <td className="px-4 py-3 font-medium">{wf.name}</td>
-                    <td className="px-4 py-3">
-                      {wf.is_active ? "فعال" : "غیرفعال"}
-                    </td>
+            <div className="overflow-x-auto overscroll-x-contain">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3">نام گردش‌کار</th>
+                    <th className="px-4 py-3">وضعیت</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((wf) => (
+                    <tr key={wf.id}>
+                      <td className="px-4 py-3 font-medium">{wf.name}</td>
+                      <td className="px-4 py-3">
+                        {wf.is_active ? "فعال" : "غیرفعال"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

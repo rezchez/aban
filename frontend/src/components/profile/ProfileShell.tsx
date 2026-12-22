@@ -167,7 +167,7 @@ export function ProfileShell({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted lg:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-muted lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -261,12 +261,12 @@ export function ProfileShell({
       </aside>
 
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-card/90 px-4 backdrop-blur sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-card/90 px-3 backdrop-blur sm:h-16 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 text-muted-foreground hover:bg-muted lg:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-muted lg:hidden"
               aria-label="باز کردن نوار کناری"
               aria-expanded={sidebarOpen}
               aria-controls="profile-sidebar"
@@ -288,20 +288,21 @@ export function ProfileShell({
                 <PanelRightOpen className="h-4 w-4" />
               )}
             </button>
-            <h1 className="text-base font-bold sm:text-lg">{title}</h1>
+            <h1 className="truncate text-base font-bold sm:text-lg">{title}</h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {headerActions}
             {onRefresh && (
               <button
                 type="button"
                 onClick={onRefresh}
                 disabled={isLoading}
-                className="inline-flex items-center gap-1.5 rounded-xl border bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50 sm:min-h-0 sm:min-w-0 sm:px-3"
+                aria-label="بروزرسانی"
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
+                  className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${isLoading ? "animate-spin" : ""}`}
                 />
                 <span className="hidden sm:inline">بروزرسانی</span>
               </button>

@@ -11,7 +11,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from sqlalchemy.orm import Session
 from weasyprint import CSS, HTML
-from weasyprint.text.fonts import FontConfiguration
+from app.services.pdf.template_renderer import get_cached_font_config
 
 from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
@@ -463,7 +463,7 @@ def build_financial_package_pdf_bytes(
       tr.grand-total.loss td {{ background: #fff7ed; color: {brand_negative}; }}
     """)
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     return HTML(string=document_html).write_pdf(stylesheets=[css], font_config=font_config)
 
 

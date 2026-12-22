@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import { Button } from "@/components/ui/button";
 
-export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 500, 1000] as const;
+export const PAGE_SIZE_OPTIONS = [10, 25, 50, 75, 100, 500, 1000] as const;
 
 export interface DataTableColumn<T> {
   key: string;
@@ -65,6 +65,15 @@ function DataTableInner<T>({
   });
 
   const [autoFit, setAutoFit] = useState(false);
+  const headerTableRef = useRef<HTMLTableElement>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+
+  const handleBodyScroll = () => {
+    const body = bodyScrollRef.current;
+    const headerTable = headerTableRef.current;
+    if (!body || !headerTable) return;
+    headerTable.style.transform = `translate3d(${-body.scrollLeft}px, 0, 0)`;
+  };
 
   React.useEffect(() => {
     if (autoFitKey && autoFitKey > 0) {
@@ -176,31 +185,54 @@ function DataTableInner<T>({
     }
   };
 
+  const tableClassName = `w-full min-w-max sm:min-w-full ${
+    autoFit ? "table-auto" : "table-fixed"
+  } text-right text-sm`;
+
+  const renderColGroup = () => (
+    <colgroup>
+      {columns.map((col) => {
+        const w = colWidths[col.key] ?? col.width;
+        const minW = col.minWidth ?? 110;
+        return (
+          <col
+            key={col.key}
+            style={
+              w
+                ? { width: `${w}px`, minWidth: `${w}px` }
+                : { minWidth: `${minW}px` }
+            }
+          />
+        );
+      })}
+    </colgroup>
+  );
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white">
-      <div className="overflow-x-clip">
-        <table className={`w-full ${autoFit ? "table-auto" : "table-fixed"} text-right text-sm`}>
-          <thead
-            className={`border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
-              topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
-            }`}
-          >
+      {/* Sticky Header synced with horizontal body scroll via GPU transform */}
+      <div
+        className={`sticky z-10 overflow-hidden rounded-t-2xl border-b border-slate-200 bg-slate-50/95 backdrop-blur ${
+          topBarSticky ? "top-14 sm:top-16" : "top-0"
+        }`}
+      >
+        <table ref={headerTableRef} className={`${tableClassName} will-change-transform`}>
+          {renderColGroup()}
+          <thead className="text-xs font-semibold text-slate-600">
             <tr>
               {columns.map((col) => {
-                const w = colWidths[col.key] ?? col.width;
                 const isSortable = col.sortable !== false;
                 const isSorted = sortKey === col.key;
                 return (
                   <th
                     key={col.key}
-                    style={w ? { width: `${w}px` } : undefined}
                     onClick={() => isSortable && toggleSort(col)}
                     className={`relative select-none px-3 py-3 ${
                       isSortable ? "cursor-pointer hover:bg-slate-100/80" : ""
                     } ${col.headerClassName ?? ""}`}
                   >
-                    <div className="flex items-center gap-1 truncate">
-                      <span className="truncate">{col.header}</span>
+                    <div className="flex items-center gap-1 whitespace-nowrap md:truncate">
+                      <span className="whitespace-nowrap md:truncate">{col.header}</span>
                       {isSortable &&
                         (isSorted ? (
                           sortDir === "asc" ? (
@@ -216,13 +248,24 @@ function DataTableInner<T>({
                       onPointerDown={(e) => startResize(e, col.key, col.minWidth)}
                       onClick={(e) => e.stopPropagation()}
                       title="تغییر عرض ستون"
-                      className="absolute inset-y-0 left-0 w-1.5 cursor-col-resize hover:bg-indigo-400/60"
+                      className="absolute inset-y-0 left-0 hidden w-1.5 cursor-col-resize hover:bg-indigo-400/60 md:block"
                     />
                   </th>
                 );
               })}
             </tr>
           </thead>
+        </table>
+      </div>
+
+      {/* Scrollable Body */}
+      <div
+        ref={bodyScrollRef}
+        onScroll={handleBodyScroll}
+        className="overflow-x-auto overscroll-x-contain"
+      >
+        <table className={tableClassName}>
+          {renderColGroup()}
           <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
@@ -280,15 +323,17 @@ function DataTableInner<T>({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={page <= 1 || loading}
-            onClick={() => handlePageChange(1)}
-          >
-            اولین صفحه
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {page > 1 && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={loading}
+              onClick={() => handlePageChange(1)}
+            >
+              اولین صفحه
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"

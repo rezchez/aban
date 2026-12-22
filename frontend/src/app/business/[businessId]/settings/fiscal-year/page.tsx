@@ -322,7 +322,7 @@ export default function FiscalYearSettingsPage() {
                       هنوز سال مالی ثبت نشده است.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto overscroll-x-contain">
                       <table className="w-full text-right text-xs">
                         <thead className="border-b text-slate-500">
                           <tr>
@@ -398,7 +398,7 @@ export default function FiscalYearSettingsPage() {
                         required
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <Label className="mb-1 block">تاریخ شروع *</Label>
                         <Input
@@ -556,7 +556,7 @@ export default function FiscalYearSettingsPage() {
                       </div>
 
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200">
+                        <div className="max-h-56 overflow-auto rounded-xl border border-slate-200">
                           <div className="border-b bg-slate-50 px-3 py-2 text-xs font-medium">
                             حساب‌های درآمد ({formatNumber(closingPreview.revenue_accounts.length)})
                           </div>
@@ -576,7 +576,7 @@ export default function FiscalYearSettingsPage() {
                             </tbody>
                           </table>
                         </div>
-                        <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200">
+                        <div className="max-h-56 overflow-auto rounded-xl border border-slate-200">
                           <div className="border-b bg-slate-50 px-3 py-2 text-xs font-medium">
                             حساب‌های هزینه ({formatNumber(closingPreview.expense_accounts.length)})
                           </div>

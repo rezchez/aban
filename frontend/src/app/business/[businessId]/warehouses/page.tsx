@@ -125,33 +125,35 @@ export default function WarehousesPage() {
               انباری ثبت نشده است.
             </div>
           ) : (
-            <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">کد</th>
-                  <th className="px-4 py-3">نام انبار</th>
-                  <th className="px-4 py-3">عملیات</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((w) => (
-                  <tr key={w.id}>
-                    <td className="px-4 py-3 text-slate-600">{w.code || "—"}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">
-                      {w.name}
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        onClick={() => handleDelete(w.id)}
-                        className="text-xs text-red-600 hover:underline"
-                      >
-                        حذف
-                      </button>
-                    </td>
+            <div className="overflow-x-auto overscroll-x-contain">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3">کد</th>
+                    <th className="px-4 py-3">نام انبار</th>
+                    <th className="px-4 py-3">عملیات</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((w) => (
+                    <tr key={w.id}>
+                      <td className="px-4 py-3 text-slate-600">{w.code || "—"}</td>
+                      <td className="px-4 py-3 font-medium text-slate-900">
+                        {w.name}
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          onClick={() => handleDelete(w.id)}
+                          className="text-xs text-red-600 hover:underline"
+                        >
+                          حذف
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

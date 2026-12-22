@@ -137,7 +137,7 @@ def validate_backup_owner(
     if int(owner_id) != int(importing_user_id):
         raise ApiError(
             "BACKUP_OWNER_MISMATCH",
-            "این فایل پشتیبان متعلق به کاربر دیگری است و قابل بازیابی نیست.",
+            "مالک این کسب و کار شخص دیگری است و شما نمیتوانید بازیابی را انجام دهید.",
             http_status=403,
         )
 

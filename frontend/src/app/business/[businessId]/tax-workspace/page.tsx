@@ -36,6 +36,7 @@ import {
 } from "@/lib/api/tax-workspace";
 import { ApiError } from "@/lib/api/client";
 import { useTopBarSticky } from "@/lib/use-topbar-sticky";
+import { useSyncedTableScroll } from "@/lib/use-synced-table-scroll";
 
 const STATUS_META: Record<
   string,
@@ -88,6 +89,11 @@ export default function TaxWorkspacePage() {
   const params = useParams<{ businessId: string }>();
   const businessId = Number(params?.businessId ?? 0);
   const topBarSticky = useTopBarSticky();
+  const {
+    headerTableRef: taxHeaderRef,
+    bodyScrollRef: taxBodyRef,
+    handleBodyScroll: handleTaxBodyScroll,
+  } = useSyncedTableScroll();
 
   const [healthLoading, setHealthLoading] = useState(false);
   const [health, setHealth] = useState<TaxHealthResponse | null>(null);
@@ -604,33 +610,67 @@ export default function TaxWorkspacePage() {
 
         {/* Table */}
         <div className="rounded-2xl border border-slate-200 bg-white">
-          <div className="overflow-x-clip">
-            <table className="w-full text-right text-sm">
-              <thead
-                className={`border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
-                  topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
-                }`}
+          <div className="rounded-t-2xl">
+            <div
+              className={`sticky z-10 overflow-hidden rounded-t-2xl border-b border-slate-200 bg-slate-50/95 backdrop-blur ${
+                topBarSticky ? "top-14 sm:top-16" : "top-0"
+              }`}
+            >
+              <table
+                ref={taxHeaderRef}
+                className="w-full min-w-max sm:min-w-full table-fixed text-right text-sm will-change-transform"
               >
-                <tr>
-                  <th className="w-10 px-3 py-3">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={toggleSelectAll}
-                      className="h-4 w-4 rounded border-slate-300"
-                    />
-                  </th>
-                  <th className="px-3 py-3">شماره</th>
-                  <th className="px-3 py-3">نوع سند</th>
-                  <th className="px-3 py-3">تاریخ</th>
-                  <th className="px-3 py-3">طرف حساب</th>
-                  <th className="px-3 py-3">مبلغ کل</th>
-                  <th className="px-3 py-3">وضعیت مالیاتی</th>
-                  <th className="px-3 py-3">شماره مالیاتی / پیگیری</th>
-                  <th className="px-3 py-3 text-left">عملیات</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+                <colgroup>
+                  <col style={{ width: "44px", minWidth: "44px" }} />
+                  <col style={{ width: "100px", minWidth: "100px" }} />
+                  <col style={{ width: "120px", minWidth: "120px" }} />
+                  <col style={{ width: "110px", minWidth: "110px" }} />
+                  <col style={{ width: "160px", minWidth: "160px" }} />
+                  <col style={{ width: "120px", minWidth: "120px" }} />
+                  <col style={{ width: "130px", minWidth: "130px" }} />
+                  <col style={{ width: "170px", minWidth: "170px" }} />
+                  <col style={{ width: "120px", minWidth: "120px" }} />
+                </colgroup>
+                <thead className="text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th className="w-10 px-3 py-3">
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={toggleSelectAll}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                    </th>
+                    <th className="px-3 py-3">شماره</th>
+                    <th className="px-3 py-3">نوع سند</th>
+                    <th className="px-3 py-3">تاریخ</th>
+                    <th className="px-3 py-3">طرف حساب</th>
+                    <th className="px-3 py-3">مبلغ کل</th>
+                    <th className="px-3 py-3">وضعیت مالیاتی</th>
+                    <th className="px-3 py-3">شماره مالیاتی / پیگیری</th>
+                    <th className="px-3 py-3 text-left">عملیات</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+            <div
+              ref={taxBodyRef}
+              onScroll={handleTaxBodyScroll}
+              className="overflow-x-auto overscroll-x-contain"
+            >
+              <table className="w-full min-w-max sm:min-w-full table-fixed text-right text-sm">
+                <colgroup>
+                  <col style={{ width: "44px", minWidth: "44px" }} />
+                  <col style={{ width: "100px", minWidth: "100px" }} />
+                  <col style={{ width: "120px", minWidth: "120px" }} />
+                  <col style={{ width: "110px", minWidth: "110px" }} />
+                  <col style={{ width: "160px", minWidth: "160px" }} />
+                  <col style={{ width: "120px", minWidth: "120px" }} />
+                  <col style={{ width: "130px", minWidth: "130px" }} />
+                  <col style={{ width: "170px", minWidth: "170px" }} />
+                  <col style={{ width: "120px", minWidth: "120px" }} />
+                </colgroup>
+                <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
                     <td
@@ -752,6 +792,7 @@ export default function TaxWorkspacePage() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Pagination */}
@@ -766,7 +807,7 @@ export default function TaxWorkspacePage() {
                 }}
                 className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700"
               >
-                {[10, 25, 50, 100, 500, 1000].map((opt) => (
+                {[10, 25, 50, 75, 100, 500, 1000].map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
@@ -777,7 +818,17 @@ export default function TaxWorkspacePage() {
                 {formatNumber(page)} از {formatNumber(totalPages)})
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {page > 1 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading}
+                  onClick={() => setPage(1)}
+                >
+                  اولین صفحه
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -793,6 +844,14 @@ export default function TaxWorkspacePage() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
                 بعدی
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={page >= totalPages || loading}
+                onClick={() => setPage(totalPages)}
+              >
+                آخرین صفحه
               </Button>
             </div>
           </div>

@@ -366,7 +366,7 @@ export default function AiUsagePage() {
                 </p>
               ) : (
                 <>
-                  <div className="overflow-x-auto rounded-xl border">
+                  <div className="overflow-x-auto overscroll-x-contain rounded-xl border">
                     <table className="w-full text-right text-xs">
                       <thead className="bg-secondary/60 text-[11px] text-muted-foreground">
                         <tr>
@@ -487,7 +487,7 @@ export default function AiUsagePage() {
                 لاگی در این بازه ثبت نشده است.
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border">
+              <div className="overflow-x-auto overscroll-x-contain rounded-xl border">
                 <table className="w-full text-right text-xs">
                   <thead className="bg-secondary/60 text-[11px] text-muted-foreground">
                     <tr>
@@ -537,7 +537,7 @@ export default function AiUsagePage() {
                 فاکتوری ثبت نشده است.
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border">
+              <div className="overflow-x-auto overscroll-x-contain rounded-xl border">
                 <table className="w-full text-right text-xs">
                   <thead className="bg-secondary/60 text-[11px] text-muted-foreground">
                     <tr>

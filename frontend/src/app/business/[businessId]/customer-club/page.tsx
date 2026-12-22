@@ -612,7 +612,7 @@ export default function CustomerClubPage() {
                     داده‌ای برای نمایش وجود ندارد.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto overscroll-x-contain">
                     <table className="w-full text-right text-xs">
                       <thead className="border-b text-muted-foreground">
                         <tr>
@@ -728,7 +728,7 @@ export default function CustomerClubPage() {
                   تراکنشی ثبت نشده است.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-right text-xs">
                     <thead className="border-b text-muted-foreground">
                       <tr>

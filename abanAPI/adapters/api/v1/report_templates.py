@@ -560,7 +560,7 @@ async def preview_report_template(
 	db: Session = Depends(get_db),
 ):
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 	if not ctx.can_write_section("report_templates"):
 		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
 	engine = str((body or {}).get("engine") or "").lower() or "jinja2"
@@ -589,7 +589,7 @@ async def preview_report_template(
 	except Exception as e:
 		raise ApiError("TEMPLATE_ERROR", f"Render error: {e}", http_status=400) from e
 	try:
-		pdf_bytes = HTML(string=html).write_pdf(font_config=FontConfiguration())
+		pdf_bytes = HTML(string=html).write_pdf(font_config=get_cached_font_config())
 		return {
 			"content_length": len(pdf_bytes),
 			"ok": True,
@@ -613,7 +613,7 @@ async def preview_report_template_pdf(
 	db: Session = Depends(get_db),
 ):
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 	from fastapi.responses import Response
 	if not ctx.can_write_section("report_templates"):
 		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
@@ -643,7 +643,7 @@ async def preview_report_template_pdf(
 	except Exception as e:
 		raise ApiError("TEMPLATE_ERROR", f"Render error: {e}", http_status=400) from e
 	try:
-		pdf_bytes = HTML(string=html).write_pdf(font_config=FontConfiguration())
+		pdf_bytes = HTML(string=html).write_pdf(font_config=get_cached_font_config())
 		return Response(
 			content=pdf_bytes,
 			media_type="application/pdf",

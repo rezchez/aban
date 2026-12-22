@@ -387,7 +387,7 @@ export default function DocumentNumberingSettingsPage() {
                 <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto overscroll-x-contain">
                 <table className="w-full text-right text-xs">
                   <thead className="border-b text-slate-500">
                     <tr>

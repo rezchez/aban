@@ -454,7 +454,7 @@ export default function CurrencyRevaluationPage() {
                     هنوز سند تسعیر پایان دوره‌ای ثبت نشده است.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto overscroll-x-contain">
                     <table className="w-full text-right text-xs">
                       <thead className="border-b text-slate-500">
                         <tr>

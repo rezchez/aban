@@ -703,9 +703,9 @@ async def get_public_invoice_document_pdf(
 	html_content = render_template("pdf/invoices/detail.html", template_context)
 
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 
-	pdf_bytes = HTML(string=html_content).write_pdf(font_config=FontConfiguration())
+	pdf_bytes = HTML(string=html_content).write_pdf(font_config=get_cached_font_config())
 	def _slugify(text: str) -> str:
 		return re.sub(r"[^A-Za-z0-9_-]+", "_", (text or "")).strip("_") or "invoice"
 

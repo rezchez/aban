@@ -341,28 +341,28 @@ export default function BusinessSettingsPage() {
         </div>
 
         {/* Settings Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.id}
                 href={buildBusinessPath(businessId, item.href)}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-400 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-400 hover:shadow-md sm:p-5"
               >
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition group-hover:bg-slate-900 group-hover:text-white">
-                    <Icon className="h-5 w-5" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition group-hover:bg-slate-900 group-hover:text-white sm:h-10 sm:w-10">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
-                  <h2 className="mt-4 text-sm font-bold text-slate-900">
+                  <h2 className="mt-2.5 text-sm font-bold text-slate-900 sm:mt-4">
                     {item.title}
                   </h2>
-                  <p className="mt-1.5 text-xs leading-5 text-slate-500">
+                  <p className="mt-1 text-xs leading-5 text-slate-500 sm:mt-1.5">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center gap-1 text-xs font-medium text-slate-700 group-hover:text-slate-900">
+                <div className="mt-3 flex items-center gap-1 text-xs font-medium text-slate-700 group-hover:text-slate-900 sm:mt-4">
                   <span>ورود به بخش</span>
                   <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
                 </div>

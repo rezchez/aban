@@ -144,7 +144,7 @@ async def export_documents_pdf_endpoint(
     """خروجی PDF لیست اسناد حسابداری"""
     from fastapi.responses import Response
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     import datetime, json
@@ -307,7 +307,7 @@ async def export_documents_pdf_endpoint(
             "footer_text": footer_text,
         },
     )
-    pdf_bytes = HTML(string=html_content).write_pdf(font_config=FontConfiguration())
+    pdf_bytes = HTML(string=html_content).write_pdf(font_config=get_cached_font_config())
     filename = f"documents_{business_id}_{export_filename_timestamp(business_id)}.pdf"
     return Response(
         content=pdf_bytes,
@@ -702,7 +702,7 @@ async def get_document_pdf_endpoint(
     
     # رندر با قالب سفارشی (documents/detail) یا خروجی پیش‌فرض
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     import datetime, re
@@ -1048,7 +1048,7 @@ async def get_document_pdf_endpoint(
     # تولید PDF با پیکربندی فونت
     def get_font_config():
         """پیکربندی فونت برای PDF فارسی"""
-        return FontConfiguration()
+        return get_cached_font_config()
     
     try:
         pdf_bytes = HTML(string=html_content).write_pdf(font_config=get_font_config())
@@ -2701,7 +2701,7 @@ async def export_daily_purchases_report_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from adapters.db.models.business import Business
     from adapters.db.models.fiscal_year import FiscalYear
     from app.core.calendar import CalendarConverter
@@ -2939,7 +2939,7 @@ async def export_daily_purchases_report_pdf(
         },
     )
 
-    pdf_bytes = HTML(string=final_html).write_pdf(font_config=FontConfiguration())
+    pdf_bytes = HTML(string=final_html).write_pdf(font_config=get_cached_font_config())
 
     def slugify(text: str) -> str:
         return re.sub(r"[^A-Za-z0-9_-]+", "_", text).strip("_")
@@ -3826,7 +3826,7 @@ async def export_trial_balance_report_pdf(
     import logging
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     from adapters.db.models.business import Business
     from adapters.db.models.fiscal_year import FiscalYear
@@ -4487,7 +4487,7 @@ async def export_trial_balance_report_pdf(
       }}
     """)
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(
         stylesheets=[css],
         font_config=font_config,
@@ -4964,7 +4964,7 @@ async def export_general_ledger_report_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     from adapters.db.models.business import Business
     from adapters.db.models.fiscal_year import FiscalYear
@@ -5367,7 +5367,7 @@ async def export_general_ledger_report_pdf(
       }}
     """)
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=table_html).write_pdf(stylesheets=[css], font_config=font_config)
 
     def slugify(text: str) -> str:
@@ -6460,7 +6460,7 @@ async def export_accounts_review_report_pdf(
     from html import escape
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from adapters.db.models.business import Business
     from adapters.db.models.fiscal_year import FiscalYear
     from adapters.db.models.currency import Currency
@@ -6747,7 +6747,7 @@ async def export_accounts_review_report_pdf(
       tbody td {{ border: 1px solid #d7dde6; padding: 5px 4px; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; text-align: center; }}
     """)
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=table_html).write_pdf(stylesheets=[css], font_config=font_config)
 
     def slugify(text: str) -> str:
@@ -7395,7 +7395,7 @@ async def export_journal_ledger_report_pdf(
 ):
     """خروجی PDF گزارش دفتر روزنامه"""
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     import datetime
     import re
@@ -7964,7 +7964,7 @@ async def export_journal_ledger_report_pdf(
     </html>
     """
     
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
     
     # Build meaningful filename

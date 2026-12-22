@@ -427,7 +427,7 @@ export default function SystemUsersPage() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto rounded-2xl border bg-card p-1.5">
+        <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl border bg-card p-1.5">
           {[
             { key: "users" as TabKey, label: "کاربران", icon: Users },
             { key: "workgroups" as TabKey, label: "گروه‌های کاری", icon: Shield },
@@ -496,7 +496,7 @@ export default function SystemUsersPage() {
                 </p>
               ) : (
                 <>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto overscroll-x-contain">
                     <table className="w-full text-right text-xs">
                       <thead className="bg-muted/40 text-muted-foreground">
                         <tr>
@@ -887,7 +887,7 @@ export default function SystemUsersPage() {
                   رکورد ممیزی یافت نشد.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-right text-xs">
                     <thead className="bg-muted/40 text-muted-foreground">
                       <tr>

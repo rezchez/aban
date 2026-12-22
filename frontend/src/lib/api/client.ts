@@ -381,6 +381,9 @@ export async function apiDownloadFile(
   const res = await apiFetchBlobResponse(path, options);
 
   const blob = await res.blob();
+  if (blob.size === 0) {
+    throw new Error("فایل دریافت‌شده خالی (۰ بایت) است. لطفاً دوباره تلاش کنید یا تنظیمات سرور را بررسی نمایید.");
+  }
   const disposition = res.headers.get("content-disposition") || "";
   const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
   const plainMatch = disposition.match(/filename="?([^";]+)"?/i);

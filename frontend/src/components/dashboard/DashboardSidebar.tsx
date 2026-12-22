@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Plus, Search, X } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
@@ -65,18 +65,110 @@ export const DashboardSidebar = memo(function DashboardSidebar({
   isTailActive,
   onQuickAction,
 }: DashboardSidebarProps) {
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const isHorizontalSwipeRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    if (!sidebarOpen) {
+      setDragOffset(0);
+      setIsDragging(false);
+      return;
+    }
+    if (typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+    if (!mediaQuery.matches) return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [sidebarOpen]);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (!sidebarOpen || e.touches.length !== 1) return;
+    touchStartXRef.current = e.touches[0].clientX;
+    touchStartYRef.current = e.touches[0].clientY;
+    isHorizontalSwipeRef.current = null;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (
+      !sidebarOpen ||
+      touchStartXRef.current === null ||
+      touchStartYRef.current === null ||
+      e.touches.length !== 1
+    ) {
+      return;
+    }
+
+    const deltaX = e.touches[0].clientX - touchStartXRef.current;
+    const deltaY = e.touches[0].clientY - touchStartYRef.current;
+
+    if (isHorizontalSwipeRef.current === null) {
+      if (Math.abs(deltaX) < 6 && Math.abs(deltaY) < 6) return;
+      isHorizontalSwipeRef.current =
+        Math.abs(deltaX) > Math.abs(deltaY) && deltaX > 0;
+    }
+
+    if (!isHorizontalSwipeRef.current) return;
+
+    const nextOffset = Math.max(0, deltaX);
+    setIsDragging(true);
+    setDragOffset(nextOffset);
+  };
+
+  const handleTouchEnd = () => {
+    if (isHorizontalSwipeRef.current && dragOffset > 70) {
+      onCloseMobileSidebar();
+    }
+    setIsDragging(false);
+    setDragOffset(0);
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    isHorizontalSwipeRef.current = null;
+  };
+
   return (
     <>
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden ${
+            isDragging ? "transition-none" : "transition-opacity duration-300 ease-out"
+          }`}
+          style={
+            isDragging
+              ? { opacity: Math.max(0, 1 - dragOffset / 256) }
+              : undefined
+          }
           onClick={onCloseMobileSidebar}
         />
       )}
 
       <aside
         id="dashboard-sidebar"
-        className={`fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-border/60 bg-card transition-[width,transform,opacity] duration-200 lg:static lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        style={
+          isDragging
+            ? { transform: `translateX(${dragOffset}px)` }
+            : undefined
+        }
+        className={`fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-border/60 bg-card lg:sticky lg:top-0 lg:h-screen lg:self-start lg:shrink-0 lg:overflow-hidden lg:translate-x-0 ${
+          isDragging
+            ? "transition-none"
+            : "transition-[width,transform,opacity] duration-300 ease-out"
+        } ${
           sidebarOpen ? "translate-x-0" : "translate-x-full"
         } ${
           desktopSidebarOpen
@@ -84,7 +176,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
             : "lg:w-0 lg:border-e-0 lg:opacity-0 lg:pointer-events-none lg:invisible"
         }`}
       >
-        <div className="flex h-full w-64 shrink-0 flex-col">
+        <div className="flex h-full min-h-0 w-64 shrink-0 flex-col">
           <div className="flex h-16 items-center justify-between border-b border-border/60 px-4">
             <div className="flex items-center gap-2.5">
               <AbanLogo className="h-8 w-8 shrink-0" />
@@ -97,7 +189,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
             </div>
             <button
               type="button"
-              className="text-muted-foreground lg:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary lg:hidden"
               onClick={onCloseMobileSidebar}
               aria-label="بستن نوار کناری"
             >
@@ -119,7 +211,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                 <button
                   type="button"
                   onClick={() => onMenuSearchChange("")}
-                  className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute end-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                   aria-label="پاک کردن جستجو"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -128,7 +220,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
             </div>
           </div>
 
-          <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+          <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-3 [-webkit-overflow-scrolling:touch]">
             {visibleEntries.length === 0 ? (
               <p className="px-3 py-4 text-center text-xs text-muted-foreground">
                 موردی یافت نشد
@@ -188,7 +280,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                                 key={child.key}
                                 href={href}
                                 onClick={onCloseMobileSidebar}
-                                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                                className={`flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5 ${
                                   isActive
                                     ? "bg-primary text-primary-foreground"
                                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"

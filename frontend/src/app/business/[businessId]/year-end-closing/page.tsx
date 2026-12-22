@@ -352,7 +352,7 @@ export default function YearEndClosingPage() {
                 <div className="border-b border-slate-100 px-4 py-3 text-sm font-bold text-slate-800">
                   حساب‌های درآمدی ({preview.revenue_accounts?.length ?? 0})
                 </div>
-                <div className="max-h-72 overflow-y-auto">
+                <div className="max-h-72 overflow-auto">
                   <table className="w-full text-right text-xs">
                     <thead className="sticky top-0 bg-slate-50 text-slate-600">
                       <tr>
@@ -387,7 +387,7 @@ export default function YearEndClosingPage() {
                 <div className="border-b border-slate-100 px-4 py-3 text-sm font-bold text-slate-800">
                   حساب‌های هزینه‌ای ({preview.expense_accounts?.length ?? 0})
                 </div>
-                <div className="max-h-72 overflow-y-auto">
+                <div className="max-h-72 overflow-auto">
                   <table className="w-full text-right text-xs">
                     <thead className="sticky top-0 bg-slate-50 text-slate-600">
                       <tr>

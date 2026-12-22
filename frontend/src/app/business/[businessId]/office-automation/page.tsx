@@ -332,7 +332,7 @@ export default function OfficeAutomationPage() {
               </button>
             </form>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-200 bg-white">
               <table className="w-full text-right text-sm">
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
@@ -416,7 +416,7 @@ export default function OfficeAutomationPage() {
                 ثبت واحد
               </button>
             </form>
-            <div className="rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-200 bg-white">
               <table className="w-full text-right text-sm">
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
@@ -498,7 +498,7 @@ export default function OfficeAutomationPage() {
                 ثبت سمت
               </button>
             </form>
-            <div className="rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-200 bg-white">
               <table className="w-full text-right text-sm">
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>

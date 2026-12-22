@@ -336,7 +336,7 @@ async def export_cash_registers_pdf(
 ):
     from fastapi.responses import Response
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
 
     query_dict = {
@@ -549,7 +549,7 @@ async def export_cash_registers_pdf(
     """
 
     final_html = resolved_html or table_html
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
     return Response(
         content=pdf_bytes,

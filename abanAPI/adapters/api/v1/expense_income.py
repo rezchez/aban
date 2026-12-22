@@ -339,7 +339,7 @@ async def export_expense_income_pdf_endpoint(
     """خروجی PDF (با پشتیبانی قالب سفارشی expense_income/list)"""
     from fastapi.responses import Response
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     import datetime, json
@@ -503,7 +503,7 @@ async def export_expense_income_pdf_endpoint(
             "footer_text": footer_text,
         },
     )
-    pdf_bytes = HTML(string=final_html).write_pdf(font_config=FontConfiguration())
+    pdf_bytes = HTML(string=final_html).write_pdf(font_config=get_cached_font_config())
     filename = f"expense_income_{business_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
     return Response(
         content=pdf_bytes,
@@ -530,7 +530,7 @@ async def get_expense_income_pdf_endpoint(
     """PDF یک سند (سبک فاکتور: قالب سفارشی یا پیش‌فرض Jinja + WeasyPrint)"""
     from fastapi.responses import Response
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     import datetime, re
@@ -728,7 +728,7 @@ async def get_expense_income_pdf_endpoint(
         },
     )
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
 
     # نام فایل

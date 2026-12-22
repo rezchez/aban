@@ -4,11 +4,27 @@ from pathlib import Path
 from typing import Any, Dict, Tuple
 import datetime
 import base64
+from functools import lru_cache
 import logging
+import threading
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 _env: Environment | None = None
+_font_config: Any = None
+_font_config_lock = threading.Lock()
+
+
+def get_cached_font_config():
+	"""Return a process-wide cached WeasyPrint FontConfiguration instance."""
+	global _font_config
+	if _font_config is None:
+		with _font_config_lock:
+			if _font_config is None:
+				from weasyprint.text.fonts import FontConfiguration
+
+				_font_config = FontConfiguration()
+	return _font_config
 
 
 def _get_templates_dir() -> Path:
@@ -76,6 +92,7 @@ def _filter_smart_number(value: Any, max_decimals: int = 2) -> str:
 		return "" if value is None else str(value)
 
 
+@lru_cache(maxsize=1)
 def load_farsi_font_data_uris() -> Tuple[str | None, str | None]:
 	"""Load preferred Persian fonts as data:font/ttf;base64 URIs.
 

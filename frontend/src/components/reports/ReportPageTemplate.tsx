@@ -415,7 +415,7 @@ export function ReportPageTemplate({
           emptyMessage="داده‌ای برای نمایش یافت نشد."
           page={page}
           pageSize={pageSize}
-          pageSizeOptions={[10, 25, 50, 100]}
+          pageSizeOptions={[10, 25, 50, 75, 100, 500, 1000]}
           total={filteredRows.length}
           onPageChange={setPage}
           onPageSizeChange={(size) => {

@@ -57,26 +57,28 @@ export default function StorageFilesPage() {
               فایلی ثبت نشده است.
             </div>
           ) : (
-            <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">نام فایل</th>
-                  <th className="px-4 py-3">نوع</th>
-                  <th className="px-4 py-3">حجم</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((f) => (
-                  <tr key={f.id}>
-                    <td className="px-4 py-3 font-medium">{f.filename}</td>
-                    <td className="px-4 py-3">{f.mime_type || "—"}</td>
-                    <td className="px-4 py-3">
-                      {f.size != null ? `${Math.round(f.size / 1024)} KB` : "—"}
-                    </td>
+            <div className="overflow-x-auto overscroll-x-contain">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3">نام فایل</th>
+                    <th className="px-4 py-3">نوع</th>
+                    <th className="px-4 py-3">حجم</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((f) => (
+                    <tr key={f.id}>
+                      <td className="px-4 py-3 font-medium">{f.filename}</td>
+                      <td className="px-4 py-3">{f.mime_type || "—"}</td>
+                      <td className="px-4 py-3">
+                        {f.size != null ? `${Math.round(f.size / 1024)} KB` : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

@@ -1371,7 +1371,7 @@ def export_expense_income_excel(db: Session, business_id: int, query: Dict[str, 
 def export_expense_income_pdf(db: Session, business_id: int, query: Dict[str, Any]) -> bytes:
     """خروجی PDF اسناد هزینه/درآمد با WeasyPrint (بدون وابستگی به reportlab)."""
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     import datetime
     # دریافت داده‌ها
@@ -1423,13 +1423,13 @@ def export_expense_income_pdf(db: Session, business_id: int, query: Dict[str, An
   </body>
 </html>
 """
-    return HTML(string=html).write_pdf(font_config=FontConfiguration())
+    return HTML(string=html).write_pdf(font_config=get_cached_font_config())
 
 
 def generate_expense_income_pdf(db: Session, document_id: int) -> bytes:
     """تولید PDF یک سند هزینه/درآمد با WeasyPrint (بدون reportlab)."""
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     # دریافت داکیومنت به‌صورت دیکشنری قابل استفاده
     doc = get_expense_income(db, document_id)
@@ -1536,7 +1536,7 @@ def generate_expense_income_pdf(db: Session, document_id: int) -> bytes:
   </body>
 </html>
 """
-    return HTML(string=html).write_pdf(font_config=FontConfiguration())
+    return HTML(string=html).write_pdf(font_config=get_cached_font_config())
 
 
 def _get_person_account(

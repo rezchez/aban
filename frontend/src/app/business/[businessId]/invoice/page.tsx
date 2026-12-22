@@ -310,7 +310,7 @@ export default function BusinessInvoicePage() {
 
         {/* Table */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-right text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
@@ -556,7 +556,7 @@ export default function BusinessInvoicePage() {
                     </div>
                   )}
 
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200">
                     <table className="w-full text-right text-xs">
                       <thead className="bg-slate-50 text-slate-600">
                         <tr>

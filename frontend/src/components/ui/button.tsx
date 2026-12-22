@@ -24,10 +24,10 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
-  default: "h-9 px-4 py-2 text-sm",
-  sm: "h-8 rounded-md px-3 text-xs",
-  lg: "h-10 rounded-md px-6 text-sm",
-  icon: "h-9 w-9",
+  default: "h-11 px-4 py-2 text-sm sm:h-9",
+  sm: "h-10 rounded-md px-3 text-xs sm:h-8",
+  lg: "h-11 rounded-md px-6 text-sm sm:h-10",
+  icon: "h-11 w-11 sm:h-9 sm:w-9",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

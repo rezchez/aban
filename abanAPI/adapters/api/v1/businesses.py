@@ -231,11 +231,11 @@ async def import_business_from_backup(
             http_status=400
         )
     
-    # بررسی فایل .hbx
-    if file_ext != "hbx":
+    # بررسی فایل .abn / .hbx / .zip
+    if file_ext not in ("abn", "hbx", "zip"):
         raise ApiError(
             "INVALID_FILE_FORMAT",
-            "فرمت فایل معتبر نیست. فقط فایل‌های .hbx پشتیبانی می‌شوند.",
+            "فرمت فایل معتبر نیست. فقط فایل‌های .abn، .hbx و .zip پشتیبانی می‌شوند.",
             http_status=400
         )
     

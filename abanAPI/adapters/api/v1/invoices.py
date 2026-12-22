@@ -460,7 +460,7 @@ def export_installments_pdf_endpoint(
     خروجی PDF گزارش اقساط بر اساس همان فیلترهای search_installments.
     """
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from app.services.pdf.template_renderer import load_farsi_font_data_uris
 
@@ -610,7 +610,7 @@ def export_installments_pdf_endpoint(
         },
     )
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
 
     filename = f"installments_{business_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
@@ -1348,7 +1348,7 @@ async def export_single_invoice_pdf(
     - در نبود قالب، خروجی HTML پیش‌فرض (جزئیات یا فیش) تولید می‌شود.
     """
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
     import datetime
@@ -2586,7 +2586,7 @@ async def export_single_invoice_pdf(
     fallback_template = "pdf/invoices/receipt.html" if receipt_mode else "pdf/invoices/detail.html"
     html_content = resolved_html or render_template(fallback_template, default_ctx)
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
 
     # نام فایل
@@ -4571,7 +4571,7 @@ async def export_invoices_pdf(
     db: Session = Depends(get_db),
 ):
     from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from app.core.i18n import negotiate_locale
     from html import escape
 
@@ -5009,7 +5009,7 @@ async def export_invoices_pdf(
         },
     )
 
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
 
     def slugify(text: str) -> str:

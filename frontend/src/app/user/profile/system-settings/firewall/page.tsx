@@ -217,7 +217,7 @@ export default function FirewallAdminPage() {
           {rules.length === 0 ? (
             <p className="py-8 text-center text-sm text-slate-500">هیچ قانونی ثبت نشده است.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overscroll-x-contain">
               <table className="w-full text-right text-sm">
                 <thead className="border-b border-slate-200 text-slate-500">
                   <tr>

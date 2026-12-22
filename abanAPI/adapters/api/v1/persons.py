@@ -569,7 +569,7 @@ async def export_persons_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
 
     # دریافت سال مالی از header
     fiscal_year_id = None
@@ -853,7 +853,7 @@ async def export_persons_pdf(
     """
 
     final_html = resolved_html or table_html
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
 
     # Build meaningful filename
@@ -2283,7 +2283,7 @@ async def export_debtors_report_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     
     # بررسی دسترسی
@@ -2738,7 +2738,7 @@ async def export_debtors_report_pdf(
     """
     
     final_html = resolved_html or table_html
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
     
     # Build meaningful filename
@@ -3158,7 +3158,7 @@ async def export_creditors_report_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     
     # بررسی دسترسی
@@ -3613,7 +3613,7 @@ async def export_creditors_report_pdf(
     """
     
     final_html = resolved_html or table_html
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
     
     # Build meaningful filename
@@ -4157,7 +4157,7 @@ async def export_people_transactions_report_pdf(
     import re
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
-    from weasyprint.text.fonts import FontConfiguration
+    from app.services.pdf.template_renderer import get_cached_font_config
     from html import escape
     
     # بررسی دسترسی
@@ -4631,7 +4631,7 @@ async def export_people_transactions_report_pdf(
     """
     
     final_html = resolved_html or table_html
-    font_config = FontConfiguration()
+    font_config = get_cached_font_config()
     pdf_bytes = HTML(string=final_html).write_pdf(font_config=font_config)
     
     # Build meaningful filename

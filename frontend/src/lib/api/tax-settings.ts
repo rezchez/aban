@@ -53,14 +53,14 @@ export interface GenerateTaxKeysResponse {
 export async function fetchTaxSettings(
   businessId: number
 ): Promise<TaxSettingsData> {
-  return apiRequest<TaxSettingsData>(`/tax-settings/business/${businessId}`);
+  return apiRequest<TaxSettingsData>(`/api/v1/tax-settings/business/${businessId}`);
 }
 
 export async function saveTaxSettings(
   businessId: number,
   payload: TaxSettingsSavePayload
 ): Promise<TaxSettingsData> {
-  return apiRequest<TaxSettingsData>(`/tax-settings/business/${businessId}`, {
+  return apiRequest<TaxSettingsData>(`/api/v1/tax-settings/business/${businessId}`, {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -71,7 +71,7 @@ export async function generateTaxKeys(
   payload: GenerateTaxKeysPayload
 ): Promise<GenerateTaxKeysResponse> {
   return apiRequest<GenerateTaxKeysResponse>(
-    `/tax-settings/business/${businessId}/generate-keys`,
+    `/api/v1/tax-settings/business/${businessId}/generate-keys`,
     {
       method: "POST",
       body: JSON.stringify(payload),
@@ -83,7 +83,7 @@ export async function testTaxConnection(
   businessId: number,
   formPayload?: TaxSettingsSavePayload
 ): Promise<{ success?: boolean; message?: string; [key: string]: unknown }> {
-  return apiRequest(`/tax-settings/business/${businessId}/test-connection`, {
+  return apiRequest(`/api/v1/tax-settings/business/${businessId}/test-connection`, {
     method: "POST",
     body: JSON.stringify(formPayload ?? {}),
   });
@@ -92,5 +92,5 @@ export async function testTaxConnection(
 export async function fetchTaxDataQuality(
   businessId: number
 ): Promise<{ healthy?: boolean; issues?: unknown[]; [key: string]: unknown }> {
-  return apiRequest(`/tax-settings/business/${businessId}/data-quality`);
+  return apiRequest(`/api/v1/tax-settings/business/${businessId}/data-quality`);
 }

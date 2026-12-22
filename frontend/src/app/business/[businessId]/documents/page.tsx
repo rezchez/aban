@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useTopBarSticky } from "@/lib/use-topbar-sticky";
+import { useSyncedTableScroll } from "@/lib/use-synced-table-scroll";
 import {
   AlertCircle,
   Calendar,
@@ -161,6 +162,11 @@ function makeEmptyRow(idx: number): JournalRowForm {
 
 export default function DocumentsPage() {
   const topBarSticky = useTopBarSticky();
+  const {
+    headerTableRef: detailHeaderRef,
+    bodyScrollRef: detailBodyRef,
+    handleBodyScroll: handleDetailBodyScroll,
+  } = useSyncedTableScroll();
   const { businessId, fiscalYears, selectedFiscalYearId, setSelectedFiscalYearId } = useBusiness();
   const searchParams = useSearchParams();
   const docIdParam = searchParams.get("docId");
@@ -1054,7 +1060,7 @@ export default function DocumentsPage() {
             emptyMessage="سندی یافت نشد."
             page={page}
             pageSize={pageSize}
-            pageSizeOptions={[10, 25, 50, 100]}
+            pageSizeOptions={[10, 25, 50, 75, 100, 500, 1000]}
             total={total}
             onPageChange={setPage}
             onPageSizeChange={(size) => {
@@ -1100,22 +1106,48 @@ export default function DocumentsPage() {
                       <span className="font-semibold">{detailDoc.description || "—"}</span>
                     </div>
                   </div>
-                  <div className="overflow-x-clip rounded-xl border border-slate-200">
-                    <table className="w-full text-right text-xs">
-                      <thead
-                        className={`border-b border-slate-200 bg-slate-50 text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
-                          topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
-                        }`}
+                  <div className="rounded-xl border border-slate-200">
+                    <div
+                      className={`sticky z-10 overflow-hidden rounded-t-xl border-b border-slate-200 bg-slate-50/95 backdrop-blur ${
+                        topBarSticky ? "top-14 sm:top-16" : "top-0"
+                      }`}
+                    >
+                      <table
+                        ref={detailHeaderRef}
+                        className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs will-change-transform"
                       >
-                        <tr>
-                          <th className="px-3 py-2">حساب</th>
-                          <th className="px-3 py-2">تفصیل</th>
-                          <th className="px-3 py-2">توضیحات</th>
-                          <th className="px-3 py-2">بدهکار</th>
-                          <th className="px-3 py-2">بستانکار</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
+                        <colgroup>
+                          <col style={{ width: "160px", minWidth: "160px" }} />
+                          <col style={{ width: "140px", minWidth: "140px" }} />
+                          <col style={{ width: "180px", minWidth: "180px" }} />
+                          <col style={{ width: "120px", minWidth: "120px" }} />
+                          <col style={{ width: "120px", minWidth: "120px" }} />
+                        </colgroup>
+                        <thead className="text-slate-600">
+                          <tr>
+                            <th className="px-3 py-2">حساب</th>
+                            <th className="px-3 py-2">تفصیل</th>
+                            <th className="px-3 py-2">توضیحات</th>
+                            <th className="px-3 py-2">بدهکار</th>
+                            <th className="px-3 py-2">بستانکار</th>
+                          </tr>
+                        </thead>
+                      </table>
+                    </div>
+                    <div
+                      ref={detailBodyRef}
+                      onScroll={handleDetailBodyScroll}
+                      className="overflow-x-auto overscroll-x-contain"
+                    >
+                      <table className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs">
+                        <colgroup>
+                          <col style={{ width: "160px", minWidth: "160px" }} />
+                          <col style={{ width: "140px", minWidth: "140px" }} />
+                          <col style={{ width: "180px", minWidth: "180px" }} />
+                          <col style={{ width: "120px", minWidth: "120px" }} />
+                          <col style={{ width: "120px", minWidth: "120px" }} />
+                        </colgroup>
+                        <tbody className="divide-y divide-slate-100">
                         {detailLines.map((ln, idx) => (
                           <tr key={ln.id ?? idx}>
                             <td className="px-3 py-2 font-medium">
@@ -1132,6 +1164,7 @@ export default function DocumentsPage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 </div>
               )}

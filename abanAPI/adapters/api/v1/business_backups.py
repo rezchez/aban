@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 from psycopg2.extras import Json
 
 from fastapi import APIRouter, Depends, Request, UploadFile, File, Body, BackgroundTasks
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import inspect, text
 from pydantic import BaseModel, Field
@@ -879,12 +879,14 @@ async def direct_download_backup(
     """
     data = _perform_backup(db, ctx, business_id, job_id=None)
     filename = data["filename"]
-    return StreamingResponse(
-        io.BytesIO(data["zip_bytes"]),
+    zip_bytes = data["zip_bytes"]
+    return Response(
+        content=zip_bytes,
         media_type="application/octet-stream",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
             "X-Backup-Filename": filename,
+            "Content-Length": str(len(zip_bytes)),
         },
     )
 
@@ -908,10 +910,14 @@ async def download_backup(
     except Exception as e:
         raise ApiError("FILE_NOT_FOUND", f"Backup not found: {e}", http_status=404)
 
-    return StreamingResponse(
-        io.BytesIO(file_data["content"]),
+    content = file_data["content"]
+    return Response(
+        content=content,
         media_type=file_data["mime_type"] or "application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{file_data["filename"]}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{file_data["filename"]}"',
+            "Content-Length": str(len(content)),
+        },
     )
 
 

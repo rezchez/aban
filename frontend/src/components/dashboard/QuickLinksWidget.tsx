@@ -226,12 +226,12 @@ export const QuickLinksWidget = memo(function QuickLinksWidget({
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-3 lg:grid-cols-4">
           {items.map((item) => {
             const Icon = getIconComponent(item.icon);
             const href = resolveHref(businessId, item);
             const tileClass =
-              "group flex items-center gap-3 rounded-xl border border-border/60 bg-background/60 px-3.5 py-3 text-right transition-all hover:border-primary/40 hover:bg-primary/5";
+              "group flex flex-col items-center justify-center gap-2 rounded-xl border border-border/60 bg-background/60 px-2.5 py-3 text-center transition-all hover:border-primary/40 hover:bg-primary/5 sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5 sm:text-right";
 
             if (item.kind === "external") {
               return (
@@ -245,7 +245,7 @@ export const QuickLinksWidget = memo(function QuickLinksWidget({
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="truncate text-xs font-medium text-foreground">
+                  <span className="line-clamp-2 w-full text-xs font-medium text-foreground sm:truncate">
                     {item.title}
                   </span>
                 </a>
@@ -257,7 +257,7 @@ export const QuickLinksWidget = memo(function QuickLinksWidget({
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Icon className="h-4 w-4" />
                 </div>
-                <span className="truncate text-xs font-medium text-foreground">
+                <span className="line-clamp-2 w-full text-xs font-medium text-foreground sm:truncate">
                   {item.title}
                 </span>
               </Link>

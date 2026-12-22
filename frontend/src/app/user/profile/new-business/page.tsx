@@ -555,7 +555,7 @@ function NewBusinessContent() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {WIZARD_STEPS.map((step) => {
                     const isActive = step.id === currentStep;
                     const isDone = step.id < currentStep;
@@ -912,7 +912,7 @@ function NewBusinessContent() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                 {(
                   [
                     ["import_persons", "اشخاص"],

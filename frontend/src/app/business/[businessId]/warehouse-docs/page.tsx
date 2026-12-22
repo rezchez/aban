@@ -110,43 +110,45 @@ export default function WarehouseDocsPage() {
               سندی یافت نشد.
             </div>
           ) : (
-            <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">شماره</th>
-                  <th className="px-4 py-3">نوع</th>
-                  <th className="px-4 py-3">وضعیت</th>
-                  <th className="px-4 py-3">تاریخ</th>
-                  <th className="px-4 py-3">عملیات</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((doc) => (
-                  <tr key={doc.id}>
-                    <td className="px-4 py-3 font-medium">
-                      {doc.number || `#${doc.id}`}
-                    </td>
-                    <td className="px-4 py-3">{doc.doc_type || "—"}</td>
-                    <td className="px-4 py-3">{doc.status || "—"}</td>
-                    <td className="px-4 py-3">{doc.date || "—"}</td>
-                    <td className="flex gap-3 px-4 py-3">
-                      <button
-                        onClick={() => handlePost(doc.id)}
-                        className="text-xs text-emerald-600 hover:underline"
-                      >
-                        قطعی‌سازی
-                      </button>
-                      <button
-                        onClick={() => handleCancel(doc.id)}
-                        className="text-xs text-red-600 hover:underline"
-                      >
-                        ابطال
-                      </button>
-                    </td>
+            <div className="overflow-x-auto overscroll-x-contain">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3">شماره</th>
+                    <th className="px-4 py-3">نوع</th>
+                    <th className="px-4 py-3">وضعیت</th>
+                    <th className="px-4 py-3">تاریخ</th>
+                    <th className="px-4 py-3">عملیات</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((doc) => (
+                    <tr key={doc.id}>
+                      <td className="px-4 py-3 font-medium">
+                        {doc.number || `#${doc.id}`}
+                      </td>
+                      <td className="px-4 py-3">{doc.doc_type || "—"}</td>
+                      <td className="px-4 py-3">{doc.status || "—"}</td>
+                      <td className="px-4 py-3">{doc.date || "—"}</td>
+                      <td className="flex gap-3 px-4 py-3">
+                        <button
+                          onClick={() => handlePost(doc.id)}
+                          className="text-xs text-emerald-600 hover:underline"
+                        >
+                          قطعی‌سازی
+                        </button>
+                        <button
+                          onClick={() => handleCancel(doc.id)}
+                          className="text-xs text-red-600 hover:underline"
+                        >
+                          ابطال
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

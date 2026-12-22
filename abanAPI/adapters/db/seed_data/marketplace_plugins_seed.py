@@ -102,10 +102,10 @@ _DEFAULT_PLUGINS: Tuple[_PluginSeed, ...] = (
 	),
 	_PluginSeed(
 		code="woocommerce_hesabix",
-		name="نمایش ووکامرس در حسابیکس",
+		name="نمایش ووکامرس در آبان",
 		description=(
-			"اتصال به افزونهٔ Hesabix V2 روی وردپرس: مشاهدهٔ سفارشات، محصولات و مشتریان فروشگاه "
-			"از داخل حسابیکس از طریق پل REST امن (ArcWOC)."
+			"اتصال به افزونهٔ Aban V2 روی وردپرس: مشاهدهٔ سفارشات، محصولات و مشتریان فروشگاه "
+			"از داخل آبان از طریق پل REST امن (ArcWOC)."
 		),
 		category="integration",
 		icon_url=None,
@@ -169,7 +169,7 @@ _DEFAULT_PLUGINS: Tuple[_PluginSeed, ...] = (
 		code="asterisk_issabel_connector",
 		name="اتصال به استریسک و ایزابل",
 		description=(
-			"یکپارچگی مرکز تلفن Issabel/Asterisk با حسابیکس: Screen Pop، Click-to-Call، "
+			"یکپارچگی مرکز تلفن Issabel/Asterisk با آبان: Screen Pop، Click-to-Call، "
 			"تاریخچه تماس، نگاشت داخلی کاربران، اعلان لحظه‌ای و ثبت خودکار در CRM. "
 			"نیاز به نصب Hesabix Telephony Connector روی سرور تلفن دارد."
 		),

@@ -433,7 +433,7 @@ export default function CrmLeadsPage() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto overscroll-x-contain">
                 <table className="w-full min-w-[820px] text-right text-xs">
                   <thead className="border-b bg-secondary/50 text-muted-foreground">
                     <tr>

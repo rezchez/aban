@@ -224,8 +224,8 @@ def _chart_html(block: dict[str, Any], *, num_opts: dict[str, str] | None = None
 def render_spec_pdf(spec: dict[str, Any], *, business_name: str | None = None) -> bytes:
 	"""HTML امن → PDF با WeasyPrint."""
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 
 	html_content = spec_to_html(spec, business_name=business_name)
-	font_config = FontConfiguration()
+	font_config = get_cached_font_config()
 	return HTML(string=html_content).write_pdf(font_config=font_config)

@@ -51,6 +51,7 @@ import { personsApi } from "@/lib/api/persons";
 import type { PersonRecord } from "@/types/person";
 import { ApiError } from "@/lib/api/client";
 import { useTopBarSticky } from "@/lib/use-topbar-sticky";
+import { useSyncedTableScroll } from "@/lib/use-synced-table-scroll";
 import { DataTable } from "@/components/common/DataTable";
 
 type TabKey = "runs" | "employees" | "items" | "departments";
@@ -119,6 +120,11 @@ export default function PayrollPage() {
   const params = useParams<{ businessId: string }>();
   const businessId = Number(params?.businessId ?? 0);
   const topBarSticky = useTopBarSticky();
+  const {
+    headerTableRef: itemsHeaderRef,
+    bodyScrollRef: itemsBodyRef,
+    handleBodyScroll: handleItemsBodyScroll,
+  } = useSyncedTableScroll();
 
   const [tab, setTab] = useState<TabKey>("runs");
   const [loading, setLoading] = useState(true);
@@ -933,23 +939,51 @@ export default function PayrollPage() {
                   عامل حقوقی ثبت نشده است.
                 </div>
               ) : (
-                <div className="overflow-x-clip">
-                  <table className="w-full text-right text-sm">
-                    <thead
-                      className={`border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 [&_th]:sticky [&_th]:z-10 [&_th]:bg-slate-50/95 [&_th]:backdrop-blur ${
-                        topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
-                      }`}
+                <div>
+                  <div
+                    className={`sticky z-10 overflow-hidden border-b border-slate-200 bg-slate-50/95 backdrop-blur ${
+                      topBarSticky ? "top-14 sm:top-16" : "top-0"
+                    }`}
+                  >
+                    <table
+                      ref={itemsHeaderRef}
+                      className="w-full min-w-max sm:min-w-full table-fixed text-right text-sm will-change-transform"
                     >
-                      <tr>
-                        <th className="px-4 py-3">کد</th>
-                        <th className="px-4 py-3">عنوان</th>
-                        <th className="px-4 py-3">دسته‌بندی</th>
-                        <th className="px-4 py-3">مشمول مالیات</th>
-                        <th className="px-4 py-3">مشمول بیمه</th>
-                        <th className="px-4 py-3 text-left">عملیات</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
+                      <colgroup>
+                        <col style={{ width: "90px", minWidth: "90px" }} />
+                        <col style={{ width: "180px", minWidth: "180px" }} />
+                        <col style={{ width: "130px", minWidth: "130px" }} />
+                        <col style={{ width: "110px", minWidth: "110px" }} />
+                        <col style={{ width: "110px", minWidth: "110px" }} />
+                        <col style={{ width: "100px", minWidth: "100px" }} />
+                      </colgroup>
+                      <thead className="text-xs font-semibold text-slate-600">
+                        <tr>
+                          <th className="px-4 py-3">کد</th>
+                          <th className="px-4 py-3">عنوان</th>
+                          <th className="px-4 py-3">دسته‌بندی</th>
+                          <th className="px-4 py-3">مشمول مالیات</th>
+                          <th className="px-4 py-3">مشمول بیمه</th>
+                          <th className="px-4 py-3 text-left">عملیات</th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                  <div
+                    ref={itemsBodyRef}
+                    onScroll={handleItemsBodyScroll}
+                    className="overflow-x-auto overscroll-x-contain"
+                  >
+                    <table className="w-full min-w-max sm:min-w-full table-fixed text-right text-sm">
+                      <colgroup>
+                        <col style={{ width: "90px", minWidth: "90px" }} />
+                        <col style={{ width: "180px", minWidth: "180px" }} />
+                        <col style={{ width: "130px", minWidth: "130px" }} />
+                        <col style={{ width: "110px", minWidth: "110px" }} />
+                        <col style={{ width: "110px", minWidth: "110px" }} />
+                        <col style={{ width: "100px", minWidth: "100px" }} />
+                      </colgroup>
+                      <tbody className="divide-y divide-slate-100">
                       {items.map((item) => (
                         <tr key={item.id} className="hover:bg-slate-50/70">
                           <td className="px-4 py-3 font-mono text-xs text-slate-600">
@@ -991,6 +1025,7 @@ export default function PayrollPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
             </div>

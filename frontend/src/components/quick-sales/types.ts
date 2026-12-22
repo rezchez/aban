@@ -176,7 +176,7 @@ export function canAddPaymentLine(
 }
 
 /**
- * Matches hesabixUI/hesabix_ui/lib/utils/quick_sales_payment_balance.dart
+ * Matches abanUI/aban_ui/lib/utils/quick_sales_payment_balance.dart
  */
 export function applyPaymentAmount(
   payments: QuickSalesPaymentLine[],

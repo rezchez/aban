@@ -474,7 +474,7 @@ export default function FxAutoSyncSettingsPage() {
                     ارز جانبی اضافه کنید.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto overscroll-x-contain">
                     <table className="w-full text-right text-xs">
                       <thead className="border-b text-slate-500">
                         <tr>

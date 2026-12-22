@@ -1150,7 +1150,7 @@ export default function ReportTemplatesPage() {
                   <option value="template_v2">{ENGINE_LABELS.template_v2}</option>
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium">اندازه کاغذ</label>
                   <select
@@ -1184,7 +1184,7 @@ export default function ReportTemplatesPage() {
                 <label className="mb-1 block text-xs font-medium">
                   حاشیه صفحه (میلی‌متر)
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {(
                     [
                       ["margin_top", "بالا"],

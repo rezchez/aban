@@ -388,7 +388,7 @@ function OrdersSection({ businessId }: { businessId: number }) {
         ) : orders.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">سفارشی ثبت نشده است.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-right text-xs">
               <thead className="border-b text-muted-foreground">
                 <tr>
@@ -802,7 +802,7 @@ function VansSection({ businessId }: { businessId: number }) {
           ) : vans.length === 0 ? (
             <p className="py-8 text-center text-xs text-muted-foreground">ونی ثبت نشده است.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overscroll-x-contain">
               <table className="w-full text-right text-xs">
                 <thead className="border-b text-muted-foreground">
                   <tr>
@@ -876,7 +876,7 @@ function VansSection({ businessId }: { businessId: number }) {
             ) : stock && stock.items.length === 0 ? (
               <p className="py-6 text-center text-xs text-muted-foreground">موجودی خالی است.</p>
             ) : stock ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto overscroll-x-contain">
                 <table className="w-full text-right text-xs">
                   <thead className="border-b text-muted-foreground">
                     <tr>
@@ -1047,7 +1047,7 @@ function TripsSection({ businessId }: { businessId: number }) {
                 </div>
                 {t.notes && <p className="mt-1 text-muted-foreground">{t.notes}</p>}
                 {(t.stops ?? []).length > 0 && (
-                  <div className="mt-2 overflow-x-auto">
+                  <div className="mt-2 overflow-x-auto overscroll-x-contain">
                     <table className="w-full text-right text-[11px]">
                       <thead className="border-b text-muted-foreground">
                         <tr>
@@ -1168,7 +1168,7 @@ function VisitsSection({ businessId }: { businessId: number }) {
         ) : visits.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">ویزیتی ثبت نشده است.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-right text-xs">
               <thead className="border-b text-muted-foreground">
                 <tr>
@@ -1392,7 +1392,7 @@ function SettlementsSection({ businessId }: { businessId: number }) {
           ) : items.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">تسویه‌ای ثبت نشده است.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overscroll-x-contain">
               <table className="w-full text-right text-xs">
                 <thead className="border-b text-muted-foreground">
                   <tr>
@@ -1588,7 +1588,7 @@ function ReturnsSection({ businessId }: { businessId: number }) {
         ) : items.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">درخواستی ثبت نشده است.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-right text-xs">
               <thead className="border-b text-muted-foreground">
                 <tr>
@@ -1777,7 +1777,7 @@ function PromotionsSection({ businessId }: { businessId: number }) {
         ) : items.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">تخفیفی ثبت نشده است.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-right text-xs">
               <thead className="border-b text-muted-foreground">
                 <tr>
@@ -1958,7 +1958,7 @@ function TargetsSection({ businessId }: { businessId: number }) {
         ) : items.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">هدفی ثبت نشده است.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-right text-xs">
               <thead className="border-b text-muted-foreground">
                 <tr>

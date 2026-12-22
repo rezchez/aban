@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Save, Settings2, X } from "lucide-react";
+import {
+  BadgePercent,
+  Briefcase,
+  Landmark,
+  Loader2,
+  Phone,
+  Save,
+  Settings2,
+  Share2,
+  User,
+  X,
+} from "lucide-react";
 import { personsApi } from "@/lib/api/persons";
 import type { PersonGroupRecord } from "@/types/person";
 import { apiRequest } from "@/lib/api/client";
@@ -328,57 +339,77 @@ export function QuickPersonModal({
     }
   };
 
-  const tabs: { key: TabKey; label: string }[] = [
-    { key: "basic", label: "اطلاعات پایه" },
-    { key: "economic", label: "اطلاعات اقتصادی" },
-    { key: "contact", label: "اطلاعات تماس" },
-    { key: "bank", label: "حساب‌های بانکی" },
-    { key: "social", label: "شبکه‌های اجتماعی" },
-    { key: "credit", label: "اعتبار و پورسانت" },
+  const tabs: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; count?: number }[] = [
+    { key: "basic", label: "اطلاعات پایه", icon: User },
+    { key: "economic", label: "اطلاعات اقتصادی", icon: Briefcase },
+    { key: "contact", label: "اطلاعات تماس", icon: Phone },
+    { key: "bank", label: "حساب‌های بانکی", icon: Landmark, count: bankAccounts.length },
+    { key: "social", label: "شبکه‌های اجتماعی", icon: Share2, count: socialContacts.length },
+    { key: "credit", label: "اعتبار و پورسانت", icon: BadgePercent },
   ];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
       onClick={handleClose}
     >
       <div
-        className="flex h-[620px] max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-xl"
+        className="flex h-[92dvh] max-h-[92dvh] w-full max-w-2xl flex-col rounded-t-2xl border-t border-border bg-card shadow-xl sm:h-[620px] sm:max-h-[90vh] sm:rounded-2xl sm:border"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border/60 px-5 py-3.5">
+        <div className="flex shrink-0 justify-center pt-2 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-muted-foreground/30" />
+        </div>
+        <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-4 py-3 sm:px-5 sm:py-3.5">
           <h3 className="text-base font-semibold text-foreground">
             {isEdit ? "ویرایش شخص" : "ثبت شخص جدید"}
           </h3>
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground sm:p-1"
+            aria-label="بستن"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-border/60 px-5 pt-2">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className={`border-b-2 px-3 py-2 text-xs font-medium transition-colors ${
-                activeTab === t.key
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 bg-muted/20 px-3 pt-1.5 sm:px-5 sm:pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const isActive = activeTab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setActiveTab(t.key)}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:py-2 ${
+                  isActive
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{t.label}</span>
+                {t.count && t.count > 0 ? (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
+                      isActive
+                        ? "bg-primary/15 text-primary"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {t.count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
             {error && (
               <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600">
                 {error}
@@ -718,7 +749,7 @@ export function QuickPersonModal({
 
             {activeTab === "bank" && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">
                     حساب‌های بانکی و شماره کارت/شبا شخص
                   </p>
@@ -800,7 +831,7 @@ export function QuickPersonModal({
                             }
                             placeholder="شبا (IR...)"
                             dir="ltr"
-                            className="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none"
+                            className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none"
                           />
                           <button
                             type="button"
@@ -821,7 +852,7 @@ export function QuickPersonModal({
 
             {activeTab === "social" && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">
                     پیام‌رسان‌ها و شبکه‌های اجتماعی
                   </p>
@@ -881,7 +912,7 @@ export function QuickPersonModal({
                           }
                           placeholder="آیدی یا شماره"
                           dir="ltr"
-                          className="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none"
+                          className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none"
                         />
                         <button
                           type="button"
@@ -972,18 +1003,18 @@ export function QuickPersonModal({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-border/60 px-5 py-3">
+          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border/60 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-3">
             <button
               type="button"
               onClick={handleClose}
-              className="rounded-xl border border-border px-4 py-2 text-xs font-medium text-foreground hover:bg-muted"
+              className="flex-1 rounded-xl border border-border px-4 py-2.5 text-xs font-medium text-foreground hover:bg-muted sm:flex-none sm:py-2"
             >
               انصراف
             </button>
             <button
               type="submit"
               disabled={submitting || loadingPerson}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:flex-none sm:py-2"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

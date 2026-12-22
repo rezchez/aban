@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -248,6 +248,16 @@ export default function BusinessPersonsPage() {
       setLoading(false);
     }
   }, [businessId, debouncedSearch, page, perPage, selectedGroupId, sortBy, sortDesc]);
+
+  const headerTableRef = useRef<HTMLTableElement>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+
+  const handleBodyScroll = () => {
+    const body = bodyScrollRef.current;
+    const headerTable = headerTableRef.current;
+    if (!body || !headerTable) return;
+    headerTable.style.transform = `translate3d(${-body.scrollLeft}px, 0, 0)`;
+  };
 
   useEffect(() => {
     void loadPersons();
@@ -840,44 +850,75 @@ export default function BusinessPersonsPage() {
           </div>
 
           {/* Data Table */}
-          <div className="overflow-x-clip border-t">
-            <table className="w-full text-right text-xs">
-              <thead
-                className={`text-muted-foreground border-b [&_th]:sticky [&_th]:z-10 [&_th]:bg-card/95 [&_th]:backdrop-blur ${
-                  topBarSticky ? "[&_th]:top-16" : "[&_th]:top-0"
-                }`}
+          <div className="border-t">
+            {/* Sticky Header synced with horizontal body scroll via GPU transform */}
+            <div
+              className={`sticky z-10 overflow-hidden border-b bg-card/95 backdrop-blur ${
+                topBarSticky ? "top-14 sm:top-16" : "top-0"
+              }`}
+            >
+              <table
+                ref={headerTableRef}
+                className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs will-change-transform"
               >
-                <tr>
-                  <th className="w-10 px-3 py-3 text-center">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={toggleSelectAll}
-                      className="h-3.5 w-3.5 rounded border-muted-foreground/40 accent-primary"
-                      aria-label="انتخاب همه"
-                    />
-                  </th>
-                  <th className="w-12 px-3 py-3 font-medium whitespace-nowrap">#</th>
-                  <th className="w-16 px-3 py-3 font-medium whitespace-nowrap text-center">
-                    عملیات
-                  </th>
+                <colgroup>
+                  <col style={{ width: "40px", minWidth: "40px" }} />
+                  <col style={{ width: "48px", minWidth: "48px" }} />
+                  <col style={{ width: "64px", minWidth: "64px" }} />
                   {columns.filter((col) => !hiddenColumns.includes(col.key)).map((col) => (
-                    <th
-                      key={col.key}
-                      onClick={() => handleSort(col.sortField)}
-                      className={`px-3 py-3 font-medium whitespace-nowrap ${
-                        col.sortField ? "cursor-pointer select-none hover:text-foreground" : ""
-                      }`}
-                    >
-                      <span className="inline-flex items-center gap-1">
-                        {col.label}
-                        <ArrowUpDown className="h-3 w-3 opacity-50" />
-                      </span>
-                    </th>
+                    <col key={col.key} style={{ width: "140px", minWidth: "140px" }} />
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y">
+                </colgroup>
+                <thead className="text-muted-foreground">
+                  <tr>
+                    <th className="w-10 px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={toggleSelectAll}
+                        className="h-3.5 w-3.5 rounded border-muted-foreground/40 accent-primary"
+                        aria-label="انتخاب همه"
+                      />
+                    </th>
+                    <th className="w-12 px-3 py-3 font-medium whitespace-nowrap">#</th>
+                    <th className="w-16 px-3 py-3 font-medium whitespace-nowrap text-center">
+                      عملیات
+                    </th>
+                    {columns.filter((col) => !hiddenColumns.includes(col.key)).map((col) => (
+                      <th
+                        key={col.key}
+                        onClick={() => handleSort(col.sortField)}
+                        className={`px-3 py-3 font-medium whitespace-nowrap ${
+                          col.sortField ? "cursor-pointer select-none hover:text-foreground" : ""
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1">
+                          {col.label}
+                          <ArrowUpDown className="h-3 w-3 opacity-50" />
+                        </span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+              </table>
+            </div>
+
+            {/* Scrollable Body */}
+            <div
+              ref={bodyScrollRef}
+              onScroll={handleBodyScroll}
+              className="overflow-x-auto overscroll-x-contain"
+            >
+              <table className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs">
+                <colgroup>
+                  <col style={{ width: "40px", minWidth: "40px" }} />
+                  <col style={{ width: "48px", minWidth: "48px" }} />
+                  <col style={{ width: "64px", minWidth: "64px" }} />
+                  {columns.filter((col) => !hiddenColumns.includes(col.key)).map((col) => (
+                    <col key={col.key} style={{ width: "140px", minWidth: "140px" }} />
+                  ))}
+                </colgroup>
+                <tbody className="divide-y">
                 {loading && persons.length === 0 ? (
                   <tr>
                     <td
@@ -991,6 +1032,7 @@ export default function BusinessPersonsPage() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Pagination Footer */}
@@ -1010,7 +1052,7 @@ export default function BusinessPersonsPage() {
                 }}
                 className="rounded-lg border bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
               >
-                {[10, 20, 50, 100].map((size) => (
+                {[10, 20, 25, 50, 75, 100, 500, 1000].map((size) => (
                   <option key={size} value={size}>
                     {formatNumber(size)}
                   </option>
@@ -1018,16 +1060,17 @@ export default function BusinessPersonsPage() {
               </select>
             </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                disabled={pagination.page <= 1}
-                onClick={() => setPage(1)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-background hover:bg-muted disabled:opacity-40"
-                title="صفحه اول"
-              >
-                <ChevronsRight className="h-3.5 w-3.5" />
-              </button>
+            <div className="flex flex-wrap items-center gap-1">
+              {pagination.page > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setPage(1)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-background hover:bg-muted"
+                  title="صفحه اول"
+                >
+                  <ChevronsRight className="h-3.5 w-3.5" />
+                </button>
+              )}
               <button
                 type="button"
                 disabled={!pagination.has_prev && pagination.page <= 1}

@@ -530,7 +530,7 @@ async def payslip_pdf_endpoint(
 	_ctx: AuthContext = Depends(get_current_user),
 ):
 	from weasyprint import HTML
-	from weasyprint.text.fonts import FontConfiguration
+	from app.services.pdf.template_renderer import get_cached_font_config
 	from app.services.pdf.template_renderer import load_farsi_font_data_uris, render_template
 
 	locale = negotiate_locale(request.headers.get("Accept-Language"))
@@ -553,7 +553,7 @@ async def payslip_pdf_endpoint(
 			"footer_text": ctx_data.get("run", {}).get("code") or "",
 		},
 	)
-	pdf_bytes = HTML(string=html_content).write_pdf(font_config=FontConfiguration())
+	pdf_bytes = HTML(string=html_content).write_pdf(font_config=get_cached_font_config())
 	suffix = f"_line_{line_id}" if line_id else ""
 	filename = f"payslip_{run_id}{suffix}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 	return Response(
