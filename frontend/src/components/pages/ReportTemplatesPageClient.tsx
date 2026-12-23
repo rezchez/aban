@@ -1,6 +1,55 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+
+const TemplatePreviewModal = dynamic(
+  () =>
+    import("./report-templates/TemplatePreviewModal").then(
+      (mod) => mod.TemplatePreviewModal
+    ),
+  { ssr: false }
+);
+
+const TemplateDeleteModal = dynamic(
+  () =>
+    import("./report-templates/TemplateDeleteModal").then(
+      (mod) => mod.TemplateDeleteModal
+    ),
+  { ssr: false }
+);
+
+const TemplateHistoryModal = dynamic(
+  () =>
+    import("./report-templates/TemplateHistoryModal").then(
+      (mod) => mod.TemplateHistoryModal
+    ),
+  { ssr: false }
+);
+
+const TemplateSchemaModal = dynamic(
+  () =>
+    import("./report-templates/TemplateSchemaModal").then(
+      (mod) => mod.TemplateSchemaModal
+    ),
+  { ssr: false }
+);
+
+const TemplateTransitionModal = dynamic(
+  () =>
+    import("./report-templates/TemplateTransitionModal").then(
+      (mod) => mod.TemplateTransitionModal
+    ),
+  { ssr: false }
+);
+
+const TemplateGalleryModal = dynamic(
+  () =>
+    import("./report-templates/TemplateGalleryModal").then(
+      (mod) => mod.TemplateGalleryModal
+    ),
+  { ssr: false }
+);
 import {
   AlertTriangle,
   CheckCircle2,
@@ -37,128 +86,22 @@ import {
 } from "@/lib/api/report-templates";
 import { formatNumber } from "@/lib/utils";
 
-const STATUS_LABELS: Record<string, string> = {
-  draft: "پیش‌نویس",
-  in_review: "در انتظار بررسی",
-  approved: "تأیید شده",
-  published: "منتشر شده",
-  deprecated: "منسوخ",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  draft: "bg-slate-500/15 text-slate-700",
-  in_review: "bg-amber-500/15 text-amber-700",
-  approved: "bg-sky-500/15 text-sky-700",
-  published: "bg-emerald-500/15 text-emerald-700",
-  deprecated: "bg-rose-500/15 text-rose-700",
-};
-
-const ENGINE_LABELS: Record<string, string> = {
-  jinja2: "قالب HTML/Jinja",
-  builder: "طراحی بلوکی (Builder)",
-  template_v2: "استودیو v2",
-};
-
-const PAPER_SIZES = ["A4", "A5", "A3", "Letter", "Legal", "80mm", "58mm"];
-
-function statusLabel(status?: string | null): string {
-  if (!status) return "—";
-  return STATUS_LABELS[status] ?? status;
-}
-
-function statusStyle(status?: string | null): string {
-  return STATUS_STYLES[status ?? ""] ?? "bg-secondary text-foreground";
-}
-
-function parseScopeId(scopeId: string): { module_key: string; subtype?: string } {
-  const idx = scopeId.indexOf(":");
-  if (idx === -1) return { module_key: scopeId };
-  const module_key = scopeId.slice(0, idx);
-  const rawSub = scopeId.slice(idx + 1);
-  return { module_key, subtype: rawSub && rawSub !== "none" ? rawSub : undefined };
-}
-
-function scopeIdOf(moduleKey: string, subtype?: string | null): string {
-  return `${moduleKey}:${subtype || "none"}`;
-}
-
-function scopeLabel(scope: ReportTemplateScope): string {
-  return scope.label_fa;
-}
-
-function formatDate(value?: string | null): string {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString("fa-IR");
-}
-
-function numericMargins(
-  margins?: Record<string, number | string> | null
-): Record<string, number> | undefined {
-  if (!margins) return undefined;
-  const out: Record<string, number> = {};
-  for (const key of ["top", "right", "bottom", "left"]) {
-    const val = margins[key];
-    if (val != null && val !== "") {
-      const n = Number(val);
-      if (!Number.isNaN(n)) out[key] = n;
-    }
-  }
-  return Object.keys(out).length ? out : undefined;
-}
-
-interface EditorState {
-  id: number | null;
-  module_key: string;
-  subtype: string;
-  name: string;
-  description: string;
-  engine: string;
-  content_html: string;
-  content_css: string;
-  header_html: string;
-  footer_html: string;
-  paper_size: string;
-  orientation: string;
-  margin_top: string;
-  margin_right: string;
-  margin_bottom: string;
-  margin_left: string;
-  assets_text: string;
-}
-
-const EMPTY_EDITOR: EditorState = {
-  id: null,
-  module_key: "invoices",
-  subtype: "list",
-  name: "",
-  description: "",
-  engine: "jinja2",
-  content_html:
-    '<div dir="rtl" style="font-family: Tahoma, sans-serif; padding: 16px;">\n  <h1>{{ title_text }}</h1>\n  <p>{{ date_now }}</p>\n</div>',
-  content_css: "",
-  header_html: "",
-  footer_html: "",
-  paper_size: "A4",
-  orientation: "portrait",
-  margin_top: "10",
-  margin_right: "10",
-  margin_bottom: "10",
-  margin_left: "10",
-  assets_text: "{}",
-};
-
-interface PreviewState {
-  name: string;
-  loading: boolean;
-  html: string;
-  error: string | null;
-  pdfUrl: string | null;
-  pdfLoading: boolean;
-  pdfError: string | null;
-  tab: "html" | "pdf";
-}
+import {
+  EMPTY_EDITOR,
+  ENGINE_LABELS,
+  PAPER_SIZES,
+  STATUS_LABELS,
+  STATUS_STYLES,
+  formatDate,
+  numericMargins,
+  parseScopeId,
+  scopeIdOf,
+  scopeLabel,
+  statusLabel,
+  statusStyle,
+  type EditorState,
+  type PreviewState,
+} from "./report-templates/helpers";
 
 export default function ReportTemplatesPage() {
   const businessId = useRequiredBusinessId();
@@ -1306,398 +1249,64 @@ export default function ReportTemplatesPage() {
       )}
 
       {preview && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          onClick={closePreview}
-        >
-          <div
-            className="flex h-[90vh] w-full max-w-4xl flex-col rounded-2xl bg-background p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex items-center justify-between border-b pb-3">
-              <h3 className="text-sm font-bold">پیش‌نمایش قالب: {preview.name}</h3>
-              <button type="button" onClick={closePreview}>
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-            <div className="mb-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPreview({ ...preview, tab: "html" })}
-                className={`rounded-lg px-3 py-1.5 text-xs ${
-                  preview.tab === "html"
-                    ? "bg-primary text-primary-foreground"
-                    : "border hover:bg-secondary"
-                }`}
-              >
-                HTML
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreview({ ...preview, tab: "pdf" })}
-                className={`rounded-lg px-3 py-1.5 text-xs ${
-                  preview.tab === "pdf"
-                    ? "bg-primary text-primary-foreground"
-                    : "border hover:bg-secondary"
-                }`}
-              >
-                PDF
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-hidden rounded-xl border bg-white">
-              {preview.loading ? (
-                <div className="flex h-full items-center justify-center">
-                  <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                </div>
-              ) : preview.error ? (
-                <div className="p-6 text-center text-xs text-rose-600">
-                  {preview.error}
-                </div>
-              ) : preview.tab === "html" ? (
-                <iframe
-                  title="template-preview-html"
-                  srcDoc={preview.html}
-                  sandbox=""
-                  className="h-full w-full"
-                />
-              ) : preview.pdfLoading ? (
-                <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  در حال تولید PDF...
-                </div>
-              ) : preview.pdfUrl ? (
-                <iframe
-                  title="template-preview-pdf"
-                  src={preview.pdfUrl}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full"
-                />
-              ) : (
-                <div className="p-6 text-center text-xs text-amber-700">
-                  {preview.pdfError || "پیش‌نمایش PDF در دسترس نیست."}
-                </div>
-              )}
-            </div>
-            {preview.pdfUrl && !preview.pdfLoading && (
-              <div className="mt-3 flex justify-end">
-                <a
-                  href={preview.pdfUrl}
-                  download="template-preview.pdf"
-                  className="rounded-xl border px-3 py-1.5 text-xs hover:bg-secondary"
-                >
-                  دانلود PDF
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
+        <TemplatePreviewModal
+          preview={preview}
+          onClose={closePreview}
+          onTabChange={(tab) => setPreview({ ...preview, tab })}
+        />
       )}
 
       {historyState && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          onClick={() => setHistoryState(null)}
-        >
-          <div
-            className="max-h-[80vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-background p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between border-b pb-3">
-              <h3 className="text-sm font-bold">
-                تاریخچه وضعیت: {historyState.name}
-              </h3>
-              <button type="button" onClick={() => setHistoryState(null)}>
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-            {historyState.loading ? (
-              <div className="flex justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              </div>
-            ) : historyState.events.length === 0 ? (
-              <p className="py-10 text-center text-xs text-muted-foreground">
-                تاریخچه‌ای ثبت نشده است.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {historyState.events.map((ev) => (
-                  <div key={ev.id} className="rounded-xl border px-3 py-2.5 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">
-                        {statusLabel(ev.from_status)} ← {statusLabel(ev.to_status)}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        {formatDate(ev.created_at)}
-                      </span>
-                    </div>
-                    {ev.actor_display && (
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        کاربر: {ev.actor_display}
-                      </p>
-                    )}
-                    {ev.reason && (
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        دلیل: {ev.reason}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <TemplateHistoryModal
+          name={historyState.name}
+          loading={historyState.loading}
+          events={historyState.events}
+          onClose={() => setHistoryState(null)}
+        />
       )}
 
       {schemaOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          onClick={() => setSchemaOpen(false)}
-        >
-          <div
-            className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-background p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between border-b pb-3">
-              <h3 className="text-sm font-bold">متغیرهای قابل استفاده در قالب</h3>
-              <button type="button" onClick={() => setSchemaOpen(false)}>
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-            <div className="mb-4">
-              <label className="mb-1 block text-xs font-medium">حوزه قالب</label>
-              <select
-                value={schemaScope}
-                onChange={(e) => void loadSchema(e.target.value)}
-                className="w-full rounded-xl border bg-background px-3 py-2 text-xs outline-none focus:border-primary"
-              >
-                {scopes.map((s) => (
-                  <option key={s.scope_id} value={s.scope_id}>
-                    {s.label_fa}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {schemaLoading ? (
-              <div className="flex justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              </div>
-            ) : schemaError ? (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700">
-                {schemaError}
-              </div>
-            ) : schemaData ? (
-              <div className="space-y-4">
-                <div>
-                  <p className="mb-2 text-xs font-semibold">کلیدهای متغیر</p>
-                  <div className="divide-y rounded-xl border">
-                    {schemaData.keys.map((k) => (
-                      <div
-                        key={k.name}
-                        className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
-                      >
-                        <div>
-                          <code className="font-mono text-primary" dir="ltr">
-                            {`{{ ${k.name} }}`}
-                          </code>
-                          {k.desc && (
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {k.desc}
-                            </p>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void navigator.clipboard?.writeText(`{{ ${k.name} }}`)
-                          }
-                          className="rounded-lg border px-2 py-1 text-[10px] hover:bg-secondary"
-                        >
-                          کپی
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="mb-2 text-xs font-semibold">نمونه داده (sample context)</p>
-                  <pre
-                    dir="ltr"
-                    className="max-h-64 overflow-auto rounded-xl border bg-secondary/40 p-3 font-mono text-[11px] leading-5"
-                  >
-                    {JSON.stringify(schemaData.sample_context, null, 2)}
-                  </pre>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </div>
+        <TemplateSchemaModal
+          scopes={scopes}
+          schemaScope={schemaScope}
+          schemaLoading={schemaLoading}
+          schemaError={schemaError}
+          schemaData={schemaData}
+          onScopeChange={(scopeId) => void loadSchema(scopeId)}
+          onClose={() => setSchemaOpen(false)}
+        />
       )}
 
       {galleryOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          onClick={() => setGalleryOpen(false)}
-        >
-          <div
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl bg-background p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between border-b pb-3">
-              <h3 className="text-sm font-bold">گالری قالب‌های آماده</h3>
-              <button type="button" onClick={() => setGalleryOpen(false)}>
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-            {galleryError && (
-              <div className="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700">
-                {galleryError}
-              </div>
-            )}
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {galleryLoading ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
-              ) : galleryItems.length === 0 ? (
-                <p className="py-12 text-center text-xs text-muted-foreground">
-                  قالبی در گالری یافت نشد.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {galleryItems.map((g) => (
-                    <div key={g.id} className="rounded-xl border p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-semibold">{g.label_fa}</p>
-                          <p className="mt-1 text-[11px] text-muted-foreground">
-                            {g.module_key} / {g.subtype || "—"}
-                          </p>
-                        </div>
-                        <span
-                          className="h-4 w-4 shrink-0 rounded-full border"
-                          style={{ background: g.preview_accent || "#64748b" }}
-                        />
-                      </div>
-                      <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                        {g.description_fa}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {g.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full bg-secondary px-2 py-0.5 text-[10px]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        disabled={!canWrite || galleryUsingId != null}
-                        onClick={() => void useGalleryItem(g)}
-                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
-                      >
-                        {galleryUsingId === g.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Plus className="h-4 w-4" />
-                        )}
-                        ایجاد قالب از این طرح
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <TemplateGalleryModal
+          galleryItems={galleryItems}
+          galleryLoading={galleryLoading}
+          galleryError={galleryError}
+          galleryUsingId={galleryUsingId}
+          canWrite={canWrite}
+          onUseItem={(item) => void useGalleryItem(item)}
+          onClose={() => setGalleryOpen(false)}
+        />
       )}
 
       {transitionTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          onClick={() => setTransitionTarget(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-background p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between border-b pb-3">
-              <h3 className="text-sm font-bold">
-                تغییر وضعیت به «{statusLabel(transitionTarget.toStatus)}»
-              </h3>
-              <button type="button" onClick={() => setTransitionTarget(null)}>
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-            <p className="mb-3 text-xs text-muted-foreground">
-              قالب: {transitionTarget.template.name}
-            </p>
-            <label className="mb-1 block text-xs font-medium">دلیل تغییر وضعیت *</label>
-            <textarea
-              rows={3}
-              value={transitionReason}
-              onChange={(e) => setTransitionReason(e.target.value)}
-              className="w-full rounded-xl border bg-background px-3 py-2 text-xs outline-none focus:border-primary"
-              placeholder="دلیل را وارد کنید"
-            />
-            <div className="mt-4 flex justify-end gap-2 border-t pt-4">
-              <button
-                type="button"
-                onClick={() => setTransitionTarget(null)}
-                className="rounded-xl border px-4 py-2 text-xs hover:bg-secondary"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                disabled={busyAction != null}
-                onClick={() => void confirmTransition()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
-              >
-                {busyAction != null && <Loader2 className="h-4 w-4 animate-spin" />}
-                تأیید
-              </button>
-            </div>
-          </div>
-        </div>
+        <TemplateTransitionModal
+          templateName={transitionTarget.template.name}
+          toStatus={transitionTarget.toStatus}
+          reason={transitionReason}
+          busy={busyAction != null}
+          onReasonChange={setTransitionReason}
+          onClose={() => setTransitionTarget(null)}
+          onConfirm={() => void confirmTransition()}
+        />
       )}
 
       {deleteTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          onClick={() => setDeleteTarget(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-background p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center gap-2 border-b pb-3">
-              <Trash2 className="h-5 w-5 text-rose-600" />
-              <h3 className="text-sm font-bold">حذف قالب گزارش</h3>
-            </div>
-            <p className="text-xs leading-6">
-              آیا از حذف قالب «{deleteTarget.name}» اطمینان دارید؟ این عملیات قابل
-              بازگشت نیست.
-            </p>
-            <div className="mt-5 flex justify-end gap-2 border-t pt-4">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border px-4 py-2 text-xs hover:bg-secondary"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleDelete()}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700"
-              >
-                حذف قالب
-              </button>
-            </div>
-          </div>
-        </div>
+        <TemplateDeleteModal
+          templateName={deleteTarget.name}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => void handleDelete()}
+        />
       )}
     </DashboardShell>
   );

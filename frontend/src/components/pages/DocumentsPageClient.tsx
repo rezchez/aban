@@ -36,129 +36,36 @@ const DocumentOrganizationModal = dynamic(
     ),
   { ssr: false }
 );
+
+const DocumentDetailModal = dynamic(
+  () =>
+    import("./documents/DocumentDetailModal").then(
+      (mod) => mod.DocumentDetailModal
+    ),
+  { ssr: false }
+);
+
+const DocumentDeleteModals = dynamic(
+  () =>
+    import("./documents/DocumentDeleteModals").then(
+      (mod) => mod.DocumentDeleteModals
+    ),
+  { ssr: false }
+);
 import { useBusiness } from "@/components/business/BusinessContext";
 import { apiRequest } from "@/lib/api/client";
 import { isoToJalali, toApiDate } from "@/lib/jalali";
 
-interface AccountingDocument {
-  id: number;
-  code?: string | number | null;
-  document_code?: string | number | null;
-  document_date?: string | null;
-  document_date_raw?: string | null;
-  document_type?: string | null;
-  document_type_name?: string | null;
-  fiscal_year_id?: number | null;
-  fiscal_year_title?: string | null;
-  fiscal_year_name?: string | null;
-  total_debit?: number | null;
-  total_credit?: number | null;
-  status?: string | null;
-  status_name?: string | null;
-  is_proforma?: boolean | null;
-  description?: string | null;
-  project_name?: string | null;
-  created_by_name?: string | null;
-}
-
-interface DocumentLine {
-  id?: number;
-  account_id?: number | null;
-  person_id?: number | null;
-  product_id?: number | null;
-  bank_account_id?: number | null;
-  cash_register_id?: number | null;
-  petty_cash_id?: number | null;
-  check_id?: number | null;
-  tafsil2_id?: number | null;
-  tafsil3_id?: number | null;
-  quantity?: number | null;
-  extra_info?: Record<string, unknown> | null;
-  account_code?: string;
-  account_name?: string;
-  tafsil_name?: string;
-  tafsir_name?: string;
-  person_name?: string;
-  bank_account_name?: string;
-  tafsil2_name?: string;
-  tafsil3_name?: string;
-  description?: string;
-  debit?: number;
-  credit?: number;
-}
-
-interface DocumentsResponse {
-  items?: AccountingDocument[];
-  total?: number;
-  pagination?: {
-    total?: number;
-    page?: number;
-    page_size?: number;
-  };
-}
-
-interface AccountOption {
-  id: number;
-  code: string;
-  name: string;
-}
-
-interface JournalRowForm {
-  key: string;
-  id?: number;
-  account_id: string;
-  debit: string;
-  credit: string;
-  description: string;
-  // تفضیل‌های سطر باید هنگام ویرایش حفظ شوند (شخص، بانک، صندوق، تنخواه، چک، کالا، تفضیل شناور)
-  person_id: string;
-  product_id: string;
-  bank_account_id: string;
-  cash_register_id: string;
-  petty_cash_id: string;
-  check_id: string;
-  tafsil2_id: string;
-  tafsil3_id: string;
-  quantity: string;
-  extra_info?: Record<string, unknown> | null;
-  tafsir_label?: string;
-}
-
-function lineTafsirLabel(ln: DocumentLine): string {
-  return [
-    ln.person_name,
-    ln.bank_account_name,
-    ln.tafsil2_name,
-    ln.tafsil3_name,
-    ln.tafsil_name,
-  ]
-    .filter(Boolean)
-    .join(" / ");
-}
-
-function formatMoney(val: number | null | undefined): string {
-  if (val == null || Number.isNaN(Number(val))) return "۰";
-  return Number(val).toLocaleString("fa-IR");
-}
-
-function makeEmptyRow(idx: number): JournalRowForm {
-  return {
-    key: `row_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-    account_id: "",
-    debit: "",
-    credit: "",
-    description: "",
-    person_id: "",
-    product_id: "",
-    bank_account_id: "",
-    cash_register_id: "",
-    petty_cash_id: "",
-    check_id: "",
-    tafsil2_id: "",
-    tafsil3_id: "",
-    quantity: "",
-  };
-}
+import {
+  formatMoney,
+  lineTafsirLabel,
+  makeEmptyRow,
+  type AccountOption,
+  type AccountingDocument,
+  type DocumentLine,
+  type DocumentsResponse,
+  type JournalRowForm,
+} from "./documents/helpers";
 
 export default function DocumentsPage() {
   const topBarSticky = useTopBarSticky();
@@ -1073,121 +980,17 @@ export default function DocumentsPage() {
 
       {/* Detail Modal */}
       {detailDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h3 className="text-base font-bold text-slate-900">
-                جزئیات سند {detailDoc.code ?? detailDoc.id}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setDetailDoc(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-6">
-              {detailLoading ? (
-                <div className="py-10 text-center text-sm text-slate-400">در حال بارگذاری...</div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-3">
-                    <div>
-                      <span className="text-slate-500">تاریخ: </span>
-                      <span className="font-semibold">{detailDoc.document_date || "—"}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">وضعیت: </span>
-                      <span className="font-semibold">{detailDoc.status_name || "قطعی"}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">توضیحات: </span>
-                      <span className="font-semibold">{detailDoc.description || "—"}</span>
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-200">
-                    <div
-                      className={`sticky z-10 overflow-hidden rounded-t-xl border-b border-slate-200 bg-slate-50/95 backdrop-blur ${
-                        topBarSticky ? "top-14 sm:top-16" : "top-0"
-                      }`}
-                    >
-                      <table
-                        ref={detailHeaderRef}
-                        className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs will-change-transform"
-                      >
-                        <colgroup>
-                          <col style={{ width: "160px", minWidth: "160px" }} />
-                          <col style={{ width: "140px", minWidth: "140px" }} />
-                          <col style={{ width: "180px", minWidth: "180px" }} />
-                          <col style={{ width: "120px", minWidth: "120px" }} />
-                          <col style={{ width: "120px", minWidth: "120px" }} />
-                        </colgroup>
-                        <thead className="text-slate-600">
-                          <tr>
-                            <th className="px-3 py-2">حساب</th>
-                            <th className="px-3 py-2">تفصیل</th>
-                            <th className="px-3 py-2">توضیحات</th>
-                            <th className="px-3 py-2">بدهکار</th>
-                            <th className="px-3 py-2">بستانکار</th>
-                          </tr>
-                        </thead>
-                      </table>
-                    </div>
-                    <div
-                      ref={detailBodyRef}
-                      onScroll={handleDetailBodyScroll}
-                      className="overflow-x-auto overscroll-x-contain"
-                    >
-                      <table className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs">
-                        <colgroup>
-                          <col style={{ width: "160px", minWidth: "160px" }} />
-                          <col style={{ width: "140px", minWidth: "140px" }} />
-                          <col style={{ width: "180px", minWidth: "180px" }} />
-                          <col style={{ width: "120px", minWidth: "120px" }} />
-                          <col style={{ width: "120px", minWidth: "120px" }} />
-                        </colgroup>
-                        <tbody className="divide-y divide-slate-100">
-                        {detailLines.map((ln, idx) => (
-                          <tr key={ln.id ?? idx}>
-                            <td className="px-3 py-2 font-medium">
-                              {ln.account_code ? `${ln.account_code} - ` : ""}
-                              {ln.account_name || "—"}
-                            </td>
-                            <td className="px-3 py-2 text-slate-600">
-                              {lineTafsirLabel(ln) || "—"}
-                            </td>
-                            <td className="px-3 py-2 text-slate-600">{ln.description || "—"}</td>
-                            <td className="px-3 py-2 font-medium">{formatMoney(ln.debit)}</td>
-                            <td className="px-3 py-2 font-medium">{formatMoney(ln.credit)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3">
-              <button
-                type="button"
-                onClick={() => void openEditModal(detailDoc)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                ویرایش سند
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailDoc(null)}
-                className="rounded-lg bg-slate-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                بستن
-              </button>
-            </div>
-          </div>
-        </div>
+        <DocumentDetailModal
+          detailDoc={detailDoc}
+          detailLoading={detailLoading}
+          detailLines={detailLines}
+          topBarSticky={topBarSticky}
+          detailHeaderRef={detailHeaderRef}
+          detailBodyRef={detailBodyRef}
+          handleDetailBodyScroll={handleDetailBodyScroll}
+          onClose={() => setDetailDoc(null)}
+          onEdit={(doc) => void openEditModal(doc)}
+        />
       )}
 
       {/* Create / Edit Document Modal */}
@@ -1444,62 +1247,18 @@ export default function DocumentsPage() {
         </div>
       )}
 
-      {/* Single Delete Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">حذف سند حسابداری</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              آیا از حذف سند {deleteTarget.code ?? deleteTarget.id} اطمینان دارید؟
-            </p>
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleDeleteSingle}
-                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? "در حال حذف..." : "حذف"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Bulk Delete Modal */}
-      {bulkDeleteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">حذف گروهی اسناد</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              آیا از حذف {selectedIds.length.toLocaleString("fa-IR")} سند انتخاب‌شده اطمینان دارید؟
-            </p>
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setBulkDeleteOpen(false)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleBulkDelete}
-                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? "در حال حذف..." : "حذف همه"}
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* Single & Bulk Delete Modals */}
+      {(deleteTarget || bulkDeleteOpen) && (
+        <DocumentDeleteModals
+          deleteTarget={deleteTarget}
+          bulkDeleteOpen={bulkDeleteOpen}
+          selectedCount={selectedIds.length}
+          deleting={deleting}
+          onCancelSingle={() => setDeleteTarget(null)}
+          onConfirmSingle={handleDeleteSingle}
+          onCancelBulk={() => setBulkDeleteOpen(false)}
+          onConfirmBulk={handleBulkDelete}
+        />
       )}
       <DocumentOrganizationModal
         open={orgModalOpen}

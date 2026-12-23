@@ -1,6 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+
+const PayslipModal = dynamic(
+  () => import("./payroll/PayslipModal").then((mod) => mod.PayslipModal),
+  { ssr: false }
+);
+
+const ImportEmployeesModal = dynamic(
+  () =>
+    import("./payroll/ImportEmployeesModal").then(
+      (mod) => mod.ImportEmployeesModal
+    ),
+  { ssr: false }
+);
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -54,67 +68,16 @@ import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import { useSyncedTableScroll } from "@/lib/use-synced-table-scroll";
 import { DataTable } from "@/components/common/DataTable";
 
-type TabKey = "runs" | "employees" | "items" | "departments";
-
-function formatNumber(val: unknown): string {
-  const num = typeof val === "number" ? val : Number(val);
-  if (!Number.isFinite(num)) return "-";
-  return new Intl.NumberFormat("fa-IR").format(num);
-}
-
-function formatMoneyInput(val: string | number | null | undefined): string {
-  if (val == null || val === "") return "";
-  const digits = String(val).replace(/[^\d]/g, "");
-  if (!digits) return "";
-  return new Intl.NumberFormat("en-US").format(Number(digits));
-}
-
-function parseMoneyInput(val: string): number | null {
-  const digits = val.replace(/[^\d]/g, "");
-  if (!digits) return null;
-  return Number(digits);
-}
-
-function formatJalaliDate(val?: string | null): string {
-  if (!val) return "-";
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return String(val);
-  return new Intl.DateTimeFormat("fa-IR").format(d);
-}
-
-function toDateInputValue(val?: string | null): string {
-  if (!val) return "";
-  const m = String(val).match(/^(\d{4}-\d{2}-\d{2})/);
-  if (m) return m[1];
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toISOString().slice(0, 10);
-}
-
-const EMPLOYMENT_TYPE_LABELS: Record<string, string> = {
-  full_time: "تمام‌وقت",
-  part_time: "پاره‌وقت",
-  contract: "قراردادی",
-};
-
-const RUN_STATUS_META: Record<string, { label: string; className: string }> = {
-  draft: {
-    label: "پیش‌نویس",
-    className: "bg-slate-100 text-slate-700 border-slate-200",
-  },
-  finalized: {
-    label: "نهایی شده",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  },
-  approved: {
-    label: "تایید شده",
-    className: "bg-blue-50 text-blue-700 border-blue-200",
-  },
-  cancelled: {
-    label: "لغو شده",
-    className: "bg-rose-50 text-rose-700 border-rose-200",
-  },
-};
+import {
+  EMPLOYMENT_TYPE_LABELS,
+  RUN_STATUS_META,
+  formatJalaliDate,
+  formatMoneyInput,
+  formatNumber,
+  parseMoneyInput,
+  toDateInputValue,
+  type TabKey,
+} from "./payroll/helpers";
 
 export default function PayrollPage() {
   const params = useParams<{ businessId: string }>();
@@ -1077,175 +1040,34 @@ export default function PayrollPage() {
 
       {/* Payslip Print Modal */}
       {payslipEmp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">
-                چاپ فیش حقوقی —{" "}
-                {payslipEmp.person_name ||
-                  payslipEmp.full_name ||
-                  payslipEmp.employee_code}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPayslipEmp(null)}
-                className="rounded p-1 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              {periods.length > 0 && (
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700">
-                    سال
-                  </label>
-                  <select
-                    value={payslipYear}
-                    onChange={(e) => setPayslipYear(e.target.value)}
-                    className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                  >
-                    <option value="">همه سال‌ها</option>
-                    {Array.from(
-                      new Set(
-                        periods
-                          .map((p) => p.year)
-                          .filter((y): y is number => typeof y === "number")
-                      )
-                    )
-                      .sort((a, b) => b - a)
-                      .map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-              )}
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700">
-                  دوره / لیست حقوق *
-                </label>
-                <select
-                  value={payslipRunId}
-                  onChange={(e) => setPayslipRunId(e.target.value)}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                >
-                  <option value="">انتخاب لیست حقوق...</option>
-                  {runs
-                    .filter((r) => {
-                      if (!payslipYear) return true;
-                      const p = periods.find((x) => x.id === r.period_id);
-                      return p ? String(p.year) === payslipYear : true;
-                    })
-                    .map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.title || r.code || `لیست حقوق #${r.id}`}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPayslipEmp(null)}
-              >
-                انصراف
-              </Button>
-              <Button
-                size="sm"
-                onClick={handlePrintPayslip}
-                disabled={printingPayslip || !payslipRunId}
-              >
-                <Printer className="ml-1.5 h-3.5 w-3.5" />
-                {printingPayslip ? "در حال دریافت..." : "چاپ فیش حقوقی"}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <PayslipModal
+          employee={payslipEmp}
+          periods={periods}
+          runs={runs}
+          payslipYear={payslipYear}
+          payslipRunId={payslipRunId}
+          printingPayslip={printingPayslip}
+          onYearChange={setPayslipYear}
+          onRunIdChange={setPayslipRunId}
+          onPrint={handlePrintPayslip}
+          onClose={() => setPayslipEmp(null)}
+        />
       )}
 
       {/* Import Employees Modal */}
       {importModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">
-                ورود گروهی کارمندان از اکسل
-              </h3>
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(false)}
-                className="rounded p-1 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="text-xs text-slate-600">
-                  ابتدا فایل نمونه اکسل را دانلود و تکمیل کنید.
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDownloadTemplate}
-                  disabled={importing}
-                >
-                  دانلود نمونه
-                </Button>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700">
-                  انتخاب فایل اکسل (.xlsx)
-                </label>
-                <input
-                  type="file"
-                  accept=".xlsx,.xls"
-                  onChange={(e) => {
-                    setImportFile(e.target.files?.[0] ?? null);
-                    setImportResult(null);
-                  }}
-                  className="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 file:ml-3 file:rounded file:border-0 file:bg-indigo-50 file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-indigo-700"
-                />
-              </div>
-              {importResult && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-                  <div>بررسی انجام شد:</div>
-                  <pre className="mt-1 max-h-32 overflow-auto text-[11px]">
-                    {JSON.stringify(importResult, null, 2)}
-                  </pre>
-                </div>
-              )}
-            </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setImportModalOpen(false)}
-              >
-                انصراف
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleImportEmployees(true)}
-                disabled={importing || !importFile}
-              >
-                {importing ? "در حال بررسی..." : "بررسی آزمایشی"}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => handleImportEmployees(false)}
-                disabled={importing || !importFile}
-              >
-                {importing ? "در حال ورود..." : "ثبت نهایی"}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <ImportEmployeesModal
+          importing={importing}
+          importFile={importFile}
+          importResult={importResult}
+          onDownloadTemplate={handleDownloadTemplate}
+          onFileChange={(file) => {
+            setImportFile(file);
+            setImportResult(null);
+          }}
+          onImport={handleImportEmployees}
+          onClose={() => setImportModalOpen(false)}
+        />
       )}
 
       {/* Employee Modal */}
