@@ -4688,6 +4688,26 @@ def _resolve_gl_export_filter_labels(
     else:
         filters.append(("تعداد حساب" if is_fa else "Accounts", str(len(acc_ids))))
 
+    rl_key = str(params.get("review_level") or "general").strip()
+    rl_labels_fa = {
+        "group": "گروه",
+        "general": "کل",
+        "subsidiary": "معین",
+        "detail": "تفصیلی",
+        "floating_tafsil": "تفصیلی شناور",
+    }
+    rl_labels_en = {
+        "group": "Group",
+        "general": "General",
+        "subsidiary": "Subsidiary",
+        "detail": "Detail",
+        "floating_tafsil": "Floating Detail",
+    }
+    filters.append((
+        "سطح مرور" if is_fa else "Review Level",
+        rl_labels_fa.get(rl_key, "کل") if is_fa else rl_labels_en.get(rl_key, "General"),
+    ))
+
     if params.get("include_proforma"):
         filters.append(("شامل پیش‌نویس" if is_fa else "Include Proforma", "بله" if is_fa else "Yes"))
     if not params.get("include_closing_entry", True):
@@ -4749,6 +4769,18 @@ async def general_ledger_report_endpoint(
     )
 
 
+def _resolve_gl_export_locale(request: Request, body: Dict[str, Any]) -> str:
+    req_lang = str(body.get("lang") or body.get("locale") or request.headers.get("X-Locale") or "").strip().lower()
+    if req_lang.startswith("en"):
+        return "en"
+    if req_lang.startswith("fa"):
+        return "fa"
+    header_locale = negotiate_locale(request.headers.get("Accept-Language"))
+    calendar_hdr = (request.headers.get("X-Calendar-Type") or "jalali").lower()
+    # برای گزارش‌های فارسی/جلالی پیش‌فرض خروجی چاپی و اکسل فارسی و راست‌به‌چپ است
+    return "fa" if (header_locale == "fa" or calendar_hdr in ("jalali", "persian", "shamsi")) else "en"
+
+
 @router.post(
     "/businesses/{business_id}/reports/general-ledger/export/excel",
     summary="خروجی Excel گزارش دفتر کل",
@@ -4789,7 +4821,7 @@ async def export_general_ledger_report_excel(
         truncated_warning = f"تعداد سطرها از سقف {max_export_records:,} بیشتر بود و فقط {max_export_records:,} سطر اول خروجی گرفته شد."
     result["items"] = items
 
-    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    locale = _resolve_gl_export_locale(request, body)
     is_fa = locale == "fa"
     biz_name = ""
     try:
@@ -4868,7 +4900,7 @@ async def export_general_ledger_report_csv(
     )
     result["items"] = [format_datetime_fields(item, request) for item in result.get("items", [])]
 
-    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    locale = _resolve_gl_export_locale(request, body)
     is_fa = locale == "fa"
     selected_only = bool(body.get("selected_only", False))
     content = build_general_ledger_csv_bytes(
@@ -5025,16 +5057,7 @@ async def export_general_ledger_report_pdf(
         truncated_warning = f"تعداد سطرها از سقف {max_pdf_records:,} بیشتر بود و فقط {max_pdf_records:,} سطر اول در PDF درج شد."
     result["items"] = items
 
-    req_lang = str(body.get("lang") or body.get("locale") or request.headers.get("X-Locale") or "").strip().lower()
-    if req_lang.startswith("en"):
-        locale = "en"
-    elif req_lang.startswith("fa"):
-        locale = "fa"
-    else:
-        header_locale = negotiate_locale(request.headers.get("Accept-Language"))
-        calendar_hdr = (request.headers.get("X-Calendar-Type") or "jalali").lower()
-        # برای گزارش‌های فارسی/جلالی پیش‌فرض خروجی چاپی فارسی و راست‌به‌چپ است
-        locale = "fa" if (header_locale == "fa" or calendar_hdr in ("jalali", "persian", "shamsi")) else "en"
+    locale = _resolve_gl_export_locale(request, body)
     is_fa = locale == "fa"
     calendar_type = getattr(request.state, "calendar_type", None) or (
         "jalali"

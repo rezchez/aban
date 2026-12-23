@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
   basePath: "/next",
   poweredByHeader: false,
   allowedDevOrigins: ["aban.zarfolio.ir", "127.0.0.1", "localhost"],
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   async headers() {
     return [
       {

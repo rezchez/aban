@@ -105,10 +105,46 @@ def _apply_selected_indices(
     return items, False
 
 
+REVIEW_LEVEL_LABELS_FA: Dict[str, str] = {
+    "group": "گروه",
+    "general": "کل",
+    "subsidiary": "معین",
+    "detail": "تفصیلی",
+    "floating_tafsil": "تفصیلی شناور",
+}
+
+REVIEW_LEVEL_LABELS_EN: Dict[str, str] = {
+    "group": "Group",
+    "general": "General",
+    "subsidiary": "Subsidiary",
+    "detail": "Detail",
+    "floating_tafsil": "Floating Detail",
+}
+
+
+def _resolve_review_level(result: Dict[str, Any]) -> str:
+    filters_meta = result.get("filters_meta") or {}
+    summary = result.get("summary") or {}
+    raw = str(
+        filters_meta.get("review_level")
+        or summary.get("review_level")
+        or result.get("review_level")
+        or "general"
+    ).strip()
+    return raw if raw in REVIEW_LEVEL_LABELS_FA else "general"
+
+
+def _review_level_label(review_level: str, is_fa: bool) -> str:
+    if is_fa:
+        return REVIEW_LEVEL_LABELS_FA.get(review_level, "کل")
+    return REVIEW_LEVEL_LABELS_EN.get(review_level, "General")
+
+
 def _resolve_columns(
     export_columns: Any,
     is_fa: bool,
     all_accounts: bool,
+    review_level: str = "general",
 ) -> Tuple[List[str], List[str]]:
     if export_columns:
         keys: List[str] = []
@@ -123,19 +159,75 @@ def _resolve_columns(
             return keys, headers
 
     if all_accounts:
-        cols = [
-            ("document_date", "تاریخ" if is_fa else "Date"),
-            ("document_code", "شماره سند" if is_fa else "Doc #"),
-            ("general_account_code", "کد کل" if is_fa else "GL Code"),
-            ("general_account_name", "حساب کل" if is_fa else "GL Account"),
-            ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
-            ("floating_tafsil_name", "تفصیلی / طرف حساب" if is_fa else "Detail / Counterpart"),
-            ("description", "شرح" if is_fa else "Description"),
-            ("debit", "بدهکار" if is_fa else "Debit"),
-            ("credit", "بستانکار" if is_fa else "Credit"),
-            ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
-            ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
-        ]
+        if review_level == "group":
+            cols = [
+                ("document_date", "تاریخ" if is_fa else "Date"),
+                ("document_code", "شماره سند" if is_fa else "Doc #"),
+                ("group_account_code", "کد گروه" if is_fa else "Group Code"),
+                ("group_account_name", "حساب گروه" if is_fa else "Group Account"),
+                ("general_account_name", "حساب کل" if is_fa else "GL Account"),
+                ("description", "شرح" if is_fa else "Description"),
+                ("debit", "بدهکار" if is_fa else "Debit"),
+                ("credit", "بستانکار" if is_fa else "Credit"),
+                ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+                ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
+            ]
+        elif review_level == "subsidiary":
+            cols = [
+                ("document_date", "تاریخ" if is_fa else "Date"),
+                ("document_code", "شماره سند" if is_fa else "Doc #"),
+                ("subsidiary_account_code", "کد معین" if is_fa else "Sub Code"),
+                ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
+                ("general_account_name", "حساب کل" if is_fa else "GL Account"),
+                ("floating_tafsil_name", "تفصیلی / طرف حساب" if is_fa else "Detail / Counterpart"),
+                ("description", "شرح" if is_fa else "Description"),
+                ("debit", "بدهکار" if is_fa else "Debit"),
+                ("credit", "بستانکار" if is_fa else "Credit"),
+                ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+                ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
+            ]
+        elif review_level == "detail":
+            cols = [
+                ("document_date", "تاریخ" if is_fa else "Date"),
+                ("document_code", "شماره سند" if is_fa else "Doc #"),
+                ("detail_account_code", "کد تفصیلی" if is_fa else "Detail Code"),
+                ("detail_account_name", "حساب تفصیلی" if is_fa else "Detail Account"),
+                ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
+                ("floating_tafsil_name", "طرف حساب / شناور" if is_fa else "Counterpart"),
+                ("description", "شرح" if is_fa else "Description"),
+                ("debit", "بدهکار" if is_fa else "Debit"),
+                ("credit", "بستانکار" if is_fa else "Credit"),
+                ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+                ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
+            ]
+        elif review_level == "floating_tafsil":
+            cols = [
+                ("document_date", "تاریخ" if is_fa else "Date"),
+                ("document_code", "شماره سند" if is_fa else "Doc #"),
+                ("floating_tafsil_code", "کد تفصیلی شناور" if is_fa else "Float Code"),
+                ("floating_tafsil_name", "تفصیلی شناور" if is_fa else "Floating Detail"),
+                ("account_code", "کد حساب" if is_fa else "Account Code"),
+                ("account_name", "عنوان حساب" if is_fa else "Account"),
+                ("description", "شرح" if is_fa else "Description"),
+                ("debit", "بدهکار" if is_fa else "Debit"),
+                ("credit", "بستانکار" if is_fa else "Credit"),
+                ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+                ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
+            ]
+        else:
+            cols = [
+                ("document_date", "تاریخ" if is_fa else "Date"),
+                ("document_code", "شماره سند" if is_fa else "Doc #"),
+                ("general_account_code", "کد کل" if is_fa else "GL Code"),
+                ("general_account_name", "حساب کل" if is_fa else "GL Account"),
+                ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
+                ("floating_tafsil_name", "تفصیلی / طرف حساب" if is_fa else "Detail / Counterpart"),
+                ("description", "شرح" if is_fa else "Description"),
+                ("debit", "بدهکار" if is_fa else "Debit"),
+                ("credit", "بستانکار" if is_fa else "Credit"),
+                ("account_balance_type_fa", "تشخیص" if is_fa else "Dr/Cr"),
+                ("account_balance_abs", "مانده حساب" if is_fa else "Account Balance"),
+            ]
     else:
         cols = [
             ("document_date", "تاریخ" if is_fa else "Date"),
@@ -163,6 +255,16 @@ def _enrich_item(item: Dict[str, Any], is_fa: bool) -> Dict[str, Any]:
     row["account_balance_abs"] = abs(float(abal)) if abal is not None else None
     if not row.get("floating_tafsil_name"):
         row["floating_tafsil_name"] = row.get("counterpart_name") or row.get("person_name") or ""
+    if not row.get("floating_tafsil_code"):
+        row["floating_tafsil_code"] = row.get("counterpart_code") or row.get("person_code") or ""
+    if not row.get("detail_account_code"):
+        row["detail_account_code"] = row.get("subsidiary_account_code") or row.get("account_code") or ""
+    if not row.get("detail_account_name"):
+        row["detail_account_name"] = row.get("subsidiary_account_name") or row.get("account_name") or ""
+    if not row.get("group_account_code"):
+        row["group_account_code"] = row.get("general_account_code") or row.get("account_code") or ""
+    if not row.get("group_account_name"):
+        row["group_account_name"] = row.get("general_account_name") or row.get("account_name") or ""
     if not row.get("reference_code"):
         row["reference_code"] = row.get("document_code") or ""
     return row
@@ -174,12 +276,17 @@ def _weighted_col_width_percent(key: str) -> float:
         "document_code": 6.5,
         "reference_code": 5.5,
         "document_type_name": 8.0,
+        "group_account_code": 5.5,
+        "group_account_name": 10.5,
         "general_account_code": 5.5,
         "general_account_name": 10.5,
         "subsidiary_account_code": 6.0,
         "subsidiary_account_name": 10.0,
+        "detail_account_code": 6.5,
+        "detail_account_name": 10.5,
         "account_code": 6.0,
         "account_name": 10.5,
+        "floating_tafsil_code": 6.0,
         "floating_tafsil_name": 10.0,
         "counterpart_name": 10.0,
         "counterpart_code": 5.5,
@@ -229,6 +336,78 @@ def _format_date_for_pdf(value: object, calendar_type: str) -> str:
         return dt_obj.strftime("%Y/%m/%d")
 
 
+def _detail_floating_meta(it: Dict[str, Any], is_fa: bool) -> Tuple[str, str, str]:
+    ft_type = str(it.get("floating_tafsil_type") or "").strip()
+    ft_code = str(it.get("floating_tafsil_code") or "").strip()
+    ft_name = str(
+        it.get("floating_tafsil_name")
+        or it.get("counterpart_name")
+        or it.get("person_name")
+        or ""
+    ).strip()
+    if ft_name:
+        return f"ft:{ft_type}:{ft_code}:{ft_name}", ft_code, ft_name
+    fb_code = str(
+        it.get("detail_account_code")
+        or it.get("subsidiary_account_code")
+        or it.get("account_code")
+        or ""
+    ).strip()
+    fb_name = str(
+        it.get("detail_account_name")
+        or it.get("subsidiary_account_name")
+        or it.get("account_name")
+        or ("بدون طرف حساب" if is_fa else "No Counterpart")
+    ).strip()
+    return f"acc:{fb_code}:{fb_name}", fb_code, fb_name
+
+
+def _group_detail_by_floating_tafsil(
+    enriched: List[Dict[str, Any]],
+    is_fa: bool,
+) -> Tuple[List[Dict[str, Any]], Dict[str, List[Dict[str, Any]]], Dict[str, Dict[str, Any]]]:
+    grouped_items: Dict[str, List[Dict[str, Any]]] = {}
+    meta_info: Dict[str, Tuple[str, str]] = {}
+    for it in enriched:
+        sk, scode, sname = _detail_floating_meta(it, is_fa)
+        grouped_items.setdefault(sk, []).append(it)
+        if sk not in meta_info:
+            meta_info[sk] = (scode, sname)
+
+    def _split_sort_key(sk: str) -> Tuple[Any, str, str]:
+        scode, sname = meta_info.get(sk, ("", ""))
+        has_code = 0 if scode else 1
+        num_part = int(scode) if scode.isdigit() else scode
+        return (has_code, str(num_part).zfill(12) if isinstance(num_part, int) else str(num_part), sname)
+
+    ordered_grouped: Dict[str, List[Dict[str, Any]]] = {}
+    account_meta: Dict[str, Dict[str, Any]] = {}
+    summary_groups: List[Dict[str, Any]] = []
+    for sk in sorted(grouped_items.keys(), key=_split_sort_key):
+        g_items = grouped_items[sk]
+        ordered_grouped[sk] = g_items
+        scode, sname = meta_info[sk]
+        g_dr = float(sum((Decimal(str(it.get("debit") or 0)) for it in g_items), Decimal(0)))
+        g_cr = float(sum((Decimal(str(it.get("credit") or 0)) for it in g_items), Decimal(0)))
+        net = g_dr - g_cr
+        row_meta: Dict[str, Any] = {
+            "group_key": sk,
+            "account_code": scode,
+            "account_name": sname,
+            "opening_debit": 0.0,
+            "opening_credit": 0.0,
+            "total_debit": g_dr,
+            "total_credit": g_cr,
+            "closing_debit": net if net > 0 else 0.0,
+            "closing_credit": (-net) if net < 0 else 0.0,
+            "abnormal_balance": False,
+            "row_count": len(g_items),
+        }
+        account_meta[sk] = row_meta
+        summary_groups.append(row_meta)
+    return summary_groups, ordered_grouped, account_meta
+
+
 def build_general_ledger_excel_bytes(
     result: Dict[str, Any],
     *,
@@ -254,7 +433,9 @@ def build_general_ledger_excel_bytes(
         else int(summary.get("base_currency_decimal_places") or 0)
     )
     num_fmt = _excel_number_format(dp)
-    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts)
+    review_level = _resolve_review_level(result)
+    review_level_label = _review_level_label(review_level, is_fa)
+    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts, review_level=review_level)
     enriched = [_enrich_item(it, is_fa) for it in items]
     is_filtered = bool(summary.get("is_filtered_view"))
 
@@ -287,8 +468,37 @@ def build_general_ledger_excel_bytes(
     title_cell.alignment = Alignment(horizontal="center", vertical="center")
     ws.row_dimensions[1].height = 26
 
-    # سطر متادیتا (بازه تاریخ / ارز / هشدارها)
-    meta_parts: List[str] = []
+    # پیش‌محاسبه وضعیت عدم تراز برای نمایش واضح در هدر و سطر جمع کل
+    if was_selected:
+        tot_debit = float(sum((Decimal(str(it.get("debit") or 0)) for it in items), Decimal(0)))
+        tot_credit = float(sum((Decimal(str(it.get("credit") or 0)) for it in items), Decimal(0)))
+        cl_val = None
+        cl_type = "-"
+        tot_label = "جمع سطرهای منتخب" if is_fa else "Total (Selected Rows)"
+    else:
+        tot_debit = float(summary.get("total_debit") or 0)
+        tot_credit = float(summary.get("total_credit") or 0)
+        cl_val = None if (is_filtered or all_accounts) else float(summary.get("closing_balance") or 0)
+        cl_type = "-" if (is_filtered or all_accounts) else _nature_label(summary.get("closing_balance_type"), is_fa)
+        tot_label = (
+            "جمع کل نتایج فیلترشده"
+            if (is_fa and is_filtered)
+            else ("جمع کل گردش دوره" if (is_fa and all_accounts) else ("جمع کل گردش و مانده پایان دوره" if is_fa else "Total & Closing Balance"))
+        )
+    imbalance_diff = abs(tot_debit - tot_credit) if (not was_selected and not is_filtered and all_accounts) else 0.0
+    is_imbalanced = imbalance_diff >= 0.01
+    if is_imbalanced:
+        imbalance_str = f"{imbalance_diff:,.{dp}f}"
+        tot_label = (
+            f"{tot_label} (⚠ اختلاف تراز: {imbalance_str})"
+            if is_fa
+            else f"{tot_label} (⚠ Imbalance: {imbalance_str})"
+        )
+
+    # سطر متادیتا (سطح مرور / بازه تاریخ / ارز / هشدارها)
+    meta_parts: List[str] = [
+        f"{'سطح مرور' if is_fa else 'Review Level'}: {review_level_label}"
+    ]
     if date_from:
         meta_parts.append(f"{'از' if is_fa else 'From'}: {date_from}")
     if date_to:
@@ -299,13 +509,20 @@ def build_general_ledger_excel_bytes(
         meta_parts.append("فقط سطرهای منتخب" if is_fa else "Selected rows only")
     if is_filtered:
         meta_parts.append("نمای فیلترشده (بدون مانده واقعی)" if is_fa else "Filtered view")
+    if is_imbalanced:
+        imbalance_str = f"{imbalance_diff:,.{dp}f}"
+        meta_parts.append(
+            f"⚠ هشدار: عدم تراز بدهکار و بستانکار به مبلغ {imbalance_str}"
+            if is_fa
+            else f"⚠ Warning: Debit/Credit imbalance of {imbalance_str}"
+        )
     if truncated_warning:
         meta_parts.append(truncated_warning)
 
     ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=col_count)
     meta_cell = ws.cell(row=2, column=1, value=" | ".join(meta_parts))
     meta_cell.font = meta_font
-    if truncated_warning:
+    if truncated_warning or is_imbalanced:
         meta_cell.fill = warn_fill
     meta_cell.alignment = Alignment(horizontal="center", vertical="center")
     ws.row_dimensions[2].height = 18
@@ -320,6 +537,7 @@ def build_general_ledger_excel_bytes(
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     ws.row_dimensions[header_row_idx].height = 24
     ws.freeze_panes = f"A{header_row_idx + 1}"
+    ws.auto_filter.ref = f"A{header_row_idx}:{get_column_letter(col_count)}{header_row_idx}"
 
     # ردیف مانده ابتدای دوره (فقط در حالت غیرفیلترشده و غیرانتخابی و تک‌حسابی)
     if not was_selected and not is_filtered and not all_accounts:
@@ -375,29 +593,20 @@ def build_general_ledger_excel_bytes(
             if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
                 cell.number_format = num_fmt
                 cell.alignment = Alignment(horizontal="left", vertical="center")
-            elif keys[c - 1] in ("description", "general_account_name", "subsidiary_account_name", "floating_tafsil_name"):
+            elif keys[c - 1] in (
+                "description",
+                "group_account_name",
+                "general_account_name",
+                "subsidiary_account_name",
+                "detail_account_name",
+                "account_name",
+                "floating_tafsil_name",
+            ):
                 cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center", wrap_text=True)
             else:
                 cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     # ردیف جمع کل
-    if was_selected:
-        tot_debit = float(sum((Decimal(str(it.get("debit") or 0)) for it in items), Decimal(0)))
-        tot_credit = float(sum((Decimal(str(it.get("credit") or 0)) for it in items), Decimal(0)))
-        cl_val = None
-        cl_type = "-"
-        tot_label = "جمع سطرهای منتخب" if is_fa else "Total (Selected Rows)"
-    else:
-        tot_debit = float(summary.get("total_debit") or 0)
-        tot_credit = float(summary.get("total_credit") or 0)
-        cl_val = None if (is_filtered or all_accounts) else float(summary.get("closing_balance") or 0)
-        cl_type = "-" if (is_filtered or all_accounts) else _nature_label(summary.get("closing_balance_type"), is_fa)
-        tot_label = (
-            "جمع کل نتایج فیلترشده"
-            if (is_fa and is_filtered)
-            else ("جمع کل گردش دوره" if (is_fa and all_accounts) else ("جمع کل گردش و مانده پایان دوره" if is_fa else "Total & Closing Balance"))
-        )
-
     tot_row: List[Any] = []
     for key in keys:
         if key == "description":
@@ -418,9 +627,9 @@ def build_general_ledger_excel_bytes(
     tot_r = ws.max_row
     for c in range(1, col_count + 1):
         cell = ws.cell(row=tot_r, column=c)
-        cell.fill = total_fill
+        cell.fill = warn_fill if is_imbalanced else total_fill
         cell.border = border
-        cell.font = Font(bold=True, color="0F172A")
+        cell.font = Font(bold=True, color="92400E" if is_imbalanced else "0F172A")
         if keys[c - 1] in numeric_keys and isinstance(cell.value, (int, float)):
             cell.number_format = num_fmt
             cell.alignment = Alignment(horizontal="left", vertical="center")
@@ -446,17 +655,33 @@ def build_general_ledger_excel_bytes(
         min_w = 18 if key in numeric_keys else (28 if key == "description" else 12)
         ws.column_dimensions[col_letter].width = min(max(max_len + 3, min_w), 56)
 
-    # شیت دوم: مرور حساب‌های کل در حالت all_accounts
-    if all_accounts and groups:
-        ws_sum = wb.create_sheet(title="مرور حساب‌ها" if is_fa else "Account Summary")
+    # شیت دوم: مرور حساب‌ها در سطح مرور انتخاب‌شده (همراه با تفکیک طرف حساب / شناور در سطح تفصیلی)
+    has_floating_in_detail = review_level == "detail" and any(
+        str(
+            it.get("floating_tafsil_name")
+            or it.get("counterpart_name")
+            or it.get("person_name")
+            or ""
+        ).strip()
+        for it in enriched
+    )
+    if (all_accounts or has_floating_in_detail) and not was_selected and (groups or has_floating_in_detail):
+        if has_floating_in_detail:
+            sum_groups_for_excel, _, _ = _group_detail_by_floating_tafsil(enriched, is_fa)
+        else:
+            sum_groups_for_excel = list(groups)
+        sum_sheet_title = (
+            f"مرور حساب‌ها ({review_level_label})" if is_fa else f"Review ({review_level_label})"
+        )[:31]
+        ws_sum = wb.create_sheet(title=sum_sheet_title)
         try:
             ws_sum.sheet_view.rightToLeft = is_fa
         except Exception:
             pass
         sum_headers = (
             [
-                "کد حساب",
-                "عنوان حساب",
+                f"کد {review_level_label}",
+                f"عنوان {review_level_label}",
                 "اول دوره بدهکار",
                 "اول دوره بستانکار",
                 "گردش بدهکار",
@@ -468,8 +693,8 @@ def build_general_ledger_excel_bytes(
             ]
             if is_fa
             else [
-                "Code",
-                "Account",
+                f"{review_level_label} Code",
+                f"{review_level_label} Account",
                 "Open Dr",
                 "Open Cr",
                 "Period Dr",
@@ -480,15 +705,33 @@ def build_general_ledger_excel_bytes(
                 "Lines",
             ]
         )
+        ws_sum.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(sum_headers))
+        sum_title_cell = ws_sum.cell(
+            row=1,
+            column=1,
+            value=(
+                f"خلاصه مرور حساب‌ها — سطح {review_level_label}"
+                if is_fa
+                else f"Accounts Review Summary — {review_level_label} Level"
+            ),
+        )
+        sum_title_cell.font = title_font
+        sum_title_cell.alignment = Alignment(horizontal="center", vertical="center")
+        ws_sum.row_dimensions[1].height = 24
+
         ws_sum.append(sum_headers)
         for c in range(1, len(sum_headers) + 1):
-            cell = ws_sum.cell(row=1, column=c)
+            cell = ws_sum.cell(row=2, column=c)
             cell.font = header_font
             cell.fill = header_fill
             cell.border = border
             cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws_sum.freeze_panes = "A2"
-        for idx, grp in enumerate(groups):
+        ws_sum.row_dimensions[2].height = 22
+        ws_sum.freeze_panes = "A3"
+        ws_sum.auto_filter.ref = f"A2:{get_column_letter(len(sum_headers))}2"
+
+        first_sum_row = 3
+        for idx, grp in enumerate(sum_groups_for_excel):
             status_txt = "خلاف ماهیت" if (is_fa and grp.get("abnormal_balance")) else ("Abnormal" if grp.get("abnormal_balance") else ("عادی" if is_fa else "Normal"))
             ws_sum.append([
                 grp.get("account_code") or grp.get("general_account_code") or "",
@@ -515,8 +758,63 @@ def build_general_ledger_excel_bytes(
                     cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center")
                 else:
                     cell.alignment = Alignment(horizontal="center", vertical="center")
+
+        last_sum_row = ws_sum.max_row
+        if last_sum_row >= first_sum_row:
+            sum_tot_row: List[Any] = [
+                "",
+                "جمع کل" if is_fa else "Total",
+                f"=SUM(C{first_sum_row}:C{last_sum_row})",
+                f"=SUM(D{first_sum_row}:D{last_sum_row})",
+                f"=SUM(E{first_sum_row}:E{last_sum_row})",
+                f"=SUM(F{first_sum_row}:F{last_sum_row})",
+                f"=SUM(G{first_sum_row}:G{last_sum_row})",
+                f"=SUM(H{first_sum_row}:H{last_sum_row})",
+                "",
+                f"=SUM(J{first_sum_row}:J{last_sum_row})",
+            ]
+            ws_sum.append(sum_tot_row)
+            sum_tot_r = ws_sum.max_row
+            for c in range(1, len(sum_headers) + 1):
+                cell = ws_sum.cell(row=sum_tot_r, column=c)
+                cell.fill = total_fill
+                cell.border = border
+                cell.font = Font(bold=True, color="0F172A")
+                if c in (3, 4, 5, 6, 7, 8):
+                    cell.number_format = num_fmt
+                    cell.alignment = Alignment(horizontal="left", vertical="center")
+                elif c == 10:
+                    cell.number_format = "#,##0"
+                    cell.alignment = Alignment(horizontal="center", vertical="center")
+                elif c == 2:
+                    cell.alignment = Alignment(horizontal="right" if is_fa else "left", vertical="center")
+                else:
+                    cell.alignment = Alignment(horizontal="center", vertical="center")
+
+        # تنظیم خودکار عرض ستون‌های شیت مرور حساب‌ها
+        sum_col_totals = {
+            3: sum(float(g.get("opening_debit") or 0) for g in sum_groups_for_excel),
+            4: sum(float(g.get("opening_credit") or 0) for g in sum_groups_for_excel),
+            5: sum(float(g.get("total_debit") or 0) for g in sum_groups_for_excel),
+            6: sum(float(g.get("total_credit") or 0) for g in sum_groups_for_excel),
+            7: sum(float(g.get("closing_debit") or 0) for g in sum_groups_for_excel),
+            8: sum(float(g.get("closing_credit") or 0) for g in sum_groups_for_excel),
+        }
         for c_idx in range(1, len(sum_headers) + 1):
-            ws_sum.column_dimensions[get_column_letter(c_idx)].width = 20 if c_idx in (2, 3, 4, 5, 6, 7, 8) else 13
+            col_letter = get_column_letter(c_idx)
+            max_len = len(str(sum_headers[c_idx - 1]))
+            for r in range(first_sum_row, max(last_sum_row, first_sum_row) + 1):
+                val = ws_sum.cell(row=r, column=c_idx).value
+                if val is None or val == "":
+                    continue
+                if c_idx in (3, 4, 5, 6, 7, 8) and isinstance(val, (int, float)):
+                    max_len = max(max_len, len(f"{val:,.{dp}f}") + 2)
+                else:
+                    max_len = max(max_len, len(str(val)))
+            if c_idx in sum_col_totals:
+                max_len = max(max_len, len(f"{sum_col_totals[c_idx]:,.{dp}f}") + 2)
+            min_w = 18 if c_idx in (3, 4, 5, 6, 7, 8) else (24 if c_idx == 2 else 12)
+            ws_sum.column_dimensions[col_letter].width = min(max(max_len + 3, min_w), 52)
 
     buffer = io.BytesIO()
     wb.save(buffer)
@@ -542,7 +840,8 @@ def build_general_ledger_csv_bytes(
         if decimal_places is not None
         else int(summary.get("base_currency_decimal_places") or 0)
     )
-    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts)
+    review_level = _resolve_review_level(result)
+    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts, review_level=review_level)
     numeric_keys = {"debit", "credit", "balance", "balance_abs", "account_balance", "account_balance_abs"}
 
     output = io.StringIO()
@@ -592,35 +891,26 @@ def build_general_ledger_pdf_html_and_css(
         else int(summary.get("base_currency_decimal_places") or 0)
     )
     is_filtered = bool(summary.get("is_filtered_view"))
-    review_level = str(summary.get("review_level") or result.get("review_level") or "general").strip()
-    _review_level_labels_fa = {
-        "group": "گروه",
-        "general": "کل",
-        "subsidiary": "معین",
-        "detail": "تفصیلی",
-        "floating_tafsil": "تفصیلی شناور",
-    }
-    _review_level_labels_en = {
-        "group": "Group",
-        "general": "General",
-        "subsidiary": "Subsidiary",
-        "detail": "Detail",
-        "floating_tafsil": "Floating Detail",
-    }
-    review_level_label = (
-        _review_level_labels_fa.get(review_level, "کل")
-        if is_fa
-        else _review_level_labels_en.get(review_level, "General")
-    )
+    review_level = _resolve_review_level(result)
+    review_level_label = _review_level_label(review_level, is_fa)
     html_dir = "rtl" if is_fa else "ltr"
     page_size = "A4 portrait" if paper_orientation == "portrait" else "A4 landscape"
 
     def esc(v: object) -> str:
         return escape("" if v is None else str(v))
 
-    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts)
+    keys, headers = _resolve_columns(export_columns, is_fa, all_accounts, review_level=review_level)
     numeric_keys = {"debit", "credit", "balance", "balance_abs", "account_balance", "account_balance_abs"}
-    text_right_keys = {"description", "general_account_name", "subsidiary_account_name", "floating_tafsil_name", "counterpart_name"}
+    text_right_keys = {
+        "description",
+        "group_account_name",
+        "general_account_name",
+        "subsidiary_account_name",
+        "detail_account_name",
+        "account_name",
+        "floating_tafsil_name",
+        "counterpart_name",
+    }
 
     raw_weights = [_weighted_col_width_percent(k) for k in keys]
     w_sum = sum(raw_weights) or 1.0
@@ -689,101 +979,170 @@ def build_general_ledger_pdf_html_and_css(
                 tot_tds.append("<td></td>")
         return f"<tfoot><tr class='total-row'>{''.join(tot_tds)}</tr></tfoot>"
 
-    # جدول خلاصه مرور حساب‌ها در حالت all_accounts
+    # تشخیص اینکه آیا در سطح تفصیلی، سطرها دارای طرف حساب / تفصیلی شناور هستند یا خیر
+    has_floating_in_detail = review_level == "detail" and any(
+        str(it.get("floating_tafsil_name") or it.get("counterpart_name") or it.get("person_name") or "").strip()
+        for it in enriched
+    )
+    use_split_tables = (all_accounts or (review_level in ("detail", "floating_tafsil") and (has_floating_in_detail or review_level == "floating_tafsil"))) and not was_selected
+
+    # در حالت تفصیلی با طرف حساب/شناور، هر طرف حساب (مثلاً هر تنخواه) جدول و ردیف خلاصه مستقل دارد
+    def _detail_floating_meta(it: Dict[str, Any]) -> Tuple[str, str, str]:
+        ft_type = str(it.get("floating_tafsil_type") or "").strip()
+        ft_code = str(it.get("floating_tafsil_code") or "").strip()
+        ft_name = str(
+            it.get("floating_tafsil_name")
+            or it.get("counterpart_name")
+            or it.get("person_name")
+            or ""
+        ).strip()
+        if ft_name:
+            return f"ft:{ft_type}:{ft_code}:{ft_name}", ft_code, ft_name
+        fb_code = str(
+            it.get("detail_account_code")
+            or it.get("subsidiary_account_code")
+            or it.get("account_code")
+            or ""
+        ).strip()
+        fb_name = str(
+            it.get("detail_account_name")
+            or it.get("subsidiary_account_name")
+            or it.get("account_name")
+            or ("بدون طرف حساب" if is_fa else "No Counterpart")
+        ).strip()
+        return f"acc:{fb_code}:{fb_name}", fb_code, fb_name
+
+    # جدول خلاصه مرور حساب‌ها
     summary_section_html = ""
-    if all_accounts and groups and not was_selected:
-        g_rows = []
-        for idx, g in enumerate(groups):
-            g_cls = "zebra" if idx % 2 == 1 else ""
-            abn_tag = f" <span class='abn'>{'⚠ خلاف ماهیت' if is_fa else '⚠'}</span>" if g.get("abnormal_balance") else ""
-            g_rows.append(
-                f"<tr class='{g_cls}'>"
-                f"<td class='ctr nowrap' dir='ltr'>{esc(g.get('account_code') or g.get('general_account_code'))}</td>"
-                f"<td class='desc'>{esc(g.get('account_name') or g.get('general_account_name'))}{abn_tag}</td>"
-                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('opening_debit') or 0, dp, is_fa))}</td>"
-                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('opening_credit') or 0, dp, is_fa))}</td>"
-                f"<td class='num nowrap debit' dir='ltr'>{esc(_format_num_text(g.get('total_debit') or 0, dp, is_fa))}</td>"
-                f"<td class='num nowrap credit' dir='ltr'>{esc(_format_num_text(g.get('total_credit') or 0, dp, is_fa))}</td>"
-                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('closing_debit') or 0, dp, is_fa))}</td>"
-                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('closing_credit') or 0, dp, is_fa))}</td>"
-                f"</tr>"
+    summary_groups_for_table: List[Dict[str, Any]] = []
+    grouped_items: Dict[str, List[Dict[str, Any]]] = {}
+    account_meta: Dict[str, Dict[str, Any]] = {}
+
+    if use_split_tables:
+        if has_floating_in_detail:
+            # گروه‌بندی مستقیم بر اساس طرف حساب / تفصیلی شناور
+            summary_groups_for_table, grouped_items, account_meta = _group_detail_by_floating_tafsil(
+                enriched, is_fa
             )
-        summary_section_html = f"""
-        <div class="section-title">{f'خلاصه مرور حساب‌ها (سطح {review_level_label})' if is_fa else f'Accounts Summary ({review_level_label})'}</div>
-        <table class="report-table" style="margin-bottom: 12px;">
-          <colgroup>
-            <col style="width:9%"><col style="width:23%">
-            <col style="width:11%"><col style="width:11%">
-            <col style="width:11%"><col style="width:11%">
-            <col style="width:12%"><col style="width:12%">
-          </colgroup>
-          <thead><tr>
-            <th>{'کد حساب' if is_fa else 'Code'}</th>
-            <th>{'عنوان حساب' if is_fa else 'Account'}</th>
-            <th>{'اول دوره بد' if is_fa else 'Open Dr'}</th>
-            <th>{'اول دوره بس' if is_fa else 'Open Cr'}</th>
-            <th>{'گردش بد' if is_fa else 'Period Dr'}</th>
-            <th>{'گردش بس' if is_fa else 'Period Cr'}</th>
-            <th>{'مانده بد' if is_fa else 'Close Dr'}</th>
-            <th>{'مانده بس' if is_fa else 'Close Cr'}</th>
-          </tr></thead>
-          <tbody>{''.join(g_rows)}</tbody>
-        </table>
-        <div class="section-title page-break-before">{f'ریز گردش حساب‌ها (تفکیک‌شده به ازای هر حساب — سطح {review_level_label})' if is_fa else f'Detailed Ledger Lines (By Account — {review_level_label})'}</div>
-        """
-
-    if all_accounts and not was_selected:
-        # گروه‌بندی گردش‌ها دقیقاً بر اساس سطح مرور (review_level) و رسم جدول جداگانه برای هر حساب
-        def _acct_key(it: Dict[str, Any]) -> str:
-            if review_level == "group":
-                code = str(it.get("group_account_code") or it.get("general_account_code") or it.get("account_code") or "").strip()
-                name = str(it.get("group_account_name") or it.get("general_account_name") or it.get("account_name") or "").strip()
-            elif review_level == "subsidiary":
-                code = str(it.get("subsidiary_account_code") or it.get("account_code") or it.get("general_account_code") or "").strip()
-                name = str(it.get("subsidiary_account_name") or it.get("account_name") or it.get("general_account_name") or "").strip()
-            elif review_level == "detail":
-                code = str(it.get("detail_account_code") or it.get("subsidiary_account_code") or it.get("account_code") or "").strip()
-                name = str(it.get("detail_account_name") or it.get("subsidiary_account_name") or it.get("account_name") or "").strip()
-            elif review_level == "floating_tafsil":
-                code = str(it.get("floating_tafsil_code") or "").strip()
-                name = str(it.get("floating_tafsil_name") or ("بدون تفصیلی شناور" if is_fa else "No Floating Detail")).strip()
-            else:
-                # default: general
-                code = str(it.get("general_account_code") or it.get("account_code") or "").strip()
-                name = str(it.get("general_account_name") or it.get("account_name") or "").strip()
-            return f"{code}||{name}"
-
-        grouped_items: Dict[str, List[Dict[str, Any]]] = {}
-        account_meta: Dict[str, Dict[str, Any]] = {}
-        for g in groups:
-            gcode = str(g.get("account_code") or g.get("subsidiary_account_code") or g.get("general_account_code") or "").strip()
-            gname = str(g.get("account_name") or g.get("subsidiary_account_name") or g.get("general_account_name") or "").strip()
-            gk = f"{gcode}||{gname}"
-            account_meta[gk] = g
-            grouped_items.setdefault(gk, [])
-
-        for it in enriched:
-            ik = _acct_key(it)
-            if ik not in grouped_items:
-                # fallback match by code only
-                icode = ik.split("||", 1)[0]
-                matched = next((gk for gk in grouped_items if icode and gk.split("||", 1)[0] == icode), None)
-                if matched:
-                    ik = matched
+        else:
+            # گروه‌بندی استاندارد بر اساس سطح مرور (گروه / کل / معین / تفصیلی / تفصیلی شناور)
+            def _level_code_name(it: Dict[str, Any]) -> Tuple[str, str]:
+                if review_level == "group":
+                    code = str(it.get("group_account_code") or it.get("general_account_code") or it.get("account_code") or "").strip()
+                    name = str(it.get("group_account_name") or it.get("general_account_name") or it.get("account_name") or "").strip()
+                elif review_level == "subsidiary":
+                    code = str(it.get("subsidiary_account_code") or it.get("account_code") or it.get("general_account_code") or "").strip()
+                    name = str(it.get("subsidiary_account_name") or it.get("account_name") or it.get("general_account_name") or "").strip()
+                elif review_level == "detail":
+                    code = str(it.get("detail_account_code") or it.get("subsidiary_account_code") or it.get("account_code") or "").strip()
+                    name = str(it.get("detail_account_name") or it.get("subsidiary_account_name") or it.get("account_name") or "").strip()
+                elif review_level == "floating_tafsil":
+                    code = str(it.get("floating_tafsil_code") or "").strip()
+                    name = str(it.get("floating_tafsil_name") or ("بدون تفصیلی شناور" if is_fa else "No Floating Detail")).strip()
                 else:
-                    grouped_items[ik] = []
-            grouped_items[ik].append(it)
+                    code = str(it.get("general_account_code") or it.get("account_code") or "").strip()
+                    name = str(it.get("general_account_name") or it.get("account_name") or "").strip()
+                return code, name
+
+            def _acct_key_for_item(it: Dict[str, Any]) -> str:
+                explicit = str(it.get("group_key") or "").strip()
+                if explicit:
+                    return explicit
+                code, name = _level_code_name(it)
+                return f"{code}||{name}"
+
+            code_to_group_key: Dict[str, str] = {}
+            for g in groups:
+                gcode = str(g.get("account_code") or g.get("subsidiary_account_code") or g.get("general_account_code") or "").strip()
+                gname = str(g.get("account_name") or g.get("subsidiary_account_name") or g.get("general_account_name") or "").strip()
+                gk = str(g.get("group_key") or "").strip() or f"{gcode}||{gname}"
+                account_meta[gk] = g
+                grouped_items.setdefault(gk, [])
+                if gcode and gcode not in code_to_group_key:
+                    code_to_group_key[gcode] = gk
+
+            for it in enriched:
+                ik = _acct_key_for_item(it)
+                if ik not in grouped_items:
+                    icode, _ = _level_code_name(it)
+                    matched = code_to_group_key.get(icode) if icode else None
+                    if matched:
+                        ik = matched
+                    else:
+                        grouped_items[ik] = []
+                grouped_items[ik].append(it)
+            summary_groups_for_table = list(groups)
+
+        if summary_groups_for_table:
+            g_rows = []
+            for idx, g in enumerate(summary_groups_for_table):
+                g_cls = "zebra" if idx % 2 == 1 else ""
+                abn_tag = f" <span class='abn'>{'⚠ خلاف ماهیت' if is_fa else '⚠'}</span>" if g.get("abnormal_balance") else ""
+                g_rows.append(
+                    f"<tr class='{g_cls}'>"
+                    f"<td class='ctr nowrap' dir='ltr'>{esc(g.get('account_code') or g.get('general_account_code'))}</td>"
+                    f"<td class='desc'>{esc(g.get('account_name') or g.get('general_account_name'))}{abn_tag}</td>"
+                    f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('opening_debit') or 0, dp, is_fa))}</td>"
+                    f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('opening_credit') or 0, dp, is_fa))}</td>"
+                    f"<td class='num nowrap debit' dir='ltr'>{esc(_format_num_text(g.get('total_debit') or 0, dp, is_fa))}</td>"
+                    f"<td class='num nowrap credit' dir='ltr'>{esc(_format_num_text(g.get('total_credit') or 0, dp, is_fa))}</td>"
+                    f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('closing_debit') or 0, dp, is_fa))}</td>"
+                    f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(g.get('closing_credit') or 0, dp, is_fa))}</td>"
+                    f"</tr>"
+                )
+            sum_label = (
+                "طرف حساب / تفصیلی" if (is_fa and has_floating_in_detail) else review_level_label
+            )
+            detail_sec_label = (
+                f"ریز گردش تفکیک‌شده به ازای هر طرف حساب / شناور (سطح {review_level_label})"
+                if (is_fa and has_floating_in_detail)
+                else (
+                    f"ریز گردش حساب‌ها (تفکیک‌شده به ازای هر حساب — سطح {review_level_label})"
+                    if is_fa
+                    else f"Detailed Ledger Lines (By Account — {review_level_label})"
+                )
+            )
+            summary_section_html = f"""
+            <div class="section-title">{f'خلاصه مرور حساب‌ها (سطح {review_level_label})' if is_fa else f'Accounts Summary ({review_level_label})'}</div>
+            <table class="report-table" style="margin-bottom: 12px;">
+              <colgroup>
+                <col style="width:9%"><col style="width:23%">
+                <col style="width:11%"><col style="width:11%">
+                <col style="width:11%"><col style="width:11%">
+                <col style="width:12%"><col style="width:12%">
+              </colgroup>
+              <thead><tr>
+                <th>{f'کد {sum_label}' if is_fa else f'{review_level_label} Code'}</th>
+                <th>{f'عنوان {sum_label}' if is_fa else f'{review_level_label} Account'}</th>
+                <th>{'اول دوره بد' if is_fa else 'Open Dr'}</th>
+                <th>{'اول دوره بس' if is_fa else 'Open Cr'}</th>
+                <th>{'گردش بد' if is_fa else 'Period Dr'}</th>
+                <th>{'گردش بس' if is_fa else 'Period Cr'}</th>
+                <th>{'مانده بد' if is_fa else 'Close Dr'}</th>
+                <th>{'مانده بس' if is_fa else 'Close Cr'}</th>
+              </tr></thead>
+              <tbody>{''.join(g_rows)}</tbody>
+            </table>
+            <div class="section-title page-break-before">{detail_sec_label}</div>
+            """
 
         account_tables_html: List[str] = []
         for gk, g_items in grouped_items.items():
             meta = account_meta.get(gk) or {}
             if not g_items and not meta:
                 continue
-            code_part, name_part = (gk.split("||", 1) + [""])[:2]
-            if not code_part:
-                code_part = str(meta.get("account_code") or meta.get("general_account_code") or "")
-            if not name_part:
-                name_part = str(meta.get("account_name") or meta.get("general_account_name") or "")
+            code_part = str(meta.get("account_code") or meta.get("general_account_code") or "").strip()
+            name_part = str(meta.get("account_name") or meta.get("general_account_name") or "").strip()
+            if (not code_part or not name_part) and g_items:
+                if has_floating_in_detail:
+                    _, fb_code, fb_name = _detail_floating_meta(g_items[0])
+                else:
+                    fb_code = str(g_items[0].get("account_code") or "").strip()
+                    fb_name = str(g_items[0].get("account_name") or "").strip()
+                code_part = code_part or fb_code
+                name_part = name_part or fb_name
+            if not code_part and not name_part and "||" in gk:
+                code_part, name_part = (gk.split("||", 1) + [""])[:2]
 
             op_dr = float(meta.get("opening_debit") or 0)
             op_cr = float(meta.get("opening_credit") or 0)

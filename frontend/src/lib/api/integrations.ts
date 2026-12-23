@@ -21,14 +21,14 @@ export const integrationsApi = {
   getBusinessSettings(businessId: number) {
     return apiRequest<BusinessSettings>(
       `/api/v1/businesses/${businessId}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   listStorageFiles(businessId: number) {
     return apiRequest<{ items?: StorageFileItem[] } | StorageFileItem[]>(
       `/api/v1/business/${businessId}/storage/files`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 };

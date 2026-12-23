@@ -153,6 +153,7 @@ def _empty_result(
         "items": [],
         "groups": [],
         "summary": {
+            "review_level": (filters_meta or {}).get("review_level", "general"),
             "opening_balance": 0.0,
             "opening_balance_type": "balanced",
             "opening_debit": 0.0,
@@ -1119,6 +1120,7 @@ def get_general_ledger_report(
         filtered_account_ids.add(it["account_id"])
 
         clean_item = {k: v for k, v in it.items() if not k.startswith("_")}
+        clean_item["group_key"] = gkey
         if is_filtered_view:
             # در نمای فیلترشده از نمایش مانده لحظه‌ای جعلی خودداری می‌کنیم
             clean_item["balance"] = None
@@ -1231,6 +1233,7 @@ def get_general_ledger_report(
             abnormal_group_count += 1
 
         entry: Dict[str, Any] = {
+            "group_key": grp["group_key"],
             "account_id": grp["account_id"],
             "account_code": grp["account_code"],
             "account_name": grp["account_name"],
@@ -1282,6 +1285,7 @@ def get_general_ledger_report(
         "items": paginated_items,
         "groups": groups_out,
         "summary": {
+            "review_level": norm_review_level,
             "opening_balance": float(effective_opening),
             "opening_balance_type": _balance_type(effective_opening),
             "opening_debit": float(opening_debit_eff),

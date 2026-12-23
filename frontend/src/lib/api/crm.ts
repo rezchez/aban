@@ -563,18 +563,18 @@ export const crmApi = {
   /* ------------------------------- Dashboard ------------------------------ */
 
   getSummary(businessId: number) {
-    return apiRequest<CrmSummary>(`${base(businessId)}/summary`, { method: "GET" });
+    return apiRequest<CrmSummary>(`${base(businessId)}/summary`, { cacheTtlMs: 15000, method: "GET" });
   },
 
   getFollowUpsToday(businessId: number, daysAhead = 7) {
     return apiRequest<CrmFollowUps>(
       `${base(businessId)}/follow-ups-today${buildQuery({ days_ahead: daysAhead })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getWorkQueue(businessId: number) {
-    return apiRequest<CrmWorkQueue>(`${base(businessId)}/my-work-queue`, {
+    return apiRequest<CrmWorkQueue>(`${base(businessId)}/my-work-queue`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -587,7 +587,7 @@ export const crmApi = {
   ) {
     return apiRequest<CrmPipelineReportRow[]>(
       `${base(businessId)}/reports/pipeline${buildQuery(params)}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
@@ -597,12 +597,12 @@ export const crmApi = {
   ) {
     return apiRequest<CrmLeadFunnelRow[]>(
       `${base(businessId)}/reports/lead-funnel${buildQuery(params)}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getLeadSourcesReport(businessId: number) {
-    return apiRequest<CrmLeadSourceRow[]>(`${base(businessId)}/reports/lead-sources`, {
+    return apiRequest<CrmLeadSourceRow[]>(`${base(businessId)}/reports/lead-sources`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -612,32 +612,32 @@ export const crmApi = {
       `${base(businessId)}/reports/weighted-forecast${buildQuery({
         process_definition_id: processDefinitionId,
       })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getEmployeePerformance(businessId: number) {
     return apiRequest<CrmEmployeePerformanceRow[]>(
       `${base(businessId)}/reports/employee-performance`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getSalesTrend(businessId: number, params: { period?: string; months?: number } = {}) {
     return apiRequest<CrmSalesTrendRow[]>(
       `${base(businessId)}/reports/sales-trend${buildQuery(params)}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getWonReasonsReport(businessId: number) {
-    return apiRequest<CrmReasonReportRow[]>(`${base(businessId)}/reports/won-reasons`, {
+    return apiRequest<CrmReasonReportRow[]>(`${base(businessId)}/reports/won-reasons`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
 
   getLostReasonsReport(businessId: number) {
-    return apiRequest<CrmReasonReportRow[]>(`${base(businessId)}/reports/lost-reasons`, {
+    return apiRequest<CrmReasonReportRow[]>(`${base(businessId)}/reports/lost-reasons`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -650,14 +650,14 @@ export const crmApi = {
   ) {
     return apiRequest<CrmProcessDefinition[] | { items?: CrmProcessDefinition[] }>(
       `${base(businessId)}/process-definitions${buildQuery(params)}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmProcessDefinition>(d));
   },
 
   getProcessDefinition(businessId: number, definitionId: number) {
     return apiRequest<CrmProcessDefinition>(
       `${base(businessId)}/process-definitions/${definitionId}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
@@ -681,7 +681,7 @@ export const crmApi = {
       }>;
     }
   ) {
-    return apiRequest<CrmProcessDefinition>(`${base(businessId)}/process-definitions`, {
+    return apiRequest<CrmProcessDefinition>(`${base(businessId)}/process-definitions`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -699,12 +699,12 @@ export const crmApi = {
   ) {
     return apiRequest<CrmProcessDefinition>(
       `${base(businessId)}/process-definitions/${definitionId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
 
   deleteProcessDefinition(businessId: number, definitionId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/process-definitions/${definitionId}`, {
+    return apiRequest<unknown>(`${base(businessId)}/process-definitions/${definitionId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },
@@ -714,7 +714,7 @@ export const crmApi = {
   listStages(businessId: number, definitionId: number) {
     return apiRequest<CrmProcessStage[] | { items?: CrmProcessStage[] }>(
       `${base(businessId)}/process-definitions/${definitionId}/stages`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmProcessStage>(d));
   },
 
@@ -733,7 +733,7 @@ export const crmApi = {
   ) {
     return apiRequest<CrmProcessStage>(
       `${base(businessId)}/process-definitions/${definitionId}/stages`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -753,14 +753,14 @@ export const crmApi = {
   ) {
     return apiRequest<CrmProcessStage>(
       `${base(businessId)}/process-definitions/${definitionId}/stages/${stageId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
 
   deleteStage(businessId: number, definitionId: number, stageId: number) {
     return apiRequest<unknown>(
       `${base(businessId)}/process-definitions/${definitionId}/stages/${stageId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
@@ -769,12 +769,12 @@ export const crmApi = {
   listLeads(businessId: number, params: CrmLeadListParams = {}) {
     return apiRequest<{ items: CrmLead[]; total: number; page: number; limit: number }>(
       `${base(businessId)}/leads${buildQuery({ ...params })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getLead(businessId: number, leadId: number) {
-    return apiRequest<CrmLead>(`${base(businessId)}/leads/${leadId}`, { method: "GET" });
+    return apiRequest<CrmLead>(`${base(businessId)}/leads/${leadId}`, { cacheTtlMs: 15000, method: "GET" });
   },
 
   createLead(
@@ -795,7 +795,7 @@ export const crmApi = {
       tag_ids?: number[] | null;
     }
   ) {
-    return apiRequest<CrmLead>(`${base(businessId)}/leads`, {
+    return apiRequest<CrmLead>(`${base(businessId)}/leads`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -818,14 +818,14 @@ export const crmApi = {
       tag_ids?: number[] | null;
     }
   ) {
-    return apiRequest<CrmLead>(`${base(businessId)}/leads/${leadId}`, {
+    return apiRequest<CrmLead>(`${base(businessId)}/leads/${leadId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
   deleteLead(businessId: number, leadId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/leads/${leadId}`, { method: "DELETE" });
+    return apiRequest<unknown>(`${base(businessId)}/leads/${leadId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" });
   },
 
   getLeadHistory(businessId: number, leadId: number, limit = 50) {
@@ -839,7 +839,7 @@ export const crmApi = {
         changed_by_user_id?: number;
         changed_by_name?: string | null;
       }>
-    >(`${base(businessId)}/leads/${leadId}/history${buildQuery({ limit })}`, {
+    >(`${base(businessId)}/leads/${leadId}/history${buildQuery({ limit })}`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -863,7 +863,7 @@ export const crmApi = {
   ) {
     return apiRequest<{ lead: CrmLead; person: Record<string, unknown>; deal?: CrmDeal }>(
       `${base(businessId)}/leads/${leadId}/convert`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -872,12 +872,12 @@ export const crmApi = {
   listDeals(businessId: number, params: CrmDealListParams = {}) {
     return apiRequest<{ items: CrmDeal[]; total: number; page: number; limit: number }>(
       `${base(businessId)}/deals${buildQuery({ ...params })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getDeal(businessId: number, dealId: number) {
-    return apiRequest<CrmDeal>(`${base(businessId)}/deals/${dealId}`, { method: "GET" });
+    return apiRequest<CrmDeal>(`${base(businessId)}/deals/${dealId}`, { cacheTtlMs: 15000, method: "GET" });
   },
 
   createDeal(
@@ -898,7 +898,7 @@ export const crmApi = {
       tag_ids?: number[] | null;
     }
   ) {
-    return apiRequest<CrmDeal>(`${base(businessId)}/deals`, {
+    return apiRequest<CrmDeal>(`${base(businessId)}/deals`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -925,14 +925,14 @@ export const crmApi = {
       tag_ids?: number[] | null;
     }
   ) {
-    return apiRequest<CrmDeal>(`${base(businessId)}/deals/${dealId}`, {
+    return apiRequest<CrmDeal>(`${base(businessId)}/deals/${dealId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
   deleteDeal(businessId: number, dealId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/deals/${dealId}`, { method: "DELETE" });
+    return apiRequest<unknown>(`${base(businessId)}/deals/${dealId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" });
   },
 
   getDealHistory(businessId: number, dealId: number, limit = 50) {
@@ -946,7 +946,7 @@ export const crmApi = {
         changed_by_user_id?: number;
         changed_by_name?: string | null;
       }>
-    >(`${base(businessId)}/deals/${dealId}/history${buildQuery({ limit })}`, {
+    >(`${base(businessId)}/deals/${dealId}/history${buildQuery({ limit })}`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -954,7 +954,7 @@ export const crmApi = {
   listDealLines(businessId: number, dealId: number) {
     return apiRequest<{ items: CrmDealLine[] } | CrmDealLine[]>(
       `${base(businessId)}/deals/${dealId}/lines`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmDealLine>(d));
   },
 
@@ -965,7 +965,7 @@ export const crmApi = {
   ) {
     return apiRequest<{ lines: CrmDealLine[]; amount: number }>(
       `${base(businessId)}/deals/${dealId}/lines`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
 
@@ -981,7 +981,7 @@ export const crmApi = {
   ) {
     return apiRequest<{ deal: CrmDeal; invoice: Record<string, unknown> }>(
       `${base(businessId)}/deals/${dealId}/convert-to-invoice`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -990,12 +990,12 @@ export const crmApi = {
   listActivities(businessId: number, params: CrmActivityListParams = {}) {
     return apiRequest<{ items: CrmActivity[]; total: number; page: number; limit: number }>(
       `${base(businessId)}/activities${buildQuery({ ...params })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getActivity(businessId: number, activityId: number) {
-    return apiRequest<CrmActivity>(`${base(businessId)}/activities/${activityId}`, {
+    return apiRequest<CrmActivity>(`${base(businessId)}/activities/${activityId}`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -1019,7 +1019,7 @@ export const crmApi = {
       priority?: string | null;
     }
   ) {
-    return apiRequest<CrmActivity>(`${base(businessId)}/activities`, {
+    return apiRequest<CrmActivity>(`${base(businessId)}/activities`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1043,14 +1043,14 @@ export const crmApi = {
       priority?: string | null;
     }
   ) {
-    return apiRequest<CrmActivity>(`${base(businessId)}/activities/${activityId}`, {
+    return apiRequest<CrmActivity>(`${base(businessId)}/activities/${activityId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
   deleteActivity(businessId: number, activityId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/activities/${activityId}`, {
+    return apiRequest<unknown>(`${base(businessId)}/activities/${activityId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },
@@ -1058,13 +1058,13 @@ export const crmApi = {
   /* ---------------------------------- Tags -------------------------------- */
 
   listTags(businessId: number) {
-    return apiRequest<CrmTag[] | { items?: CrmTag[] }>(`${base(businessId)}/tags`, {
+    return apiRequest<CrmTag[] | { items?: CrmTag[] }>(`${base(businessId)}/tags`, { cacheTtlMs: 15000,
       method: "GET",
     }).then((d) => unwrapItems<CrmTag>(d));
   },
 
   createTag(businessId: number, payload: { name: string; color?: string | null; sort_order?: number }) {
-    return apiRequest<CrmTag>(`${base(businessId)}/tags`, {
+    return apiRequest<CrmTag>(`${base(businessId)}/tags`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1075,25 +1075,25 @@ export const crmApi = {
     tagId: number,
     payload: { name?: string; color?: string | null; is_active?: boolean; sort_order?: number }
   ) {
-    return apiRequest<CrmTag>(`${base(businessId)}/tags/${tagId}`, {
+    return apiRequest<CrmTag>(`${base(businessId)}/tags/${tagId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   deleteTag(businessId: number, tagId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/tags/${tagId}`, { method: "DELETE" });
+    return apiRequest<unknown>(`${base(businessId)}/tags/${tagId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" });
   },
 
   setLeadTags(businessId: number, leadId: number, tagIds: number[]) {
-    return apiRequest<{ tags: CrmTag[] }>(`${base(businessId)}/leads/${leadId}/tags`, {
+    return apiRequest<{ tags: CrmTag[] }>(`${base(businessId)}/leads/${leadId}/tags`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PUT",
       body: JSON.stringify({ tag_ids: tagIds }),
     });
   },
 
   setDealTags(businessId: number, dealId: number, tagIds: number[]) {
-    return apiRequest<{ tags: CrmTag[] }>(`${base(businessId)}/deals/${dealId}/tags`, {
+    return apiRequest<{ tags: CrmTag[] }>(`${base(businessId)}/deals/${dealId}/tags`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PUT",
       body: JSON.stringify({ tag_ids: tagIds }),
     });
@@ -1104,7 +1104,7 @@ export const crmApi = {
   listCloseReasons(businessId: number, reasonType?: "won" | "lost") {
     return apiRequest<CrmCloseReason[] | { items?: CrmCloseReason[] }>(
       `${base(businessId)}/close-reasons${buildQuery({ reason_type: reasonType })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmCloseReason>(d));
   },
 
@@ -1112,7 +1112,7 @@ export const crmApi = {
     businessId: number,
     payload: { reason_type: "won" | "lost"; code: string; name: string; sort_order?: number }
   ) {
-    return apiRequest<CrmCloseReason>(`${base(businessId)}/close-reasons`, {
+    return apiRequest<CrmCloseReason>(`${base(businessId)}/close-reasons`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1123,14 +1123,14 @@ export const crmApi = {
     reasonId: number,
     payload: { name?: string; is_active?: boolean; sort_order?: number }
   ) {
-    return apiRequest<CrmCloseReason>(`${base(businessId)}/close-reasons/${reasonId}`, {
+    return apiRequest<CrmCloseReason>(`${base(businessId)}/close-reasons/${reasonId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   deleteCloseReason(businessId: number, reasonId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/close-reasons/${reasonId}`, {
+    return apiRequest<unknown>(`${base(businessId)}/close-reasons/${reasonId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },
@@ -1140,7 +1140,7 @@ export const crmApi = {
   listCustomFields(businessId: number, entityType?: string) {
     return apiRequest<CrmCustomField[] | { items?: CrmCustomField[] }>(
       `${base(businessId)}/custom-fields${buildQuery({ entity_type: entityType })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmCustomField>(d));
   },
 
@@ -1156,7 +1156,7 @@ export const crmApi = {
       sort_order?: number;
     }
   ) {
-    return apiRequest<CrmCustomField>(`${base(businessId)}/custom-fields`, {
+    return apiRequest<CrmCustomField>(`${base(businessId)}/custom-fields`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1173,14 +1173,14 @@ export const crmApi = {
       is_active?: boolean;
     }
   ) {
-    return apiRequest<CrmCustomField>(`${base(businessId)}/custom-fields/${fieldId}`, {
+    return apiRequest<CrmCustomField>(`${base(businessId)}/custom-fields/${fieldId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   deleteCustomField(businessId: number, fieldId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/custom-fields/${fieldId}`, {
+    return apiRequest<unknown>(`${base(businessId)}/custom-fields/${fieldId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },
@@ -1190,7 +1190,7 @@ export const crmApi = {
   listNoteTypes(businessId: number) {
     return apiRequest<{ items?: CrmNoteType[] } | CrmNoteType[]>(
       `${base(businessId)}/note-types`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmNoteType>(d));
   },
 
@@ -1204,7 +1204,7 @@ export const crmApi = {
       sort_order?: number;
     }
   ) {
-    return apiRequest<CrmNoteType>(`${base(businessId)}/note-types`, {
+    return apiRequest<CrmNoteType>(`${base(businessId)}/note-types`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1221,14 +1221,14 @@ export const crmApi = {
       sort_order?: number;
     }
   ) {
-    return apiRequest<CrmNoteType>(`${base(businessId)}/note-types/${typeId}`, {
+    return apiRequest<CrmNoteType>(`${base(businessId)}/note-types/${typeId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   deleteNoteType(businessId: number, typeId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/note-types/${typeId}`, {
+    return apiRequest<unknown>(`${base(businessId)}/note-types/${typeId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },
@@ -1236,12 +1236,12 @@ export const crmApi = {
   listNotes(businessId: number, fromDate: string, toDate: string) {
     return apiRequest<{ items?: CrmNote[] } | CrmNote[]>(
       `${base(businessId)}/notes${buildQuery({ from_date: fromDate, to_date: toDate })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmNote>(d));
   },
 
   getNote(businessId: number, noteId: number) {
-    return apiRequest<CrmNote>(`${base(businessId)}/notes/${noteId}`, { method: "GET" });
+    return apiRequest<CrmNote>(`${base(businessId)}/notes/${noteId}`, { cacheTtlMs: 15000, method: "GET" });
   },
 
   createNote(
@@ -1258,7 +1258,7 @@ export const crmApi = {
       shared_user_ids?: number[] | null;
     }
   ) {
-    return apiRequest<CrmNote>(`${base(businessId)}/notes`, {
+    return apiRequest<CrmNote>(`${base(businessId)}/notes`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1281,25 +1281,25 @@ export const crmApi = {
       shared_user_ids?: number[] | null;
     }
   ) {
-    return apiRequest<CrmNote>(`${base(businessId)}/notes/${noteId}`, {
+    return apiRequest<CrmNote>(`${base(businessId)}/notes/${noteId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   deleteNote(businessId: number, noteId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/notes/${noteId}`, { method: "DELETE" });
+    return apiRequest<unknown>(`${base(businessId)}/notes/${noteId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" });
   },
 
   listNoteComments(businessId: number, noteId: number) {
     return apiRequest<{ items?: CrmNoteComment[] } | CrmNoteComment[]>(
       `${base(businessId)}/notes/${noteId}/comments`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmNoteComment>(d));
   },
 
   createNoteComment(businessId: number, noteId: number, body: string) {
-    return apiRequest<CrmNoteComment>(`${base(businessId)}/notes/${noteId}/comments`, {
+    return apiRequest<CrmNoteComment>(`${base(businessId)}/notes/${noteId}/comments`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify({ body }),
     });
@@ -1308,14 +1308,14 @@ export const crmApi = {
   deleteNoteComment(businessId: number, noteId: number, commentId: number) {
     return apiRequest<unknown>(
       `${base(businessId)}/notes/${noteId}/comments/${commentId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
   listNoteAudit(businessId: number, noteId: number) {
     return apiRequest<{ items?: CrmNoteAudit[] } | CrmNoteAudit[]>(
       `${base(businessId)}/notes/${noteId}/audit`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmNoteAudit>(d));
   },
 
@@ -1324,7 +1324,7 @@ export const crmApi = {
   getCustomer360(businessId: number, personId: number) {
     return apiRequest<CrmCustomer360>(
       `${base(businessId)}/persons/${personId}/customer-360`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
@@ -1333,12 +1333,12 @@ export const crmApi = {
   listSequences(businessId: number) {
     return apiRequest<{ items?: CrmSequence[] } | CrmSequence[]>(
       `${base(businessId)}/sequences`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmSequence>(d));
   },
 
   getSequence(businessId: number, sequenceId: number) {
-    return apiRequest<CrmSequence>(`${base(businessId)}/sequences/${sequenceId}`, {
+    return apiRequest<CrmSequence>(`${base(businessId)}/sequences/${sequenceId}`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
@@ -1352,7 +1352,7 @@ export const crmApi = {
       steps?: CrmSequenceStep[];
     }
   ) {
-    return apiRequest<CrmSequence>(`${base(businessId)}/sequences`, {
+    return apiRequest<CrmSequence>(`${base(businessId)}/sequences`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1368,14 +1368,14 @@ export const crmApi = {
       steps?: CrmSequenceStep[];
     }
   ) {
-    return apiRequest<CrmSequence>(`${base(businessId)}/sequences/${sequenceId}`, {
+    return apiRequest<CrmSequence>(`${base(businessId)}/sequences/${sequenceId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   deleteSequence(businessId: number, sequenceId: number) {
-    return apiRequest<unknown>(`${base(businessId)}/sequences/${sequenceId}`, {
+    return apiRequest<unknown>(`${base(businessId)}/sequences/${sequenceId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },
@@ -1393,7 +1393,7 @@ export const crmApi = {
       status: string;
       current_step_order: number;
       next_run_at?: string | null;
-    }>(`${base(businessId)}/sequences/${sequenceId}/enroll`, {
+    }>(`${base(businessId)}/sequences/${sequenceId}/enroll`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1402,7 +1402,7 @@ export const crmApi = {
   /* -------------------------------- Web Chat ------------------------------ */
 
   getChatSettings(businessId: number) {
-    return apiRequest<CrmChatSettings>(`${base(businessId)}/chat/crm-settings`, {
+    return apiRequest<CrmChatSettings>(`${base(businessId)}/chat/crm-settings`, { cacheTtlMs: 30000,
       method: "GET",
     });
   },
@@ -1411,7 +1411,7 @@ export const crmApi = {
     businessId: number,
     payload: { allow_web_chat_file_upload?: boolean; allow_web_chat_voice?: boolean }
   ) {
-    return apiRequest<CrmChatSettings>(`${base(businessId)}/chat/crm-settings`, {
+    return apiRequest<CrmChatSettings>(`${base(businessId)}/chat/crm-settings`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
@@ -1420,7 +1420,7 @@ export const crmApi = {
   listChatWidgets(businessId: number) {
     return apiRequest<{ items?: CrmChatWidget[] } | CrmChatWidget[]>(
       `${base(businessId)}/chat/widgets`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => unwrapItems<CrmChatWidget>(d));
   },
 
@@ -1433,7 +1433,7 @@ export const crmApi = {
       is_active?: boolean;
     }
   ) {
-    return apiRequest<CrmChatWidget>(`${base(businessId)}/chat/widgets`, {
+    return apiRequest<CrmChatWidget>(`${base(businessId)}/chat/widgets`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -1449,7 +1449,7 @@ export const crmApi = {
       is_active?: boolean;
     }
   ) {
-    return apiRequest<CrmChatWidget>(`${base(businessId)}/chat/widgets/${widgetId}`, {
+    return apiRequest<CrmChatWidget>(`${base(businessId)}/chat/widgets/${widgetId}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "PATCH",
       body: JSON.stringify(payload),
     });
@@ -1461,21 +1461,21 @@ export const crmApi = {
   ) {
     return apiRequest<{ items: CrmChatConversation[]; has_more: boolean }>(
       `${base(businessId)}/chat/conversations${buildQuery({ ...params })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   deleteChatConversation(businessId: number, conversationId: number) {
     return apiRequest<unknown>(
       `${base(businessId)}/chat/conversations/${conversationId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
   deleteChatConversationsBulk(businessId: number, status?: string) {
     return apiRequest<{ deleted?: number }>(
       `${base(businessId)}/chat/conversations${buildQuery({ status })}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
@@ -1491,7 +1491,7 @@ export const crmApi = {
   ) {
     return apiRequest<CrmChatConversation>(
       `${base(businessId)}/chat/conversations/${conversationId}`,
-      { method: "PATCH", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "PATCH", body: JSON.stringify(payload) }
     );
   },
 
@@ -1504,14 +1504,14 @@ export const crmApi = {
       `${base(businessId)}/chat/conversations/${conversationId}/messages${buildQuery({
         ...params,
       })}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   postChatMessage(businessId: number, conversationId: number, payload: { body: string }) {
     return apiRequest<CrmChatMessage>(
       `${base(businessId)}/chat/conversations/${conversationId}/messages`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -1523,21 +1523,21 @@ export const crmApi = {
   ) {
     return apiRequest<CrmChatMessage>(
       `${base(businessId)}/chat/conversations/${conversationId}/messages/${messageId}`,
-      { method: "PATCH", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "PATCH", body: JSON.stringify(payload) }
     );
   },
 
   deleteChatMessage(businessId: number, conversationId: number, messageId: number) {
     return apiRequest<unknown>(
       `${base(businessId)}/chat/conversations/${conversationId}/messages/${messageId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
   markChatRead(businessId: number, conversationId: number, upToMessageId: number) {
     return apiRequest<unknown>(
       `${base(businessId)}/chat/conversations/${conversationId}/read`,
-      { method: "POST", body: JSON.stringify({ up_to_message_id: upToMessageId }) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify({ up_to_message_id: upToMessageId }) }
     );
   },
 };

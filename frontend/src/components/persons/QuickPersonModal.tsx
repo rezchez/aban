@@ -316,7 +316,6 @@ export function QuickPersonModal({
           : {}),
       };
       if (isEdit && personId) {
-        console.log("Person PUT payload:", JSON.stringify(payload));
         await apiRequest(`/api/v1/persons/persons/${personId}`, {
           method: "PUT",
           body: JSON.stringify(payload),

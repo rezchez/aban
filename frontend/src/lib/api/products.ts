@@ -59,6 +59,10 @@ export const productsApi = {
       `/api/v1/products/business/${businessId}`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+        ],
         body: JSON.stringify(payload),
       }
     );
@@ -67,7 +71,13 @@ export const productsApi = {
   deleteProduct(businessId: number, productId: number) {
     return apiRequest<unknown>(
       `/api/v1/products/business/${businessId}/${productId}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+        ],
+      }
     );
   },
 
@@ -84,6 +94,10 @@ export const productsApi = {
       `/api/v1/products/business/${businessId}/bulk-prices-sheet/apply`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+        ],
         body: JSON.stringify({ items }),
       }
     );

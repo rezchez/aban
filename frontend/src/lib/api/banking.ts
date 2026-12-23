@@ -11,6 +11,7 @@ export const bankingApi = {
       `/api/v1/checks/businesses/${businessId}/checks`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           take: params.take ?? 50,
           skip: params.skip ?? 0,
@@ -27,6 +28,10 @@ export const bankingApi = {
       `/api/v1/checks/businesses/${businessId}/checks/create`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/checks/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
         body: JSON.stringify({
           type: payload.type,
           issue_date: payload.due_date,
@@ -46,6 +51,7 @@ export const bankingApi = {
       `/api/v1/petty-cash/businesses/${businessId}/petty-cash`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           take: params.take ?? 50,
           skip: params.skip ?? 0,

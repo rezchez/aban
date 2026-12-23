@@ -121,14 +121,14 @@ export const marketplaceApi = {
   listPlugins() {
     return apiRequest<MarketplacePlugin[]>(
       "/api/v1/marketplace/plugins",
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => (Array.isArray(d) ? d : []));
   },
 
   listBusinessPlugins(businessId: number) {
     return apiRequest<BusinessPluginLicense[]>(
       `/api/v1/marketplace/business/${businessId}/plugins`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => (Array.isArray(d) ? d : []));
   },
 
@@ -142,14 +142,14 @@ export const marketplaceApi = {
   startTrial(businessId: number, pluginId: number) {
     return apiRequest<BusinessPluginLicense>(
       `/api/v1/marketplace/business/${businessId}/plugins/${pluginId}/start-trial`,
-      { method: "POST" }
+      { invalidatePrefixes: [`/api/v1/marketplace/business/${businessId}`], method: "POST" }
     );
   },
 
   purchase(businessId: number, payload: MarketplacePurchasePayload) {
     return apiRequest<MarketplacePurchaseResult>(
       `/api/v1/marketplace/business/${businessId}/purchase`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/marketplace/business/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -159,7 +159,7 @@ export const marketplaceApi = {
     qs.set("skip", String(params.skip ?? 0));
     return apiRequest<MarketplaceListResponse<MarketplaceOrder>>(
       `/api/v1/marketplace/business/${businessId}/orders?${qs.toString()}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
@@ -169,14 +169,14 @@ export const marketplaceApi = {
     qs.set("skip", String(params.skip ?? 0));
     return apiRequest<MarketplaceListResponse<MarketplaceInvoice>>(
       `/api/v1/marketplace/business/${businessId}/invoices?${qs.toString()}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getWalletOverview(businessId: number) {
     return apiRequest<WalletOverview>(
       `/api/v1/businesses/${businessId}/wallet`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 };

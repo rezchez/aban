@@ -115,25 +115,25 @@ function listOf<T>(res: T[] | { items?: T[] } | null | undefined): T[] {
 export const businessSettingsBApi = {
   // --- AI provider ---
   getAiProvider(businessId: number) {
-    return apiRequest<AiProviderConfig>(`/api/v1/businesses/${businessId}/ai-provider`, {
+    return apiRequest<AiProviderConfig>(`/api/v1/businesses/${businessId}/ai-provider`, { cacheTtlMs: 15000,
       method: "GET",
     });
   },
   saveAiProvider(businessId: number, payload: AiProviderPayload) {
-    return apiRequest<AiProviderConfig>(`/api/v1/businesses/${businessId}/ai-provider`, {
+    return apiRequest<AiProviderConfig>(`/api/v1/businesses/${businessId}/ai-provider`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
   deleteAiProvider(businessId: number) {
-    return apiRequest<{ deleted?: boolean }>(`/api/v1/businesses/${businessId}/ai-provider`, {
+    return apiRequest<{ deleted?: boolean }>(`/api/v1/businesses/${businessId}/ai-provider`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
       method: "DELETE",
     });
   },
   testAiProvider(businessId: number, model?: string) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/businesses/${businessId}/ai-provider/test`,
-      { method: "POST", body: JSON.stringify(model ? { model } : {}) }
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(model ? { model } : {}) }
     );
   },
 
@@ -141,31 +141,31 @@ export const businessSettingsBApi = {
   getFtpSettings(businessId: number) {
     return apiRequest<FtpBackupSettings>(
       `/api/v1/businesses/${businessId}/ftp-backup/settings`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     );
   },
   saveFtpSettings(businessId: number, payload: FtpBackupPayload) {
     return apiRequest<FtpBackupSettings>(
       `/api/v1/businesses/${businessId}/ftp-backup/settings`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
   deleteFtpSettings(businessId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/businesses/${businessId}/ftp-backup/settings`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "DELETE" }
     );
   },
   testFtp(businessId: number, payload: Partial<FtpBackupPayload> & { use_saved?: boolean }) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/businesses/${businessId}/ftp-backup/test`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   scanFtpUsage(businessId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/businesses/${businessId}/ftp-backup/usage-scan`,
-      { method: "POST" }
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST" }
     );
   },
 
@@ -173,20 +173,20 @@ export const businessSettingsBApi = {
   getCrmAutomation(businessId: number) {
     return apiRequest<CrmAutomationSettings>(
       `/api/v1/crm/businesses/${businessId}/automation-settings`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     );
   },
   updateCrmAutomation(businessId: number, payload: CrmAutomationSettings) {
     return apiRequest<CrmAutomationSettings>(
       `/api/v1/crm/businesses/${businessId}/automation-settings`,
-      { method: "PATCH", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "PATCH", body: JSON.stringify(payload) }
     );
   },
 
   listCloseReasons(businessId: number) {
     return apiRequest<CrmCloseReason[] | { items?: CrmCloseReason[] }>(
       `/api/v1/crm/businesses/${businessId}/close-reasons`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then(listOf);
   },
   createCloseReason(
@@ -195,20 +195,20 @@ export const businessSettingsBApi = {
   ) {
     return apiRequest<CrmCloseReason>(
       `/api/v1/crm/businesses/${businessId}/close-reasons`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   deleteCloseReason(businessId: number, id: number) {
     return apiRequest<unknown>(
       `/api/v1/crm/businesses/${businessId}/close-reasons/${id}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
   listCustomFields(businessId: number) {
     return apiRequest<CrmCustomField[] | { items?: CrmCustomField[] }>(
       `/api/v1/crm/businesses/${businessId}/custom-fields`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then(listOf);
   },
   createCustomField(
@@ -225,20 +225,20 @@ export const businessSettingsBApi = {
   ) {
     return apiRequest<CrmCustomField>(
       `/api/v1/crm/businesses/${businessId}/custom-fields`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   deleteCustomField(businessId: number, id: number) {
     return apiRequest<unknown>(
       `/api/v1/crm/businesses/${businessId}/custom-fields/${id}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
   listNoteTypes(businessId: number) {
     return apiRequest<CrmNoteType[] | { items?: CrmNoteType[] }>(
       `/api/v1/crm/businesses/${businessId}/note-types`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     ).then(listOf);
   },
   createNoteType(
@@ -253,30 +253,30 @@ export const businessSettingsBApi = {
   ) {
     return apiRequest<CrmNoteType>(
       `/api/v1/crm/businesses/${businessId}/note-types`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   deleteNoteType(businessId: number, id: number) {
     return apiRequest<unknown>(
       `/api/v1/crm/businesses/${businessId}/note-types/${id}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`], method: "DELETE" }
     );
   },
 
   listTags(businessId: number) {
     return apiRequest<CrmTag[] | { items?: CrmTag[] }>(
       `/api/v1/crm/businesses/${businessId}/tags`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then(listOf);
   },
   createTag(businessId: number, payload: { name: string; color?: string; sort_order?: number }) {
-    return apiRequest<CrmTag>(`/api/v1/crm/businesses/${businessId}/tags`, {
+    return apiRequest<CrmTag>(`/api/v1/crm/businesses/${businessId}/tags`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
   deleteTag(businessId: number, id: number) {
-    return apiRequest<unknown>(`/api/v1/crm/businesses/${businessId}/tags/${id}`, {
+    return apiRequest<unknown>(`/api/v1/crm/businesses/${businessId}/tags/${id}`, { invalidatePrefixes: [`/api/v1/crm/businesses/${businessId}`],
       method: "DELETE",
     });
   },

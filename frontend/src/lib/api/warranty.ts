@@ -156,17 +156,17 @@ const base = (businessId: number) => `/api/v1/warranty/business/${businessId}`;
 export const warrantyApi = {
   /* Business (authenticated) */
   getSettings(businessId: number) {
-    return apiRequest<WarrantySettings>(`${base(businessId)}/settings`);
+    return apiRequest<WarrantySettings>(`${base(businessId)}/settings`, { cacheTtlMs: 15_000 });
   },
   updateSettings(businessId: number, payload: Partial<WarrantySettings>) {
-    return apiRequest<WarrantySettings>(`${base(businessId)}/settings`, {
+    return apiRequest<WarrantySettings>(`${base(businessId)}/settings`, { invalidatePrefixes: [`/api/v1/warranty`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
   generateCodes(businessId: number, payload: GenerateWarrantyPayload) {
-    return apiRequest<WarrantyCode[]>(`${base(businessId)}/generate`, {
+    return apiRequest<WarrantyCode[]>(`${base(businessId)}/generate`, { invalidatePrefixes: [`/api/v1/warranty`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -183,7 +183,7 @@ export const warrantyApi = {
   ) {
     return apiRequest<WarrantyCodesResponse>(
       `${base(businessId)}/codes${qs(params)}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
 
   listPersonCodes(
@@ -193,20 +193,20 @@ export const warrantyApi = {
   ) {
     return apiRequest<WarrantyCodesResponse>(
       `${base(businessId)}/codes/person/${personId}${qs(params)}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
 
   deleteCode(businessId: number, codeId: number, force = false) {
     return apiRequest<WarrantyDeleteResult>(
       `${base(businessId)}/codes/${codeId}${qs({ force: force ? true : undefined })}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/warranty`], method: "DELETE" }
     );
   },
 
   bulkDelete(businessId: number, codeIds: number[], force = false) {
     return apiRequest<WarrantyBulkDeleteResult>(
       `${base(businessId)}/codes/bulk-delete`,
-      {
+      { invalidatePrefixes: [`/api/v1/warranty`],
         method: "POST",
         body: JSON.stringify({ code_ids: codeIds, force }),
       }
@@ -217,13 +217,13 @@ export const warrantyApi = {
   publicBusinessInfo(businessId: number) {
     return apiRequest<WarrantyBusinessInfo>(
       `/api/v1/warranty/public/business/${businessId}/info`,
-      { skipAuth: true }
+      { cacheTtlMs: 15000, skipAuth: true }
     );
   },
   publicCheck(businessId: number, code: string) {
     return apiRequest<WarrantyPublicCheck>(
       `/api/v1/warranty/public/check/${businessId}/${encodeURIComponent(code)}`,
-      { skipAuth: true }
+      { cacheTtlMs: 15000, skipAuth: true }
     );
   },
   publicTrack(codeOrSerial: string, businessId?: number) {
@@ -231,19 +231,19 @@ export const warrantyApi = {
       `/api/v1/warranty/public/track/${encodeURIComponent(codeOrSerial)}${qs({
         business_id: businessId,
       })}`,
-      { skipAuth: true }
+      { cacheTtlMs: 15000, skipAuth: true }
     );
   },
   publicTrackByLink(linkCode: string) {
     return apiRequest<WarrantyTrackResult>(
       `/api/v1/warranty/public/track/link/${encodeURIComponent(linkCode)}`,
-      { skipAuth: true }
+      { cacheTtlMs: 15000, skipAuth: true }
     );
   },
   publicActivate(businessId: number, payload: WarrantyActivatePayload) {
     return apiRequest<WarrantyTrackResult>(
       `/api/v1/warranty/public/activate/${businessId}`,
-      { method: "POST", body: JSON.stringify(payload), skipAuth: true }
+      { invalidatePrefixes: ["/api/v1/warranty"], method: "POST", body: JSON.stringify(payload), skipAuth: true }
     );
   },
 };

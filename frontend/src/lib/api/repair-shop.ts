@@ -60,37 +60,37 @@ export const repairShopApi = {
   pluginStatus(businessId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/plugin-status`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
   getSettings(businessId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/settings`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     );
   },
   updateSettings(businessId: number, payload: Record<string, unknown>) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/settings`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
   listTechnicians(businessId: number) {
     return apiRequest<RepairTechnician[] | { items?: RepairTechnician[] }>(
       `/api/v1/repair-shop/businesses/${businessId}/technicians`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
   createTechnician(businessId: number, payload: Record<string, unknown>) {
     return apiRequest<RepairTechnician>(
       `/api/v1/repair-shop/businesses/${businessId}/technicians`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   deleteTechnician(businessId: number, technicianId: number) {
     return apiRequest<unknown>(
       `/api/v1/repair-shop/businesses/${businessId}/technicians/${technicianId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "DELETE" }
     );
   },
   listOrders(
@@ -104,31 +104,31 @@ export const repairShopApi = {
     qs.set("limit", String(params.limit ?? 50));
     return apiRequest<RepairOrdersResponse>(
       `/api/v1/repair-shop/businesses/${businessId}/orders?${qs.toString()}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
   getOrder(businessId: number, orderId: number) {
     return apiRequest<RepairOrder>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
   createOrder(businessId: number, payload: Record<string, unknown>) {
     return apiRequest<RepairOrder>(
       `/api/v1/repair-shop/businesses/${businessId}/orders`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   updateOrder(businessId: number, orderId: number, payload: Record<string, unknown>) {
     return apiRequest<RepairOrder>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
   deleteOrder(businessId: number, orderId: number) {
     return apiRequest<unknown>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "DELETE" }
     );
   },
   updateStatus(
@@ -138,43 +138,43 @@ export const repairShopApi = {
   ) {
     return apiRequest<RepairOrder>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/update-status`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   assignTechnician(businessId: number, orderId: number, technicianId: number) {
     return apiRequest<RepairOrder>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/assign-technician`,
-      { method: "POST", body: JSON.stringify({ technician_id: technicianId }) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify({ technician_id: technicianId }) }
     );
   },
   addParts(businessId: number, orderId: number, payload: Record<string, unknown>) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/add-parts`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   calculateCosts(businessId: number, orderId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/calculate-costs`,
-      { method: "POST" }
+      { skipCacheInvalidation: true, method: "POST" }
     );
   },
   complete(businessId: number, orderId: number, payload: Record<string, unknown> = {}) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/complete`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   deliver(businessId: number, orderId: number, payload: Record<string, unknown> = {}) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/deliver`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
   createInvoice(businessId: number, orderId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/repair-shop/businesses/${businessId}/orders/${orderId}/create-invoice`,
-      { method: "POST", body: JSON.stringify({}) }
+      { invalidatePrefixes: [`/api/v1/repair-shop/businesses/${businessId}`], method: "POST", body: JSON.stringify({}) }
     );
   },
 };

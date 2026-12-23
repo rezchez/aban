@@ -362,7 +362,7 @@ const base = (businessId: number) => `/api/v1/distribution/business/${businessId
 
 export const distributionApi = {
   getSummary(businessId: number) {
-    return apiRequest<DistributionSummary>(`${base(businessId)}/summary`);
+    return apiRequest<DistributionSummary>(`${base(businessId)}/summary`, { cacheTtlMs: 15_000 });
   },
 
   getDashboardReport(
@@ -377,12 +377,12 @@ export const distributionApi = {
         to_date: toDate,
         target_user_id: targetUserId ?? undefined,
       })}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
 
   /* Territories */
   listTerritories(businessId: number) {
-    return apiRequest<{ items: Territory[] }>(`${base(businessId)}/territories`).then(
+    return apiRequest<{ items: Territory[] }>(`${base(businessId)}/territories`, { cacheTtlMs: 15_000 }).then(
       (r) => r.items ?? []
     );
   },
@@ -390,20 +390,20 @@ export const distributionApi = {
     businessId: number,
     payload: { code: string; name: string; description?: string; is_active?: boolean }
   ) {
-    return apiRequest<Territory>(`${base(businessId)}/territories`, {
+    return apiRequest<Territory>(`${base(businessId)}/territories`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
   deleteTerritory(businessId: number, territoryId: number) {
-    return apiRequest<{ ok: boolean }>(`${base(businessId)}/territories/${territoryId}`, {
+    return apiRequest<{ ok: boolean }>(`${base(businessId)}/territories/${territoryId}`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "DELETE",
     });
   },
 
   /* Routes */
   listRoutes(businessId: number) {
-    return apiRequest<{ items: DistributionRoute[] }>(`${base(businessId)}/routes`).then(
+    return apiRequest<{ items: DistributionRoute[] }>(`${base(businessId)}/routes`, { cacheTtlMs: 15_000 }).then(
       (r) => r.items ?? []
     );
   },
@@ -417,27 +417,27 @@ export const distributionApi = {
       is_active?: boolean;
     }
   ) {
-    return apiRequest<DistributionRoute>(`${base(businessId)}/routes`, {
+    return apiRequest<DistributionRoute>(`${base(businessId)}/routes`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
   deleteRoute(businessId: number, routeId: number) {
-    return apiRequest<{ ok: boolean }>(`${base(businessId)}/routes/${routeId}`, {
+    return apiRequest<{ ok: boolean }>(`${base(businessId)}/routes/${routeId}`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "DELETE",
     });
   },
   listRouteStops(businessId: number, routeId: number) {
     return apiRequest<{ items: RouteStop[] }>(
       `${base(businessId)}/routes/${routeId}/stops`
-    ).then((r) => r.items ?? []);
+    , { cacheTtlMs: 15_000 }).then((r) => r.items ?? []);
   },
   upsertRouteStop(
     businessId: number,
     routeId: number,
     payload: { person_id: number; sort_order?: number; notes?: string }
   ) {
-    return apiRequest<RouteStop>(`${base(businessId)}/routes/${routeId}/stops`, {
+    return apiRequest<RouteStop>(`${base(businessId)}/routes/${routeId}/stops`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -445,7 +445,7 @@ export const distributionApi = {
   deleteRouteStop(businessId: number, routeId: number, stopId: number) {
     return apiRequest<{ ok: boolean }>(
       `${base(businessId)}/routes/${routeId}/stops/${stopId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "DELETE" }
     );
   },
 
@@ -461,7 +461,7 @@ export const distributionApi = {
   ) {
     return apiRequest<{ items: DistributionVisit[]; total: number }>(
       `${base(businessId)}/visits${qs(params)}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
 
   /* Orders */
@@ -474,10 +474,10 @@ export const distributionApi = {
       to_date?: string;
     } = {}
   ) {
-    return apiRequest<DistributionOrder[]>(`${base(businessId)}/orders${qs(params)}`);
+    return apiRequest<DistributionOrder[]>(`${base(businessId)}/orders${qs(params)}`, { cacheTtlMs: 15_000 });
   },
   createOrder(businessId: number, payload: CreateOrderPayload) {
-    return apiRequest<DistributionOrder>(`${base(businessId)}/orders`, {
+    return apiRequest<DistributionOrder>(`${base(businessId)}/orders`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -485,13 +485,13 @@ export const distributionApi = {
   confirmOrder(businessId: number, orderId: number) {
     return apiRequest<DistributionOrder>(
       `${base(businessId)}/orders/${orderId}/confirm`,
-      { method: "POST" }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "POST" }
     );
   },
   setOrderStatus(businessId: number, orderId: number, status: OrderStatus) {
     return apiRequest<DistributionOrder>(
       `${base(businessId)}/orders/${orderId}/status`,
-      { method: "POST", body: JSON.stringify({ status }) }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "POST", body: JSON.stringify({ status }) }
     );
   },
 
@@ -499,22 +499,22 @@ export const distributionApi = {
   listPromotions(businessId: number, includeInactive = false) {
     return apiRequest<Promotion[]>(
       `${base(businessId)}/promotions${qs({ all: includeInactive ? true : undefined })}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
   createPromotion(businessId: number, payload: PromotionPayload) {
-    return apiRequest<Promotion>(`${base(businessId)}/promotions`, {
+    return apiRequest<Promotion>(`${base(businessId)}/promotions`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
   updatePromotion(businessId: number, promoId: number, payload: PromotionPayload) {
-    return apiRequest<Promotion>(`${base(businessId)}/promotions/${promoId}`, {
+    return apiRequest<Promotion>(`${base(businessId)}/promotions/${promoId}`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
   deletePromotion(businessId: number, promoId: number) {
-    return apiRequest<{ ok: boolean }>(`${base(businessId)}/promotions/${promoId}`, {
+    return apiRequest<{ ok: boolean }>(`${base(businessId)}/promotions/${promoId}`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "DELETE",
     });
   },
@@ -523,7 +523,7 @@ export const distributionApi = {
   listDeliveryTrips(businessId: number, tripDate?: string) {
     return apiRequest<DeliveryTrip[]>(
       `${base(businessId)}/delivery-trips${qs({ trip_date: tripDate })}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
   createDeliveryTrip(
     businessId: number,
@@ -535,7 +535,7 @@ export const distributionApi = {
       notes?: string;
     }
   ) {
-    return apiRequest<DeliveryTrip>(`${base(businessId)}/delivery-trips`, {
+    return apiRequest<DeliveryTrip>(`${base(businessId)}/delivery-trips`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -543,7 +543,7 @@ export const distributionApi = {
   startDeliveryTrip(businessId: number, tripId: number) {
     return apiRequest<DeliveryTrip>(
       `${base(businessId)}/delivery-trips/${tripId}/start`,
-      { method: "POST" }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "POST" }
     );
   },
   completeDeliveryStop(
@@ -559,13 +559,13 @@ export const distributionApi = {
   ) {
     return apiRequest<DeliveryStop>(
       `${base(businessId)}/delivery-stops/${stopId}/complete`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
   /* Vans */
   listVans(businessId: number) {
-    return apiRequest<{ items: DistributionVan[] }>(`${base(businessId)}/vans`).then(
+    return apiRequest<{ items: DistributionVan[] }>(`${base(businessId)}/vans`, { cacheTtlMs: 15_000 }).then(
       (r) => r.items ?? []
     );
   },
@@ -579,7 +579,7 @@ export const distributionApi = {
       is_active?: boolean;
     }
   ) {
-    return apiRequest<DistributionVan>(`${base(businessId)}/vans`, {
+    return apiRequest<DistributionVan>(`${base(businessId)}/vans`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -589,13 +589,13 @@ export const distributionApi = {
     vanId: number,
     payload: { name?: string; is_active?: boolean; plate_number?: string }
   ) {
-    return apiRequest<DistributionVan>(`${base(businessId)}/vans/${vanId}`, {
+    return apiRequest<DistributionVan>(`${base(businessId)}/vans/${vanId}`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
   getVanStock(businessId: number, vanId: number) {
-    return apiRequest<VanStock>(`${base(businessId)}/vans/${vanId}/stock`);
+    return apiRequest<VanStock>(`${base(businessId)}/vans/${vanId}/stock`, { cacheTtlMs: 15_000 });
   },
 
   /* Targets */
@@ -605,16 +605,16 @@ export const distributionApi = {
   ) {
     return apiRequest<{ items: SalesTarget[] }>(
       `${base(businessId)}/targets${qs(params)}`
-    ).then((r) => r.items ?? []);
+    , { cacheTtlMs: 15_000 }).then((r) => r.items ?? []);
   },
   upsertTarget(businessId: number, payload: SalesTargetPayload) {
-    return apiRequest<SalesTarget>(`${base(businessId)}/targets`, {
+    return apiRequest<SalesTarget>(`${base(businessId)}/targets`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
   deleteTarget(businessId: number, targetId: number) {
-    return apiRequest<{ ok: boolean }>(`${base(businessId)}/targets/${targetId}`, {
+    return apiRequest<{ ok: boolean }>(`${base(businessId)}/targets/${targetId}`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "DELETE",
     });
   },
@@ -626,7 +626,7 @@ export const distributionApi = {
   ) {
     return apiRequest<SettlementPreview>(
       `${base(businessId)}/settlements/preview${qs(params)}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
   listSettlements(
     businessId: number,
@@ -638,10 +638,10 @@ export const distributionApi = {
   ) {
     return apiRequest<{ items: Settlement[] }>(
       `${base(businessId)}/settlements${qs(params)}`
-    ).then((r) => r.items ?? []);
+    , { cacheTtlMs: 15_000 }).then((r) => r.items ?? []);
   },
   upsertSettlement(businessId: number, payload: SettlementPayload) {
-    return apiRequest<Settlement>(`${base(businessId)}/settlements`, {
+    return apiRequest<Settlement>(`${base(businessId)}/settlements`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -649,7 +649,7 @@ export const distributionApi = {
   confirmSettlement(businessId: number, settlementId: number) {
     return apiRequest<Settlement>(
       `${base(businessId)}/settlements/${settlementId}/confirm`,
-      { method: "POST", body: JSON.stringify({}) }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "POST", body: JSON.stringify({}) }
     );
   },
 
@@ -657,7 +657,7 @@ export const distributionApi = {
   listReturnRequests(businessId: number, status?: string) {
     return apiRequest<{ items: ReturnRequest[] }>(
       `${base(businessId)}/return-requests${qs({ status })}`
-    ).then((r) => r.items ?? []);
+    , { cacheTtlMs: 15_000 }).then((r) => r.items ?? []);
   },
   createReturnRequest(
     businessId: number,
@@ -668,7 +668,7 @@ export const distributionApi = {
       visit_id?: number;
     }
   ) {
-    return apiRequest<ReturnRequest>(`${base(businessId)}/return-requests`, {
+    return apiRequest<ReturnRequest>(`${base(businessId)}/return-requests`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -680,16 +680,16 @@ export const distributionApi = {
   ) {
     return apiRequest<ReturnRequest>(
       `${base(businessId)}/return-requests/${requestId}/resolve`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`], method: "POST", body: JSON.stringify(payload) }
     );
   },
 
   /* Settings */
   getSettings(businessId: number) {
-    return apiRequest<DistributionSettings>(`${base(businessId)}/settings`);
+    return apiRequest<DistributionSettings>(`${base(businessId)}/settings`, { cacheTtlMs: 15_000 });
   },
   updateSettings(businessId: number, payload: Partial<DistributionSettings>) {
-    return apiRequest<DistributionSettings>(`${base(businessId)}/settings`, {
+    return apiRequest<DistributionSettings>(`${base(businessId)}/settings`, { invalidatePrefixes: [`/api/v1/distribution/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });

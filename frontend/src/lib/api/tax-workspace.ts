@@ -62,7 +62,7 @@ export async function getTaxWorkspaceHealth(
 ): Promise<TaxHealthResponse> {
   return apiRequest<TaxHealthResponse>(
     `/invoices/business/${businessId}/tax-workspace/health`,
-    { fiscalYearId }
+    { cacheTtlMs: 15000, fiscalYearId }
   );
 }
 
@@ -73,7 +73,7 @@ export async function searchTaxWorkspace(
   const { fiscalYearId, ...body } = params;
   const raw = await apiRequest<Record<string, unknown>>(
     `/invoices/business/${businessId}/tax-workspace/search`,
-    {
+    { skipCacheInvalidation: true,
       method: "POST",
       fiscalYearId,
       body: JSON.stringify({
@@ -123,7 +123,7 @@ export async function runTaxQuickAction(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/tax-workspace/quick-actions`,
-    {
+    { invalidatePrefixes: [`/api/v1/tax`],
       method: "POST",
       fiscalYearId,
       body: JSON.stringify({ action }),
@@ -138,7 +138,7 @@ export async function sendSingleToTaxSystem(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/${invoiceId}/tax-workspace/send-to-system`,
-    { method: "POST", fiscalYearId }
+    { invalidatePrefixes: [`/api/v1/tax`], method: "POST", fiscalYearId }
   );
 }
 
@@ -149,7 +149,7 @@ export async function sendBatchToTaxSystem(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/tax-workspace/send-to-system-batch`,
-    {
+    { invalidatePrefixes: [`/api/v1/tax`],
       method: "POST",
       fiscalYearId,
       body: JSON.stringify({ invoice_ids: invoiceIds }),
@@ -164,7 +164,7 @@ export async function removeSingleFromTaxWorkspace(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/${invoiceId}/tax-workspace/remove`,
-    { method: "POST", fiscalYearId }
+    { invalidatePrefixes: [`/api/v1/tax`], method: "POST", fiscalYearId }
   );
 }
 
@@ -175,7 +175,7 @@ export async function removeBatchFromTaxWorkspace(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/tax-workspace/remove-batch`,
-    {
+    { invalidatePrefixes: [`/api/v1/tax`],
       method: "POST",
       fiscalYearId,
       body: JSON.stringify({ invoice_ids: invoiceIds }),
@@ -190,7 +190,7 @@ export async function inquireTaxStatusBatch(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/tax-workspace/inquire-status`,
-    {
+    { invalidatePrefixes: [`/api/v1/tax`],
       method: "POST",
       fiscalYearId,
       body: JSON.stringify({ invoice_ids: invoiceIds }),
@@ -205,7 +205,7 @@ export async function validateTaxBatch(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/tax-workspace/validate-batch`,
-    {
+    { skipCacheInvalidation: true,
       method: "POST",
       fiscalYearId,
       body: JSON.stringify({ invoice_ids: invoiceIds }),
@@ -221,6 +221,6 @@ export async function sendTaxRowAction(
 ): Promise<TaxActionResponse> {
   return apiRequest<TaxActionResponse>(
     `/invoices/business/${businessId}/${invoiceId}/tax-workspace/${endpointSuffix}`,
-    { method: "POST", fiscalYearId }
+    { invalidatePrefixes: [`/api/v1/tax`], method: "POST", fiscalYearId }
   );
 }

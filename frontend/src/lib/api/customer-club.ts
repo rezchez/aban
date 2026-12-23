@@ -124,10 +124,10 @@ const base = (businessId: number) => `/api/v1/customer-club/business/${businessI
 
 export const customerClubApi = {
   getSettings(businessId: number) {
-    return apiRequest<CustomerClubSettings>(`${base(businessId)}/settings`);
+    return apiRequest<CustomerClubSettings>(`${base(businessId)}/settings`, { cacheTtlMs: 15_000 });
   },
   updateSettings(businessId: number, payload: Partial<CustomerClubSettings>) {
-    return apiRequest<CustomerClubSettings>(`${base(businessId)}/settings`, {
+    return apiRequest<CustomerClubSettings>(`${base(businessId)}/settings`, { invalidatePrefixes: [`/api/v1/customer-club/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     });
@@ -136,7 +136,7 @@ export const customerClubApi = {
   getBalance(businessId: number, personId: number) {
     return apiRequest<CustomerClubBalance>(
       `${base(businessId)}/persons/${personId}/balance`
-    );
+    , { cacheTtlMs: 15_000 });
   },
 
   listLedger(
@@ -145,33 +145,33 @@ export const customerClubApi = {
   ) {
     return apiRequest<{ items: CustomerClubLedgerItem[]; total: number }>(
       `${base(businessId)}/ledger${qs(params)}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
 
   adjustPoints(
     businessId: number,
     payload: { person_id: number; delta_points: number; description: string }
   ) {
-    return apiRequest<CustomerClubBalance>(`${base(businessId)}/adjustments`, {
+    return apiRequest<CustomerClubBalance>(`${base(businessId)}/adjustments`, { invalidatePrefixes: [`/api/v1/customer-club/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
 
   listTiers(businessId: number) {
-    return apiRequest<{ items: CustomerClubTier[] }>(`${base(businessId)}/tiers`).then(
+    return apiRequest<{ items: CustomerClubTier[] }>(`${base(businessId)}/tiers`, { cacheTtlMs: 15_000 }).then(
       (r) => r.items ?? []
     );
   },
   replaceTiers(businessId: number, tiers: CustomerClubTier[]) {
-    return apiRequest<{ items: CustomerClubTier[] }>(`${base(businessId)}/tiers`, {
+    return apiRequest<{ items: CustomerClubTier[] }>(`${base(businessId)}/tiers`, { invalidatePrefixes: [`/api/v1/customer-club/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify({ tiers }),
     }).then((r) => r.items ?? []);
   },
 
   getRfmSummary(businessId: number) {
-    return apiRequest<RfmSummary>(`${base(businessId)}/analytics/rfm/summary`);
+    return apiRequest<RfmSummary>(`${base(businessId)}/analytics/rfm/summary`, { cacheTtlMs: 15_000 });
   },
   listRfmPersons(
     businessId: number,
@@ -186,12 +186,12 @@ export const customerClubApi = {
   ) {
     return apiRequest<{ items: RfmPerson[]; total: number }>(
       `${base(businessId)}/analytics/rfm/persons${qs(params)}`
-    );
+    , { cacheTtlMs: 15_000 });
   },
   recalculateRfm(businessId: number) {
     return apiRequest<RfmRecalculateResult>(
       `${base(businessId)}/analytics/rfm/recalculate`,
-      { method: "POST" }
+      { invalidatePrefixes: [`/api/v1/customer-club/business/${businessId}`], method: "POST" }
     );
   },
   listRfmPersonIds(
@@ -203,6 +203,6 @@ export const customerClubApi = {
       total: number;
       limit: number;
       truncated: boolean;
-    }>(`${base(businessId)}/analytics/rfm/person-ids${qs(params)}`);
+    }>(`${base(businessId)}/analytics/rfm/person-ids${qs(params)}`, { cacheTtlMs: 15_000 });
   },
 };

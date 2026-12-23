@@ -93,9 +93,10 @@ export const authApi = {
     captcha_id?: string;
     captcha_code?: string;
   }) {
-    return apiRequest<LoginResponse>("/api/v1/auth/login", {
+    return apiRequest<LoginResponse>("/api/v1/auth/login", { invalidatePrefixes: ["/api/v1/auth"],
       method: "POST",
       skipAuth: true,
+      headers: { "X-Auth-Mode": "cookie" },
       body: JSON.stringify(payload),
     });
   },
@@ -108,7 +109,7 @@ export const authApi = {
   }) {
     return apiRequest<{ sent?: boolean; session_id?: string }>(
       "/api/v1/auth/login/send-otp",
-      {
+      { invalidatePrefixes: ["/api/v1/auth"],
         method: "POST",
         skipAuth: true,
         body: JSON.stringify({ channel: "sms", ...payload }),
@@ -117,9 +118,10 @@ export const authApi = {
   },
 
   verifyLoginOtp(payload: { identifier: string; code: string; session_id?: string }) {
-    return apiRequest<LoginResponse>("/api/v1/auth/login/verify-otp", {
+    return apiRequest<LoginResponse>("/api/v1/auth/login/verify-otp", { invalidatePrefixes: ["/api/v1/auth"],
       method: "POST",
       skipAuth: true,
+      headers: { "X-Auth-Mode": "cookie" },
       body: JSON.stringify(payload),
     });
   },
@@ -132,7 +134,7 @@ export const authApi = {
   },
 
   logout() {
-    return apiRequest<{ logged_out?: boolean }>("/api/v1/auth/logout", {
+    return apiRequest<{ logged_out?: boolean }>("/api/v1/auth/logout", { invalidatePrefixes: ["/api/v1/auth"],
       method: "POST",
     });
   },

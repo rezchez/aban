@@ -400,19 +400,19 @@ export const aiApi = {
     listSessions(businessId: number, params: { search?: string; limit?: number; skip?: number } = {}) {
       return apiRequest<AiChatSession[]>(
         `/api/v1/ai/chat/sessions${qs({ business_id: businessId, ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => (Array.isArray(d) ? d : []));
     },
 
     createSession(businessId: number, title?: string) {
-      return apiRequest<AiChatSession>("/api/v1/ai/chat/sessions", {
+      return apiRequest<AiChatSession>("/api/v1/ai/chat/sessions", { skipCacheInvalidation: true,
         method: "POST",
         body: JSON.stringify({ business_id: businessId, title: title || undefined }),
       });
     },
 
     deleteSession(sessionId: number) {
-      return apiRequest<{ id: number }>(`/api/v1/ai/chat/sessions/${sessionId}`, {
+      return apiRequest<{ id: number }>(`/api/v1/ai/chat/sessions/${sessionId}`, { invalidatePrefixes: ["/api/v1/ai"],
         method: "DELETE",
       });
     },
@@ -427,7 +427,7 @@ export const aiApi = {
     sendMessage(sessionId: number, payload: AiSendMessagePayload) {
       return apiRequest<AiSendMessageResult>(
         `/api/v1/ai/chat/sessions/${sessionId}/messages`,
-        {
+        { skipCacheInvalidation: true,
           method: "POST",
           body: JSON.stringify(payload),
         }
@@ -437,12 +437,12 @@ export const aiApi = {
     suggestions(businessId: number) {
       return apiRequest<AiChatSuggestion[]>(
         `/api/v1/ai/chat/suggestions${qs({ business_id: businessId })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => (Array.isArray(d) ? d : []));
     },
 
     checkAvailability(businessId: number, estimatedTokens = 1000) {
-      return apiRequest<AiAvailability>("/api/v1/ai/chat/check-availability", {
+      return apiRequest<AiAvailability>("/api/v1/ai/chat/check-availability", { skipCacheInvalidation: true,
         method: "POST",
         body: JSON.stringify({ business_id: businessId, estimated_tokens: estimatedTokens }),
       });
@@ -451,7 +451,7 @@ export const aiApi = {
     listModels(businessId: number) {
       return apiRequest<AiModelsResponse>(
         `/api/v1/ai/models${qs({ business_id: businessId })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
   },
@@ -461,14 +461,14 @@ export const aiApi = {
     getCurrent(businessId: number) {
       return apiRequest<AiSubscription | null>(
         `/api/v1/ai/subscription/current${qs({ business_id: businessId })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
 
     getPlans(businessId: number) {
       return apiRequest<AiPlansResponse>(
         `/api/v1/ai/subscription/plans${qs({ business_id: businessId })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => ({
         plans: Array.isArray(d?.plans) ? d.plans : [],
         current_plan_id: d?.current_plan_id ?? null,
@@ -478,12 +478,12 @@ export const aiApi = {
     getUsageStats(businessId: number, params: { from_date?: string; to_date?: string } = {}) {
       return apiRequest<AiSubscriptionUsageStats>(
         `/api/v1/ai/subscription/usage${qs({ business_id: businessId, ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
 
     subscribe(businessId: number, payload: AiSubscribePayload) {
-      return apiRequest<AiSubscribeResult>("/api/v1/ai/subscription/subscribe", {
+      return apiRequest<AiSubscribeResult>("/api/v1/ai/subscription/subscribe", { invalidatePrefixes: ["/api/v1/ai"],
         method: "POST",
         body: JSON.stringify({
           business_id: businessId,
@@ -494,7 +494,7 @@ export const aiApi = {
     },
 
     upgrade(businessId: number, payload: AiSubscribePayload) {
-      return apiRequest<AiSubscribeResult>("/api/v1/ai/subscription/upgrade", {
+      return apiRequest<AiSubscribeResult>("/api/v1/ai/subscription/upgrade", { invalidatePrefixes: ["/api/v1/ai"],
         method: "POST",
         body: JSON.stringify({
           business_id: businessId,
@@ -507,14 +507,14 @@ export const aiApi = {
     cancel(businessId: number) {
       return apiRequest<{ id: number } | null>(
         `/api/v1/ai/subscription/cancel${qs({ business_id: businessId })}`,
-        { method: "POST" }
+        { invalidatePrefixes: ["/api/v1/ai"], method: "POST" }
       );
     },
 
     setPreferredModel(businessId: number, modelCode: string) {
       return apiRequest<{ preferred_model_code: string; available_models: AiModelInfo[] }>(
         "/api/v1/ai/subscription/preferred-model",
-        {
+        { invalidatePrefixes: ["/api/v1/ai"],
           method: "PUT",
           body: JSON.stringify({ business_id: businessId, model_code: modelCode }),
         }
@@ -524,7 +524,7 @@ export const aiApi = {
     listModels(businessId: number) {
       return apiRequest<AiModelsResponse>(
         `/api/v1/ai/models${qs({ business_id: businessId })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
   },
@@ -534,7 +534,7 @@ export const aiApi = {
     getStats(businessId: number, params: { start_date?: string; end_date?: string } = {}) {
       return apiRequest<AiUsageStats>(
         `/api/v1/ai/usage/stats${qs({ business_id: businessId, ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 10000, method: "GET" }
       );
     },
 
@@ -544,19 +544,19 @@ export const aiApi = {
     ) {
       return apiRequest<AiUsageLog[]>(
         `/api/v1/ai/usage/logs${qs({ business_id: businessId, ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => (Array.isArray(d) ? d : []));
     },
 
     getLogsTable(query: AiTableQuery) {
-      return apiRequest<AiTableResponse<AiUsageLog>>("/api/v1/ai/usage/logs/table", {
+      return apiRequest<AiTableResponse<AiUsageLog>>("/api/v1/ai/usage/logs/table", { skipCacheInvalidation: true,
         method: "POST",
         body: JSON.stringify(query),
       });
     },
 
     getDailyTable(query: AiTableQuery) {
-      return apiRequest<AiTableResponse<AiDailyRow>>("/api/v1/ai/usage/daily/table", {
+      return apiRequest<AiTableResponse<AiDailyRow>>("/api/v1/ai/usage/daily/table", { invalidatePrefixes: ["/api/v1/ai"],
         method: "POST",
         body: JSON.stringify(query),
       });
@@ -568,14 +568,14 @@ export const aiApi = {
     ) {
       return apiRequest<AiInvoice[]>(
         `/api/v1/ai/usage/invoices${qs({ business_id: businessId, ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => (Array.isArray(d) ? d : []));
     },
 
     payInvoice(invoiceId: number, businessId: number) {
       return apiRequest<Record<string, unknown>>(
         `/api/v1/ai/usage/invoices/${invoiceId}/pay${qs({ business_id: businessId })}`,
-        { method: "POST" }
+        { invalidatePrefixes: ["/api/v1/ai"], method: "POST" }
       );
     },
   },
@@ -585,7 +585,7 @@ export const aiApi = {
     listMarketplace(query: AiMarketplaceQuery = {}) {
       return apiRequest<AiSkillListResponse>(
         `/api/v1/ai/skills/marketplace/packages${qs({ ...query })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => ({
         items: Array.isArray(d?.items) ? d.items : [],
         total: d?.total ?? 0,
@@ -597,28 +597,28 @@ export const aiApi = {
     getMarketplacePackage(packageId: number) {
       return apiRequest<AiSkillPackageDetail>(
         `/api/v1/ai/skills/marketplace/packages/${packageId}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
 
     review(packageId: number, payload: { rating: number; comment?: string }) {
       return apiRequest<{ id: number; rating: number; comment?: string | null }>(
         `/api/v1/ai/skills/marketplace/packages/${packageId}/reviews`,
-        { method: "POST", body: JSON.stringify(payload) }
+        { invalidatePrefixes: ["/api/v1/ai"], method: "POST", body: JSON.stringify(payload) }
       );
     },
 
     listInstalled(businessId: number, enabledOnly = false) {
       return apiRequest<AiInstallListResponse>(
         `/api/v1/businesses/${businessId}/ai/skills/installed${qs({ enabled_only: enabledOnly })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => ({ items: Array.isArray(d?.items) ? d.items : [] }));
     },
 
     listOwned(businessId: number, params: { skip?: number; take?: number } = {}) {
       return apiRequest<AiSkillListResponse>(
         `/api/v1/businesses/${businessId}/ai/skills/owned${qs({ ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       ).then((d) => ({
         items: Array.isArray(d?.items) ? d.items : [],
         total: d?.total ?? 0,
@@ -630,19 +630,19 @@ export const aiApi = {
     getPublisherRevenue(businessId: number, params: { skip?: number; take?: number } = {}) {
       return apiRequest<AiPublisherRevenue>(
         `/api/v1/businesses/${businessId}/ai/skills/publisher/revenue${qs({ ...params })}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
 
     create(businessId: number, payload: AiCreateSkillPayload) {
-      return apiRequest<AiSkillPackage>(`/api/v1/businesses/${businessId}/ai/skills`, {
+      return apiRequest<AiSkillPackage>(`/api/v1/businesses/${businessId}/ai/skills`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: JSON.stringify(payload),
       });
     },
 
     install(businessId: number, packageId: number) {
-      return apiRequest<AiSkillInstall>(`/api/v1/businesses/${businessId}/ai/skills/install`, {
+      return apiRequest<AiSkillInstall>(`/api/v1/businesses/${businessId}/ai/skills/install`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: JSON.stringify({ package_id: packageId }),
       });
@@ -651,28 +651,28 @@ export const aiApi = {
     purchase(businessId: number, packageId: number) {
       return apiRequest<Record<string, unknown>>(
         `/api/v1/businesses/${businessId}/ai/skills/purchase`,
-        { method: "POST", body: JSON.stringify({ package_id: packageId }) }
+        { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify({ package_id: packageId }) }
       );
     },
 
     setEnabled(businessId: number, payload: { enable_ids?: number[]; disable_ids?: number[] }) {
       return apiRequest<{ updated: AiSkillInstall[] }>(
         `/api/v1/businesses/${businessId}/ai/skills/enabled`,
-        { method: "PUT", body: JSON.stringify(payload) }
+        { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
       );
     },
 
     publish(businessId: number, packageId: number, payload: AiPublishSkillPayload = {}) {
       return apiRequest<AiSkillPackage>(
         `/api/v1/businesses/${businessId}/ai/skills/${packageId}/publish`,
-        { method: "POST", body: JSON.stringify(payload) }
+        { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
       );
     },
 
     importGit(businessId: number, payload: { git_url: string; title?: string }) {
       return apiRequest<AiSkillPackage>(
         `/api/v1/businesses/${businessId}/ai/skills/import-git`,
-        { method: "POST", body: JSON.stringify(payload) }
+        { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
       );
     },
 
@@ -681,14 +681,14 @@ export const aiApi = {
       form.append("file", file);
       return apiRequest<AiSkillPackage>(
         `/api/v1/businesses/${businessId}/ai/skills/import${qs({ title })}`,
-        { method: "POST", body: form }
+        { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: form }
       );
     },
 
     getBusinessPackage(businessId: number, packageId: number) {
       return apiRequest<AiSkillPackage>(
         `/api/v1/businesses/${businessId}/ai/skills/packages/${packageId}`,
-        { method: "GET" }
+        { cacheTtlMs: 15000, method: "GET" }
       );
     },
   },

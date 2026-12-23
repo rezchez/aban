@@ -185,6 +185,7 @@ export const expenseIncomeApi = {
       pagination?: ExpenseIncomePagination;
     }>(`/api/v1/businesses/${businessId}/expense-income`, {
       method: "POST",
+      skipCacheInvalidation: true,
       body: JSON.stringify({
         take: pageSize,
         skip: (page - 1) * pageSize,
@@ -213,6 +214,7 @@ export const expenseIncomeApi = {
   async getById(documentId: number): Promise<ExpenseIncomeDocument> {
     return apiRequest<ExpenseIncomeDocument>(`/api/v1/expense-income/${documentId}`, {
       method: "GET",
+      cacheTtlMs: 15_000,
     });
   },
 
@@ -221,6 +223,11 @@ export const expenseIncomeApi = {
       `/api/v1/businesses/${businessId}/expense-income/create`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/businesses/${businessId}/expense-income`,
+          `/api/v1/business/${businessId}/dashboard`,
+          `expense-income:${businessId}:`,
+        ],
         body: JSON.stringify(payload),
       }
     );
@@ -232,6 +239,7 @@ export const expenseIncomeApi = {
   ): Promise<ExpenseIncomeDocument> {
     return apiRequest<ExpenseIncomeDocument>(`/api/v1/expense-income/${documentId}`, {
       method: "PUT",
+      invalidatePrefixes: [`/api/v1/expense-income`, `expense-income:`],
       body: JSON.stringify(payload),
     });
   },
@@ -239,12 +247,14 @@ export const expenseIncomeApi = {
   async delete(documentId: number): Promise<void> {
     await apiRequest(`/api/v1/expense-income/${documentId}`, {
       method: "DELETE",
+      invalidatePrefixes: [`/api/v1/expense-income`, `expense-income:`],
     });
   },
 
   async bulkDelete(documentIds: number[]): Promise<void> {
     await apiRequest(`/api/v1/expense-income/bulk-delete`, {
       method: "POST",
+      invalidatePrefixes: [`/api/v1/expense-income`, `expense-income:`],
       body: JSON.stringify({ document_ids: documentIds }),
     });
   },

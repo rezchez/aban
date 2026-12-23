@@ -33,6 +33,10 @@ export const warehousesApi = {
   ) {
     return apiRequest<Warehouse>(`/api/v1/warehouses/business/${businessId}`, {
       method: "POST",
+      invalidatePrefixes: [
+        `/api/v1/warehouses/business/${businessId}`,
+        `warehouses:${businessId}`,
+      ],
       body: JSON.stringify(payload),
       fiscalYearId,
     });
@@ -41,7 +45,13 @@ export const warehousesApi = {
   remove(businessId: number, warehouseId: number) {
     return apiRequest<void>(
       `/api/v1/warehouses/business/${businessId}/${warehouseId}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [
+        `/api/v1/warehouses/business/${businessId}`,
+        `warehouses:${businessId}`,
+      ],
+      }
     );
   },
 
@@ -64,14 +74,34 @@ export const warehousesApi = {
   postDoc(businessId: number, whId: number, fiscalYearId?: number | null) {
     return apiRequest<unknown>(
       `/api/v1/warehouse-docs/business/${businessId}/${whId}/post`,
-      { method: "POST", fiscalYearId }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/warehouse-docs/business/${businessId}`,
+          `/api/v1/warehouses/business/${businessId}`,
+          `warehouses:${businessId}`,
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+        ],
+        fiscalYearId,
+      }
     );
   },
 
   cancelDoc(businessId: number, whId: number, fiscalYearId?: number | null) {
     return apiRequest<unknown>(
       `/api/v1/warehouse-docs/business/${businessId}/${whId}/cancel`,
-      { method: "POST", fiscalYearId }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/warehouse-docs/business/${businessId}`,
+          `/api/v1/warehouses/business/${businessId}`,
+          `warehouses:${businessId}`,
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+        ],
+        fiscalYearId,
+      }
     );
   },
 
@@ -84,6 +114,7 @@ export const warehousesApi = {
       `/api/v1/warehouse-docs/business/${businessId}/stock-count/start`,
       {
         method: "POST",
+        invalidatePrefixes: [`/api/v1/warehouse-docs/business/${businessId}`],
         body: JSON.stringify(payload),
         fiscalYearId,
       }

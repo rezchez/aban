@@ -134,7 +134,7 @@ export const dashboardApi = {
       `/api/v1/business/${businessId}/dashboard/layout?breakpoint=${encodeURIComponent(
         breakpoint
       )}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then(normalizeLayoutProfile);
   },
 
@@ -154,6 +154,7 @@ export const dashboardApi = {
       `/api/v1/business/${businessId}/dashboard/layout`,
       {
         method: "PUT",
+        invalidatePrefixes: [`/api/v1/business/${businessId}/dashboard/layout`],
         body: JSON.stringify({ breakpoint, items: payloadItems }),
       }
     ).then(normalizeLayoutProfile);
@@ -235,6 +236,10 @@ export const dashboardApi = {
       `/api/v1/business/${businessId}/dashboard/quick-links`,
       {
         method: "PUT",
+        invalidatePrefixes: [
+          `/api/v1/business/${businessId}/dashboard/quick-links`,
+          `/api/v1/business/${businessId}/dashboard/data`,
+        ],
         body: JSON.stringify({ items }),
       }
     );

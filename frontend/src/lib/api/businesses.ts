@@ -49,7 +49,9 @@ export interface JobStatusResponse {
 }
 
 export async function getCurrencies(): Promise<CurrencyItem[]> {
-  return apiRequest<CurrencyItem[]>("/api/v1/currencies");
+  return apiRequest<CurrencyItem[]>("/api/v1/currencies", {
+    cacheTtlMs: 300_000,
+  });
 }
 
 export async function createBusiness(
@@ -57,6 +59,7 @@ export async function createBusiness(
 ): Promise<CreateBusinessResponse> {
   return apiRequest<CreateBusinessResponse>("/api/v1/businesses", {
     method: "POST",
+    invalidatePrefixes: ["/api/v1/businesses", "/api/v1/profile"],
     body: JSON.stringify(payload),
   });
 }
@@ -69,6 +72,7 @@ export async function importBusinessFromBackup(
   formData.append("file", file);
   return apiRequest(`/api/v1/businesses/import-from-backup?async_mode=${asyncMode}`, {
     method: "POST",
+    invalidatePrefixes: ["/api/v1/businesses", "/api/v1/profile"],
     body: formData,
   });
 }
@@ -76,7 +80,8 @@ export async function importBusinessFromBackup(
 export async function getLegacyImportPublicConfig(): Promise<LegacyImportPublicConfig> {
   try {
     return await apiRequest<LegacyImportPublicConfig>(
-      "/api/v1/public/legacy-api-import"
+      "/api/v1/public/legacy-api-import",
+      { cacheTtlMs: 300_000 }
     );
   } catch {
     return { enabled: false, allow_users: false };
@@ -112,10 +117,13 @@ export async function importBusinessFromLegacyApi(payload: {
 }): Promise<{ job_id?: string; [key: string]: unknown }> {
   return apiRequest("/api/v1/businesses/import-from-legacy-api", {
     method: "POST",
+    invalidatePrefixes: ["/api/v1/businesses", "/api/v1/profile"],
     body: JSON.stringify(payload),
   });
 }
 
 export async function getJobStatus(jobId: string): Promise<JobStatusResponse> {
-  return apiRequest<JobStatusResponse>(`/api/v1/jobs/${jobId}`);
+  return apiRequest<JobStatusResponse>(`/api/v1/jobs/${jobId}`, {
+    cacheTtlMs: 2_000,
+  });
 }

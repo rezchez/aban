@@ -23,14 +23,14 @@ export const modulesApi = {
   getCrmDashboard(businessId: number) {
     return apiRequest<CrmDashboardSummary>(
       `/api/v1/crm/businesses/${businessId}/summary`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 15_000 }
     );
   },
 
   listPayrollRuns(businessId: number, fiscalYearId?: number | null) {
     return apiRequest<{ items?: PayrollRun[] } | PayrollRun[]>(
       `/api/v1/payroll/business/${businessId}/runs`,
-      { method: "GET", fiscalYearId }
+      { method: "GET", fiscalYearId, cacheTtlMs: 20_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 

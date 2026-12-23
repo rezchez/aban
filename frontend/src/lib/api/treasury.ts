@@ -85,6 +85,7 @@ export const treasuryApi = {
       `/api/v1/bank-accounts/businesses/${businessId}/bank-accounts`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           page: params?.page ?? 1,
           page_size: params?.page_size ?? 20,
@@ -112,6 +113,7 @@ export const treasuryApi = {
       `/api/v1/bank-accounts/businesses/${businessId}/bank-accounts`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           page: params?.page ?? 1,
           page_size: params?.page_size ?? 20,
@@ -132,42 +134,67 @@ export const treasuryApi = {
   createBankAccount(businessId: number, payload: BankAccountPayload) {
     return apiRequest<TreasuryAccount>(
       `/api/v1/bank-accounts/businesses/${businessId}/bank-accounts/create`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/bank-accounts/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   updateBankAccount(accountId: number, payload: BankAccountPayload) {
     return apiRequest<TreasuryAccount>(
       `/api/v1/bank-accounts/bank-accounts/${accountId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      {
+        method: "PUT",
+        invalidatePrefixes: [`/api/v1/bank-accounts/`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   deleteBankAccount(accountId: number) {
     return apiRequest<{ success?: boolean }>(
       `/api/v1/bank-accounts/bank-accounts/${accountId}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [`/api/v1/bank-accounts/`],
+      }
     );
   },
 
   bulkDeleteBankAccounts(businessId: number, ids: number[]) {
     return apiRequest<{ success?: boolean }>(
       `/api/v1/bank-accounts/businesses/${businessId}/bank-accounts/bulk-delete`,
-      { method: "POST", body: JSON.stringify({ ids }) }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/bank-accounts/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
+        body: JSON.stringify({ ids }),
+      }
     );
   },
 
   listBusinessCurrencies(businessId: number) {
     return apiRequest<{ items?: BusinessCurrency[] } | BusinessCurrency[]>(
       `/api/v1/currencies/business/${businessId}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 60_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
   listCashBoxes(businessId: number) {
     return apiRequest<{ items?: TreasuryAccount[] }>(
       `/api/v1/cash-registers/businesses/${businessId}/cash-registers`,
-      { method: "POST", body: JSON.stringify({ page: 1, page_size: 50 }) }
+      {
+        method: "POST",
+        skipCacheInvalidation: true,
+        body: JSON.stringify({ page: 1, page_size: 50 }),
+      }
     ).then((d) => d.items ?? []);
   },
 
@@ -186,6 +213,7 @@ export const treasuryApi = {
       `/api/v1/cash-registers/businesses/${businessId}/cash-registers`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           page: params?.page ?? 1,
           page_size: params?.page_size ?? 20,
@@ -206,35 +234,60 @@ export const treasuryApi = {
   createCashBox(businessId: number, payload: BankAccountPayload) {
     return apiRequest<TreasuryAccount>(
       `/api/v1/cash-registers/businesses/${businessId}/cash-registers/create`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/cash-registers/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   updateCashBox(id: number, payload: BankAccountPayload) {
     return apiRequest<TreasuryAccount>(
       `/api/v1/cash-registers/cash-registers/${id}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      {
+        method: "PUT",
+        invalidatePrefixes: [`/api/v1/cash-registers/`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   deleteCashBox(id: number) {
     return apiRequest<{ success?: boolean }>(
       `/api/v1/cash-registers/cash-registers/${id}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [`/api/v1/cash-registers/`],
+      }
     );
   },
 
   bulkDeleteCashBoxes(businessId: number, ids: number[]) {
     return apiRequest<{ success?: boolean }>(
       `/api/v1/cash-registers/businesses/${businessId}/cash-registers/bulk-delete`,
-      { method: "POST", body: JSON.stringify({ ids }) }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/cash-registers/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
+        body: JSON.stringify({ ids }),
+      }
     );
   },
 
   listPettyCash(businessId: number) {
     return apiRequest<{ items?: TreasuryAccount[] }>(
       `/api/v1/petty-cash/businesses/${businessId}/petty-cash`,
-      { method: "POST", body: JSON.stringify({ page: 1, page_size: 50 }) }
+      {
+        method: "POST",
+        skipCacheInvalidation: true,
+        body: JSON.stringify({ page: 1, page_size: 50 }),
+      }
     ).then((d) => d.items ?? []);
   },
 
@@ -253,6 +306,7 @@ export const treasuryApi = {
       `/api/v1/petty-cash/businesses/${businessId}/petty-cash`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({
           page: params?.page ?? 1,
           page_size: params?.page_size ?? 20,
@@ -273,28 +327,49 @@ export const treasuryApi = {
   createPettyCash(businessId: number, payload: BankAccountPayload) {
     return apiRequest<TreasuryAccount>(
       `/api/v1/petty-cash/businesses/${businessId}/petty-cash/create`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/petty-cash/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   updatePettyCash(id: number, payload: BankAccountPayload) {
     return apiRequest<TreasuryAccount>(
       `/api/v1/petty-cash/petty-cash/${id}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      {
+        method: "PUT",
+        invalidatePrefixes: [`/api/v1/petty-cash/`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   deletePettyCash(id: number) {
     return apiRequest<{ success?: boolean }>(
       `/api/v1/petty-cash/petty-cash/${id}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [`/api/v1/petty-cash/`],
+      }
     );
   },
 
   bulkDeletePettyCash(businessId: number, ids: number[]) {
     return apiRequest<{ success?: boolean }>(
       `/api/v1/petty-cash/businesses/${businessId}/petty-cash/bulk-delete`,
-      { method: "POST", body: JSON.stringify({ ids }) }
+      {
+        method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/petty-cash/businesses/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+        ],
+        body: JSON.stringify({ ids }),
+      }
     );
   },
 
@@ -303,6 +378,7 @@ export const treasuryApi = {
       `/api/v1/checks/businesses/${businessId}/checks`,
       {
         method: "POST",
+        skipCacheInvalidation: true,
         body: JSON.stringify({ page: 1, page_size: 50 }),
         fiscalYearId,
       }

@@ -57,7 +57,7 @@ export const adminUsersApi = {
 
     const res = await settingsRequest<
       AdminUserItem[] | { items?: AdminUserItem[]; total?: number; page?: number; limit?: number }
-    >(`/api/v1/admin/general-manager/users?${query.toString()}`);
+    >(`/api/v1/admin/general-manager/users?${query.toString()}`, { cacheTtlMs: 30_000 });
 
     if (Array.isArray(res)) {
       return {
@@ -78,7 +78,7 @@ export const adminUsersApi = {
   getUserDetail(userId: number) {
     return settingsRequest<Record<string, unknown>>(
       `/api/v1/admin/general-manager/users/${userId}`
-    );
+    , { cacheTtlMs: 30_000 });
   },
 
   createUser(payload: {
@@ -90,7 +90,7 @@ export const adminUsersApi = {
     password: string;
     is_superadmin?: boolean;
   }) {
-    return settingsRequest<AdminUserItem>("/api/v1/admin/general-manager/users", {
+    return settingsRequest<AdminUserItem>("/api/v1/admin/general-manager/users", { invalidatePrefixes: ["/api/v1/admin"],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -110,7 +110,7 @@ export const adminUsersApi = {
   ) {
     return settingsRequest<AdminUserItem>(
       `/api/v1/admin/general-manager/users/${userId}`,
-      {
+      { invalidatePrefixes: ["/api/v1/admin"],
         method: "PUT",
         body: JSON.stringify(payload),
       }
@@ -121,7 +121,7 @@ export const adminUsersApi = {
     try {
       const res = await settingsRequest<{ recently_active_count?: number }>(
         `/api/v1/users/stats/online?window_minutes=${windowMinutes}`
-      );
+      , { cacheTtlMs: 30_000 });
       return typeof res?.recently_active_count === "number"
         ? res.recently_active_count
         : null;
@@ -131,14 +131,14 @@ export const adminUsersApi = {
   },
 
   suspendUser(userId: number, reason = "تعلیق توسط مدیر سیستم") {
-    return settingsRequest(`/api/v1/admin/general-manager/users/${userId}/suspend`, {
+    return settingsRequest(`/api/v1/admin/general-manager/users/${userId}/suspend`, { invalidatePrefixes: ["/api/v1/admin"],
       method: "POST",
       body: JSON.stringify({ reason }),
     });
   },
 
   activateUser(userId: number) {
-    return settingsRequest(`/api/v1/admin/general-manager/users/${userId}/activate`, {
+    return settingsRequest(`/api/v1/admin/general-manager/users/${userId}/activate`, { invalidatePrefixes: ["/api/v1/admin"],
       method: "POST",
     });
   },
@@ -150,7 +150,7 @@ export const adminUsersApi = {
   ) {
     return settingsRequest(
       `/api/v1/admin/general-manager/users/${userId}/set-password`,
-      {
+      { invalidatePrefixes: ["/api/v1/admin"],
         method: "POST",
         body: JSON.stringify({
           new_password: newPassword,
@@ -163,7 +163,7 @@ export const adminUsersApi = {
   impersonateUser(userId: number, durationHours = 24) {
     return settingsRequest<{ api_key?: string; token?: string; access_token?: string }>(
       `/api/v1/admin/general-manager/users/${userId}/impersonate`,
-      {
+      { invalidatePrefixes: ["/api/v1/admin"],
         method: "POST",
         body: JSON.stringify({ duration_hours: durationHours }),
       }
@@ -173,7 +173,7 @@ export const adminUsersApi = {
   terminateSessions(userId: number) {
     return settingsRequest(
       `/api/v1/admin/general-manager/users/${userId}/terminate-sessions`,
-      {
+      { invalidatePrefixes: ["/api/v1/admin"],
         method: "POST",
       }
     );
@@ -182,7 +182,7 @@ export const adminUsersApi = {
   deleteUser(userId: number, force = false) {
     return settingsRequest(
       `/api/v1/admin/general-manager/users/${userId}?force=${force ? "true" : "false"}`,
-      {
+      { invalidatePrefixes: ["/api/v1/admin"],
         method: "DELETE",
       }
     );
@@ -191,7 +191,7 @@ export const adminUsersApi = {
   getEffectiveAppPermissions(userId: number) {
     return settingsRequest<Record<string, unknown>>(
       `/api/v1/admin/general-manager/users/${userId}/effective-app-permissions`
-    );
+    , { cacheTtlMs: 30_000 });
   },
 
   updatePermissions(
@@ -203,7 +203,7 @@ export const adminUsersApi = {
   ) {
     return settingsRequest<Record<string, unknown>>(
       `/api/v1/admin/general-manager/users/${userId}/permissions`,
-      {
+      { invalidatePrefixes: ["/api/v1/admin"],
         method: "PUT",
         body: JSON.stringify(payload),
       }
@@ -213,20 +213,20 @@ export const adminUsersApi = {
   async listWorkgroups(): Promise<Record<string, unknown>[]> {
     const res = await settingsRequest<
       Record<string, unknown>[] | { items?: Record<string, unknown>[] }
-    >("/api/v1/admin/general-manager/workgroups?include_members=true");
+    >("/api/v1/admin/general-manager/workgroups?include_members=true", { cacheTtlMs: 30_000 });
     if (Array.isArray(res)) return res;
     return res?.items ?? [];
   },
 
   createWorkgroup(payload: { name: string; slug: string; description?: string }) {
-    return settingsRequest("/api/v1/admin/general-manager/workgroups", {
+    return settingsRequest("/api/v1/admin/general-manager/workgroups", { invalidatePrefixes: ["/api/v1/admin"],
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
 
   deleteWorkgroup(workgroupId: number) {
-    return settingsRequest(`/api/v1/admin/general-manager/workgroups/${workgroupId}`, {
+    return settingsRequest(`/api/v1/admin/general-manager/workgroups/${workgroupId}`, { invalidatePrefixes: ["/api/v1/admin"],
       method: "DELETE",
     });
   },
@@ -234,20 +234,20 @@ export const adminUsersApi = {
   cloneWorkgroup(workgroupId: number) {
     return settingsRequest(
       `/api/v1/admin/general-manager/workgroups/${workgroupId}/clone`,
-      { method: "POST" }
+      { invalidatePrefixes: ["/api/v1/admin"], method: "POST" }
     );
   },
 
   async listRoles(): Promise<RoleItem[]> {
     const res = await settingsRequest<RoleItem[] | { items?: RoleItem[] }>(
       "/api/v1/admin/general-manager/roles"
-    );
+    , { cacheTtlMs: 30_000 });
     if (Array.isArray(res)) return res;
     return res?.items ?? [];
   },
 
   resetDefaultRoles() {
-    return settingsRequest("/api/v1/admin/general-manager/roles/reset-defaults", {
+    return settingsRequest("/api/v1/admin/general-manager/roles/reset-defaults", { invalidatePrefixes: ["/api/v1/admin"],
       method: "POST",
     });
   },
@@ -266,7 +266,7 @@ export const adminUsersApi = {
 
     const res = await settingsRequest<{ items?: AuditLogItem[]; total?: number }>(
       `/api/v1/admin/general-manager/audit-logs?${query.toString()}`
-    );
+    , { cacheTtlMs: 30_000 });
     return {
       items: res?.items ?? [],
       total: res?.total ?? res?.items?.length ?? 0,

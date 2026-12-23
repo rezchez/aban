@@ -121,6 +121,9 @@ export const personsApi = {
       `/api/v1/persons/businesses/${businessId}/person-groups`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/persons/businesses/${businessId}/person-groups`,
+        ],
         body: JSON.stringify(payload),
       }
     );
@@ -142,6 +145,10 @@ export const personsApi = {
       `/api/v1/persons/businesses/${businessId}/person-groups/${groupId}`,
       {
         method: "PUT",
+        invalidatePrefixes: [
+          `/api/v1/persons/businesses/${businessId}/person-groups`,
+          `/api/v1/persons/businesses/${businessId}/persons`,
+        ],
         body: JSON.stringify(payload),
       }
     );
@@ -152,6 +159,10 @@ export const personsApi = {
       `/api/v1/persons/businesses/${businessId}/person-groups/${groupId}`,
       {
         method: "DELETE",
+        invalidatePrefixes: [
+          `/api/v1/persons/businesses/${businessId}/person-groups`,
+          `/api/v1/persons/businesses/${businessId}/persons`,
+        ],
       }
     );
   },
@@ -172,6 +183,9 @@ export const personsApi = {
       `/api/v1/persons/businesses/${businessId}/persons/create`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/persons/businesses/${businessId}/persons`,
+        ],
         body: JSON.stringify(body),
       }
     );
@@ -219,6 +233,9 @@ export const personsApi = {
       `/api/v1/persons/businesses/${businessId}/persons/bulk-delete`,
       {
         method: "POST",
+        invalidatePrefixes: [
+          `/api/v1/persons/businesses/${businessId}/persons`,
+        ],
         body: JSON.stringify({ ids }),
       }
     );
@@ -227,6 +244,7 @@ export const personsApi = {
   deletePerson(personId: number) {
     return apiRequest<unknown>(`/api/v1/persons/persons/${personId}`, {
       method: "DELETE",
+      invalidatePrefixes: ["/api/v1/persons/"],
     });
   },
 

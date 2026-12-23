@@ -167,42 +167,42 @@ export const reportTemplatesApi = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiRequest<{ items?: ReportTemplateSummary[] }>(
       `/api/v1/report-templates/business/${businessId}${suffix}`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     ).then((d) => d.items ?? []);
   },
 
   get(businessId: number, templateId: number) {
     return apiRequest<ReportTemplateDetail>(
       `/api/v1/report-templates/${templateId}/business/${businessId}`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     );
   },
 
   create(businessId: number, payload: ReportTemplatePayload) {
     return apiRequest<{ id: number }>(
       `/api/v1/report-templates/business/${businessId}`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(payload) }
     );
   },
 
   update(businessId: number, templateId: number, payload: ReportTemplatePayload) {
     return apiRequest<{ id: number; version: number }>(
       `/api/v1/report-templates/${templateId}/business/${businessId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      { invalidatePrefixes: [`/api/v1/report-templates/${templateId}/business/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
     );
   },
 
   remove(businessId: number, templateId: number) {
     return apiRequest<{ deleted: boolean }>(
       `/api/v1/report-templates/${templateId}/business/${businessId}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/report-templates/${templateId}/business/${businessId}`], method: "DELETE" }
     );
   },
 
   publish(businessId: number, templateId: number, published: boolean) {
     return apiRequest<{ id: number; status: string }>(
       `/api/v1/report-templates/${templateId}/business/${businessId}/publish`,
-      { method: "POST", body: JSON.stringify({ published }) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify({ published }) }
     );
   },
 
@@ -216,7 +216,7 @@ export const reportTemplatesApi = {
     if (reason && reason.trim()) body.reason = reason.trim();
     return apiRequest<{ id: number; status: string }>(
       `/api/v1/report-templates/${templateId}/business/${businessId}/transition`,
-      { method: "POST", body: JSON.stringify(body) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(body) }
     );
   },
 
@@ -266,7 +266,7 @@ export const reportTemplatesApi = {
     if (payload.subtype) body.subtype = payload.subtype;
     return apiRequest<{ id: number; is_default: boolean }>(
       `/api/v1/report-templates/business/${businessId}/set-default`,
-      { method: "POST", body: JSON.stringify(body) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(body) }
     );
   },
 
@@ -300,14 +300,14 @@ export const reportTemplatesApi = {
     if (subtype) qs.set("subtype", subtype);
     return apiRequest<ReportTemplateSchema>(
       `/api/v1/report-templates/business/${businessId}/schema?${qs.toString()}`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     );
   },
 
   scopeCatalog(businessId: number) {
     return apiRequest<{ items?: ReportTemplateScope[] }>(
       `/api/v1/report-templates/business/${businessId}/scope-catalog`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     ).then((d) => d.items ?? []);
   },
 
@@ -321,7 +321,7 @@ export const reportTemplatesApi = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiRequest<{ items?: TemplateGalleryItem[] }>(
       `/api/v1/report-templates/business/${businessId}/template-gallery${suffix}`,
-      { method: "GET" }
+      { cacheTtlMs: 30000, method: "GET" }
     ).then((d) => d.items ?? []);
   },
 
@@ -331,7 +331,7 @@ export const reportTemplatesApi = {
   ) {
     return apiRequest<TemplateValidationResult>(
       `/api/v1/report-templates/business/${businessId}/validate-builder-design`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -341,7 +341,7 @@ export const reportTemplatesApi = {
   ) {
     return apiRequest<TemplateValidationResult>(
       `/api/v1/report-templates/business/${businessId}/validate-v2-design`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(payload) }
     );
   },
 
@@ -353,7 +353,7 @@ export const reportTemplatesApi = {
       footer_html: string;
     }>(
       `/api/v1/report-templates/business/${businessId}/compile-v2-design`,
-      { method: "POST", body: JSON.stringify({ design }) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify({ design }) }
     );
   },
 };

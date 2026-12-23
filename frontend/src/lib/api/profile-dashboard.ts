@@ -34,7 +34,7 @@ export const profileDashboardApi = {
     try {
       const data = await profileRequest<DashboardLayoutProfile>(
         `/api/v1/profile/dashboard/layout?breakpoint=${encodeURIComponent(breakpoint)}`
-      );
+      , { cacheTtlMs: 30_000 });
       if (data && Array.isArray(data.items) && data.items.length > 0) {
         return data;
       }
@@ -57,7 +57,7 @@ export const profileDashboardApi = {
     try {
       return await profileRequest<DashboardLayoutProfile>(
         "/api/v1/profile/dashboard/layout",
-        {
+        { invalidatePrefixes: ["/api/v1/profile"],
           method: "PUT",
           body: JSON.stringify({ breakpoint, items }),
         }
@@ -135,7 +135,7 @@ export const profileDashboardApi = {
       tasks.push(
         profileRequest<{ items?: ProfileAnnouncementItem[] }>(
           `/api/v1/announcements?page=1&limit=5&only_unread=${onlyUnread ? "true" : "false"}`
-        )
+        , { cacheTtlMs: 30_000 })
           .then((res) => {
             out.profile_announcements = { items: res?.items ?? [] };
           })
@@ -174,7 +174,7 @@ export const profileDashboardApi = {
   },
 
   async markAnnouncementRead(id: number): Promise<void> {
-    await profileRequest(`/api/v1/announcements/${id}/mark-read`, {
+    await profileRequest(`/api/v1/announcements/${id}/mark-read`, { invalidatePrefixes: ["/api/v1/profile"],
       method: "POST",
     });
   },

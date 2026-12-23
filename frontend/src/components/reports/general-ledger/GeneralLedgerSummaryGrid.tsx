@@ -76,6 +76,8 @@ export function GeneralLedgerSummaryGrid({
 }: GeneralLedgerSummaryGridProps) {
   const cellPad = density === "compact" ? "px-2 py-1.5" : "px-2.5 py-2.5";
   const isFiltered = Boolean(summary?.is_filtered_view);
+  const activeLevelLabel =
+    REVIEW_LEVEL_OPTIONS.find((opt) => opt.key === reviewLevel)?.label || "کل";
 
   const totals = groups.reduce(
     (acc, g) => ({
@@ -153,7 +155,7 @@ export function GeneralLedgerSummaryGrid({
         >
           <table className="w-full min-w-[1060px] border-separate border-spacing-0 text-right text-xs">
             <caption className="sr-only">
-              مرور حساب‌های کل به تفکیک اول دوره، گردش طی دوره و مانده پایان دوره
+              مرور حساب‌ها در سطح {activeLevelLabel} به تفکیک اول دوره، گردش طی دوره و مانده پایان دوره
             </caption>
             <thead className="sticky top-0 z-10 bg-muted text-foreground shadow-sm">
               <tr>
@@ -161,10 +163,10 @@ export function GeneralLedgerSummaryGrid({
                   +
                 </th>
                 <th scope="col" className="w-24 border-b-2 border-l border-border px-2 py-2.5 text-center font-bold">
-                  کد حساب
+                  کد {activeLevelLabel}
                 </th>
                 <th scope="col" className="min-w-[190px] border-b-2 border-l border-border px-2.5 py-2.5 font-bold">
-                  عنوان حساب
+                  عنوان {activeLevelLabel}
                 </th>
                 <th scope="col" className="min-w-[125px] border-b-2 border-l border-border px-2.5 py-2.5 text-left font-bold">
                   اول دوره بد

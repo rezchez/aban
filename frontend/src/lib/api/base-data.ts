@@ -50,7 +50,7 @@ export const baseDataApi = {
   getCategoryTree(businessId: number) {
     return apiRequest<{ items?: CategoryNode[] }>(
       `/api/v1/categories/business/${businessId}/tree`,
-      { method: "POST", body: JSON.stringify({}) }
+      { method: "POST", skipCacheInvalidation: true, body: JSON.stringify({}) }
     ).then((d) => d.items ?? []);
   },
 
@@ -67,7 +67,11 @@ export const baseDataApi = {
   ) {
     return apiRequest<{ item: CategoryNode }>(
       `/api/v1/categories/business/${businessId}`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/categories/business/${businessId}`, `categories:${businessId}`],
+        body: JSON.stringify(payload),
+      }
     ).then((d) => d.item);
   },
 
@@ -82,14 +86,22 @@ export const baseDataApi = {
   ) {
     return apiRequest<{ item: CategoryNode }>(
       `/api/v1/categories/business/${businessId}/update`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/categories/business/${businessId}`, `categories:${businessId}`],
+        body: JSON.stringify(payload),
+      }
     ).then((d) => d.item);
   },
 
   deleteCategory(businessId: number, categoryId: number) {
     return apiRequest<{ deleted: boolean }>(
       `/api/v1/categories/business/${businessId}/delete`,
-      { method: "POST", body: JSON.stringify({ category_id: categoryId }) }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/categories/business/${businessId}`, `categories:${businessId}`],
+        body: JSON.stringify({ category_id: categoryId }),
+      }
     );
   },
 
@@ -123,7 +135,11 @@ export const baseDataApi = {
   ) {
     return apiRequest<ProductAttributeItem>(
       `/api/v1/product-attributes/business/${businessId}`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/product-attributes/business/${businessId}`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
@@ -139,14 +155,21 @@ export const baseDataApi = {
   ) {
     return apiRequest<ProductAttributeItem>(
       `/api/v1/product-attributes/business/${businessId}/${attributeId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      {
+        method: "PUT",
+        invalidatePrefixes: [`/api/v1/product-attributes/business/${businessId}`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   deleteProductAttribute(businessId: number, attributeId: number) {
     return apiRequest<unknown>(
       `/api/v1/product-attributes/business/${businessId}/${attributeId}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [`/api/v1/product-attributes/business/${businessId}`],
+      }
     );
   },
 
@@ -161,7 +184,7 @@ export const baseDataApi = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiRequest<{ items?: CatalogSpecFieldItem[] } | CatalogSpecFieldItem[]>(
       `/api/v1/catalog-spec-fields/business/${businessId}${suffix}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
@@ -179,7 +202,11 @@ export const baseDataApi = {
   ) {
     return apiRequest<CatalogSpecFieldItem>(
       `/api/v1/catalog-spec-fields/business/${businessId}`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/catalog-spec-fields/business/${businessId}`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
@@ -198,14 +225,21 @@ export const baseDataApi = {
   ) {
     return apiRequest<CatalogSpecFieldItem>(
       `/api/v1/catalog-spec-fields/business/${businessId}/${fieldId}`,
-      { method: "PUT", body: JSON.stringify(payload) }
+      {
+        method: "PUT",
+        invalidatePrefixes: [`/api/v1/catalog-spec-fields/business/${businessId}`],
+        body: JSON.stringify(payload),
+      }
     );
   },
 
   deleteCatalogSpecField(businessId: number, fieldId: number) {
     return apiRequest<unknown>(
       `/api/v1/catalog-spec-fields/business/${businessId}/${fieldId}`,
-      { method: "DELETE" }
+      {
+        method: "DELETE",
+        invalidatePrefixes: [`/api/v1/catalog-spec-fields/business/${businessId}`],
+      }
     );
   },
 
@@ -220,28 +254,38 @@ export const baseDataApi = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiRequest<{ items?: BarcodeLabelTemplateItem[] } | BarcodeLabelTemplateItem[]>(
       `/api/v1/barcode-labels/business/${businessId}/templates${suffix}`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 30_000 }
     ).then((d) => (Array.isArray(d) ? d : d.items ?? []));
   },
 
   setDefaultBarcodeTemplate(businessId: number, templateId: number) {
     return apiRequest<unknown>(
       `/api/v1/barcode-labels/business/${businessId}/templates/set-default`,
-      { method: "POST", body: JSON.stringify({ template_id: templateId }) }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/barcode-labels/business/${businessId}`],
+        body: JSON.stringify({ template_id: templateId }),
+      }
     );
   },
 
   duplicateBarcodeTemplate(businessId: number, templateId: number) {
     return apiRequest<BarcodeLabelTemplateItem>(
       `/api/v1/barcode-labels/business/${businessId}/templates/${templateId}/duplicate`,
-      { method: "POST" }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/barcode-labels/business/${businessId}`],
+      }
     );
   },
 
   archiveBarcodeTemplate(businessId: number, templateId: number) {
     return apiRequest<unknown>(
       `/api/v1/barcode-labels/business/${businessId}/templates/${templateId}/archive`,
-      { method: "POST" }
+      {
+        method: "POST",
+        invalidatePrefixes: [`/api/v1/barcode-labels/business/${businessId}`],
+      }
     );
   },
 };

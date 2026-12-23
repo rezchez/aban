@@ -61,6 +61,7 @@ export function clearAuthSession() {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   // Note: auth_token is HttpOnly and cleared server-side by /api/v1/auth/logout.
   document.cookie = `${CSRF_TOKEN_COOKIE}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  document.cookie = `${BUSINESS_ID_KEY}=; path=/; max-age=0; SameSite=Lax${secure}`;
 }
 
 export function getSelectedBusinessId(): number | null {
@@ -76,6 +77,8 @@ export function setSelectedBusiness(id: number, name: string) {
   const prevId = getSelectedBusinessId();
   localStorage.setItem(BUSINESS_ID_KEY, String(id));
   localStorage.setItem(BUSINESS_NAME_KEY, name);
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${BUSINESS_ID_KEY}=${encodeURIComponent(String(id))}; path=/; max-age=2592000; SameSite=Lax${secure}`;
   if (prevId !== null && prevId !== id) {
     localStorage.removeItem(FISCAL_YEAR_ID_KEY);
   }

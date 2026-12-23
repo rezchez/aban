@@ -28,7 +28,7 @@ export function invalidateQueryCache(prefix?: string) {
     return;
   }
   for (const key of queryCache.keys()) {
-    if (key.startsWith(prefix)) {
+    if (key.startsWith(prefix) || key.includes(prefix)) {
       queryCache.delete(key);
     }
   }

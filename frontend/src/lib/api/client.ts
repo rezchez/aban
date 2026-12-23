@@ -154,6 +154,8 @@ export interface ApiRequestOptions extends RequestInit {
   skipDedup?: boolean;
   /** Skip global cache invalidation for read-only POST endpoints (e.g. list/dashboard/search). */
   skipCacheInvalidation?: boolean;
+  /** Optional list of cache key prefixes to invalidate instead of clearing all caches on mutation. */
+  invalidatePrefixes?: string[];
 }
 
 function extractErrorMessage(
@@ -208,6 +210,7 @@ export async function apiRequest<T>(
     cacheTtlMs,
     skipDedup,
     skipCacheInvalidation,
+    invalidatePrefixes,
     ...fetchOptions
   } = options;
   const method = (fetchOptions.method || "GET").toUpperCase();
@@ -217,7 +220,13 @@ export async function apiRequest<T>(
   });
 
   if (isMutatingMethod(method) && !skipCacheInvalidation) {
-    invalidateApiCache();
+    if (invalidatePrefixes && invalidatePrefixes.length > 0) {
+      for (const prefix of invalidatePrefixes) {
+        invalidateApiCache(prefix);
+      }
+    } else {
+      invalidateApiCache();
+    }
   }
 
   const canDedupe =

@@ -1,32 +1,19 @@
-"use client";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { AUTH_TOKEN_KEY, BUSINESS_ID_KEY } from "@/lib/auth";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { hasClientSession, getSelectedBusinessId } from "@/lib/auth";
-import { buildBusinessPath } from "@/lib/business-route";
+export default async function HomePage() {
+  const cookieStore = await cookies();
+  const hasAuth = Boolean(cookieStore.get(AUTH_TOKEN_KEY)?.value);
+  if (!hasAuth) {
+    redirect("/login");
+  }
 
-export default function HomePage() {
-  const router = useRouter();
+  const rawBusinessId = cookieStore.get(BUSINESS_ID_KEY)?.value;
+  const parsedBusinessId = rawBusinessId ? Number(rawBusinessId) : NaN;
+  if (Number.isInteger(parsedBusinessId) && parsedBusinessId > 0) {
+    redirect(`/business/${parsedBusinessId}/dashboard`);
+  }
 
-  useEffect(() => {
-    if (!hasClientSession()) {
-      router.replace("/login");
-      return;
-    }
-
-    const selectedBusinessId = getSelectedBusinessId();
-    if (selectedBusinessId && Number.isInteger(selectedBusinessId) && selectedBusinessId > 0) {
-      router.replace(buildBusinessPath(selectedBusinessId, "dashboard"));
-      return;
-    }
-
-    router.replace("/businesses");
-  }, [router]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <Loader2 className="h-6 w-6 animate-spin text-primary" />
-    </div>
-  );
+  redirect("/businesses");
 }

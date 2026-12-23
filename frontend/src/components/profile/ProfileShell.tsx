@@ -157,8 +157,8 @@ export function ProfileShell({
       >
         <div className="flex h-full w-56 shrink-0 flex-col">
         <div className="flex h-16 items-center justify-between border-b px-5">
-          <div className="flex items-center gap-2.5">
-            <AbanLogo className="h-9 w-9 shrink-0" />
+          <div className="flex items-center gap-3">
+            <AbanLogo className="h-11 w-11 shrink-0 p-1 shadow-xs ring-1 ring-border/40" />
             <div>
               <p className="text-sm font-bold">آبان</p>
               <p className="text-xs text-muted-foreground">پروفایل کاربری</p>

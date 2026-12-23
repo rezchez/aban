@@ -242,7 +242,7 @@ export const invoicesApi = {
   getInvoice(businessId: number, invoiceId: number, fiscalYearId?: number | null) {
     return apiRequest<{ item?: InvoiceDetail } | InvoiceDetail>(
       `/api/v1/invoices/business/${businessId}/${invoiceId}`,
-      { method: "GET", fiscalYearId }
+      { method: "GET", fiscalYearId, cacheTtlMs: 15_000 }
     ).then((d) => {
       if (d && typeof d === "object" && "item" in d && d.item) {
         return d.item;
@@ -259,6 +259,13 @@ export const invoicesApi = {
     return apiRequest<InvoiceDetail>(`/api/v1/invoices/business/${businessId}`, {
       method: "POST",
       fiscalYearId,
+      invalidatePrefixes: [
+        `/api/v1/invoices/business/${businessId}`,
+        `/api/v1/business/${businessId}/dashboard`,
+        `/api/v1/products/business/${businessId}`,
+        `products:${businessId}:`,
+        `invoices:${businessId}:`,
+      ],
       body: JSON.stringify(payload),
     });
   },
@@ -274,6 +281,13 @@ export const invoicesApi = {
       {
         method: "PUT",
         fiscalYearId,
+        invalidatePrefixes: [
+          `/api/v1/invoices/business/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+          `invoices:${businessId}:`,
+        ],
         body: JSON.stringify(payload),
       }
     );
@@ -282,14 +296,24 @@ export const invoicesApi = {
   deleteInvoice(businessId: number, invoiceId: number, fiscalYearId?: number | null) {
     return apiRequest<unknown>(
       `/api/v1/invoices/business/${businessId}/${invoiceId}`,
-      { method: "DELETE", fiscalYearId }
+      {
+        method: "DELETE",
+        fiscalYearId,
+        invalidatePrefixes: [
+          `/api/v1/invoices/business/${businessId}`,
+          `/api/v1/business/${businessId}/dashboard`,
+          `/api/v1/products/business/${businessId}`,
+          `products:${businessId}:`,
+          `invoices:${businessId}:`,
+        ],
+      }
     );
   },
 
   getDeleteInfo(businessId: number, invoiceId: number) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/invoices/business/${businessId}/${invoiceId}/delete-info`,
-      { method: "GET" }
+      { method: "GET", cacheTtlMs: 10_000 }
     );
   },
 
@@ -314,7 +338,11 @@ export const invoicesApi = {
   ) {
     return apiRequest<Record<string, unknown>>(
       `/api/v1/invoices/business/${businessId}/${invoiceId}/share-link`,
-      { method: "POST", body: JSON.stringify(payload) }
+      {
+        method: "POST",
+        skipCacheInvalidation: true,
+        body: JSON.stringify(payload),
+      }
     );
   },
 };

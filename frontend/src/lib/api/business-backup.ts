@@ -90,7 +90,7 @@ export const businessBackupApi = {
   async list(businessId: number): Promise<BusinessBackupItem[]> {
     const data = await apiRequest<{ items?: BusinessBackupItem[] }>(
       `/api/v1/businesses/${businessId}/backups`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
     return Array.isArray(data?.items) ? data.items : [];
   },
@@ -98,7 +98,7 @@ export const businessBackupApi = {
   async startBackupAsync(businessId: number, uploadToFtp = false): Promise<string> {
     const data = await apiRequest<{ job_id?: string }>(
       `/api/v1/businesses/${businessId}/backups?async_mode=true`,
-      {
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: JSON.stringify({ upload_to_ftp: uploadToFtp }),
       }
@@ -125,7 +125,7 @@ export const businessBackupApi = {
   async remove(businessId: number, backupId: string): Promise<boolean> {
     const data = await apiRequest<{ deleted?: boolean }>(
       `/api/v1/businesses/${businessId}/backups/${encodeURIComponent(backupId)}`,
-      { method: "DELETE" }
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "DELETE" }
     );
     return Boolean(data?.deleted);
   },
@@ -137,7 +137,7 @@ export const businessBackupApi = {
   ): Promise<string> {
     const data = await apiRequest<{ job_id?: string }>(
       `/api/v1/businesses/${businessId}/backups/restore?async_mode=true`,
-      {
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: JSON.stringify({ backup_id: backupId, mode }),
       }
@@ -155,7 +155,7 @@ export const businessBackupApi = {
     form.append("file", file, file.name || "backup.abn");
     const data = await apiRequest<{ job_id?: string }>(
       `/api/v1/businesses/${businessId}/backups/restore?async_mode=true`,
-      {
+      { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: form,
       }

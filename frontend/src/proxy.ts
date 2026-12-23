@@ -7,7 +7,10 @@ const PUBLIC_PATHS = ["/login"];
 const STATIC_ASSET_RE =
   /\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|css|js|mjs|map|txt|xml|json|webmanifest)$/i;
 
-const SESSION_CACHE_TTL_MS = 15_000;
+const SESSION_CACHE_TTL_MS = (() => {
+  const raw = Number(process.env.PROXY_SESSION_CACHE_TTL_MS);
+  return Number.isFinite(raw) && raw >= 0 ? raw : 5_000;
+})();
 const SESSION_CACHE_MAX_ENTRIES = 500;
 const SESSION_CHECK_TIMEOUT_MS = 2_500;
 
@@ -56,13 +59,16 @@ function pruneSessionCache(now: number) {
  */
 async function validateSessionWithBackend(token: string): Promise<boolean> {
   const now = Date.now();
-  const cacheKey = await hashToken(token);
-  const cachedExpiry = validSessionCache.get(cacheKey);
-  if (cachedExpiry && cachedExpiry > now) {
-    return true;
-  }
-  if (cachedExpiry) {
-    validSessionCache.delete(cacheKey);
+  const useCache = SESSION_CACHE_TTL_MS > 0;
+  const cacheKey = useCache ? await hashToken(token) : "";
+  if (useCache) {
+    const cachedExpiry = validSessionCache.get(cacheKey);
+    if (cachedExpiry && cachedExpiry > now) {
+      return true;
+    }
+    if (cachedExpiry) {
+      validSessionCache.delete(cacheKey);
+    }
   }
 
   const failClosed = process.env.PROXY_AUTH_FAIL_CLOSED !== "false";
@@ -79,12 +85,14 @@ async function validateSessionWithBackend(token: string): Promise<boolean> {
       signal: controller.signal,
     });
     if (res.status === 401 || res.status === 403) {
-      validSessionCache.delete(cacheKey);
+      if (useCache) validSessionCache.delete(cacheKey);
       return false;
     }
     if (res.ok) {
-      pruneSessionCache(now);
-      validSessionCache.set(cacheKey, now + SESSION_CACHE_TTL_MS);
+      if (useCache) {
+        pruneSessionCache(now);
+        validSessionCache.set(cacheKey, now + SESSION_CACHE_TTL_MS);
+      }
       return true;
     }
     return !failClosed;

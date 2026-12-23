@@ -207,11 +207,11 @@ export const DashboardSidebar = memo(function DashboardSidebar({
       >
         <div className="flex h-full min-h-0 w-64 shrink-0 flex-col">
           <div className="flex h-16 items-center justify-between border-b border-border/60 px-4">
-            <div className="flex items-center gap-2.5">
-              <AbanLogo className="h-8 w-8 shrink-0" />
+            <div className="flex items-center gap-3">
+              <AbanLogo className="h-11 w-11 shrink-0 p-1 shadow-xs ring-1 ring-border/40" />
               <div>
                 <p className="text-sm font-medium text-foreground">آبان</p>
-                <p className="max-w-[144px] truncate text-xs text-muted-foreground">
+                <p className="max-w-[132px] truncate text-xs text-muted-foreground">
                   {businessName}
                 </p>
               </div>

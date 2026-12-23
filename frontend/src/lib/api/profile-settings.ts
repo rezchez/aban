@@ -59,11 +59,11 @@ export const profileSettingsApi = {
   getSignature() {
     return settingsRequest<{ signature_url?: string | null; signature?: string | null }>(
       "/api/v1/users/me/signature"
-    );
+    , { cacheTtlMs: 30_000 });
   },
 
   updateSignature(signatureDataUrl: string) {
-    return settingsRequest("/api/v1/users/me/signature", {
+    return settingsRequest("/api/v1/users/me/signature", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "PUT",
       body: JSON.stringify({ signature: signatureDataUrl }),
     });
@@ -73,7 +73,7 @@ export const profileSettingsApi = {
     current_password: string;
     new_password: string;
   }) {
-    return settingsRequest("/api/v1/auth/change-password", {
+    return settingsRequest("/api/v1/auth/change-password", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -96,7 +96,7 @@ export const profileSettingsApi = {
       ttl_seconds?: number;
       captcha_mode?: string;
       captcha_length?: number;
-    }>("/api/v1/auth/captcha", { method: "POST" });
+    }>("/api/v1/auth/captcha", { skipCacheInvalidation: true, method: "POST" });
   },
 
   updateMobile(payload: {
@@ -106,7 +106,7 @@ export const profileSettingsApi = {
     force_unverified?: boolean;
     send_verification_sms?: boolean;
   }) {
-    return settingsRequest("/api/v1/auth/update-mobile", {
+    return settingsRequest("/api/v1/auth/update-mobile", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "POST",
       body: JSON.stringify({
         force_unverified: false,
@@ -121,21 +121,21 @@ export const profileSettingsApi = {
     captcha_id: string;
     captcha_code: string;
   }) {
-    return settingsRequest("/api/v1/auth/send-mobile-verification", {
+    return settingsRequest("/api/v1/auth/send-mobile-verification", { skipCacheInvalidation: true,
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
 
   verifyMobile(otp_code: string) {
-    return settingsRequest("/api/v1/auth/verify-mobile", {
+    return settingsRequest("/api/v1/auth/verify-mobile", { skipCacheInvalidation: true,
       method: "POST",
       body: JSON.stringify({ otp_code }),
     });
   },
 
   resendMobileVerification() {
-    return settingsRequest("/api/v1/auth/resend-mobile-verification", {
+    return settingsRequest("/api/v1/auth/resend-mobile-verification", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "POST",
     });
   },
@@ -146,7 +146,7 @@ export const profileSettingsApi = {
     captcha_code: string;
     force_unverified?: boolean;
   }) {
-    return settingsRequest("/api/v1/auth/update-email", {
+    return settingsRequest("/api/v1/auth/update-email", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "POST",
       body: JSON.stringify({
         force_unverified: false,
@@ -156,7 +156,7 @@ export const profileSettingsApi = {
   },
 
   sendEmailVerification() {
-    return settingsRequest("/api/v1/auth/resend-verification", {
+    return settingsRequest("/api/v1/auth/resend-verification", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "POST",
     });
   },
@@ -171,11 +171,11 @@ export const profileSettingsApi = {
       this_month?: number;
       total?: number;
       range?: number;
-    }>(`/api/v1/auth/referrals/stats${query}`);
+    }>(`/api/v1/auth/referrals/stats${query}`, { cacheTtlMs: 30_000 });
   },
 
   listApiKeys() {
-    return settingsRequest<ApiKeyItem[]>("/api/v1/auth/api-keys").then((res) =>
+    return settingsRequest<ApiKeyItem[]>("/api/v1/auth/api-keys", { cacheTtlMs: 30_000 }).then((res) =>
       Array.isArray(res) ? res : []
     );
   },
@@ -188,7 +188,7 @@ export const profileSettingsApi = {
   }) {
     return settingsRequest<{ id: number; name: string; key?: string; api_key?: string }>(
       "/api/v1/auth/api-keys",
-      {
+      { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
         method: "POST",
         body: JSON.stringify(payload),
       }
@@ -204,38 +204,38 @@ export const profileSettingsApi = {
       ip_whitelist?: string;
     }
   ) {
-    return settingsRequest(`/api/v1/auth/api-keys/${id}`, {
+    return settingsRequest(`/api/v1/auth/api-keys/${id}`, { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
   revokeApiKey(id: number) {
-    return settingsRequest(`/api/v1/auth/api-keys/${id}`, {
+    return settingsRequest(`/api/v1/auth/api-keys/${id}`, { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "DELETE",
     });
   },
 
   listSessions() {
-    return settingsRequest<SessionItem[]>("/api/v1/auth/sessions").then((res) =>
+    return settingsRequest<SessionItem[]>("/api/v1/auth/sessions", { cacheTtlMs: 30_000 }).then((res) =>
       Array.isArray(res) ? res : []
     );
   },
 
   revokeSession(id: string | number) {
-    return settingsRequest(`/api/v1/auth/sessions/${id}`, {
+    return settingsRequest(`/api/v1/auth/sessions/${id}`, { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "DELETE",
     });
   },
 
   revokeOtherSessions() {
-    return settingsRequest<{ deleted_count?: number }>("/api/v1/auth/sessions/others", {
+    return settingsRequest<{ deleted_count?: number }>("/api/v1/auth/sessions/others", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "DELETE",
     });
   },
 
   getNotificationPrefs() {
-    return settingsRequest<NotificationPrefs>("/api/v1/notifications/settings");
+    return settingsRequest<NotificationPrefs>("/api/v1/notifications/settings", { cacheTtlMs: 30_000 });
   },
 
   listNotificationHistory(params?: {
@@ -262,7 +262,7 @@ export const profileSettingsApi = {
   },
 
   updateNotificationPrefs(prefs: NotificationPrefs) {
-    return settingsRequest("/api/v1/notifications/settings", {
+    return settingsRequest("/api/v1/notifications/settings", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "PUT",
       body: JSON.stringify(prefs),
     });
@@ -273,7 +273,7 @@ export const profileSettingsApi = {
       rootOrder?: string[];
       hiddenKeys?: string[];
       childrenOrder?: Record<string, string[]>;
-    }>(`/api/v1/business/${businessId}/menu-preferences`);
+    }>(`/api/v1/business/${businessId}/menu-preferences`, { cacheTtlMs: 30_000 });
   },
 
   updateMenuPreferences(
@@ -284,7 +284,7 @@ export const profileSettingsApi = {
       childrenOrder?: Record<string, string[]>;
     }
   ) {
-    return settingsRequest(`/api/v1/business/${businessId}/menu-preferences`, {
+    return settingsRequest(`/api/v1/business/${businessId}/menu-preferences`, { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
       method: "PUT",
       body: JSON.stringify(payload),
     });

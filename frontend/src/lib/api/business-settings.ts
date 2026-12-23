@@ -632,7 +632,7 @@ export interface FxRevaluationReportPayload {
 // ---------------------------------------------------------------------------
 
 export function getBusiness(businessId: number): Promise<BusinessRecord> {
-  return apiRequest<BusinessRecord>(`/api/v1/businesses/${businessId}`, {
+  return apiRequest<BusinessRecord>(`/api/v1/businesses/${businessId}`, { cacheTtlMs: 15000,
     method: "GET",
   });
 }
@@ -641,7 +641,7 @@ export function updateBusiness(
   businessId: number,
   payload: BusinessUpdatePayload
 ): Promise<BusinessRecord> {
-  return apiRequest<BusinessRecord>(`/api/v1/businesses/${businessId}`, {
+  return apiRequest<BusinessRecord>(`/api/v1/businesses/${businessId}`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
     method: "PUT",
     body: JSON.stringify(payload),
   });
@@ -653,7 +653,7 @@ export function uploadBusinessLogo(
 ): Promise<{ logo_file_id?: string }> {
   const formData = new FormData();
   formData.append("file", file);
-  return apiRequest(`/api/v1/businesses/${businessId}/logo`, {
+  return apiRequest(`/api/v1/businesses/${businessId}/logo`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
     method: "POST",
     body: formData,
   });
@@ -665,7 +665,7 @@ export function uploadBusinessStamp(
 ): Promise<{ stamp_file_id?: string }> {
   const formData = new FormData();
   formData.append("file", file);
-  return apiRequest(`/api/v1/businesses/${businessId}/stamp`, {
+  return apiRequest(`/api/v1/businesses/${businessId}/stamp`, { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
     method: "POST",
     body: formData,
   });
@@ -687,7 +687,7 @@ export async function fetchBusinessAsset(
 export function getPrintSettings(businessId: number): Promise<BusinessPrintSettings> {
   return apiRequest<BusinessPrintSettings>(
     `/api/v1/businesses/${businessId}/print-settings`,
-    { method: "GET" }
+    { cacheTtlMs: 30000, method: "GET" }
   );
 }
 
@@ -697,14 +697,14 @@ export function updatePrintSettings(
 ): Promise<BusinessPrintSettings> {
   return apiRequest<BusinessPrintSettings>(
     `/api/v1/businesses/${businessId}/print-settings`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
 export function listFiscalYears(businessId: number): Promise<FiscalYearRecord[]> {
   return apiRequest<{ items: FiscalYearRecord[] }>(
     `/api/v1/business/${businessId}/fiscal-years`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   ).then((d) => d.items ?? []);
 }
 
@@ -713,7 +713,7 @@ export function getCurrentFiscalYear(
 ): Promise<FiscalYearRecord | null> {
   return apiRequest<FiscalYearRecord | null>(
     `/api/v1/business/${businessId}/fiscal-years/current`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -723,7 +723,7 @@ export function createFiscalYear(
 ): Promise<FiscalYearRecord> {
   return apiRequest<FiscalYearRecord>(
     `/api/v1/business/${businessId}/fiscal-years`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 
@@ -733,7 +733,7 @@ export function updateCurrentFiscalYear(
 ): Promise<FiscalYearRecord> {
   return apiRequest<FiscalYearRecord>(
     `/api/v1/business/${businessId}/fiscal-years/current`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -743,7 +743,7 @@ export function setCurrentFiscalYear(
 ): Promise<FiscalYearRecord> {
   return apiRequest<FiscalYearRecord>(
     `/api/v1/business/${businessId}/fiscal-years/${fiscalYearId}/set-current`,
-    { method: "POST" }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "POST" }
   );
 }
 
@@ -762,7 +762,7 @@ export function previewFiscalYearClosing(
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return apiRequest<FiscalYearClosingPreview>(
     `/api/v1/business/${businessId}/fiscal-years/${fiscalYearId}/closing/preview${suffix}`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -773,7 +773,7 @@ export function closeFiscalYear(
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
     `/api/v1/business/${businessId}/fiscal-years/${fiscalYearId}/close`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 
@@ -782,7 +782,7 @@ export function previewFiscalYearRollback(
 ): Promise<FiscalYearRollbackPreview> {
   return apiRequest<FiscalYearRollbackPreview>(
     `/api/v1/business/${businessId}/fiscal-years/current/rollback/preview`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -792,7 +792,7 @@ export function executeFiscalYearRollback(
 ): Promise<FiscalYearRollbackResult> {
   return apiRequest<FiscalYearRollbackResult>(
     `/api/v1/business/${businessId}/fiscal-years/current/rollback/execute`,
-    {
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`],
       method: "POST",
       body: JSON.stringify({ confirmation_token: confirmationToken }),
     }
@@ -800,7 +800,7 @@ export function executeFiscalYearRollback(
 }
 
 export function listCurrencies(): Promise<CurrencyOption[]> {
-  return apiRequest<CurrencyOption[]>(`/api/v1/currencies`, { method: "GET" });
+  return apiRequest<CurrencyOption[]>(`/api/v1/currencies`, { cacheTtlMs: 30000, method: "GET" });
 }
 
 export function listBusinessCurrencies(
@@ -808,7 +808,7 @@ export function listBusinessCurrencies(
 ): Promise<CurrencyOption[]> {
   return apiRequest<CurrencyOption[]>(
     `/api/v1/currencies/business/${businessId}`,
-    { method: "GET" }
+    { cacheTtlMs: 30000, method: "GET" }
   );
 }
 
@@ -818,7 +818,7 @@ export function addBusinessCurrency(
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
     `/api/v1/businesses/${businessId}/currencies`,
-    { method: "POST", body: JSON.stringify({ currency_id: currencyId }) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify({ currency_id: currencyId }) }
   );
 }
 
@@ -828,7 +828,7 @@ export function removeBusinessCurrency(
 ): Promise<{ ok: boolean }> {
   return apiRequest<{ ok: boolean }>(
     `/api/v1/businesses/${businessId}/currencies/${currencyId}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "DELETE" }
   );
 }
 
@@ -838,7 +838,7 @@ export function checkCurrencyUsage(
 ): Promise<CurrencyUsage> {
   return apiRequest<CurrencyUsage>(
     `/api/v1/businesses/${businessId}/currencies/${currencyId}/usage-check`,
-    { method: "GET" }
+    { cacheTtlMs: 30000, method: "GET" }
   );
 }
 
@@ -854,7 +854,7 @@ export function listCurrencyRates(
   }
   return apiRequest<CurrencyRateListResponse>(
     `/api/v1/businesses/${businessId}/currency-rates?${qs.toString()}`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -864,7 +864,7 @@ export function createCurrencyRate(
 ): Promise<CurrencyRateRow> {
   return apiRequest<CurrencyRateRow>(
     `/api/v1/businesses/${businessId}/currency-rates`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 
@@ -875,7 +875,7 @@ export function updateCurrencyRate(
 ): Promise<CurrencyRateRow> {
   return apiRequest<CurrencyRateRow>(
     `/api/v1/businesses/${businessId}/currency-rates/${rateId}`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -885,7 +885,7 @@ export function deleteCurrencyRate(
 ): Promise<{ id: number }> {
   return apiRequest<{ id: number }>(
     `/api/v1/businesses/${businessId}/currency-rates/${rateId}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "DELETE" }
   );
 }
 
@@ -894,7 +894,7 @@ export function getLatestCurrencyRates(
 ): Promise<LatestCurrencyRatesResponse> {
   return apiRequest<LatestCurrencyRatesResponse>(
     `/api/v1/businesses/${businessId}/currency-rates/latest`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -905,7 +905,7 @@ export function applyRatesFromGlobal(
 ): Promise<{ created: Record<string, unknown>[]; count: number }> {
   return apiRequest<{ created: Record<string, unknown>[]; count: number }>(
     `/api/v1/businesses/${businessId}/currency-rates/apply-from-global`,
-    { method: "POST", body: JSON.stringify({ items, note }) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify({ items, note }) }
   );
 }
 
@@ -914,7 +914,7 @@ export function listBusinessUsers(
 ): Promise<BusinessUsersListResponse> {
   return apiRequest<BusinessUsersListResponse>(
     `/api/v1/business/${businessId}/users`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -924,7 +924,7 @@ export function getBusinessUserDetail(
 ): Promise<BusinessUser> {
   return apiRequest<{ user: BusinessUser }>(
     `/api/v1/business/${businessId}/users/${userId}`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   ).then((d) => d.user);
 }
 
@@ -934,7 +934,7 @@ export function addBusinessUser(
 ): Promise<{ user: BusinessUser }> {
   return apiRequest<{ user: BusinessUser }>(
     `/api/v1/business/${businessId}/users`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 
@@ -949,7 +949,7 @@ export function updateUserPermissions(
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
     `/api/v1/business/${businessId}/users/${userId}/permissions`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -959,7 +959,7 @@ export function removeBusinessUser(
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
     `/api/v1/business/${businessId}/users/${userId}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/business/${businessId}`], method: "DELETE" }
   );
 }
 
@@ -968,7 +968,7 @@ export function getDocumentNumberingSettings(
 ): Promise<DocumentNumberingSetting[]> {
   return apiRequest<DocumentNumberingSetting[]>(
     `/api/v1/businesses/${businessId}/document-numbering-settings`,
-    { method: "GET" }
+    { cacheTtlMs: 30000, method: "GET" }
   );
 }
 
@@ -977,7 +977,7 @@ export function getDocumentNumberingStrategy(
 ): Promise<{ numbering_mode: string }> {
   return apiRequest<{ numbering_mode: string }>(
     `/api/v1/businesses/${businessId}/document-numbering-settings/strategy`,
-    { method: "GET" }
+    { cacheTtlMs: 30000, method: "GET" }
   );
 }
 
@@ -987,7 +987,7 @@ export function setDocumentNumberingStrategy(
 ): Promise<{ numbering_mode: string }> {
   return apiRequest<{ numbering_mode: string }>(
     `/api/v1/businesses/${businessId}/document-numbering-settings/strategy`,
-    { method: "POST", body: JSON.stringify({ numbering_mode: numberingMode }) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify({ numbering_mode: numberingMode }) }
   );
 }
 
@@ -997,7 +997,7 @@ export function saveDocumentNumberingSetting(
 ): Promise<DocumentNumberingSetting> {
   return apiRequest<DocumentNumberingSetting>(
     `/api/v1/businesses/${businessId}/document-numbering-settings`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 
@@ -1007,14 +1007,14 @@ export function deleteDocumentNumberingSetting(
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
     `/api/v1/businesses/${businessId}/document-numbering-settings/${encodeURIComponent(documentType)}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "DELETE" }
   );
 }
 
 export function getCreditSettings(businessId: number): Promise<CreditSettings> {
   return apiRequest<CreditSettings>(
     `/api/v1/businesses/${businessId}/credit/settings`,
-    { method: "GET" }
+    { cacheTtlMs: 30000, method: "GET" }
   );
 }
 
@@ -1024,7 +1024,7 @@ export function updateCreditSettings(
 ): Promise<CreditSettings> {
   return apiRequest<CreditSettings>(
     `/api/v1/businesses/${businessId}/credit/settings`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -1033,7 +1033,7 @@ export function listInstallmentPlans(
 ): Promise<InstallmentPlan[]> {
   return apiRequest<{ items: InstallmentPlan[] }>(
     `/api/v1/businesses/${businessId}/credit/installment-plans`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   ).then((d) => d.items ?? []);
 }
 
@@ -1043,7 +1043,7 @@ export function createInstallmentPlan(
 ): Promise<InstallmentPlan> {
   return apiRequest<InstallmentPlan>(
     `/api/v1/businesses/${businessId}/credit/installment-plans`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 
@@ -1054,7 +1054,7 @@ export function updateInstallmentPlan(
 ): Promise<InstallmentPlan> {
   return apiRequest<InstallmentPlan>(
     `/api/v1/businesses/${businessId}/credit/installment-plans/${planId}`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -1064,7 +1064,7 @@ export function deleteInstallmentPlan(
 ): Promise<{ ok: boolean }> {
   return apiRequest<{ ok: boolean }>(
     `/api/v1/businesses/${businessId}/credit/installment-plans/${planId}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "DELETE" }
   );
 }
 
@@ -1074,7 +1074,7 @@ export function getPersonCredit(
 ): Promise<PersonCredit> {
   return apiRequest<PersonCredit>(
     `/api/v1/businesses/${businessId}/credit/persons/${personId}`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -1085,7 +1085,7 @@ export function updatePersonCredit(
 ): Promise<PersonCredit> {
   return apiRequest<PersonCredit>(
     `/api/v1/businesses/${businessId}/credit/persons/${personId}`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -1094,7 +1094,7 @@ export function getFxAutoSyncSettings(
 ): Promise<FxAutoSyncSettings> {
   return apiRequest<FxAutoSyncSettings>(
     `/api/v1/businesses/${businessId}/fx-auto-sync`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -1104,7 +1104,7 @@ export function updateFxAutoSyncSettings(
 ): Promise<FxAutoSyncSettings> {
   return apiRequest<FxAutoSyncSettings>(
     `/api/v1/businesses/${businessId}/fx-auto-sync`,
-    { method: "PUT", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "PUT", body: JSON.stringify(payload) }
   );
 }
 
@@ -1123,7 +1123,7 @@ export function runFxAutoSyncNow(
 ): Promise<FxAutoSyncRunResponse> {
   return apiRequest<FxAutoSyncRunResponse>(
     `/api/v1/businesses/${businessId}/fx-auto-sync/run-now`,
-    { method: "POST" }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST" }
   );
 }
 
@@ -1132,7 +1132,7 @@ export function getFxGlobalRatesLatest(
 ): Promise<FxGlobalRatesResponse> {
   return apiRequest<FxGlobalRatesResponse>(
     `/api/v1/businesses/${businessId}/fx-global-rates/latest`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -1147,7 +1147,7 @@ export function previewPeriodEndFxRevaluation(
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return apiRequest<PeriodEndFxPreview>(
     `/api/v1/businesses/${businessId}/period-end-fx-revaluation/preview${suffix}`,
-    { method: "GET" }
+    { cacheTtlMs: 15000, method: "GET" }
   );
 }
 
@@ -1157,7 +1157,7 @@ export function createPeriodEndFxRevaluation(
 ): Promise<PeriodEndFxCreateResult> {
   return apiRequest<PeriodEndFxCreateResult>(
     `/api/v1/businesses/${businessId}/period-end-fx-revaluation`,
-    { method: "POST", body: JSON.stringify(payload) }
+    { invalidatePrefixes: [`/api/v1/businesses/${businessId}`], method: "POST", body: JSON.stringify(payload) }
   );
 }
 

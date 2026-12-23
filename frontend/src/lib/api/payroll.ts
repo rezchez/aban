@@ -83,16 +83,14 @@ export async function getPayrollDashboard(
   businessId: number
 ): Promise<PayrollDashboard> {
   return apiRequest<PayrollDashboard>(
-    `/api/v1/payroll/business/${businessId}/dashboard`
-  );
+    `/api/v1/payroll/business/${businessId}/dashboard`, { cacheTtlMs: 10000 });
 }
 
 export async function listPayrollRuns(
   businessId: number
 ): Promise<PayrollRunItem[]> {
   const res = await apiRequest<unknown>(
-    `/api/v1/payroll/business/${businessId}/runs`
-  );
+    `/api/v1/payroll/business/${businessId}/runs`, { cacheTtlMs: 15000 });
   return extractList<PayrollRunItem>(res);
 }
 
@@ -101,8 +99,7 @@ export async function listPayrollEmployees(
   includeInactive = false
 ): Promise<PayrollEmployee[]> {
   const res = await apiRequest<unknown>(
-    `/api/v1/payroll/business/${businessId}/employees?limit=500&include_inactive=${includeInactive}`
-  );
+    `/api/v1/payroll/business/${businessId}/employees?limit=500&include_inactive=${includeInactive}`, { cacheTtlMs: 15000 });
   return extractList<PayrollEmployee>(res);
 }
 
@@ -110,8 +107,7 @@ export async function listPayrollItems(
   businessId: number
 ): Promise<PayrollItemDef[]> {
   const res = await apiRequest<unknown>(
-    `/api/v1/payroll/business/${businessId}/items`
-  );
+    `/api/v1/payroll/business/${businessId}/items`, { cacheTtlMs: 15000 });
   return extractList<PayrollItemDef>(res);
 }
 
@@ -119,8 +115,7 @@ export async function listPayrollDepartments(
   businessId: number
 ): Promise<PayrollDepartment[]> {
   const res = await apiRequest<unknown>(
-    `/api/v1/payroll/business/${businessId}/departments`
-  );
+    `/api/v1/payroll/business/${businessId}/departments`, { cacheTtlMs: 15000 });
   return extractList<PayrollDepartment>(res);
 }
 
@@ -130,7 +125,7 @@ export async function createPayrollDepartment(
 ): Promise<PayrollDepartment> {
   return apiRequest<PayrollDepartment>(
     `/api/v1/payroll/business/${businessId}/departments`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "POST",
       body: JSON.stringify({ name }),
     }
@@ -142,8 +137,7 @@ export async function getPayrollRun(
   runId: number
 ): Promise<PayrollRunItem> {
   return apiRequest<PayrollRunItem>(
-    `/api/v1/payroll/business/${businessId}/runs/${runId}`
-  );
+    `/api/v1/payroll/business/${businessId}/runs/${runId}`, { cacheTtlMs: 15000 });
 }
 
 export async function createPayrollRun(
@@ -152,7 +146,7 @@ export async function createPayrollRun(
 ): Promise<PayrollRunItem> {
   return apiRequest<PayrollRunItem>(
     `/api/v1/payroll/business/${businessId}/runs`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     }
@@ -165,7 +159,7 @@ export async function finalizePayrollRun(
 ): Promise<PayrollRunItem> {
   return apiRequest<PayrollRunItem>(
     `/api/v1/payroll/business/${businessId}/runs/${runId}/finalize`,
-    { method: "POST" }
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`], method: "POST" }
   );
 }
 
@@ -175,7 +169,7 @@ export async function approvePayrollRun(
 ): Promise<PayrollRunItem> {
   return apiRequest<PayrollRunItem>(
     `/api/v1/payroll/business/${businessId}/runs/${runId}/approve`,
-    { method: "POST" }
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`], method: "POST" }
   );
 }
 
@@ -185,7 +179,7 @@ export async function cancelPayrollRun(
 ): Promise<PayrollRunItem> {
   return apiRequest<PayrollRunItem>(
     `/api/v1/payroll/business/${businessId}/runs/${runId}/cancel`,
-    { method: "POST" }
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`], method: "POST" }
   );
 }
 
@@ -195,7 +189,7 @@ export async function deletePayrollRun(
 ): Promise<void> {
   await apiRequest<void>(
     `/api/v1/payroll/business/${businessId}/runs/${runId}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`], method: "DELETE" }
   );
 }
 
@@ -203,8 +197,7 @@ export async function getPayrollSettings(
   businessId: number
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
-    `/api/v1/payroll/business/${businessId}/settings`
-  );
+    `/api/v1/payroll/business/${businessId}/settings`, { cacheTtlMs: 30000 });
 }
 
 export async function updatePayrollSettings(
@@ -213,7 +206,7 @@ export async function updatePayrollSettings(
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
     `/api/v1/payroll/business/${businessId}/settings`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     }
@@ -225,8 +218,7 @@ export async function getPayrollReport(
   reportType: "item-summary" | "employee-summary" | "statutory-summary" | "period-overview"
 ): Promise<Record<string, unknown>> {
   return apiRequest<Record<string, unknown>>(
-    `/api/v1/payroll/business/${businessId}/reports/${reportType}`
-  );
+    `/api/v1/payroll/business/${businessId}/reports/${reportType}`, { cacheTtlMs: 15000 });
 }
 
 export async function createPayrollEmployee(
@@ -235,7 +227,7 @@ export async function createPayrollEmployee(
 ): Promise<PayrollEmployee> {
   return apiRequest<PayrollEmployee>(
     `/api/v1/payroll/business/${businessId}/employees`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     }
@@ -249,7 +241,7 @@ export async function updatePayrollEmployee(
 ): Promise<PayrollEmployee> {
   return apiRequest<PayrollEmployee>(
     `/api/v1/payroll/business/${businessId}/employees/${employeeId}`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     }
@@ -262,7 +254,7 @@ export async function createPayrollItem(
 ): Promise<PayrollItemDef> {
   return apiRequest<PayrollItemDef>(
     `/api/v1/payroll/business/${businessId}/items`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "POST",
       body: JSON.stringify(payload),
     }
@@ -276,7 +268,7 @@ export async function updatePayrollItem(
 ): Promise<PayrollItemDef> {
   return apiRequest<PayrollItemDef>(
     `/api/v1/payroll/business/${businessId}/items/${itemId}`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "PUT",
       body: JSON.stringify(payload),
     }
@@ -289,7 +281,7 @@ export async function deletePayrollItem(
 ): Promise<void> {
   await apiRequest<void>(
     `/api/v1/payroll/business/${businessId}/items/${itemId}`,
-    { method: "DELETE" }
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`], method: "DELETE" }
   );
 }
 
@@ -310,7 +302,7 @@ export async function importEmployeesExcel(
   formData.append("file", file);
   return apiRequest<Record<string, unknown>>(
     `/api/v1/payroll/business/${businessId}/employees/import/excel?dry_run=${dryRun}`,
-    {
+    { invalidatePrefixes: [`/api/v1/payroll/business/${businessId}`],
       method: "POST",
       body: formData,
     }
@@ -332,8 +324,7 @@ export async function listPayrollPeriods(
   businessId: number
 ): Promise<PayrollPeriod[]> {
   const res = await apiRequest<unknown>(
-    `/api/v1/payroll/business/${businessId}/periods`
-  );
+    `/api/v1/payroll/business/${businessId}/periods`, { cacheTtlMs: 15000 });
   return extractList<PayrollPeriod>(res);
 }
 

@@ -88,7 +88,7 @@ export const zohalApi = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiRequest<ZohalServicesResponse>(
       `/api/v1/businesses/${businessId}/zohal/services${suffix}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
@@ -99,7 +99,7 @@ export const zohalApi = {
   ) {
     return apiRequest<ZohalInquiryResultEnvelope>(
       `/api/v1/businesses/${businessId}/zohal/inquiry/${encodeURIComponent(serviceCode)}`,
-      { method: "POST", body: JSON.stringify(requestData) }
+      { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(requestData) }
     );
   },
 
@@ -121,14 +121,14 @@ export const zohalApi = {
     qs.set("skip", String(params.skip ?? 0));
     return apiRequest<ZohalLogsResponse>(
       `/api/v1/businesses/${businessId}/zohal/logs?${qs.toString()}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 
   getLog(businessId: number, logId: number) {
     return apiRequest<ZohalLog>(
       `/api/v1/businesses/${businessId}/zohal/logs/${logId}`,
-      { method: "GET" }
+      { cacheTtlMs: 15000, method: "GET" }
     );
   },
 };

@@ -18,33 +18,8 @@ import {
 } from "@/lib/api/profile-settings";
 import { hasClientSession } from "@/lib/auth";
 
-const POLL_INTERVAL_MS = 5_000;
-const APPROVED_STORAGE_KEY = "aban_approved_session_ids";
-
-function readApprovedIds(): Set<number> {
-  if (typeof window === "undefined") return new Set();
-  try {
-    const raw = window.localStorage.getItem(APPROVED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.filter((id): id is number => typeof id === "number"));
-  } catch {
-    return new Set();
-  }
-}
-
-function saveApprovedIds(ids: Set<number>): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      APPROVED_STORAGE_KEY,
-      JSON.stringify(Array.from(ids))
-    );
-  } catch {
-    // ignore storage errors
-  }
-}
+const POLL_INTERVAL_MS = 30_000;
+const FOCUS_THROTTLE_MS = 5_000;
 
 function parseTimestamp(value?: string | null): number {
   if (!value) return 0;
@@ -65,11 +40,17 @@ export function ConcurrentLoginAlert() {
   const [terminating, setTerminating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const inFlightRef = useRef(false);
+  const lastCheckAtRef = useRef(0);
   const baselineLoadedRef = useRef(false);
   const knownSessionIdsRef = useRef<Set<number>>(new Set());
 
-  const checkSessions = useCallback(async () => {
+  const checkSessions = useCallback(async (respectThrottle = false) => {
     if (inFlightRef.current || !hasClientSession()) return;
+    const now = Date.now();
+    if (respectThrottle && now - lastCheckAtRef.current < FOCUS_THROTTLE_MS) {
+      return;
+    }
+    lastCheckAtRef.current = now;
     inFlightRef.current = true;
     try {
       const sessions = await profileSettingsApi.listSessions();
@@ -86,13 +67,10 @@ export function ConcurrentLoginAlert() {
         return;
       }
 
-      const approvedIds = readApprovedIds();
-
       const newSessions = sessions
         .filter((s) => {
           if (s.is_current) return false;
           if (knownSessionIdsRef.current.has(s.id)) return false;
-          if (approvedIds.has(s.id)) return false;
           return true;
         })
         .sort(
@@ -127,12 +105,12 @@ export function ConcurrentLoginAlert() {
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        void checkSessions();
+        void checkSessions(true);
       }
     };
 
     const handleFocus = () => {
-      void checkSessions();
+      void checkSessions(true);
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -149,9 +127,8 @@ export function ConcurrentLoginAlert() {
 
   const handleApprove = () => {
     if (!activeSession) return;
-    const approvedIds = readApprovedIds();
-    approvedIds.add(activeSession.id);
-    saveApprovedIds(approvedIds);
+    // Keep dismissal strictly in memory for the current tab session (not localStorage).
+    knownSessionIdsRef.current.add(activeSession.id);
     setErrorMessage(null);
     setQueue((prev) => prev.filter((s) => s.id !== activeSession.id));
   };

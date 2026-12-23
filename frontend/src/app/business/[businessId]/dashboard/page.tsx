@@ -58,6 +58,10 @@ export default function BusinessDashboardPage() {
   const [crmMonthOffset, setCrmMonthOffset] = useState(0);
 
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const salesChartGroupRef = useRef(salesChartGroup);
+  salesChartGroupRef.current = salesChartGroup;
+  const crmMonthOffsetRef = useRef(crmMonthOffset);
+  crmMonthOffsetRef.current = crmMonthOffset;
 
   const definitionMap = useMemo(() => {
     const map: Record<string, DashboardWidgetDefinition> = {};
@@ -123,7 +127,11 @@ export default function BusinessDashboardPage() {
           : FALLBACK_LAYOUT_ITEMS;
 
       setLayoutItems(items);
-      void loadWidgetData(items, salesChartGroup, crmMonthOffset);
+      void loadWidgetData(
+        items,
+        salesChartGroupRef.current,
+        crmMonthOffsetRef.current
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "خطا در دریافت اطلاعات داشبورد"
@@ -131,7 +139,13 @@ export default function BusinessDashboardPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [businessId, selectedFiscalYearId, loadWidgetData, salesChartGroup, crmMonthOffset]);
+  }, [businessId, selectedFiscalYearId, loadWidgetData]);
+
+  // Warm independent metadata requests in parallel with BusinessProvider.
+  useEffect(() => {
+    void dashboardApi.getWidgetDefinitions(businessId).catch(() => undefined);
+    void dashboardApi.getLayoutProfile(businessId, "lg").catch(() => undefined);
+  }, [businessId]);
 
   useEffect(() => {
     if (businessLoading) return;

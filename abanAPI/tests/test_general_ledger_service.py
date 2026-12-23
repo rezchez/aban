@@ -401,3 +401,390 @@ def test_general_ledger_service_opening_balance_and_hierarchy():
         assert "Accounts Summary" in html_en
     finally:
         db.close()
+
+
+def test_review_level_propagation_in_pdf_and_excel():
+    import io
+    from openpyxl import load_workbook
+
+    db = _seed_ledger_db()
+    try:
+        # Add a petty cash (تنخواه) subsidiary + detail account under general account 11
+        mo_petty = Account(id=7, business_id=1, code="1102", name="تنخواه‌گردان‌ها", account_type="asset", parent_id=2)
+        tf_petty = Account(id=8, business_id=1, code="110201", name="تنخواه آقای رضایی", account_type="asset", parent_id=7)
+        doc_petty = Document(
+            id=6,
+            code="13",
+            business_id=1,
+            fiscal_year_id=1,
+            currency_id=1,
+            created_by_user_id=1,
+            document_date=date(2026, 3, 27),
+            document_type="transfer",
+            is_proforma=False,
+            description="شارژ تنخواه",
+        )
+        db.add_all([mo_petty, tf_petty, doc_petty])
+        db.flush()
+        db.add_all([
+            DocumentLine(document_id=6, account_id=8, debit=Decimal("250"), credit=Decimal("0"), debit_base=Decimal("250"), credit_base=Decimal("0"), description="واریز به تنخواه رضایی"),
+            DocumentLine(document_id=6, account_id=4, debit=Decimal("0"), credit=Decimal("250"), debit_base=Decimal("0"), credit_base=Decimal("250"), description="برداشت از بانک برای تنخواه"),
+        ])
+        db.commit()
+
+        # 1) Subsidiary level (معین): تنخواه must appear separately from بانک‌ها
+        res_sub = get_general_ledger_report(
+            db=db,
+            business_id=1,
+            all_accounts=True,
+            fiscal_year_id=1,
+            review_level="subsidiary",
+            include_closing_entry=False,
+            disable_pagination=True,
+            disable_group_pagination=True,
+        )
+        assert res_sub["filters_meta"]["review_level"] == "subsidiary"
+        assert res_sub["summary"]["review_level"] == "subsidiary"
+        assert all("group_key" in g for g in res_sub["groups"])
+        assert all("group_key" in it for it in res_sub["items"])
+        sub_codes = {g["account_code"] for g in res_sub["groups"]}
+        assert "1101" in sub_codes
+        assert "1102" in sub_codes
+
+        # Simulate legacy payload where review_level only exists in filters_meta
+        legacy_sub = dict(res_sub)
+        legacy_sub["summary"] = {k: v for k, v in res_sub["summary"].items() if k != "review_level"}
+        html_sub, _ = build_general_ledger_pdf_html_and_css(
+            legacy_sub,
+            business_name="تست",
+            filters=[("سطح مرور", "معین")],
+            is_fa=True,
+            calendar_type="jalali",
+            now_str="1405/01/07",
+            font_face_css="",
+            preferred_stack="Tahoma",
+            all_accounts=True,
+        )
+        assert "سطح معین" in html_sub
+        assert "کد معین" in html_sub
+        assert "تنخواه‌گردان‌ها" in html_sub
+        assert "1102" in html_sub
+        assert "سطح کل" not in html_sub
+
+        xlsx_sub = build_general_ledger_excel_bytes(res_sub, business_name="تست", all_accounts=True, is_fa=True)
+        wb_sub = load_workbook(io.BytesIO(xlsx_sub))
+        assert "سطح مرور: معین" in str(wb_sub.worksheets[0]["A2"].value)
+        assert "مرور حساب‌ها (معین)" in wb_sub.sheetnames
+        ws_sum_sub = wb_sub["مرور حساب‌ها (معین)"]
+        assert ws_sum_sub["A2"].value == "کد معین"
+
+        # 2) Detail level (تفصیلی): تنخواه آقای رضایی must have its own section
+        res_det = get_general_ledger_report(
+            db=db,
+            business_id=1,
+            all_accounts=True,
+            fiscal_year_id=1,
+            review_level="detail",
+            include_closing_entry=False,
+            disable_pagination=True,
+            disable_group_pagination=True,
+        )
+        det_codes = {g["account_code"] for g in res_det["groups"]}
+        assert "110101" in det_codes
+        assert "110201" in det_codes
+        html_det, _ = build_general_ledger_pdf_html_and_css(
+            res_det,
+            business_name="تست",
+            filters=[("سطح مرور", "تفصیلی")],
+            is_fa=True,
+            calendar_type="jalali",
+            now_str="1405/01/07",
+            font_face_css="",
+            preferred_stack="Tahoma",
+            all_accounts=True,
+        )
+        assert "سطح تفصیلی" in html_det
+        assert "کد تفصیلی" in html_det
+        assert "تنخواه آقای رضایی" in html_det
+        assert "110201" in html_det
+
+        xlsx_det = build_general_ledger_excel_bytes(res_det, business_name="تست", all_accounts=True, is_fa=True)
+        wb_det = load_workbook(io.BytesIO(xlsx_det))
+        assert "مرور حساب‌ها (تفصیلی)" in wb_det.sheetnames
+        assert wb_det["مرور حساب‌ها (تفصیلی)"]["A2"].value == "کد تفصیلی"
+
+        # 3) Floating tafsil level (تفصیلی شناور)
+        res_ft = get_general_ledger_report(
+            db=db,
+            business_id=1,
+            all_accounts=True,
+            fiscal_year_id=1,
+            review_level="floating_tafsil",
+            include_closing_entry=False,
+            disable_pagination=True,
+            disable_group_pagination=True,
+        )
+        html_ft, _ = build_general_ledger_pdf_html_and_css(
+            res_ft,
+            business_name="تست",
+            filters=[("سطح مرور", "تفصیلی شناور")],
+            is_fa=True,
+            calendar_type="jalali",
+            now_str="1405/01/07",
+            font_face_css="",
+            preferred_stack="Tahoma",
+            all_accounts=True,
+        )
+        assert "سطح تفصیلی شناور" in html_ft
+        assert "کد تفصیلی شناور" in html_ft
+    finally:
+        db.close()
+
+
+def test_detail_level_pdf_splits_by_floating_tafsil_counterpart():
+    # Exact user scenario: when review_level == "detail" and rows carry floating tafsil / counterpart,
+    # PDF must render a separate table for each one (even when filtered to a single parent account).
+    result = {
+        "filters_meta": {"review_level": "detail"},
+        "summary": {
+            "review_level": "detail",
+            "total_debit": 600.0,
+            "total_credit": 100.0,
+            "closing_balance": 500.0,
+            "closing_balance_type": "debit",
+            "base_currency_decimal_places": 0,
+            "base_currency_symbol": "ریال",
+            "is_filtered_view": False,
+        },
+        "groups": [
+            {
+                "group_key": "acc:7",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "opening_debit": 0.0,
+                "opening_credit": 0.0,
+                "total_debit": 600.0,
+                "total_credit": 100.0,
+                "closing_debit": 500.0,
+                "closing_credit": 0.0,
+            }
+        ],
+        "items": [
+            {
+                "document_date": "2026-03-21",
+                "document_code": "1",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "subsidiary_account_code": "1102",
+                "subsidiary_account_name": "تنخواه‌گردان‌ها",
+                "floating_tafsil_type": "petty_cash",
+                "floating_tafsil_code": "101",
+                "floating_tafsil_name": "تنخواه مدیریتی",
+                "counterpart_name": "تنخواه مدیریتی",
+                "description": "شارژ تنخواه مدیریتی",
+                "debit": 100.0,
+                "credit": 0.0,
+                "account_balance": 100.0,
+                "account_balance_type": "debit",
+            },
+            {
+                "document_date": "2026-03-22",
+                "document_code": "2",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "subsidiary_account_code": "1102",
+                "subsidiary_account_name": "تنخواه‌گردان‌ها",
+                "floating_tafsil_type": "petty_cash",
+                "floating_tafsil_code": "102",
+                "floating_tafsil_name": "تنخواه‌گردان آقای محمود اردستانی",
+                "counterpart_name": "تنخواه‌گردان آقای محمود اردستانی",
+                "description": "شارژ تنخواه اردستانی",
+                "debit": 300.0,
+                "credit": 0.0,
+                "account_balance": 300.0,
+                "account_balance_type": "debit",
+            },
+            {
+                "document_date": "2026-03-23",
+                "document_code": "3",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "subsidiary_account_code": "1102",
+                "subsidiary_account_name": "تنخواه‌گردان‌ها",
+                "floating_tafsil_type": "petty_cash",
+                "floating_tafsil_code": "103",
+                "floating_tafsil_name": "سرپرست هیات",
+                "counterpart_name": "سرپرست هیات",
+                "description": "تنخواه سرپرست هیات",
+                "debit": 200.0,
+                "credit": 100.0,
+                "account_balance": 100.0,
+                "account_balance_type": "debit",
+            },
+        ],
+    }
+
+    for all_acc in (True, False):
+        html, _ = build_general_ledger_pdf_html_and_css(
+            result,
+            business_name="تست",
+            filters=[("سطح مرور", "تفصیلی")],
+            is_fa=True,
+            calendar_type="jalali",
+            now_str="1405/01/07",
+            font_face_css="",
+            preferred_stack="Tahoma",
+            all_accounts=all_acc,
+        )
+        assert html.count('class="account-section"') == 3
+        assert "تنخواه مدیریتی" in html
+        assert "تنخواه‌گردان آقای محمود اردستانی" in html
+        assert "سرپرست هیات" in html
+        assert "طرف حساب / شناور" in html
+
+
+def test_excel_persian_floating_split_autofilter_sum_and_imbalance():
+    import io
+    from openpyxl import load_workbook
+
+    result = {
+        "filters_meta": {"review_level": "detail"},
+        "summary": {
+            "review_level": "detail",
+            "total_debit": 600.0,
+            "total_credit": 100.0,
+            "closing_balance": 500.0,
+            "closing_balance_type": "debit",
+            "base_currency_decimal_places": 0,
+            "base_currency_symbol": "ریال",
+            "is_filtered_view": False,
+        },
+        "groups": [
+            {
+                "group_key": "acc:7",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "opening_debit": 0.0,
+                "opening_credit": 0.0,
+                "total_debit": 600.0,
+                "total_credit": 100.0,
+                "closing_debit": 500.0,
+                "closing_credit": 0.0,
+                "row_count": 3,
+            }
+        ],
+        "items": [
+            {
+                "document_date": "2026-03-21",
+                "document_code": "1",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "subsidiary_account_code": "1102",
+                "subsidiary_account_name": "تنخواه‌گردان‌ها",
+                "floating_tafsil_type": "petty_cash",
+                "floating_tafsil_code": "101",
+                "floating_tafsil_name": "تنخواه مدیریتی",
+                "counterpart_name": "تنخواه مدیریتی",
+                "description": "شارژ تنخواه مدیریتی",
+                "debit": 100.0,
+                "credit": 0.0,
+                "account_balance": 100.0,
+                "account_balance_type": "debit",
+            },
+            {
+                "document_date": "2026-03-22",
+                "document_code": "2",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "subsidiary_account_code": "1102",
+                "subsidiary_account_name": "تنخواه‌گردان‌ها",
+                "floating_tafsil_type": "petty_cash",
+                "floating_tafsil_code": "102",
+                "floating_tafsil_name": "تنخواه‌گردان آقای محمود اردستانی",
+                "counterpart_name": "تنخواه‌گردان آقای محمود اردستانی",
+                "description": "شارژ تنخواه اردستانی",
+                "debit": 300.0,
+                "credit": 0.0,
+                "account_balance": 300.0,
+                "account_balance_type": "debit",
+            },
+            {
+                "document_date": "2026-03-23",
+                "document_code": "3",
+                "account_code": "1102",
+                "account_name": "تنخواه‌گردان‌ها",
+                "subsidiary_account_code": "1102",
+                "subsidiary_account_name": "تنخواه‌گردان‌ها",
+                "floating_tafsil_type": "petty_cash",
+                "floating_tafsil_code": "103",
+                "floating_tafsil_name": "سرپرست هیات",
+                "counterpart_name": "سرپرست هیات",
+                "description": "تنخواه سرپرست هیات",
+                "debit": 200.0,
+                "credit": 100.0,
+                "account_balance": 100.0,
+                "account_balance_type": "debit",
+            },
+        ],
+    }
+
+    for all_acc in (True, False):
+        xlsx = build_general_ledger_excel_bytes(
+            result,
+            business_name="بسکتبال",
+            all_accounts=all_acc,
+            is_fa=True,
+        )
+        wb = load_workbook(io.BytesIO(xlsx))
+        assert wb.sheetnames == ["دفتر کل", "مرور حساب‌ها (تفصیلی)"]
+
+        ws = wb["دفتر کل"]
+        assert ws.sheet_view.rightToLeft is True
+        assert ws.auto_filter.ref and ws.auto_filter.ref.startswith("A3:")
+        headers = [ws.cell(row=3, column=c).value for c in range(1, ws.max_column + 1)]
+        assert "بدهکار" in headers
+        assert "بستانکار" in headers
+        assert any(h in headers for h in ("طرف حساب / شناور", "تفصیلی / طرف حساب"))
+        assert "تشخیص" in headers
+
+        if all_acc:
+            assert "عدم تراز" in str(ws["A2"].value)
+            total_row_vals = " ".join(
+                str(ws.cell(row=ws.max_row, column=c).value or "")
+                for c in range(1, ws.max_column + 1)
+            )
+            assert "اختلاف تراز" in total_row_vals
+
+        ws_sum = wb["مرور حساب‌ها (تفصیلی)"]
+        assert ws_sum.sheet_view.rightToLeft is True
+        assert ws_sum.auto_filter.ref == "A2:J2"
+        assert ws_sum["A2"].value == "کد تفصیلی"
+        names = [ws_sum.cell(row=r, column=2).value for r in range(3, 6)]
+        assert set(names) == {
+            "تنخواه مدیریتی",
+            "تنخواه‌گردان آقای محمود اردستانی",
+            "سرپرست هیات",
+        }
+        assert ws_sum.cell(row=3, column=9).value == "عادی"
+        # Row 6 must be the SUM total row
+        assert ws_sum.cell(row=6, column=2).value == "جمع کل"
+        assert ws_sum.cell(row=6, column=5).value == "=SUM(E3:E5)"
+        assert ws_sum.cell(row=6, column=6).value == "=SUM(F3:F5)"
+        assert ws_sum.cell(row=6, column=10).value == "=SUM(J3:J5)"
+
+
+def test_resolve_gl_export_locale_defaults_fa_for_jalali():
+    from types import SimpleNamespace
+    from adapters.api.v1.documents import _resolve_gl_export_locale
+
+    req_en_browser_jalali = SimpleNamespace(
+        headers={"Accept-Language": "en-US,en;q=0.9", "X-Calendar-Type": "jalali"}
+    )
+    assert _resolve_gl_export_locale(req_en_browser_jalali, {}) == "fa"
+    assert _resolve_gl_export_locale(req_en_browser_jalali, {"lang": "en"}) == "en"
+    assert _resolve_gl_export_locale(req_en_browser_jalali, {"locale": "fa"}) == "fa"
+
+    req_greg = SimpleNamespace(
+        headers={"Accept-Language": "en-US", "X-Calendar-Type": "gregorian"}
+    )
+    assert _resolve_gl_export_locale(req_greg, {}) == "en"

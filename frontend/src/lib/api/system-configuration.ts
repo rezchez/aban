@@ -89,13 +89,13 @@ export const systemConfigurationApi = {
   getConfiguration() {
     return settingsRequest<Record<string, unknown>>(
       "/api/v1/admin/system-settings/configuration"
-    );
+    , { cacheTtlMs: 30_000 });
   },
 
   updateConfiguration(payload: SystemConfigurationPayload) {
     return settingsRequest<Record<string, unknown>>(
       "/api/v1/admin/system-settings/configuration",
-      {
+      { invalidatePrefixes: ["/api/v1/system"],
         method: "PUT",
         body: JSON.stringify(payload),
       }
@@ -105,13 +105,13 @@ export const systemConfigurationApi = {
   getAuthSecurityReport(hours = 24, limit = 80) {
     return settingsRequest<AuthSecurityReport>(
       `/api/v1/admin/system-settings/auth-security-report?hours=${hours}&limit=${limit}`
-    );
+    , { cacheTtlMs: 30_000 });
   },
 
   async listWorkgroups(): Promise<WorkgroupOption[]> {
     const res = await settingsRequest<
       WorkgroupOption[] | { items?: WorkgroupOption[] }
-    >("/api/v1/admin/general-manager/workgroups?include_members=false");
+    >("/api/v1/admin/general-manager/workgroups?include_members=false", { cacheTtlMs: 30_000 });
     if (Array.isArray(res)) return res;
     if (res && Array.isArray(res.items)) return res.items;
     return [];

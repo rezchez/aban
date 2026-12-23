@@ -39,6 +39,10 @@ def _is_https_request(request: Request) -> bool:
 	return (request.url.scheme or "").lower() == "https"
 
 
+def _prefers_cookie_only_auth(request: Request) -> bool:
+	return (request.headers.get("x-auth-mode") or "").strip().lower() == "cookie"
+
+
 def _set_auth_cookies(response: Response, request: Request, api_key: str) -> None:
 	"""تنظیم کوکی HttpOnly برای احراز هویت وب و کوکی csrf_token برای Double-Submit CSRF."""
 	secure = _is_https_request(request)
@@ -441,7 +445,9 @@ async def login(request: Request, response: Response, payload: LoginRequest, db:
 	if user_obj is not None:
 		user["referral_code"] = getattr(user_obj, "referral_code", None)
 	_set_auth_cookies(response, request, api_key)
-	response_data = {"api_key": api_key, "expires_at": expires_at, "user": user}
+	response_data = {"expires_at": expires_at, "user": user}
+	if not _prefers_cookie_only_auth(request):
+		response_data["api_key"] = api_key
 	formatted_data = format_datetime_fields(response_data, request)
 	return success_response(formatted_data, request)
 
@@ -2229,10 +2235,11 @@ def verify_login_otp(
 		
 		_set_auth_cookies(response, request, api_key)
 		response_data = {
-			"api_key": api_key,
 			"expires_at": None,  # اگر expires_at نیاز باشد، باید از service برگردانده شود
 			"user": user_data
 		}
+		if not _prefers_cookie_only_auth(request):
+			response_data["api_key"] = api_key
 		
 		formatted_data = format_datetime_fields(response_data, request)
 		return success_response(formatted_data, request, message="LOGIN_SUCCESS")

@@ -86,7 +86,7 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await authApi.loginWithPassword({
+      await authApi.loginWithPassword({
         identifier: identifier.trim(),
         password,
         ...(requireCaptchaOnLogin && captcha?.captcha_id
@@ -96,8 +96,6 @@ export default function LoginPage() {
             }
           : {}),
       });
-      const token = res.api_key || res.token || res.access_token;
-      if (!token) throw new Error("توکن ورود از سرور دریافت نشد");
       // Server sets HttpOnly auth_token and csrf_token cookies automatically.
       clearLegacyTokenStorage();
       router.push("/user/profile/dashboard");
@@ -138,13 +136,11 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await authApi.verifyLoginOtp({
+      await authApi.verifyLoginOtp({
         identifier: identifier.trim(),
         code: otpCode.trim(),
         session_id: otpSessionId,
       });
-      const token = res.api_key || res.token || res.access_token;
-      if (!token) throw new Error("توکن ورود از سرور دریافت نشد");
       // Server sets HttpOnly auth_token and csrf_token cookies automatically.
       clearLegacyTokenStorage();
       router.push("/user/profile/dashboard");
@@ -172,7 +168,7 @@ export default function LoginPage() {
       {/* Brand Panel (inspired by Flutter auth_brand_panel.dart) */}
       <div className="hidden h-full flex-col justify-between overflow-hidden bg-gradient-to-bl from-primary/15 via-primary/5 to-background p-10 lg:flex dark:from-primary/25 dark:via-card dark:to-background">
         <div className="flex items-center gap-3">
-          <AbanLogo className="h-11 w-11 shrink-0 shadow-sm" />
+          <AbanLogo className="h-12 w-12 shrink-0 rounded-2xl p-1.5 shadow-sm ring-1 ring-border/40" />
           <div>
             <p className="text-lg font-bold text-foreground">آبان</p>
             <p className="text-xs text-muted-foreground">سامانه یکپارچه حسابداری و مدیریت</p>
@@ -217,8 +213,8 @@ export default function LoginPage() {
       <div className="flex h-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-primary/10 via-background to-background p-4 sm:p-8 lg:bg-none">
         {/* Mobile Brand Header (compact adaptation of right-side brand panel) */}
         <div className="mb-4 flex w-full max-w-md flex-col items-center text-center lg:hidden">
-          <div className="mb-2 flex items-center gap-2.5">
-            <AbanLogo className="h-10 w-10 shrink-0 shadow-sm" />
+          <div className="mb-2 flex items-center gap-3">
+            <AbanLogo className="h-12 w-12 shrink-0 rounded-2xl p-1.5 shadow-sm ring-1 ring-border/40" />
             <div className="text-right">
               <p className="text-base font-bold text-foreground">آبان</p>
               <p className="text-[11px] text-muted-foreground">
