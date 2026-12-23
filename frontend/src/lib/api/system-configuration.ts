@@ -65,6 +65,12 @@ export interface SystemConfigurationPayload {
   audit_permission_changes: boolean;
   require_captcha_on_login: boolean;
   require_captcha_on_register: boolean;
+  concurrent_login_alert_enabled: boolean;
+  concurrent_login_action: "alert" | "block_new" | "revoke_old";
+  concurrent_login_allow_approve: boolean;
+  concurrent_login_poll_interval_sec: number;
+  concurrent_login_ignore_same_ip: boolean;
+  concurrent_login_exclude_superadmin: boolean;
 }
 
 export interface WorkgroupOption {
@@ -95,7 +101,12 @@ export const systemConfigurationApi = {
   updateConfiguration(payload: SystemConfigurationPayload) {
     return settingsRequest<Record<string, unknown>>(
       "/api/v1/admin/system-settings/configuration",
-      { invalidatePrefixes: ["/api/v1/system"],
+      {
+        invalidatePrefixes: [
+          "/api/v1/system",
+          "/api/v1/admin/system-settings/configuration",
+          "/api/v1/auth/concurrent-login-policy",
+        ],
         method: "PUT",
         body: JSON.stringify(payload),
       }

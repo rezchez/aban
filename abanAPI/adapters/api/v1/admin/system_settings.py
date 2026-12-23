@@ -537,6 +537,12 @@ class SystemConfigurationPayload(BaseModel):
 	audit_permission_changes: bool | None = None
 	require_captcha_on_login: bool | None = None
 	require_captcha_on_register: bool | None = None
+	concurrent_login_alert_enabled: bool | None = None
+	concurrent_login_action: str | None = None
+	concurrent_login_allow_approve: bool | None = None
+	concurrent_login_poll_interval_sec: int | None = Field(None, ge=10, le=300)
+	concurrent_login_ignore_same_ip: bool | None = None
+	concurrent_login_exclude_superadmin: bool | None = None
 
 
 @router.get(
@@ -636,6 +642,12 @@ def set_system_configuration_endpoint(
 		audit_permission_changes=payload.audit_permission_changes,
 		require_captcha_on_login=payload.require_captcha_on_login,
 		require_captcha_on_register=payload.require_captcha_on_register,
+		concurrent_login_alert_enabled=payload.concurrent_login_alert_enabled,
+		concurrent_login_action=payload.concurrent_login_action,
+		concurrent_login_allow_approve=payload.concurrent_login_allow_approve,
+		concurrent_login_poll_interval_sec=payload.concurrent_login_poll_interval_sec,
+		concurrent_login_ignore_same_ip=payload.concurrent_login_ignore_same_ip,
+		concurrent_login_exclude_superadmin=payload.concurrent_login_exclude_superadmin,
 	)
 	return success_response(data, request, message="SYSTEM_CONFIGURATION_UPDATED")
 

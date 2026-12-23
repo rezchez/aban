@@ -35,6 +35,16 @@ export interface SessionItem {
   device_type?: string | null;
 }
 
+export interface ConcurrentLoginPolicy {
+  enabled: boolean;
+  action: "alert" | "block_new" | "revoke_old";
+  allow_approve: boolean;
+  poll_interval_sec: number;
+  ignore_same_ip: boolean;
+  exclude_superadmin: boolean;
+  bypassed_for_current_user: boolean;
+}
+
 export interface NotificationHistoryItem {
   id: number;
   channel: string;
@@ -216,20 +226,38 @@ export const profileSettingsApi = {
     });
   },
 
+  getConcurrentLoginPolicy() {
+    return settingsRequest<ConcurrentLoginPolicy>(
+      "/api/v1/auth/concurrent-login-policy"
+    );
+  },
+
   listSessions() {
-    return settingsRequest<SessionItem[]>("/api/v1/auth/sessions", { cacheTtlMs: 30_000 }).then((res) =>
+    return settingsRequest<SessionItem[]>("/api/v1/auth/sessions").then((res) =>
       Array.isArray(res) ? res : []
     );
   },
 
   revokeSession(id: string | number) {
-    return settingsRequest(`/api/v1/auth/sessions/${id}`, { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
+    return settingsRequest(`/api/v1/auth/sessions/${id}`, {
+      invalidatePrefixes: [
+        "/api/v1/auth/sessions",
+        "/api/v1/users/me",
+        "/api/v1/auth/me",
+        "/api/v1/profile",
+      ],
       method: "DELETE",
     });
   },
 
   revokeOtherSessions() {
-    return settingsRequest<{ deleted_count?: number }>("/api/v1/auth/sessions/others", { invalidatePrefixes: ["/api/v1/users/me", "/api/v1/auth/me", "/api/v1/profile"],
+    return settingsRequest<{ deleted_count?: number }>("/api/v1/auth/sessions/others", {
+      invalidatePrefixes: [
+        "/api/v1/auth/sessions",
+        "/api/v1/users/me",
+        "/api/v1/auth/me",
+        "/api/v1/profile",
+      ],
       method: "DELETE",
     });
   },

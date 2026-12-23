@@ -996,6 +996,21 @@ def update_key(request: Request, key_id: int, payload: UpdateApiKeyRequest, ctx:
 	return success_response({"ok": True, "message": "کلید API با موفقیت به‌روزرسانی شد"})
 
 
+@router.get("/concurrent-login-policy",
+	summary="سیاست فعال کنترل ورود همزمان",
+	description="دریافت تنظیمات و قوانین فعال هشدار/مسدودسازی ورود همزمان برای کاربر فعلی",
+	response_model=SuccessResponse,
+)
+def get_concurrent_login_policy_endpoint(
+	request: Request,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+) -> dict:
+	from app.services.session_service import get_concurrent_login_policy_for_client
+	data = get_concurrent_login_policy_for_client(db, is_superadmin=ctx.is_superadmin())
+	return success_response(data, request)
+
+
 @router.get("/sessions",
 	summary="لیست سشن‌های ورود",
 	description="دریافت لیست تمام session های فعال کاربر",

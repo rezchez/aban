@@ -142,6 +142,12 @@ const DEFAULT_CONFIG: SystemConfigurationPayload = {
   audit_permission_changes: true,
   require_captcha_on_login: true,
   require_captcha_on_register: true,
+  concurrent_login_alert_enabled: true,
+  concurrent_login_action: "alert",
+  concurrent_login_allow_approve: true,
+  concurrent_login_poll_interval_sec: 30,
+  concurrent_login_ignore_same_ip: false,
+  concurrent_login_exclude_superadmin: true,
 };
 
 function mapFromApi(data: Record<string, unknown>): SystemConfigurationPayload {
@@ -237,6 +243,30 @@ function mapFromApi(data: Record<string, unknown>): SystemConfigurationPayload {
     audit_permission_changes: asBool(data.audit_permission_changes, true),
     require_captcha_on_login: asBool(data.require_captcha_on_login, true),
     require_captcha_on_register: asBool(data.require_captcha_on_register, true),
+    concurrent_login_alert_enabled: asBool(
+      data.concurrent_login_alert_enabled,
+      true
+    ),
+    concurrent_login_action: (() => {
+      const raw = asStr(data.concurrent_login_action, "alert").trim();
+      return raw === "block_new" || raw === "revoke_old" ? raw : "alert";
+    })(),
+    concurrent_login_allow_approve: asBool(
+      data.concurrent_login_allow_approve,
+      true
+    ),
+    concurrent_login_poll_interval_sec: Math.min(
+      300,
+      Math.max(10, asInt(data.concurrent_login_poll_interval_sec, 30))
+    ),
+    concurrent_login_ignore_same_ip: asBool(
+      data.concurrent_login_ignore_same_ip,
+      false
+    ),
+    concurrent_login_exclude_superadmin: asBool(
+      data.concurrent_login_exclude_superadmin,
+      true
+    ),
   };
 }
 
@@ -321,6 +351,14 @@ export default function SystemConfigurationPage() {
       setSaving(false);
       return;
     }
+    if (
+      cfg.concurrent_login_poll_interval_sec < 10 ||
+      cfg.concurrent_login_poll_interval_sec > 300
+    ) {
+      setError("فاصله زمانی بررسی نشست‌های جدید باید بین ۱۰ تا ۳۰۰ ثانیه باشد.");
+      setSaving(false);
+      return;
+    }
     try {
       const payload: SystemConfigurationPayload = {
         ...cfg,
@@ -334,6 +372,9 @@ export default function SystemConfigurationPage() {
         support_invoice_prefix: cfg.support_invoice_prefix.trim(),
       };
       await systemConfigurationApi.updateConfiguration(payload);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("aban:concurrent-login-policy-updated"));
+      }
       setSavedMsg("تنظیمات سیستم با موفقیت ذخیره شد.");
       setTimeout(() => setSavedMsg(null), 3000);
     } catch (err) {
@@ -596,70 +637,186 @@ export default function SystemConfigurationPage() {
 
             {/* تب ۳: دسترسی و RBAC */}
             {activeTab === "rbac" && (
-              <Card>
-                <CardHeader className="flex flex-row items-center gap-2 border-b px-5 py-4">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <CardTitle className="text-sm font-semibold">
-                    سیاست‌های کنترل دسترسی و گروه‌های کاری (RBAC)
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 p-5">
-                  <SelectField
-                    label="گروه کاری پیش‌فرض برای کاربران جدید"
-                    value={
-                      workgroups.some(
-                        (w) => w.slug === cfg.default_new_user_workgroup_slug
-                      )
-                        ? cfg.default_new_user_workgroup_slug
-                        : ""
-                    }
-                    onChange={(v) =>
-                      updateField("default_new_user_workgroup_slug", v)
-                    }
-                    options={[
-                      { value: "", label: "بدون گروه پیش‌فرض" },
-                      ...workgroups.map((w) => ({
-                        value: w.slug,
-                        label: `${w.icon ? `${w.icon} ` : ""}${w.name}`,
-                      })),
-                    ]}
-                  />
-                  <SwitchField
-                    label="اعمال خودکار تاریخ انقضای دسترسی‌های مدت‌دار گروه‌های کاری"
-                    checked={cfg.enforce_workgroup_expiry}
-                    onChange={(v) => updateField("enforce_workgroup_expiry", v)}
-                  />
-                  <SwitchField
-                    label="ثبت کامل لاگ ممیزی برای هر تغییر دسترسی و نقش"
-                    checked={cfg.audit_permission_changes}
-                    onChange={(v) => updateField("audit_permission_changes", v)}
-                  />
+              <div className="space-y-5">
+                <Card>
+                  <CardHeader className="flex flex-row items-center gap-2 border-b px-5 py-4">
+                    <ShieldCheck className="h-4 w-4 text-primary" />
+                    <CardTitle className="text-sm font-semibold">
+                      سیاست‌های کنترل دسترسی و گروه‌های کاری (RBAC)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4 p-5">
+                    <SelectField
+                      label="گروه کاری پیش‌فرض برای کاربران جدید"
+                      value={
+                        workgroups.some(
+                          (w) => w.slug === cfg.default_new_user_workgroup_slug
+                        )
+                          ? cfg.default_new_user_workgroup_slug
+                          : ""
+                      }
+                      onChange={(v) =>
+                        updateField("default_new_user_workgroup_slug", v)
+                      }
+                      options={[
+                        { value: "", label: "بدون گروه پیش‌فرض" },
+                        ...workgroups.map((w) => ({
+                          value: w.slug,
+                          label: `${w.icon ? `${w.icon} ` : ""}${w.name}`,
+                        })),
+                      ]}
+                    />
+                    <SwitchField
+                      label="اعمال خودکار تاریخ انقضای دسترسی‌های مدت‌دار گروه‌های کاری"
+                      checked={cfg.enforce_workgroup_expiry}
+                      onChange={(v) => updateField("enforce_workgroup_expiry", v)}
+                    />
+                    <SwitchField
+                      label="ثبت کامل لاگ ممیزی برای هر تغییر دسترسی و نقش"
+                      checked={cfg.audit_permission_changes}
+                      onChange={(v) => updateField("audit_permission_changes", v)}
+                    />
 
-                  <div className="flex flex-wrap gap-2.5 border-t pt-4">
-                    <Link
-                      href="/user/profile/system-settings/users"
-                      className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:opacity-90"
+                    <div className="flex flex-wrap gap-2.5 border-t pt-4">
+                      <Link
+                        href="/user/profile/system-settings/users"
+                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:opacity-90"
+                      >
+                        <UserCog className="h-4 w-4" />
+                        ورود به مدیریت جامع کاربران
+                      </Link>
+                      <Link
+                        href="/user/profile/system-settings/workgroups"
+                        className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-medium hover:bg-muted"
+                      >
+                        <Users className="h-4 w-4" />
+                        مدیریت گروه‌های کاری و ماتریس دسترسی
+                      </Link>
+                      <Link
+                        href="/user/profile/system-settings/access-audit"
+                        className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-medium hover:bg-muted"
+                      >
+                        <FileSearch className="h-4 w-4" />
+                        آنالیزور دسترسی و لاگ ممیزی
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader className="flex flex-row items-center gap-2 border-b px-5 py-4">
+                    <ShieldAlert className="h-4 w-4 text-primary" />
+                    <CardTitle className="text-sm font-semibold">
+                      کنترل، هشدار و مسدودسازی ورود همزمان
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4 p-5">
+                    <SwitchField
+                      label="فعال‌سازی کنترل و هشدار ورود همزمان"
+                      checked={cfg.concurrent_login_alert_enabled}
+                      onChange={(v) =>
+                        updateField("concurrent_login_alert_enabled", v)
+                      }
+                    />
+
+                    <div
+                      className={
+                        cfg.concurrent_login_alert_enabled
+                          ? "space-y-4 border-t pt-4"
+                          : "pointer-events-none space-y-4 border-t pt-4 opacity-50"
+                      }
                     >
-                      <UserCog className="h-4 w-4" />
-                      ورود به مدیریت جامع کاربران
-                    </Link>
-                    <Link
-                      href="/user/profile/system-settings/workgroups"
-                      className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-medium hover:bg-muted"
-                    >
-                      <Users className="h-4 w-4" />
-                      مدیریت گروه‌های کاری و ماتریس دسترسی
-                    </Link>
-                    <Link
-                      href="/user/profile/system-settings/access-audit"
-                      className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-medium hover:bg-muted"
-                    >
-                      <FileSearch className="h-4 w-4" />
-                      آنالیزور دسترسی و لاگ ممیزی
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
+                      <SelectField
+                        label="نحوه برخورد با ورود همزمان کاربر"
+                        value={cfg.concurrent_login_action}
+                        onChange={(v) =>
+                          updateField(
+                            "concurrent_login_action",
+                            v === "block_new" || v === "revoke_old"
+                              ? v
+                              : "alert"
+                          )
+                        }
+                        options={[
+                          {
+                            value: "alert",
+                            label: "نمایش هشدار و تصمیم با کاربر (تأیید یا قطع دسترسی)",
+                          },
+                          {
+                            value: "block_new",
+                            label: "مسدودسازی ورود جدید تا زمان خروج نشست قبلی",
+                          },
+                          {
+                            value: "revoke_old",
+                            label: "خروج خودکار نشست‌های قبلی و حفظ نشست جدید",
+                          },
+                        ]}
+                      />
+
+                      <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                        {cfg.concurrent_login_action === "alert" &&
+                          "هنگام ورود دستگاه جدید، روی نشست فعال قبلی مودال هشدار باز می‌شود و کاربر می‌تواند دسترسی نشست جدید را فوراً قطع کند."}
+                        {cfg.concurrent_login_action === "block_new" &&
+                          "اگر کاربر یک نشست فعالِ غیرمنقضی داشته باشد، ورود جدید با خطای ۴۰۳ مسدود می‌شود تا زمانی که از نشست قبلی خارج شود."}
+                        {cfg.concurrent_login_action === "revoke_old" &&
+                          "با هر ورود جدید، نشست‌های فعال قبلی بلافاصله باطل و کش آن‌ها پاک می‌شود تا فقط نشست جدید دسترسی داشته باشد."}
+                      </p>
+
+                      {cfg.concurrent_login_action === "alert" && (
+                        <>
+                          <SwitchField
+                            label="اجازه به کاربر برای «تأیید و ادامه» نشست جدید (در غیر این صورت فقط گزینهٔ قطع دسترسی نمایش داده می‌شود)"
+                            checked={cfg.concurrent_login_allow_approve}
+                            onChange={(v) =>
+                              updateField("concurrent_login_allow_approve", v)
+                            }
+                          />
+                          <NumberField
+                            label="فاصله زمانی بررسی نشست‌های جدید (ثانیه)"
+                            value={cfg.concurrent_login_poll_interval_sec}
+                            min={10}
+                            max={300}
+                            onChange={(v) =>
+                              updateField(
+                                "concurrent_login_poll_interval_sec",
+                                v
+                              )
+                            }
+                          />
+                        </>
+                      )}
+
+                      <SwitchField
+                        label="نادیده گرفتن ورود همزمان از همان آدرس IP (در همهٔ حالت‌ها)"
+                        checked={cfg.concurrent_login_ignore_same_ip}
+                        onChange={(v) =>
+                          updateField("concurrent_login_ignore_same_ip", v)
+                        }
+                      />
+                      <SwitchField
+                        label="مستثنی کردن مدیر کل از محدودیت و هشدار ورود همزمان"
+                        checked={cfg.concurrent_login_exclude_superadmin}
+                        onChange={(v) =>
+                          updateField("concurrent_login_exclude_superadmin", v)
+                        }
+                      />
+                    </div>
+
+                    <p className="border-t pt-3 text-xs text-muted-foreground">
+                      توجه: سقف تعداد نشست‌های همزمان (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("security")}
+                        className="font-medium text-primary underline-offset-2 hover:underline"
+                      >
+                        تب امنیت و رمز عبور
+                      </button>
+                      ، مقدار فعلی: {cfg.max_concurrent_sessions || "نامحدود"})
+                      به‌صورت مستقل از این سیاست اعمال می‌شود.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
             )}
 
             {/* تب ۴: کپچا و فایروال */}

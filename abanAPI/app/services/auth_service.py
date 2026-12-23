@@ -258,6 +258,9 @@ def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, 
 	settings = get_settings()
 	api_key, key_hash = generate_api_key()
 	
+	from app.services.session_service import apply_concurrent_login_policy_on_login
+	apply_concurrent_login_policy_on_login(db, user=user, ip=ip)
+
 	timeout_minutes = get_session_timeout(db)
 	expires_at = (datetime.utcnow() + timedelta(minutes=timeout_minutes)) if timeout_minutes > 0 else None
 	api_repo = ApiKeyRepository(db)

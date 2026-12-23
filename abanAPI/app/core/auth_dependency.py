@@ -630,16 +630,6 @@ def get_current_user(
 		if obj.expires_at and obj.expires_at < datetime.utcnow():
 			raise ApiError("UNAUTHORIZED", "API key has expired", http_status=401)
 		
-		# ذخیره در cache
-		cache.set(cache_key, {
-			"id": obj.id,
-			"user_id": obj.user_id,
-			"key_type": obj.key_type,
-			"expires_at": obj.expires_at.isoformat() if obj.expires_at else None,
-			"revoked_at": obj.revoked_at.isoformat() if obj.revoked_at else None,
-			"ip": obj.ip,
-		}, ttl=300)  # 5 دقیقه cache
-		
 		# بررسی IP Whitelist (فقط برای personal keys)
 		if obj.key_type == "personal" and obj.ip:
 			client_ip = request.client.host if request.client else None
@@ -662,6 +652,16 @@ def get_current_user(
 		user = db.get(User, obj.user_id)
 		if not user or not user.is_active:
 			raise ApiError("UNAUTHORIZED", "Invalid API key", http_status=401)
+
+		# ذخیره در cache (فقط برای کلیدهای معتبر و کاربران فعال)
+		cache.set(cache_key, {
+			"id": obj.id,
+			"user_id": obj.user_id,
+			"key_type": obj.key_type,
+			"expires_at": obj.expires_at.isoformat() if obj.expires_at else None,
+			"revoked_at": obj.revoked_at.isoformat() if obj.revoked_at else None,
+			"ip": obj.ip,
+		}, ttl=300)  # 5 دقیقه cache
 		
 		# به‌روزرسانی last_used_at (هر 60 ثانیه یکبار)
 		if obj.last_used_at is None or (datetime.utcnow() - obj.last_used_at).total_seconds() > 60:
@@ -819,7 +819,7 @@ def resolve_response_cache_vary_ids(request: Request) -> tuple[Optional[int], Op
 	key_hash = hash_api_key(api_key)
 	cache = get_cache()
 	cached_data = cache.get(f"api_key:{key_hash}") if cache.enabled else None
-	if not cached_data:
+	if not cached_data or cached_data.get("revoked_at"):
 		return None, None
 
 	user_id = cached_data.get("user_id")

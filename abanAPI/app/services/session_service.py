@@ -73,7 +73,7 @@ def list_user_sessions(db: Session, user_id: int, current_api_key_hash: str) -> 
 		
 		# آخرین استفاده
 		last_used = session.last_used_at or session.created_at
-		last_used_relative = format_relative_time(session.last_used_at)
+		last_used_relative = format_relative_time(last_used)
 		
 		result.append({
 			"id": session.id,
@@ -122,6 +122,8 @@ def revoke_session(db: Session, user_id: int, session_id: int, current_api_key_h
 		raise ApiError("NOT_FOUND", "Session یافت نشد", http_status=404)
 	
 	if session.revoked_at is not None:
+		from adapters.db.repositories.api_key_repo import _invalidate_api_key_cache
+		_invalidate_api_key_cache([session.key_hash])
 		raise ApiError("BAD_REQUEST", "Session قبلاً حذف شده است", http_status=400)
 	
 	# بررسی اینکه session فعلی نباشد
@@ -189,4 +191,101 @@ def revoke_other_sessions(db: Session, user_id: int, current_api_key_hash: str) 
 			logger.warning(f"Failed to log logout_all activity: {e}")
 	
 	return deleted_count
+
+
+def _normalize_ip(ip: str | None) -> str:
+	if not ip:
+		return ""
+	return str(ip).strip().split("%")[0].strip().lower()
+
+
+def is_user_superadmin(db: Session, user) -> bool:
+	"""بررسی مدیر کل بودن کاربر با استفاده از دسترسی مستقیم و گروه‌های کاری فعال."""
+	direct = getattr(user, "app_permissions", None)
+	perms: dict = dict(direct) if isinstance(direct, dict) else {}
+	if perms.get("superadmin") or perms.get("general_manager") or perms.get("مدیر کل"):
+		return True
+	try:
+		from app.services.workgroups_service import calculate_user_effective_app_permissions
+		res = calculate_user_effective_app_permissions(db, user.id)
+		eff = res.get("effective_app_permissions")
+		if isinstance(eff, dict):
+			return bool(
+				eff.get("superadmin")
+				or eff.get("general_manager")
+				or eff.get("مدیر کل")
+			)
+	except Exception:
+		pass
+	return False
+
+
+def get_concurrent_login_policy_for_client(db: Session, *, is_superadmin: bool) -> dict:
+	"""بازگرداندن سیاست فعال کنترل ورود همزمان برای کلاینت وب."""
+	from app.services.system_settings_service import get_concurrent_login_policy
+	policy = get_concurrent_login_policy(db)
+	bypassed = bool(policy["concurrent_login_exclude_superadmin"] and is_superadmin)
+	return {
+		"enabled": bool(policy["concurrent_login_alert_enabled"]),
+		"action": str(policy["concurrent_login_action"]),
+		"allow_approve": bool(policy["concurrent_login_allow_approve"]),
+		"poll_interval_sec": int(policy["concurrent_login_poll_interval_sec"]),
+		"ignore_same_ip": bool(policy["concurrent_login_ignore_same_ip"]),
+		"exclude_superadmin": bool(policy["concurrent_login_exclude_superadmin"]),
+		"bypassed_for_current_user": bypassed,
+	}
+
+
+def apply_concurrent_login_policy_on_login(db: Session, *, user, ip: str | None) -> int:
+	"""
+	اعمال سیاست کنترل ورود همزمان قبل از ایجاد نشست جدید:
+	- alert: فقط توسط مودال هشدار سمت کلاینت مدیریت می‌شود.
+	- block_new: اگر نشست فعالِ غیرمنقضی وجود دارد، ورود جدید با ۴۰۳ مسدود می‌شود.
+	- revoke_old: نشست‌های فعالِ قبلی فوراً باطل و کش آن‌ها پاک می‌شود.
+	"""
+	from app.services.system_settings_service import get_concurrent_login_policy
+	policy = get_concurrent_login_policy(db)
+	if not policy["concurrent_login_alert_enabled"]:
+		return 0
+	action = policy["concurrent_login_action"]
+	if action not in ("block_new", "revoke_old"):
+		return 0
+	if policy["concurrent_login_exclude_superadmin"] and is_user_superadmin(db, user):
+		return 0
+
+	repo = ApiKeyRepository(db)
+	active_sessions = repo.get_user_sessions(user.id)
+	if not active_sessions:
+		return 0
+
+	incoming_ip = _normalize_ip(ip)
+	if policy["concurrent_login_ignore_same_ip"] and incoming_ip:
+		target_sessions = [
+			s for s in active_sessions
+			if _normalize_ip(s.ip) != incoming_ip
+		]
+	else:
+		target_sessions = active_sessions
+
+	if not target_sessions:
+		return 0
+
+	if action == "block_new":
+		raise ApiError(
+			"CONCURRENT_LOGIN_BLOCKED",
+			"حساب کاربری شما هم‌اکنون در دستگاه دیگری فعال است. تا زمان خروج از نشست قبلی امکان ورود جدید وجود ندارد.",
+			http_status=403,
+		)
+
+	# action == "revoke_old"
+	now = datetime.utcnow()
+	revoked_hashes: list[str] = []
+	for s in target_sessions:
+		s.revoked_at = now
+		db.add(s)
+		revoked_hashes.append(s.key_hash)
+	db.commit()
+	from adapters.db.repositories.api_key_repo import _invalidate_api_key_cache
+	_invalidate_api_key_cache(revoked_hashes)
+	return len(revoked_hashes)
 

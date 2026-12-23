@@ -114,6 +114,13 @@ SYSTEM_CONFIG_DEFAULT_NEW_USER_WORKGROUP_SLUG = "system_config_default_new_user_
 SYSTEM_CONFIG_AUDIT_PERMISSION_CHANGES = "system_config_audit_permission_changes"
 SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN = "system_config_require_captcha_login"
 SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER = "system_config_require_captcha_register"
+SYSTEM_CONFIG_CONCURRENT_LOGIN_ALERT_ENABLED = "system_config_concurrent_login_alert_enabled"
+SYSTEM_CONFIG_CONCURRENT_LOGIN_ACTION = "system_config_concurrent_login_action"
+SYSTEM_CONFIG_CONCURRENT_LOGIN_ALLOW_APPROVE = "system_config_concurrent_login_allow_approve"
+SYSTEM_CONFIG_CONCURRENT_LOGIN_POLL_INTERVAL_SEC = "system_config_concurrent_login_poll_interval_sec"
+SYSTEM_CONFIG_CONCURRENT_LOGIN_IGNORE_SAME_IP = "system_config_concurrent_login_ignore_same_ip"
+SYSTEM_CONFIG_CONCURRENT_LOGIN_EXCLUDE_SUPERADMIN = "system_config_concurrent_login_exclude_superadmin"
+CONCURRENT_LOGIN_ACTIONS = ("alert", "block_new", "revoke_old")
 
 # Redis Cache Configuration Keys
 REDIS_CONFIG_ENABLED = "redis_config_enabled"
@@ -826,6 +833,27 @@ def get_max_concurrent_sessions(db: Session) -> int:
 	return max(0, min(100, int(val)))
 
 
+def get_concurrent_login_policy(db: Session) -> Dict[str, Any]:
+	"""خواندن سیاست و قوانین کنترل/هشدار ورود همزمان از DB"""
+	enabled = _get_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_ALERT_ENABLED)
+	action_obj = _get_setting(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_ACTION)
+	action = (action_obj.value_string or "alert").strip() if action_obj and action_obj.value_string else "alert"
+	if action not in CONCURRENT_LOGIN_ACTIONS:
+		action = "alert"
+	allow_approve = _get_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_ALLOW_APPROVE)
+	poll_sec = _get_setting_int(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_POLL_INTERVAL_SEC)
+	ignore_same_ip = _get_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_IGNORE_SAME_IP)
+	exclude_superadmin = _get_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_EXCLUDE_SUPERADMIN)
+	return {
+		"concurrent_login_alert_enabled": True if enabled is None else bool(enabled),
+		"concurrent_login_action": action,
+		"concurrent_login_allow_approve": True if allow_approve is None else bool(allow_approve),
+		"concurrent_login_poll_interval_sec": max(10, min(300, int(poll_sec) if poll_sec is not None else 30)),
+		"concurrent_login_ignore_same_ip": bool(ignore_same_ip or False),
+		"concurrent_login_exclude_superadmin": True if exclude_superadmin is None else bool(exclude_superadmin),
+	}
+
+
 def get_password_policy(db: Session) -> Dict[str, Any]:
 	"""خواندن سیاست پیچیدگی و انقضای رمز عبور از DB"""
 	min_len = _get_setting_int(db, SYSTEM_CONFIG_PASSWORD_MIN_LENGTH)
@@ -1120,6 +1148,7 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"audit_permission_changes": is_audit_permission_changes_enabled(db),
 		"require_captcha_on_login": is_captcha_required_on_login(db),
 		"require_captcha_on_register": is_captcha_required_on_register(db),
+		**get_concurrent_login_policy(db),
 		"support_tickets_enabled": is_support_tickets_enabled_for_users(db),
 		"support_tickets_disabled_message": support_disabled_msg_storage,
 		"legacy_api_import_enabled": is_legacy_api_import_enabled(db),
@@ -1200,6 +1229,12 @@ def set_system_configuration(
 	audit_permission_changes: bool | None = None,
 	require_captcha_on_login: bool | None = None,
 	require_captcha_on_register: bool | None = None,
+	concurrent_login_alert_enabled: bool | None = None,
+	concurrent_login_action: str | None = None,
+	concurrent_login_allow_approve: bool | None = None,
+	concurrent_login_poll_interval_sec: int | None = None,
+	concurrent_login_ignore_same_ip: bool | None = None,
+	concurrent_login_exclude_superadmin: bool | None = None,
 ) -> Dict[str, Any]:
 	"""
 	تنظیم پیکربندی سیستم با اعتبارسنجی
@@ -1474,6 +1509,31 @@ def set_system_configuration(
 		_upsert_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_LOGIN, require_captcha_on_login)
 	if require_captcha_on_register is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_REQUIRE_CAPTCHA_REGISTER, require_captcha_on_register)
+	if concurrent_login_alert_enabled is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_ALERT_ENABLED, concurrent_login_alert_enabled)
+	if concurrent_login_action is not None:
+		action_clean = str(concurrent_login_action).strip()
+		if action_clean not in CONCURRENT_LOGIN_ACTIONS:
+			raise ApiError(
+				"INVALID_CONCURRENT_LOGIN_ACTION",
+				f"حالت کنترل ورود همزمان نامعتبر است. مقادیر مجاز: {', '.join(CONCURRENT_LOGIN_ACTIONS)}",
+				http_status=400,
+			)
+		_upsert_setting_string(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_ACTION, action_clean)
+	if concurrent_login_allow_approve is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_ALLOW_APPROVE, concurrent_login_allow_approve)
+	if concurrent_login_poll_interval_sec is not None:
+		if concurrent_login_poll_interval_sec < 10 or concurrent_login_poll_interval_sec > 300:
+			raise ApiError(
+				"INVALID_CONCURRENT_LOGIN_POLL_INTERVAL",
+				"فاصله زمانی بررسی نشست‌های جدید باید بین ۱۰ تا ۳۰۰ ثانیه باشد",
+				http_status=400,
+			)
+		_upsert_setting_int(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_POLL_INTERVAL_SEC, concurrent_login_poll_interval_sec)
+	if concurrent_login_ignore_same_ip is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_IGNORE_SAME_IP, concurrent_login_ignore_same_ip)
+	if concurrent_login_exclude_superadmin is not None:
+		_upsert_setting_bool(db, SYSTEM_CONFIG_CONCURRENT_LOGIN_EXCLUDE_SUPERADMIN, concurrent_login_exclude_superadmin)
 	
 	db.commit()
 	return get_system_configuration(db)

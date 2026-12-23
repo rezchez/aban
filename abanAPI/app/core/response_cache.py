@@ -40,7 +40,7 @@ CACHE_CONFIG = {
 }
 
 
-def generate_cache_key(request: Request, vary_params: list[str] = None) -> str:
+def generate_cache_key(request: Request, vary_params: list[str] = None) -> Optional[str]:
     """
     تولید کلید cache از request
     
@@ -49,7 +49,7 @@ def generate_cache_key(request: Request, vary_params: list[str] = None) -> str:
         vary_params: پارامترهایی که باید در cache key لحاظ شوند
     
     Returns:
-        کلید cache
+        کلید cache یا None در صورت عدم احراز هویت برای مسیرهای وابسته به کاربر/کسب‌وکار
     """
     vary_params = vary_params or []
     
@@ -81,6 +81,9 @@ def generate_cache_key(request: Request, vary_params: list[str] = None) -> str:
         except Exception:
             user_id = None
             business_id = None
+
+    if user_id is None and ("user_id" in vary_params or "business_id" in vary_params):
+        return None
 
     # fiscal_year_id هنوز از header می‌آید (کم‌ریسک برای cache-key)، اما به int محدودش می‌کنیم
     fiscal_year_id: Optional[int] = None
@@ -155,6 +158,8 @@ class ResponseCacheMiddleware(BaseHTTPMiddleware):
             request,
             vary_params=cache_config.get("vary_by", [])
         )
+        if cache_key is None:
+            return await call_next(request)
         
         # تلاش برای دریافت از cache
         cached_response = cache.get(cache_key)

@@ -570,6 +570,10 @@ class OtpLoginService:
 		# تایید موفق - ایجاد API Key
 		api_key, key_hash = generate_api_key()
 		
+		from app.services.session_service import apply_concurrent_login_policy_on_login
+		effective_ip = ip or session.ip_address
+		apply_concurrent_login_policy_on_login(self.db, user=user, ip=effective_ip)
+
 		from app.services.system_settings_service import get_max_concurrent_sessions, get_session_timeout
 		timeout_minutes = get_session_timeout(self.db)
 		expires_at = (datetime.utcnow() + timedelta(minutes=timeout_minutes)) if timeout_minutes > 0 else None
@@ -579,7 +583,7 @@ class OtpLoginService:
 			key_hash=key_hash,
 			device_id=device_id,
 			user_agent=user_agent or session.user_agent,
-			ip=ip or session.ip_address,
+			ip=effective_ip,
 			expires_at=expires_at
 		)
 		max_sessions = get_max_concurrent_sessions(self.db)
