@@ -22,7 +22,7 @@ class BusinessApiService {
     }
   }
 
-  /// پیش‌نمایش انتقال از نسخه قدیم حسابیکس (API)
+  /// پیش‌نمایش انتقال از نسخه قدیم آبان (API)
   static Future<Map<String, dynamic>> previewLegacyImport({
     required String serverUrl,
     required String apiKey,

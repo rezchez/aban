@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:hesabix_ui/utils/web/web_utils.dart' as web_utils;
+import 'package:aban_ui/utils/web/web_utils.dart' as web_utils;
 
 import 'bytes_export_types.dart';
 

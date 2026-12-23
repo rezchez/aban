@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/services/currency_service.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/currency_service.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/system_settings_service.dart';
 import '../../utils/error_extractor.dart';

@@ -179,7 +179,7 @@ def require_superadmin(func):
 
 ### 4. Frontend - Service Layer
 
-**فایل:** `hesabixUI/hesabix_ui/lib/services/support_service.dart`
+**فایل:** `abanUI/aban_ui/lib/services/support_service.dart`
 
 متد جدید برای حذف تیکت اضافه می‌کنیم:
 
@@ -233,7 +233,7 @@ Future<Map<String, dynamic>> deleteTickets(List<int> ticketIds) async {
 
 ### 5. Frontend - UI Layer
 
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/profile/operator/operator_tickets_page.dart`
+**فایل:** `abanUI/aban_ui/lib/pages/profile/operator/operator_tickets_page.dart`
 
 تغییرات مورد نیاز:
 
@@ -508,7 +508,7 @@ Widget build(BuildContext context) {
 
 ### 6. Frontend - Localization (ترجمه‌ها)
 
-**فایل:** `hesabixUI/hesabix_ui/lib/l10n/app_localizations_fa.dart`
+**فایل:** `abanUI/aban_ui/lib/l10n/app_localizations_fa.dart`
 
 کلیدهای ترجمه جدید که باید اضافه شوند:
 

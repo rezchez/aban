@@ -140,7 +140,7 @@
 
 #### Frontend - ویجت انفجار فرمول در فاکتور (بهبود یافته)
 
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/invoice/bom_explosion_widget.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/invoice/bom_explosion_widget.dart`
 
 **تغییرات لازم**:
 ```dart
@@ -255,22 +255,22 @@ if (bomId != null) {
 ## خلاصه تغییرات فایل‌ها
 
 ### فایل‌های جدید
-- ✅ `hesabixUI/hesabix_ui/lib/widgets/invoice/bom_explosion_widget.dart` - ویجت انفجار فرمول در فاکتور (موجود)
+- ✅ `abanUI/aban_ui/lib/widgets/invoice/bom_explosion_widget.dart` - ویجت انفجار فرمول در فاکتور (موجود)
 
 ### فایل‌های تغییر یافته (نیاز به اصلاح)
 
 #### Frontend:
-1. **`hesabixUI/hesabix_ui/lib/widgets/invoice/bom_explosion_widget.dart`**:
+1. **`abanUI/aban_ui/lib/widgets/invoice/bom_explosion_widget.dart`**:
    - ✅ افزودن `movement` به `extra_info` هر ردیف
    - ✅ افزودن `bom_id` به `extra_info` هر ردیف
    - ✅ برگرداندن `bom_id` به callback
 
-2. **`hesabixUI/hesabix_ui/lib/pages/business/new_invoice_page.dart`**:
+2. **`abanUI/aban_ui/lib/pages/business/new_invoice_page.dart`**:
    - ✅ ذخیره `bom_ids` در `extra_info` فاکتور
    - ✅ اعتبارسنجی قبل از ذخیره: بررسی وجود حداقل یک انفجار فرمول
    - ✅ اعتبارسنجی `movement` برای تمام ردیف‌ها
 
-3. **`hesabixUI/hesabix_ui/lib/models/invoice_line_item.dart`** (اختیاری):
+3. **`abanUI/aban_ui/lib/models/invoice_line_item.dart`** (اختیاری):
    - بررسی نیاز به اضافه کردن فیلد `bomId` یا استفاده از `extra_info`
 
 #### Backend:

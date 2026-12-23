@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/models/response_template.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/models/response_template.dart';
 
 class ResponseTemplatesService {
   static const String _keyPrefix = 'operator_response_templates_';

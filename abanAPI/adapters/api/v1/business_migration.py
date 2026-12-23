@@ -42,10 +42,10 @@ async def download_template(
     business_id: int,
     ctx: AuthContext = Depends(get_current_user),
 ):
-    """دانلود فایل اکسل استاندارد مهاجرت به حسابیکس."""
+    """دانلود فایل اکسل استاندارد مهاجرت به آبان."""
     excel_bytes = generate_excel_migration_template()
-    filename = "Hesabix_Migration_Template.xlsx"
-    encoded_filename = quote("قالب_استاندارد_مهاجرت_به_حسابیکس.xlsx")
+    filename = "Aban_Migration_Template.xlsx"
+    encoded_filename = quote("قالب_استاندارد_مهاجرت_به_آبان.xlsx")
 
     return StreamingResponse(
         io.BytesIO(excel_bytes),

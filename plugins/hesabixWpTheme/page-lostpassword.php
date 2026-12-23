@@ -1,8 +1,8 @@
 <?php
 /**
- * قالب صفحه بازیابی کلمه عبور — طرح Hesabix2
+ * قالب صفحه بازیابی کلمه عبور — طرح Aban2
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if (!defined('ABSPATH')) {
@@ -17,21 +17,21 @@ if (is_user_logged_in()) {
 $error   = '';
 $success = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hesabix2_lostpassword_nonce'])) {
-    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['hesabix2_lostpassword_nonce'])), 'hesabix2_lostpassword')) {
-        $error = __('خطا در اعتبارسنجی. لطفاً دوباره تلاش کنید.', 'hesabix2');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aban2_lostpassword_nonce'])) {
+    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aban2_lostpassword_nonce'])), 'aban2_lostpassword')) {
+        $error = __('خطا در اعتبارسنجی. لطفاً دوباره تلاش کنید.', 'aban2');
     } else {
         $user_login = isset($_POST['user_login']) ? wp_unslash($_POST['user_login']) : '';
         $user_login = is_email($user_login) ? sanitize_email($user_login) : sanitize_text_field($user_login);
 
         if (empty($user_login)) {
-            $error = __('نام کاربری یا ایمیل را وارد کنید.', 'hesabix2');
+            $error = __('نام کاربری یا ایمیل را وارد کنید.', 'aban2');
         } else {
             $result = retrieve_password($user_login);
             if (is_wp_error($result)) {
                 $error = $result->get_error_message();
             } else {
-                $success = __('اگر حسابی با این ایمیل یا نام کاربری وجود داشته باشد، لینک بازیابی رمز به ایمیل شما ارسال شده است. صندوق ورودی و پوشه اسپم را بررسی کنید.', 'hesabix2');
+                $success = __('اگر حسابی با این ایمیل یا نام کاربری وجود داشته باشد، لینک بازیابی رمز به ایمیل شما ارسال شده است. صندوق ورودی و پوشه اسپم را بررسی کنید.', 'aban2');
             }
         }
     }
@@ -90,7 +90,7 @@ get_header();
                 <?php else : ?>
 
                 <form method="post" action="<?php echo esc_url(get_permalink()); ?>" class="auth-form" novalidate>
-                    <?php wp_nonce_field('hesabix2_lostpassword', 'hesabix2_lostpassword_nonce'); ?>
+                    <?php wp_nonce_field('aban2_lostpassword', 'aban2_lostpassword_nonce'); ?>
 
                     <div class="auth-field">
                         <label for="user_login" class="auth-label">نام کاربری یا ایمیل</label>

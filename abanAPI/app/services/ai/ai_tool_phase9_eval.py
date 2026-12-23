@@ -41,7 +41,7 @@ from app.services.ai.ai_tool_discovery_gold import (
 from app.services.ai.ai_tool_discovery_telemetry import telemetry_snapshot
 from app.services.ai.ai_tool_intent import iterations_for_query
 
-PHASE9_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-9")
+PHASE9_DIR = Path("/opt/aban/app/docs/ai-agent/evals/phase-9")
 HIGH_RISK = {INTENT_WRITE, INTENT_DELETE, INTENT_EXPORT, INTENT_EXECUTE}
 
 

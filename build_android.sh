@@ -6,15 +6,15 @@ set -euo pipefail
 # پیش‌فرض بدون پارامتر: release + یک APK universal (همهٔ ABIها) + API hsxn.hesabix.ir
 # برای AAB یا split APK از --aab / --split-apk استفاده کنید.
 #
-# پس از pull اگر pubspec.lock یا third_party/desktop_drop عوض شد: cd hesabixUI/hesabix_ui && flutter pub get
+# پس از pull اگر pubspec.lock یا third_party/desktop_drop عوض شد: cd abanUI/aban_ui && flutter pub get
 #
 # Mirrors & defaults align with deploy.sh:
 #   - Pub / engine artifacts: f.mirror.hesabix.ir (override with PUB_HOSTED_URL, FLUTTER_STORAGE_BASE_URL)
 #   - Flutter Linux SDK tarball: shell.hesabix.ir (override with FLUTTER_SDK_TARBALL_URL)
-#   - NDK (Side by side): در صورت نبود، از Myket به‌صورت ZIP نصب می‌شود (HESABIX_ANDROID_SDK_MIRROR_BASE)
-#   - ایندکس مخزن SDK (addons_list / repository2): با SDK_TEST_BASE_URL از HESABIX_ANDROID_SDK_REPO_MIRROR (پیش‌فرض maven.myket.ir/android/repository/)
+#   - NDK (Side by side): در صورت نبود، از Myket به‌صورت ZIP نصب می‌شود (ABAN_ANDROID_SDK_MIRROR_BASE)
+#   - ایندکس مخزن SDK (addons_list / repository2): با SDK_TEST_BASE_URL از ABAN_ANDROID_SDK_REPO_MIRROR (پیش‌فرض maven.myket.ir/android/repository/)
 #   - در صورت نبود cmdline-tools، نصب از ZIP آینه (commandlinetools-linux-*_latest.zip) تا sdkmanager در دسترس باشد.
-#   - لایسنس SDK + نصب platform/build-tools با sdkmanager؛ اگر نصب شبکه‌ای نشد، ZIP از HESABIX_ANDROID_SDK_MIRROR_BASE (مثلاً build-tools_r35_linux.zip و platform-36_r01.zip روی Myket).
+#   - لایسنس SDK + نصب platform/build-tools با sdkmanager؛ اگر نصب شبکه‌ای نشد، ZIP از ABAN_ANDROID_SDK_MIRROR_BASE (مثلاً build-tools_r35_linux.zip و platform-36_r01.zip روی Myket).
 #   - خطاهای 503 روی manifestهای sys-img/emulator معمولاً ربطی به بیلد APK ندارند.
 #   - Git fallbacks for SDK: FLUTTER_SDK_GIT_URL, then Tsinghua, then Gitee
 # Env FLUTTER_SDK_INSTALL_DIR: extract/clone SDK here when not root (default: REPO_ROOT/.flutter_sdk)
@@ -56,26 +56,26 @@ BUILD_ANDROID_VERBOSE="${BUILD_ANDROID_VERBOSE:-1}"
 # اگر 1 باشد، حافظه/هسته و آرگومان‌های Gradle به‌صورت خودکار تنظیم می‌شود (غیرفعال: 0)
 BUILD_ANDROID_SMART_RESOURCES="${BUILD_ANDROID_SMART_RESOURCES:-1}"
 # نصب خودکار NDK از آینهٔ داخلی (Myket) وقتی پوشهٔ ndk/<نسخه> نیست — برای دور زدن تحریم/دانلود گوگل
-HESABIX_ANDROID_SDK_MIRROR_BASE="${HESABIX_ANDROID_SDK_MIRROR_BASE:-https://maven.myket.ir/android-sdk}"
-HESABIX_SKIP_NDK_MIRROR="${HESABIX_SKIP_NDK_MIRROR:-0}"
+ABAN_ANDROID_SDK_MIRROR_BASE="${ABAN_ANDROID_SDK_MIRROR_BASE:-https://maven.myket.ir/android-sdk}"
+ABAN_SKIP_NDK_MIRROR="${ABAN_SKIP_NDK_MIRROR:-0}"
 # معادل dl.google.com/android/repository/ — برای sdkmanager و AGP (addons_list-6.xml و …)
-HESABIX_ANDROID_SDK_REPO_MIRROR="${HESABIX_ANDROID_SDK_REPO_MIRROR:-https://maven.myket.ir/android/repository/}"
-HESABIX_SKIP_ANDROID_REPO_MIRROR="${HESABIX_SKIP_ANDROID_REPO_MIRROR:-0}"
+ABAN_ANDROID_SDK_REPO_MIRROR="${ABAN_ANDROID_SDK_REPO_MIRROR:-https://maven.myket.ir/android/repository/}"
+ABAN_SKIP_ANDROID_REPO_MIRROR="${ABAN_SKIP_ANDROID_REPO_MIRROR:-0}"
 # قبل از Gradle: نوشتن hash لایسنس‌های رایج + yes | sdkmanager --licenses و نصب پکیج‌ها (پیش‌فرض platform 36 و build-tools 35)
-HESABIX_SKIP_SDK_LICENSE_BOOTSTRAP="${HESABIX_SKIP_SDK_LICENSE_BOOTSTRAP:-0}"
-HESABIX_SKIP_SDKMANAGER_INSTALL="${HESABIX_SKIP_SDKMANAGER_INSTALL:-0}"
-HESABIX_SDKMANAGER_PACKAGES="${HESABIX_SDKMANAGER_PACKAGES:-platforms;android-36 build-tools;35.0.0}"
+ABAN_SKIP_SDK_LICENSE_BOOTSTRAP="${ABAN_SKIP_SDK_LICENSE_BOOTSTRAP:-0}"
+ABAN_SKIP_SDKMANAGER_INSTALL="${ABAN_SKIP_SDKMANAGER_INSTALL:-0}"
+ABAN_SDKMANAGER_PACKAGES="${ABAN_SDKMANAGER_PACKAGES:-platforms;android-36 build-tools;35.0.0}"
 # اگر sdkmanager/Gradle نتوانند build-tools یا platform را بگیرند، از ZIP آینه (نام فایل روی Myket با _linux است نه -linux)
-HESABIX_SKIP_SDK_ZIP_MIRROR="${HESABIX_SKIP_SDK_ZIP_MIRROR:-0}"
-HESABIX_BUILD_TOOLS_LINUX_ZIP="${HESABIX_BUILD_TOOLS_LINUX_ZIP:-build-tools_r35_linux.zip}"
-HESABIX_BUILD_TOOLS_LINUX_ZIP_SHA1="${HESABIX_BUILD_TOOLS_LINUX_ZIP_SHA1:-2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc}"
-HESABIX_BUILD_TOOLS_REVISION="${HESABIX_BUILD_TOOLS_REVISION:-35.0.0}"
-HESABIX_PLATFORM_ZIP="${HESABIX_PLATFORM_ZIP:-platform-36_r01.zip}"
-HESABIX_PLATFORM_ZIP_SHA1="${HESABIX_PLATFORM_ZIP_SHA1:-feed7041652a3744582bb233506013969dbadb46}"
-HESABIX_ANDROID_PLATFORM_API="${HESABIX_ANDROID_PLATFORM_API:-36}"
-HESABIX_SKIP_CMDLINE_TOOLS_MIRROR="${HESABIX_SKIP_CMDLINE_TOOLS_MIRROR:-0}"
-HESABIX_CMDLINE_TOOLS_LINUX_ZIP="${HESABIX_CMDLINE_TOOLS_LINUX_ZIP:-commandlinetools-linux-11076708_latest.zip}"
-HESABIX_CMDLINE_TOOLS_LINUX_ZIP_SHA1="${HESABIX_CMDLINE_TOOLS_LINUX_ZIP_SHA1:-d313adb7aedccf6cf0cfca51ec180f0059f5f8f8}"
+ABAN_SKIP_SDK_ZIP_MIRROR="${ABAN_SKIP_SDK_ZIP_MIRROR:-0}"
+ABAN_BUILD_TOOLS_LINUX_ZIP="${ABAN_BUILD_TOOLS_LINUX_ZIP:-build-tools_r35_linux.zip}"
+ABAN_BUILD_TOOLS_LINUX_ZIP_SHA1="${ABAN_BUILD_TOOLS_LINUX_ZIP_SHA1:-2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc}"
+ABAN_BUILD_TOOLS_REVISION="${ABAN_BUILD_TOOLS_REVISION:-35.0.0}"
+ABAN_PLATFORM_ZIP="${ABAN_PLATFORM_ZIP:-platform-36_r01.zip}"
+ABAN_PLATFORM_ZIP_SHA1="${ABAN_PLATFORM_ZIP_SHA1:-feed7041652a3744582bb233506013969dbadb46}"
+ABAN_ANDROID_PLATFORM_API="${ABAN_ANDROID_PLATFORM_API:-36}"
+ABAN_SKIP_CMDLINE_TOOLS_MIRROR="${ABAN_SKIP_CMDLINE_TOOLS_MIRROR:-0}"
+ABAN_CMDLINE_TOOLS_LINUX_ZIP="${ABAN_CMDLINE_TOOLS_LINUX_ZIP:-commandlinetools-linux-11076708_latest.zip}"
+ABAN_CMDLINE_TOOLS_LINUX_ZIP_SHA1="${ABAN_CMDLINE_TOOLS_LINUX_ZIP_SHA1:-d313adb7aedccf6cf0cfca51ec180f0059f5f8f8}"
 
 print_usage() {
   cat <<EOF
@@ -97,50 +97,50 @@ Options:
                      Try automatic Android toolchain setup (Java + SDK packages) on Debian/Ubuntu.
   --bootstrap-only   Only setup/check prerequisites; skip pub get, clean, and build steps.
   --quiet            خروجی کم‌حجم (معادل BUILD_ANDROID_VERBOSE=0).
-  --branding MODE    UI branding: default (Hesabix) or custom (default: from BRANDING_MODE env / .deploy_env).
-  --branding-dir DIR Branding pack directory (default: BRANDING_DIR or /opt/hesabix/branding).
+  --branding MODE    UI branding: default (Aban) or custom (default: from BRANDING_MODE env / .deploy_env).
+  --branding-dir DIR Branding pack directory (default: BRANDING_DIR or /opt/aban/branding).
   --app-name-fa NAME Persian display name for custom branding (launcher + in-app).
   --app-name-en NAME English display name for custom branding (launcher + in-app).
   -h, --help         Show help.
 
-Environment (optional overrides; defaults match deploy.sh Hesabix mirrors):
+Environment (optional overrides; defaults match deploy.sh Aban mirrors):
   PUB_HOSTED_URL              Dart pub mirror (default: $DEFAULT_PUB_HOSTED_URL)
   FLUTTER_STORAGE_BASE_URL    Flutter engine/storage mirror (default: $DEFAULT_FLUTTER_STORAGE_BASE_URL)
   FLUTTER_SDK_TARBALL_URL     Linux SDK tarball URL (default: $DEFAULT_FLUTTER_SDK_TARBALL_URL)
   FLUTTER_SDK_INSTALL_DIR     Where to extract/clone SDK if missing (default: /opt/flutter as root, else REPO_ROOT/.flutter_sdk)
   FLUTTER_SDK_GIT_URL         Preferred git mirror if GitHub clone fails
-  HESABIX_SKIP_MIRROR_TRUSTSTORE
+  ABAN_SKIP_MIRROR_TRUSTSTORE
                      Skip auto-building a JVM truststore for self-signed Gradle mirror TLS.
-  HESABIX_ANDROID_SDK_MIRROR_BASE
+  ABAN_ANDROID_SDK_MIRROR_BASE
                      پایهٔ URL آرشیوهای ZIP آینهٔ اندروید SDK/NDK (پیش‌فرض: Myket).
-  HESABIX_SKIP_NDK_MIRROR     اگر 1 باشد، نصب خودکار NDK از آینه غیرفعال می‌شود.
-  HESABIX_NDK_REVISION        اجبار نسخهٔ NDK (مثلاً 28.2.13676358)؛ در غیر این صورت از Flutter خوانده می‌شود.
-  HESABIX_ANDROID_SDK_REPO_MIRROR
+  ABAN_SKIP_NDK_MIRROR     اگر 1 باشد، نصب خودکار NDK از آینه غیرفعال می‌شود.
+  ABAN_NDK_REVISION        اجبار نسخهٔ NDK (مثلاً 28.2.13676358)؛ در غیر این صورت از Flutter خوانده می‌شود.
+  ABAN_ANDROID_SDK_REPO_MIRROR
                      پایهٔ ایندکس رسمی مخزن (باید با / تمام شود؛ مثلاً …/android/repository/). روی فرایند Gradle به‌صورت SDK_TEST_BASE_URL اعمال می‌شود.
-  HESABIX_SKIP_ANDROID_REPO_MIRROR  اگر 1 باشد، جایگزینی dl.google.com برای ایندکس SDK غیرفعال می‌شود.
-  HESABIX_SKIP_SDK_LICENSE_BOOTSTRAP  اگر 1 باشد، مرحلهٔ خودکار لایسنس/نصب sdkmanager اجرا نمی‌شود.
-  HESABIX_SKIP_SDKMANAGER_INSTALL     اگر 1 باشد، فقط لایسنس‌ها (فایل + --licenses)؛ نصب پکیج با sdkmanager رد می‌شود.
-  HESABIX_SDKMANAGER_PACKAGES         فاصله‌جداشده؛ پیش‌فرض: platforms;android-36 build-tools;35.0.0
-  HESABIX_SKIP_SDK_ZIP_MIRROR         اگر 1 باشد، نصب تکمیلی build-tools/platform از ZIP آینه غیرفعال است.
-  HESABIX_BUILD_TOOLS_LINUX_ZIP       نام فایل ZIP build-tools روی آینه (پیش‌فرض: build-tools_r35_linux.zip).
-  HESABIX_BUILD_TOOLS_LINUX_ZIP_SHA1  SHA1 اختیاری برای همان فایل (پیش‌فرض برای ZIP فعلی Myket).
-  HESABIX_BUILD_TOOLS_REVISION        پوشهٔ نصب زیر build-tools/ (پیش‌فرض 35.0.0؛ باید با android.buildToolsVersion در gradle.properties یکی باشد).
-  HESABIX_PLATFORM_ZIP                ZIP پلتفرم SDK روی آینه (پیش‌فرض: platform-36_r01.zip).
-  HESABIX_PLATFORM_ZIP_SHA1           SHA1 اختیاری برای همان فایل.
-  HESABIX_ANDROID_PLATFORM_API        سطح API پوشهٔ platforms/android-<api> (پیش‌فرض 36).
-  HESABIX_SKIP_CMDLINE_TOOLS_MIRROR   اگر 1 باشد، نصب خودکار cmdline-tools از ZIP آینه غیرفعال است.
-  HESABIX_CMDLINE_TOOLS_LINUX_ZIP     نام فایل ZIP (پیش‌فرض: commandlinetools-linux-11076708_latest.zip).
-  HESABIX_CMDLINE_TOOLS_LINUX_ZIP_SHA1  SHA1 اختیاری؛ پیش‌فرض برای ZIP فعلی Myket.
+  ABAN_SKIP_ANDROID_REPO_MIRROR  اگر 1 باشد، جایگزینی dl.google.com برای ایندکس SDK غیرفعال می‌شود.
+  ABAN_SKIP_SDK_LICENSE_BOOTSTRAP  اگر 1 باشد، مرحلهٔ خودکار لایسنس/نصب sdkmanager اجرا نمی‌شود.
+  ABAN_SKIP_SDKMANAGER_INSTALL     اگر 1 باشد، فقط لایسنس‌ها (فایل + --licenses)؛ نصب پکیج با sdkmanager رد می‌شود.
+  ABAN_SDKMANAGER_PACKAGES         فاصله‌جداشده؛ پیش‌فرض: platforms;android-36 build-tools;35.0.0
+  ABAN_SKIP_SDK_ZIP_MIRROR         اگر 1 باشد، نصب تکمیلی build-tools/platform از ZIP آینه غیرفعال است.
+  ABAN_BUILD_TOOLS_LINUX_ZIP       نام فایل ZIP build-tools روی آینه (پیش‌فرض: build-tools_r35_linux.zip).
+  ABAN_BUILD_TOOLS_LINUX_ZIP_SHA1  SHA1 اختیاری برای همان فایل (پیش‌فرض برای ZIP فعلی Myket).
+  ABAN_BUILD_TOOLS_REVISION        پوشهٔ نصب زیر build-tools/ (پیش‌فرض 35.0.0؛ باید با android.buildToolsVersion در gradle.properties یکی باشد).
+  ABAN_PLATFORM_ZIP                ZIP پلتفرم SDK روی آینه (پیش‌فرض: platform-36_r01.zip).
+  ABAN_PLATFORM_ZIP_SHA1           SHA1 اختیاری برای همان فایل.
+  ABAN_ANDROID_PLATFORM_API        سطح API پوشهٔ platforms/android-<api> (پیش‌فرض 36).
+  ABAN_SKIP_CMDLINE_TOOLS_MIRROR   اگر 1 باشد، نصب خودکار cmdline-tools از ZIP آینه غیرفعال است.
+  ABAN_CMDLINE_TOOLS_LINUX_ZIP     نام فایل ZIP (پیش‌فرض: commandlinetools-linux-11076708_latest.zip).
+  ABAN_CMDLINE_TOOLS_LINUX_ZIP_SHA1  SHA1 اختیاری؛ پیش‌فرض برای ZIP فعلی Myket.
   BUILD_ANDROID_VERBOSE       0=quiet, 1=flutter -v (default), 2=flutter -vv (حداکثر جزئیات).
   BUILD_ANDROID_SMART_RESOURCES 0=بدون تنظیم خودکار heap/workers برای Gradle، 1=فعال (پیش‌فرض).
 
 Usage examples:
   ./build_android.sh
   ./build_android.sh --mode release --clean
-  ./build_android.sh --project hesabixUI/hesabix_ui
+  ./build_android.sh --project abanUI/aban_ui
   ./build_android.sh --aab --split-apk --no-universal-apk
   ./build_android.sh --api-base-url https://hsxn.hesabix.ir
-  ./build_android.sh --branding custom --branding-dir /opt/hesabix/branding
+  ./build_android.sh --branding custom --branding-dir /opt/aban/branding
 EOF
 }
 
@@ -271,10 +271,10 @@ setup_gradle_mirror_init() {
     [ -n "$target_home" ] || return 0
     local gradle_home="$target_home/.gradle"
     local init_dir="$gradle_home/init.d"
-    local init_file="$init_dir/hesabix-mirror.init.gradle"
+    local init_file="$init_dir/aban-mirror.init.gradle"
     mkdir -p "$init_dir" 2>/dev/null || true
     cat >"$init_file" <<'EOF'
-def base = (System.getenv("HESABIX_GRADLE_MIRROR") ?: "https://maven.myket.ir").replaceAll('/+$','')
+def base = (System.getenv("ABAN_GRADLE_MIRROR") ?: "https://maven.myket.ir").replaceAll('/+$','')
 def mirrorRepos = { repoHandler ->
     repoHandler.maven { url = uri("${base}/") }
     repoHandler.maven { url = uri("${base}/android/maven2/") }
@@ -304,11 +304,11 @@ EOF
     user_home="$(getent passwd "$invoke_user" | cut -d: -f6 || true)"
     write_gradle_init_file "$user_home"
   fi
-  export HESABIX_GRADLE_MIRROR="${HESABIX_GRADLE_MIRROR:-https://maven.myket.ir}"
+  export ABAN_GRADLE_MIRROR="${ABAN_GRADLE_MIRROR:-https://maven.myket.ir}"
 }
 
-# curl به آینهٔ hesabix: اول TLS با -k؛ در صورت شکست (مثلاً hairpin DNS) همان URL با --resolve به 127.0.0.1
-hesabix_mirror_curl_ok() {
+# curl به آینهٔ aban: اول TLS با -k؛ در صورت شکست (مثلاً hairpin DNS) همان URL با --resolve به 127.0.0.1
+aban_mirror_curl_ok() {
   local u="$1"
   if curl -kfsS --connect-timeout 5 --max-time 25 -o /dev/null "$u" 2>/dev/null; then
     return 0
@@ -327,7 +327,7 @@ hesabix_mirror_curl_ok() {
 }
 
 check_gradle_mirror_health() {
-  local base="${HESABIX_GRADLE_MIRROR:-https://maven.myket.ir}"
+  local base="${ABAN_GRADLE_MIRROR:-https://maven.myket.ir}"
   base="${base%/}"
   local urls=(
     "$base/com/google/guava/guava/33.0.0-jre/guava-33.0.0-jre.pom"
@@ -336,7 +336,7 @@ check_gradle_mirror_health() {
   )
   local u
   for u in "${urls[@]}"; do
-    if ! hesabix_mirror_curl_ok "$u"; then
+    if ! aban_mirror_curl_ok "$u"; then
       warn "Gradle mirror endpoint not reachable: $u"
     fi
   done
@@ -378,15 +378,15 @@ resolve_jdk_cacerts_path() {
 
 # اگر آینهٔ Gradle با TLS قابل اعتماد برای JVM نیست (مثلاً گواهی self-signed روی nginx)،
 # یک truststore در GRADLE_USER_HOME می‌سازیم و JAVA_TOOL_OPTIONS را ست می‌کنیم.
-ensure_jvm_trusts_hesabix_gradle_mirror() {
-  [ "${HESABIX_SKIP_MIRROR_TRUSTSTORE:-}" = "1" ] && return 0
+ensure_jvm_trusts_aban_gradle_mirror() {
+  [ "${ABAN_SKIP_MIRROR_TRUSTSTORE:-}" = "1" ] && return 0
   [ -n "${JAVA_HOME:-}" ] || return 0
 
   local jdk_cacerts=""
   jdk_cacerts="$(resolve_jdk_cacerts_path 2>/dev/null || true)"
   [ -n "$jdk_cacerts" ] || return 0
 
-  local base="${HESABIX_GRADLE_MIRROR:-https://gradle.mirror.hesabix.ir}"
+  local base="${ABAN_GRADLE_MIRROR:-https://gradle.mirror.hesabix.ir}"
   base="${base%/}"
   [ -n "$base" ] || return 0
 
@@ -421,11 +421,11 @@ ensure_jvm_trusts_hesabix_gradle_mirror() {
   local ts_dir="${GRADLE_USER_HOME:-$ts_home/.gradle}"
   mkdir -p "$ts_dir" 2>/dev/null || true
 
-  local ts="$ts_dir/hesabix-gradle-mirror-truststore.jks"
+  local ts="$ts_dir/aban-gradle-mirror-truststore.jks"
   local pem
-  pem="$(mktemp "${TMPDIR:-/tmp}/hesabix-mirror.XXXXXX.pem")"
+  pem="$(mktemp "${TMPDIR:-/tmp}/aban-mirror.XXXXXX.pem")"
   local ssl_out
-  ssl_out="$(mktemp "${TMPDIR:-/tmp}/hesabix-sclient.XXXXXX.pem")"
+  ssl_out="$(mktemp "${TMPDIR:-/tmp}/aban-sclient.XXXXXX.pem")"
   if cmd_exists timeout; then
     printf 'Q\n' | timeout 25 openssl s_client -connect "${mirror_host}:443" -servername "$mirror_host" \
       -showcerts 2>/dev/null >"$ssl_out" || true
@@ -452,8 +452,8 @@ ensure_jvm_trusts_hesabix_gradle_mirror() {
   fi
   chmod u+w "$ts" 2>/dev/null || true
 
-  keytool -delete -alias hesabix-gradle-mirror -keystore "$ts" -storepass changeit >/dev/null 2>&1 || true
-  if ! keytool -importcert -noprompt -trustcacerts -alias hesabix-gradle-mirror \
+  keytool -delete -alias aban-gradle-mirror -keystore "$ts" -storepass changeit >/dev/null 2>&1 || true
+  if ! keytool -importcert -noprompt -trustcacerts -alias aban-gradle-mirror \
       -file "$pem" -keystore "$ts" -storepass changeit >/dev/null 2>&1; then
     rm -f "$pem"
     warn "keytool could not import mirror certificate into $ts"
@@ -499,7 +499,7 @@ flutter_sdk_install_dir() {
   printf '%s' "$REPO_ROOT/.flutter_sdk"
 }
 
-# Prefer Hesabix internal tarball then git mirrors (same order as deploy.sh); respects mirrors for pub/engine.
+# Prefer Aban internal tarball then git mirrors (same order as deploy.sh); respects mirrors for pub/engine.
 ensure_flutter_sdk() {
   local opt_flutter="/opt/flutter/bin"
   local install_parent install_target tarball_url use_mirror=0
@@ -645,13 +645,13 @@ auto_detect_project_dir() {
     fi
   fi
 
-  local common_path="$REPO_ROOT/hesabixUI/hesabix_ui"
+  local common_path="$REPO_ROOT/abanUI/aban_ui"
   if [ -d "$common_path" ] && is_flutter_project_dir "$common_path"; then
     echo "$common_path"
     return 0
   fi
 
-  local search_root="$REPO_ROOT/hesabixUI"
+  local search_root="$REPO_ROOT/abanUI"
   if [ -d "$search_root" ]; then
     local found
     found=$(find "$search_root" -maxdepth 3 -type f -name pubspec.yaml 2>/dev/null | head -n 1 || true)
@@ -745,11 +745,11 @@ echo "Split APK: $BUILD_SPLIT_APK"
 # Load saved deploy branding when present. Keep CLI build flags (mode/API) intact.
 _SAVED_API_BASE_URL="$API_BASE_URL"
 _SAVED_MODE="$MODE"
-if [[ -r "${APP_ROOT:-/opt/hesabix}/.deploy_env" ]]; then
+if [[ -r "${APP_ROOT:-/opt/aban}/.deploy_env" ]]; then
   # shellcheck disable=SC1090
   set -a
   # shellcheck source=/dev/null
-  source "${APP_ROOT:-/opt/hesabix}/.deploy_env"
+  source "${APP_ROOT:-/opt/aban}/.deploy_env"
   set +a
 fi
 API_BASE_URL="$_SAVED_API_BASE_URL"
@@ -760,16 +760,16 @@ unset _SAVED_API_BASE_URL _SAVED_MODE
 [[ -n "$APP_NAME_FA_CLI" ]] && export APP_NAME_FA_OVERRIDE="$APP_NAME_FA_CLI"
 [[ -n "$APP_NAME_EN_CLI" ]] && export APP_NAME_EN_OVERRIDE="$APP_NAME_EN_CLI"
 
-# shellcheck source=scripts/lib/hesabix_branding.sh
-BRANDING_LIB="${REPO_ROOT}/scripts/lib/hesabix_branding.sh"
+# shellcheck source=scripts/lib/aban_branding.sh
+BRANDING_LIB="${REPO_ROOT}/scripts/lib/aban_branding.sh"
 if [[ -r "$BRANDING_LIB" ]]; then
   # shellcheck disable=SC1091
   source "$BRANDING_LIB"
 else
   warn "Branding library missing: $BRANDING_LIB (continuing without custom branding)"
-  hesabix_branding_apply() { :; }
-  hesabix_branding_restore() { :; }
-  hesabix_branding_append_dart_defines() { :; }
+  aban_branding_apply() { :; }
+  aban_branding_restore() { :; }
+  aban_branding_append_dart_defines() { :; }
 fi
 
 cd "$APP_DIR"
@@ -803,8 +803,8 @@ setup_android_env() {
     export ANDROID_HOME="$android_sdk_path"
     export PATH="$PATH:$android_sdk_path/cmdline-tools/latest/bin:$android_sdk_path/platform-tools"
     echo "✓ Android SDK found: $ANDROID_SDK_ROOT"
-    echo "  NDK در صورت نبود، از آینهٔ داخلی نصب می‌شود (پیش‌فرض: $HESABIX_ANDROID_SDK_MIRROR_BASE). غیرفعال: HESABIX_SKIP_NDK_MIRROR=1"
-    hesabix_apply_android_sdk_repository_mirror
+    echo "  NDK در صورت نبود، از آینهٔ داخلی نصب می‌شود (پیش‌فرض: $ABAN_ANDROID_SDK_MIRROR_BASE). غیرفعال: ABAN_SKIP_NDK_MIRROR=1"
+    aban_apply_android_sdk_repository_mirror
   else
     warn "Android SDK not found in common paths"
     warn "Please set ANDROID_SDK_ROOT or ANDROID_HOME environment variable"
@@ -836,12 +836,12 @@ setup_android_env() {
 }
 
 # جلوگیری از dl.google.com/android/repository/ برای addons_list و repository2 (sdklib / AGP)
-hesabix_apply_android_sdk_repository_mirror() {
-  if [ "${HESABIX_SKIP_ANDROID_REPO_MIRROR:-0}" = "1" ]; then
+aban_apply_android_sdk_repository_mirror() {
+  if [ "${ABAN_SKIP_ANDROID_REPO_MIRROR:-0}" = "1" ]; then
     unset SDK_TEST_BASE_URL 2>/dev/null || true
     return 0
   fi
-  local base="${HESABIX_ANDROID_SDK_REPO_MIRROR:-}"
+  local base="${ABAN_ANDROID_SDK_REPO_MIRROR:-}"
   [ -n "$base" ] || return 0
   case "$base" in
     */) ;;
@@ -849,10 +849,10 @@ hesabix_apply_android_sdk_repository_mirror() {
   esac
   export SDK_TEST_BASE_URL="$base"
   echo "✓ Android SDK repository index mirror (SDK_TEST_BASE_URL): $SDK_TEST_BASE_URL"
-  echo "  اگر خطای 404 یا TLS بود، آدرس را با HESABIX_ANDROID_SDK_REPO_MIRROR اصلاح کنید (گاهی زیر android-sdk/ است نه android/repository/)."
+  echo "  اگر خطای 404 یا TLS بود، آدرس را با ABAN_ANDROID_SDK_REPO_MIRROR اصلاح کنید (گاهی زیر android-sdk/ است نه android/repository/)."
 }
 
-hesabix_license_file_append_line_if_missing() {
+aban_license_file_append_line_if_missing() {
   local file="$1"
   local line="$2"
   [ -n "$line" ] || return 0
@@ -868,7 +868,7 @@ hesabix_license_file_append_line_if_missing() {
 }
 
 # hashهای رایج android-sdk-license / preview برای CI و سرور بدون تعامل؛ در کنار sdkmanager --licenses
-hesabix_seed_android_sdk_license_files() {
+aban_seed_android_sdk_license_files() {
   local sdk="${1:-}"
   [ -n "$sdk" ] && [ -d "$sdk" ] || return 0
   local lic_dir="$sdk/licenses"
@@ -886,9 +886,9 @@ hesabix_seed_android_sdk_license_files() {
     601085b94cd77f0b54ff86406957099ebe79c4d6 \
     33b6a2b64607f11b759f320ef9dff4ae5c47d97a \
     59dd11fc20c2cb68f389a776437dbcdbd9989783; do
-    hesabix_license_file_append_line_if_missing "$f_stable" "$h" || true
+    aban_license_file_append_line_if_missing "$f_stable" "$h" || true
   done
-  hesabix_license_file_append_line_if_missing "$f_preview" "84831b9409646a918e30573bab4c9c91346d8abd" || true
+  aban_license_file_append_line_if_missing "$f_preview" "84831b9409646a918e30573bab4c9c91346d8abd" || true
   echo "✓ فایل‌های لایسنس SDK (در صورت امکان) به‌روز شدند: $lic_dir"
 }
 
@@ -909,8 +909,8 @@ resolve_sdkmanager_bin() {
 }
 
 # نصب Android SDK Command-line Tools از ZIP آینه (مسیر استاندارد: cmdline-tools/latest/bin/sdkmanager)
-hesabix_ensure_cmdline_tools_from_internal_mirror() {
-  [ "${HESABIX_SKIP_CMDLINE_TOOLS_MIRROR:-0}" != "1" ] || return 0
+aban_ensure_cmdline_tools_from_internal_mirror() {
+  [ "${ABAN_SKIP_CMDLINE_TOOLS_MIRROR:-0}" != "1" ] || return 0
   [ "$(uname -s 2>/dev/null || echo)" = "Linux" ] || return 0
   local sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
   [ -n "$sdk" ] && [ -d "$sdk" ] || return 0
@@ -931,12 +931,12 @@ hesabix_ensure_cmdline_tools_from_internal_mirror() {
     return 0
   fi
 
-  local base="${HESABIX_ANDROID_SDK_MIRROR_BASE%/}"
-  local zname="${HESABIX_CMDLINE_TOOLS_LINUX_ZIP:-commandlinetools-linux-11076708_latest.zip}"
-  local zsha="${HESABIX_CMDLINE_TOOLS_LINUX_ZIP_SHA1:-}"
+  local base="${ABAN_ANDROID_SDK_MIRROR_BASE%/}"
+  local zname="${ABAN_CMDLINE_TOOLS_LINUX_ZIP:-commandlinetools-linux-11076708_latest.zip}"
+  local zsha="${ABAN_CMDLINE_TOOLS_LINUX_ZIP_SHA1:-}"
   local url="$base/$zname"
   local tmp=""
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/hesabix-clt.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/aban-clt.XXXXXX")"
   local zip_path="$tmp/$zname"
 
   echo "در حال نصب Android cmdline-tools از آینهٔ ZIP…"
@@ -986,12 +986,12 @@ hesabix_ensure_cmdline_tools_from_internal_mirror() {
 }
 
 # پذیرش لایسنس و نصب platform/build-tools قبل از Gradle (رفع خطای «licences have not been accepted»)
-hesabix_bootstrap_android_sdk_licenses_and_packages() {
-  [ "${HESABIX_SKIP_SDK_LICENSE_BOOTSTRAP:-0}" != "1" ] || return 0
+aban_bootstrap_android_sdk_licenses_and_packages() {
+  [ "${ABAN_SKIP_SDK_LICENSE_BOOTSTRAP:-0}" != "1" ] || return 0
   local sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
   [ -n "$sdk" ] && [ -d "$sdk" ] || return 0
 
-  hesabix_seed_android_sdk_license_files "$sdk" || true
+  aban_seed_android_sdk_license_files "$sdk" || true
 
   local sm=""
   sm="$(resolve_sdkmanager_bin 2>/dev/null || true)"
@@ -1005,8 +1005,8 @@ hesabix_bootstrap_android_sdk_licenses_and_packages() {
     warn "sdkmanager --licenses ناموفق بود (شاید آینهٔ repository موقتاً 503 بدهد). hashهای محلی همچنان اعمال شده‌اند."
   fi
 
-  [ "${HESABIX_SKIP_SDKMANAGER_INSTALL:-0}" != "1" ] || return 0
-  local pkg_line="${HESABIX_SDKMANAGER_PACKAGES:-}"
+  [ "${ABAN_SKIP_SDKMANAGER_INSTALL:-0}" != "1" ] || return 0
+  local pkg_line="${ABAN_SDKMANAGER_PACKAGES:-}"
   [ -n "$pkg_line" ] || return 0
   local -a pkgs=()
   read -r -a pkgs <<<"$pkg_line"
@@ -1019,8 +1019,8 @@ hesabix_bootstrap_android_sdk_licenses_and_packages() {
 }
 
 # تکمیل build-tools و platform از ZIP آینه (وقتی sdkmanager/گوگل در دسترس نیستند؛ نام صحیح روی Myket: *_linux.zip)
-hesabix_ensure_sdk_components_from_internal_mirror() {
-  [ "${HESABIX_SKIP_SDK_ZIP_MIRROR:-0}" != "1" ] || return 0
+aban_ensure_sdk_components_from_internal_mirror() {
+  [ "${ABAN_SKIP_SDK_ZIP_MIRROR:-0}" != "1" ] || return 0
   [ "$(uname -s 2>/dev/null || echo)" = "Linux" ] || return 0
   local sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
   [ -n "$sdk" ] && [ -d "$sdk" ] || return 0
@@ -1038,17 +1038,17 @@ hesabix_ensure_sdk_components_from_internal_mirror() {
     return 0
   fi
 
-  local base="${HESABIX_ANDROID_SDK_MIRROR_BASE%/}"
+  local base="${ABAN_ANDROID_SDK_MIRROR_BASE%/}"
 
-  local bt_rev="${HESABIX_BUILD_TOOLS_REVISION:-35.0.0}"
+  local bt_rev="${ABAN_BUILD_TOOLS_REVISION:-35.0.0}"
   local bt_home="$sdk/build-tools/$bt_rev"
   if [ -x "$bt_home/aapt2" ] || [ -x "$bt_home/d8" ]; then
     echo "✓ Android SDK Build-Tools از قبل نصب است: $bt_home"
   else
     local tmp_bt=""
-    tmp_bt="$(mktemp -d "${TMPDIR:-/tmp}/hesabix-btzip.XXXXXX")"
-    local bt_zip="${HESABIX_BUILD_TOOLS_LINUX_ZIP:-build-tools_r35_linux.zip}"
-    local bt_sha="${HESABIX_BUILD_TOOLS_LINUX_ZIP_SHA1:-}"
+    tmp_bt="$(mktemp -d "${TMPDIR:-/tmp}/aban-btzip.XXXXXX")"
+    local bt_zip="${ABAN_BUILD_TOOLS_LINUX_ZIP:-build-tools_r35_linux.zip}"
+    local bt_sha="${ABAN_BUILD_TOOLS_LINUX_ZIP_SHA1:-}"
     local bt_url="$base/$bt_zip"
     local bt_path="$tmp_bt/$bt_zip"
     echo "در حال نصب Build-Tools $bt_rev از آینهٔ ZIP…"
@@ -1090,7 +1090,7 @@ hesabix_ensure_sdk_components_from_internal_mirror() {
             fi
             echo "✓ Build-Tools نصب شد: $bt_home"
           else
-            warn "نسخهٔ داخل ZIP build-tools ($zip_rev) با HESABIX_BUILD_TOOLS_REVISION ($bt_rev) یکی نیست؛ نصب ZIP رد شد."
+            warn "نسخهٔ داخل ZIP build-tools ($zip_rev) با ABAN_BUILD_TOOLS_REVISION ($bt_rev) یکی نیست؛ نصب ZIP رد شد."
           fi
         else
           warn "ساختار ZIP build-tools نامعتبر بود (source.properties نیست)."
@@ -1102,15 +1102,15 @@ hesabix_ensure_sdk_components_from_internal_mirror() {
     rm -rf "$tmp_bt"
   fi
 
-  local api="${HESABIX_ANDROID_PLATFORM_API:-36}"
+  local api="${ABAN_ANDROID_PLATFORM_API:-36}"
   local plat_home="$sdk/platforms/android-$api"
   if [ -f "$plat_home/android.jar" ]; then
     echo "✓ Android SDK Platform از قبل نصب است: $plat_home"
   else
     local tmp_pl=""
-    tmp_pl="$(mktemp -d "${TMPDIR:-/tmp}/hesabix-plzip.XXXXXX")"
-    local p_zip="${HESABIX_PLATFORM_ZIP:-platform-36_r01.zip}"
-    local p_sha="${HESABIX_PLATFORM_ZIP_SHA1:-}"
+    tmp_pl="$(mktemp -d "${TMPDIR:-/tmp}/aban-plzip.XXXXXX")"
+    local p_zip="${ABAN_PLATFORM_ZIP:-platform-36_r01.zip}"
+    local p_sha="${ABAN_PLATFORM_ZIP_SHA1:-}"
     local p_url="$base/$p_zip"
     local p_path="$tmp_pl/$p_zip"
     echo "در حال نصب Platform android-$api از آینهٔ ZIP…"
@@ -1152,7 +1152,7 @@ hesabix_ensure_sdk_components_from_internal_mirror() {
             fi
             echo "✓ Platform نصب شد: $plat_home"
           else
-            warn "API داخل ZIP platform ($zip_api) با HESABIX_ANDROID_PLATFORM_API ($api) یکی نیست؛ نصب ZIP رد شد."
+            warn "API داخل ZIP platform ($zip_api) با ABAN_ANDROID_PLATFORM_API ($api) یکی نیست؛ نصب ZIP رد شد."
           fi
         else
           warn "ساختار ZIP platform نامعتبر بود."
@@ -1166,7 +1166,7 @@ hesabix_ensure_sdk_components_from_internal_mirror() {
 }
 
 # نگاشت ndk;<revision> → فایل zip لینوکس Myket + sha1 (هم‌راستا با کاتالوگ maven.myket.ir/android-sdk)
-hesabix_ndk_mirror_zip_sha1() {
+aban_ndk_mirror_zip_sha1() {
   local rev="${1:-}"
   case "$rev" in
     30.0.14904198) echo "android-ndk-r30-beta1-linux.zip|26b746e5a1e7ac3371f2a862a2f52a7c0740aa8a" ;;
@@ -1222,15 +1222,15 @@ detect_flutter_ndk_revision() {
   printf '%s' "$line" | sed -n "s/.*const ndkVersion = '\\([^']*\\)'.*/\\1/p"
 }
 
-hesabix_ensure_ndk_from_internal_mirror() {
-  [ "${HESABIX_SKIP_NDK_MIRROR:-0}" != "1" ] || return 0
+aban_ensure_ndk_from_internal_mirror() {
+  [ "${ABAN_SKIP_NDK_MIRROR:-0}" != "1" ] || return 0
   [ "$(uname -s 2>/dev/null || echo)" = "Linux" ] || return 0
   local sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
   [ -n "$sdk" ] && [ -d "$sdk" ] || return 0
 
   local rev=""
-  if [ -n "${HESABIX_NDK_REVISION:-}" ]; then
-    rev="$HESABIX_NDK_REVISION"
+  if [ -n "${ABAN_NDK_REVISION:-}" ]; then
+    rev="$ABAN_NDK_REVISION"
   else
     rev="$(detect_flutter_ndk_revision 2>/dev/null || true)"
   fi
@@ -1243,14 +1243,14 @@ hesabix_ensure_ndk_from_internal_mirror() {
   fi
 
   local pair=""
-  pair="$(hesabix_ndk_mirror_zip_sha1 "$rev")"
+  pair="$(aban_ndk_mirror_zip_sha1 "$rev")"
   if [ -z "$pair" ]; then
-    warn "NDK $rev در جدول آینهٔ اسکریپت نیست؛ HESABIX_NDK_REVISION یا HESABIX_SKIP_NDK_MIRROR=1 را تنظیم کنید یا نسخه را به hesabix_ndk_mirror_zip_sha1 اضافه کنید."
+    warn "NDK $rev در جدول آینهٔ اسکریپت نیست؛ ABAN_NDK_REVISION یا ABAN_SKIP_NDK_MIRROR=1 را تنظیم کنید یا نسخه را به aban_ndk_mirror_zip_sha1 اضافه کنید."
     return 0
   fi
   local zip_name="${pair%%|*}"
   local want_sha="${pair#*|}"
-  local base="${HESABIX_ANDROID_SDK_MIRROR_BASE%/}"
+  local base="${ABAN_ANDROID_SDK_MIRROR_BASE%/}"
   local url="$base/$zip_name"
 
   if ! cmd_exists curl && ! cmd_exists wget; then
@@ -1270,7 +1270,7 @@ hesabix_ensure_ndk_from_internal_mirror() {
   echo "  URL: $url"
 
   local tmp=""
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/hesabix-ndk.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/aban-ndk.XXXXXX")"
   local zip_path="$tmp/$zip_name"
 
   if cmd_exists curl; then
@@ -1411,18 +1411,18 @@ ensure_android_prerequisites() {
 
 auto_setup_android_toolchain
 setup_android_env
-hesabix_ensure_cmdline_tools_from_internal_mirror
-hesabix_bootstrap_android_sdk_licenses_and_packages
-hesabix_ensure_sdk_components_from_internal_mirror
+aban_ensure_cmdline_tools_from_internal_mirror
+aban_bootstrap_android_sdk_licenses_and_packages
+aban_ensure_sdk_components_from_internal_mirror
 setup_gradle_mirror_init
 check_gradle_mirror_health
 prepare_gradle_user_home
-ensure_jvm_trusts_hesabix_gradle_mirror
+ensure_jvm_trusts_aban_gradle_mirror
 if ! ensure_android_prerequisites; then
   die "Android prerequisites not satisfied. Use --auto-setup-android or install SDK/Java manually."
 fi
 
-hesabix_ensure_ndk_from_internal_mirror
+aban_ensure_ndk_from_internal_mirror
 
 if [ "$BOOTSTRAP_ONLY" = true ]; then
   echo ""
@@ -1455,8 +1455,8 @@ if [ "$CLEAN_BUILD" = true ]; then
 fi
 
 # Apply UI branding overlay (restored on EXIT so git tree stays clean)
-trap 'hesabix_branding_restore "$APP_DIR" || true' EXIT
-hesabix_branding_apply "$APP_DIR"
+trap 'aban_branding_restore "$APP_DIR" || true' EXIT
+aban_branding_apply "$APP_DIR"
 
 # تنظیم موازی‌سازی و حافظه بر اساس CPU و RAM (برای Gradle از طریق flutter --android-project-arg)
 configure_build_resources() {
@@ -1595,7 +1595,7 @@ BUILD_FLAGS=("--$MODE")
 BUILD_FLAGS+=("--android-skip-build-dependency-validation")
 BUILD_FLAGS+=("--dart-define" "API_BASE_URL=$API_BASE_URL")
 DART_DEFINE_ARGS=()
-hesabix_branding_append_dart_defines DART_DEFINE_ARGS
+aban_branding_append_dart_defines DART_DEFINE_ARGS
 if [[ ${#DART_DEFINE_ARGS[@]} -gt 0 ]]; then
   BUILD_FLAGS+=("${DART_DEFINE_ARGS[@]}")
 fi

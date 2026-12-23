@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 /// دیالوگ انتخاب اندازه بوم خالی قبل از ورود به استودیو.
 class LabelBlankCanvasDialog extends StatefulWidget {

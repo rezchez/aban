@@ -1,16 +1,16 @@
 <?php
 /**
- * بازهٔ سال مالی جاری حسابیکس و اعمال سیاست تاریخ روی همگام‌سازی سفارش.
+ * بازهٔ سال مالی جاری آبان و اعمال سیاست تاریخ روی همگام‌سازی سفارش.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Order_Fiscal_Service
+class Aban_V2_Order_Fiscal_Service
 {
 	/**
 	 * مدت نگهداری کش بازهٔ سال مالی (ثانیه).
@@ -24,31 +24,31 @@ class Hesabix_V2_Order_Fiscal_Service
 	 */
 	public static function invalidate_bounds_cache()
 	{
-		$bid = (int) get_option('hesabix_v2_business_id');
+		$bid = (int) get_option('aban_v2_business_id');
 		if ($bid > 0) {
-			delete_transient('hesabix_v2_fy_bounds_' . $bid);
+			delete_transient('aban_v2_fy_bounds_' . $bid);
 		}
 	}
 
 	/**
 	 * دریافت تاریخ شروع/پایان سال مالی جاری (با کش).
 	 *
-	 * @param Hesabix_V2_Api $api
+	 * @param Aban_V2_Api $api
 	 * @return array{ok:bool,start:?string,end:?string,message:string}
 	 */
-	public static function get_current_fiscal_year_bounds(Hesabix_V2_Api $api)
+	public static function get_current_fiscal_year_bounds(Aban_V2_Api $api)
 	{
-		$bid = (int) get_option('hesabix_v2_business_id');
+		$bid = (int) get_option('aban_v2_business_id');
 		if ($bid <= 0) {
 			return array(
 				'ok' => false,
 				'start' => null,
 				'end' => null,
-				'message' => __('کسب‌وکار در تنظیمات افزونه مشخص نیست.', 'hesabix-v2'),
+				'message' => __('کسب‌وکار در تنظیمات افزونه مشخص نیست.', 'aban-v2'),
 			);
 		}
 
-		$key = 'hesabix_v2_fy_bounds_' . $bid;
+		$key = 'aban_v2_fy_bounds_' . $bid;
 		$cached = get_transient($key);
 		if (is_array($cached) && !empty($cached['start']) && is_string($cached['start'])) {
 			$end = isset($cached['end']) && is_string($cached['end']) && $cached['end'] !== ''
@@ -68,7 +68,7 @@ class Hesabix_V2_Order_Fiscal_Service
 			: null;
 
 		if ($data === null || $data === array()) {
-			$msg = isset($res['message']) ? (string) $res['message'] : __('دریافت سال مالی جاری ناموفق بود.', 'hesabix-v2');
+			$msg = isset($res['message']) ? (string) $res['message'] : __('دریافت سال مالی جاری ناموفق بود.', 'aban-v2');
 			return array(
 				'ok' => false,
 				'start' => null,
@@ -84,7 +84,7 @@ class Hesabix_V2_Order_Fiscal_Service
 				'ok' => false,
 				'start' => null,
 				'end' => null,
-				'message' => __('تاریخ شروع سال مالی در پاسخ حسابیکس نیست.', 'hesabix-v2'),
+				'message' => __('تاریخ شروع سال مالی در پاسخ آبان نیست.', 'aban-v2'),
 			);
 		}
 
@@ -140,7 +140,7 @@ class Hesabix_V2_Order_Fiscal_Service
 	 *
 	 * @param WC_Order       $order
 	 * @param string         $policy keep|clamp|skip
-	 * @param Hesabix_V2_Api $api
+	 * @param Aban_V2_Api $api
 	 * @return array{
 	 *   skip:bool,
 	 *   skip_message?:string,
@@ -150,7 +150,7 @@ class Hesabix_V2_Order_Fiscal_Service
 	 *   fallback?:bool
 	 * }
 	 */
-	public static function resolve_for_sync($order, $policy, Hesabix_V2_Api $api)
+	public static function resolve_for_sync($order, $policy, Aban_V2_Api $api)
 	{
 		$policy = sanitize_key((string) $policy);
 		if ($policy === '' || $policy === 'keep') {
@@ -164,7 +164,7 @@ class Hesabix_V2_Order_Fiscal_Service
 
 		$bounds = self::get_current_fiscal_year_bounds($api);
 		if (!$bounds['ok']) {
-			Hesabix_V2_Log_Service::warning(
+			Aban_V2_Log_Service::warning(
 				'Order fiscal policy: year bounds unavailable; using WooCommerce dates',
 				array(
 					'entity_type' => 'order',
@@ -188,7 +188,7 @@ class Hesabix_V2_Order_Fiscal_Service
 			$end = '9999-12-31';
 		}
 		if (strcmp($start, $end) > 0) {
-			Hesabix_V2_Log_Service::warning(
+			Aban_V2_Log_Service::warning(
 				'Order fiscal policy: invalid fiscal range (start after end)',
 				array(
 					'entity_type' => 'order',
@@ -220,12 +220,12 @@ class Hesabix_V2_Order_Fiscal_Service
 					'note' => '',
 				);
 			}
-			$end_label = ($bounds['end'] !== null && $bounds['end'] !== '') ? $bounds['end'] : __('بدون تاریخ پایان', 'hesabix-v2');
+			$end_label = ($bounds['end'] !== null && $bounds['end'] !== '') ? $bounds['end'] : __('بدون تاریخ پایان', 'aban-v2');
 			return array(
 				'skip' => true,
 				'skip_message' => sprintf(
 					/* translators: 1: order date Y-m-d, 2: fiscal start, 3: fiscal end or em dash */
-					__('تاریخ سفارش (%1$s) خارج از سال مالی جاری (%2$s تا %3$s) است؛ طبق تنظیمات همگام‌سازی انجام نشد.', 'hesabix-v2'),
+					__('تاریخ سفارش (%1$s) خارج از سال مالی جاری (%2$s تا %3$s) است؛ طبق تنظیمات همگام‌سازی انجام نشد.', 'aban-v2'),
 					$created,
 					$start,
 					$end_label
@@ -258,8 +258,8 @@ class Hesabix_V2_Order_Fiscal_Service
 			$note = '';
 			if ($adjusted) {
 				$note = sprintf(
-					/* translators: 1: original order date, 2: document date sent to Hesabix */
-					__('تاریخ فاکتور حسابیکس از %1$s به %2$s (مطابق بازهٔ سال مالی جاری) اصلاح شد.', 'hesabix-v2'),
+					/* translators: 1: original order date, 2: document date sent to Aban */
+					__('تاریخ فاکتور آبان از %1$s به %2$s (مطابق بازهٔ سال مالی جاری) اصلاح شد.', 'aban-v2'),
 					$created,
 					$doc
 				);

@@ -4,7 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/workflow_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 
 /// دیالوگ نمایش Timeline اجرای workflow

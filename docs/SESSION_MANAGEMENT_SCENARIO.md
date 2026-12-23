@@ -213,7 +213,7 @@ def revoke_other_sessions(self, user_id: int, exclude_key_hash: str) -> int:
 ### 3. Frontend - UI Components
 
 #### 3.1. صفحه مدیریت سشن‌ها
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/profile/sessions_page.dart`
+**فایل:** `abanUI/aban_ui/lib/pages/profile/sessions_page.dart`
 
 **ویژگی‌ها:**
 - لیست تمام session های فعال
@@ -257,7 +257,7 @@ def revoke_other_sessions(self, user_id: int, exclude_key_hash: str) -> int:
 ```
 
 #### 3.2. کارت در صفحه تنظیمات
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/profile/account_settings_page.dart`
+**فایل:** `abanUI/aban_ui/lib/pages/profile/account_settings_page.dart`
 
 **تغییرات:**
 - افزودن کارت جدید برای "سشن‌های ورود" یا "دستگاه‌های متصل"
@@ -277,7 +277,7 @@ _SettingsCard(
 ```
 
 #### 3.3. Service Layer
-**فایل:** `hesabixUI/hesabix_ui/lib/services/session_service.dart`
+**فایل:** `abanUI/aban_ui/lib/services/session_service.dart`
 
 **کلاس:**
 ```dart
@@ -325,7 +325,7 @@ def revoke_other_sessions(...):
 ```
 
 #### 4.2. Frontend Route
-**فایل:** `hesabixUI/hesabix_ui/lib/main.dart`
+**فایل:** `abanUI/aban_ui/lib/main.dart`
 
 **افزودن route:**
 ```dart

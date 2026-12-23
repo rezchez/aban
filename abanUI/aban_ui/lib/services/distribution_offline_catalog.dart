@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:hesabix_ui/services/distribution_service.dart';
+import 'package:aban_ui/services/distribution_service.dart';
 
 /// کاتالوگ روز برای کار آفلاین واقعی (کالا، مشتری، موجودی ون، برنامه).
 class DistributionOfflineCatalog {

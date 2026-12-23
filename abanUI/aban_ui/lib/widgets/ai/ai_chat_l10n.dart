@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
 
 /// برچسب ابزار AI از کلید l10n (هماهنگ با بک‌اند).
 String aiToolLabel(AppLocalizations l10n, String toolName, {String? toolKey}) {

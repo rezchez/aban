@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
-# Hesabix anonymous/semi-anonymous install telemetry (opt-out: HESABIX_TELEMETRY=0).
+# Aban anonymous/semi-anonymous install telemetry (opt-out: ABAN_TELEMETRY=0).
 # Sourced by deploy.sh (after clone) and update.sh. Never aborts the caller on failure.
 #
-# Sends JSON POST to https://hesabix.ir/wp-json/hesabix-stats/v1/event
-# Override: HESABIX_STATS_URL, HESABIX_STATS_TOKEN
+# Sends JSON POST to https://hesabix.ir/wp-json/aban-stats/v1/event
+# Override: ABAN_STATS_URL, ABAN_STATS_TOKEN
 #
 # shellcheck shell=bash
 
 # Endpoint and soft ingest token (must match WP option his_ingest_token on hesabix.ir).
-HESABIX_STATS_URL_DEFAULT="https://hesabix.ir/wp-json/hesabix-stats/v1/event"
-HESABIX_STATS_TOKEN_DEFAULT="hesabix-stats-ingest-v1"
+ABAN_STATS_URL_DEFAULT="https://hesabix.ir/wp-json/aban-stats/v1/event"
+ABAN_STATS_TOKEN_DEFAULT="aban-stats-ingest-v1"
 
-hesabix_telemetry_enabled() {
-  case "${HESABIX_TELEMETRY:-1}" in
+aban_telemetry_enabled() {
+  case "${ABAN_TELEMETRY:-1}" in
     0|false|FALSE|no|NO|n|N|off|OFF) return 1 ;;
     *) return 0 ;;
   esac
 }
 
 # Ensure INSTALL_ID exists (UUID). Prefer existing value from env / .deploy_env.
-hesabix_ensure_install_id() {
-  local env_file="${APP_ROOT:-/opt/hesabix}/.deploy_env"
+aban_ensure_install_id() {
+  local env_file="${APP_ROOT:-/opt/aban}/.deploy_env"
   local candidate="${INSTALL_ID:-}"
 
   if [[ -z "${candidate}" ]] && [[ -f "${env_file}" ]]; then
@@ -49,9 +49,9 @@ hesabix_ensure_install_id() {
 }
 
 # Persist INSTALL_ID into .deploy_env without wiping other keys (append or replace line).
-hesabix_persist_install_id() {
-  local env_file="${APP_ROOT:-/opt/hesabix}/.deploy_env"
-  hesabix_ensure_install_id || return 0
+aban_persist_install_id() {
+  local env_file="${APP_ROOT:-/opt/aban}/.deploy_env"
+  aban_ensure_install_id || return 0
   mkdir -p "$(dirname "${env_file}")"
   if [[ -f "${env_file}" ]]; then
     if grep -qE '^INSTALL_ID=' "${env_file}" 2>/dev/null; then
@@ -67,7 +67,7 @@ hesabix_persist_install_id() {
   fi
 }
 
-hesabix_telemetry_json_escape() {
+aban_telemetry_json_escape() {
   # Escape a string for JSON (no surrounding quotes).
   local s="${1-}"
   if command -v python3 >/dev/null 2>&1; then
@@ -81,7 +81,7 @@ hesabix_telemetry_json_escape() {
   printf '%s' "${s}"
 }
 
-hesabix_telemetry_collect_ints() {
+aban_telemetry_collect_ints() {
   # Sets: _HIS_RAM_MB _HIS_CPU _HIS_DISK_GB
   _HIS_RAM_MB=0
   _HIS_CPU=0
@@ -99,7 +99,7 @@ hesabix_telemetry_collect_ints() {
   fi
 }
 
-hesabix_telemetry_os_fields() {
+aban_telemetry_os_fields() {
   _HIS_OS_ID=""
   _HIS_OS_VERSION=""
   if [[ -r /etc/os-release ]]; then
@@ -110,19 +110,19 @@ hesabix_telemetry_os_fields() {
   fi
 }
 
-hesabix_telemetry_git_commit() {
-  local app_dir="${APP_ROOT:-/opt/hesabix}/app"
+aban_telemetry_git_commit() {
+  local app_dir="${APP_ROOT:-/opt/aban}/app"
   _HIS_GIT_COMMIT=""
   if [[ -d "${app_dir}/.git" ]] && command -v git >/dev/null 2>&1; then
     _HIS_GIT_COMMIT="$(git -C "${app_dir}" rev-parse --short=12 HEAD 2>/dev/null || true)"
   fi
 }
 
-hesabix_telemetry_app_version() {
+aban_telemetry_app_version() {
   _HIS_APP_VERSION=""
   local candidates=(
-    "${APP_ROOT:-/opt/hesabix}/app/abanAPI/VERSION"
-    "${APP_ROOT:-/opt/hesabix}/app/VERSION"
+    "${APP_ROOT:-/opt/aban}/app/abanAPI/VERSION"
+    "${APP_ROOT:-/opt/aban}/app/VERSION"
   )
   local f
   for f in "${candidates[@]}"; do
@@ -133,7 +133,7 @@ hesabix_telemetry_app_version() {
   done
 }
 
-hesabix_telemetry_ssl_flags() {
+aban_telemetry_ssl_flags() {
   _HIS_SSL_API=0
   _HIS_SSL_UI=0
   local api="${API_DOMAIN:-}"
@@ -146,7 +146,7 @@ hesabix_telemetry_ssl_flags() {
   fi
 }
 
-hesabix_telemetry_bool_yn() {
+aban_telemetry_bool_yn() {
   case "${1:-}" in
     [Yy]|[Yy][Ee][Ss]|1|true|TRUE|on|ON) echo 1 ;;
     *) echo 0 ;;
@@ -155,11 +155,11 @@ hesabix_telemetry_bool_yn() {
 
 # Public: send one event. Args: event_name (install|update|heartbeat)
 # Optional second arg: script label (deploy|update)
-hesabix_telemetry_send() {
+aban_telemetry_send() {
   local event="${1:-}"
   local script_label="${2:-unknown}"
 
-  if ! hesabix_telemetry_enabled; then
+  if ! aban_telemetry_enabled; then
     return 0
   fi
   if [[ "${event}" != "install" && "${event}" != "update" && "${event}" != "heartbeat" ]]; then
@@ -169,8 +169,8 @@ hesabix_telemetry_send() {
     return 0
   fi
 
-  hesabix_ensure_install_id || return 0
-  hesabix_persist_install_id
+  aban_ensure_install_id || return 0
+  aban_persist_install_id
 
   local api_domain="${API_DOMAIN:-}"
   local ui_domain="${UI_DOMAIN:-}"
@@ -178,11 +178,11 @@ hesabix_telemetry_send() {
     return 0
   fi
 
-  hesabix_telemetry_collect_ints
-  hesabix_telemetry_os_fields
-  hesabix_telemetry_git_commit
-  hesabix_telemetry_app_version
-  hesabix_telemetry_ssl_flags
+  aban_telemetry_collect_ints
+  aban_telemetry_os_fields
+  aban_telemetry_git_commit
+  aban_telemetry_app_version
+  aban_telemetry_ssl_flags
 
   local arch hostname reported_ip branch
   arch="$(uname -m 2>/dev/null || true)"
@@ -205,30 +205,30 @@ hesabix_telemetry_send() {
   [[ "${_HIS_DISK_GB}" =~ ^[0-9]+$ ]] || _HIS_DISK_GB=0
 
   local pgadmin voice pip_m flutter_m
-  pgadmin="$(hesabix_telemetry_bool_yn "${INSTALL_PGADMIN4:-N}")"
-  voice="$(hesabix_telemetry_bool_yn "${INSTALL_VOICE:-N}")"
+  pgadmin="$(aban_telemetry_bool_yn "${INSTALL_PGADMIN4:-N}")"
+  voice="$(aban_telemetry_bool_yn "${INSTALL_VOICE:-N}")"
   pip_m="${PIP_MIRROR:-}"
   flutter_m="${FLUTTER_MIRROR:-}"
 
   local url token
-  url="${HESABIX_STATS_URL:-${HESABIX_STATS_URL_DEFAULT}}"
-  token="${HESABIX_STATS_TOKEN:-${HESABIX_STATS_TOKEN_DEFAULT}}"
+  url="${ABAN_STATS_URL:-${ABAN_STATS_URL_DEFAULT}}"
+  token="${ABAN_STATS_TOKEN:-${ABAN_STATS_TOKEN_DEFAULT}}"
 
   local eid eapi eui earch eosid eosver ebranch ecommit eapp epip eflutter ehost eip escript
-  eid="$(hesabix_telemetry_json_escape "${INSTALL_ID}")"
-  eapi="$(hesabix_telemetry_json_escape "${api_domain}")"
-  eui="$(hesabix_telemetry_json_escape "${ui_domain}")"
-  earch="$(hesabix_telemetry_json_escape "${arch}")"
-  eosid="$(hesabix_telemetry_json_escape "${_HIS_OS_ID}")"
-  eosver="$(hesabix_telemetry_json_escape "${_HIS_OS_VERSION}")"
-  ebranch="$(hesabix_telemetry_json_escape "${branch}")"
-  ecommit="$(hesabix_telemetry_json_escape "${_HIS_GIT_COMMIT}")"
-  eapp="$(hesabix_telemetry_json_escape "${_HIS_APP_VERSION}")"
-  epip="$(hesabix_telemetry_json_escape "${pip_m}")"
-  eflutter="$(hesabix_telemetry_json_escape "${flutter_m}")"
-  ehost="$(hesabix_telemetry_json_escape "${hostname}")"
-  eip="$(hesabix_telemetry_json_escape "${reported_ip}")"
-  escript="$(hesabix_telemetry_json_escape "${script_label}")"
+  eid="$(aban_telemetry_json_escape "${INSTALL_ID}")"
+  eapi="$(aban_telemetry_json_escape "${api_domain}")"
+  eui="$(aban_telemetry_json_escape "${ui_domain}")"
+  earch="$(aban_telemetry_json_escape "${arch}")"
+  eosid="$(aban_telemetry_json_escape "${_HIS_OS_ID}")"
+  eosver="$(aban_telemetry_json_escape "${_HIS_OS_VERSION}")"
+  ebranch="$(aban_telemetry_json_escape "${branch}")"
+  ecommit="$(aban_telemetry_json_escape "${_HIS_GIT_COMMIT}")"
+  eapp="$(aban_telemetry_json_escape "${_HIS_APP_VERSION}")"
+  epip="$(aban_telemetry_json_escape "${pip_m}")"
+  eflutter="$(aban_telemetry_json_escape "${flutter_m}")"
+  ehost="$(aban_telemetry_json_escape "${hostname}")"
+  eip="$(aban_telemetry_json_escape "${reported_ip}")"
+  escript="$(aban_telemetry_json_escape "${script_label}")"
 
   local payload
   payload=$(cat <<EOF
@@ -243,8 +243,8 @@ EOF
     -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -H "X-Hesabix-Stats-Token: ${token}" \
-    -H "User-Agent: HesabixTelemetry/1.0 (${script_label})" \
+    -H "X-Aban-Stats-Token: ${token}" \
+    -H "User-Agent: AbanTelemetry/1.0 (${script_label})" \
     --data-binary "${payload}" \
     "${url}" >/dev/null 2>&1 || true
 

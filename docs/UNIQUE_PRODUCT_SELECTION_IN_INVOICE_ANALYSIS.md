@@ -543,20 +543,20 @@ String formatAttributeValue(
    - تابع `_load_invoice_lines`: احتمالاً تغییری نیاز نیست
 
 ### Frontend:
-1. `hesabixUI/hesabix_ui/lib/pages/business/new_invoice_page.dart`
+1. `abanUI/aban_ui/lib/pages/business/new_invoice_page.dart`
    - افزودن UI برای انتخاب instance ها
    - بارگذاری ویژگی‌های کالا با data_type
    - فرمت‌بندی ویژگی‌ها برای نمایش
 
-2. `hesabixUI/hesabix_ui/lib/pages/business/edit_invoice_page.dart`
+2. `abanUI/aban_ui/lib/pages/business/edit_invoice_page.dart`
    - افزودن UI برای انتخاب/ویرایش instance ها
    - نمایش instance های انتخاب شده با ویژگی‌های فرمت شده
 
-3. `hesabixUI/hesabix_ui/lib/widgets/warehouse/warehouse_document_form_dialog.dart`
+3. `abanUI/aban_ui/lib/widgets/warehouse/warehouse_document_form_dialog.dart`
    - نمایش و پردازش `selected_instance_ids` از فاکتور
    - نمایش ویژگی‌های فرمت شده در حواله
 
-4. `hesabixUI/hesabix_ui/lib/models/invoice_line_item.dart`
+4. `abanUI/aban_ui/lib/models/invoice_line_item.dart`
    - افزودن فیلد `selectedInstanceIds` (اختیاری)
 
 5. **تابع کمکی جدید برای فرمت ویژگی‌ها:**

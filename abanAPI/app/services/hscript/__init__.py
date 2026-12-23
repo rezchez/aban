@@ -1,4 +1,4 @@
-"""HScript — زبان امن گزارش‌نویسی سفارشی حسابیکس."""
+"""HScript — زبان امن گزارش‌نویسی سفارشی آبان."""
 
 from app.services.hscript.runtime import (
 	HSCRIPT_LANGUAGE_VERSION,

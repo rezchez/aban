@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../utils/date_formatters.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class PriceListsPage extends StatefulWidget {
   final int businessId;

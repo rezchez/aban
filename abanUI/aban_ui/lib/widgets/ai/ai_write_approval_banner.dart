@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_design.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_design.dart';
 
 /// بنر تأیید عملیات نوشتنی پیشنهادی توسط دستیار AI.
 class AIWriteApprovalBanner extends StatelessWidget {

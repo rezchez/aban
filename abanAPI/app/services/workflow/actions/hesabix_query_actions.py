@@ -163,7 +163,7 @@ def _list_invoices_workflow(
     }
 
 
-class BaseHesabixQueryAction(ActionHandler):
+class BaseAbanQueryAction(ActionHandler):
     """پایه با resolve کردن config"""
 
     def _resolve_cfg(
@@ -175,7 +175,7 @@ class BaseHesabixQueryAction(ActionHandler):
         return out
 
 
-class QueryPersonsAction(BaseHesabixQueryAction):
+class QueryPersonsAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.person_service import get_persons_by_business
@@ -221,7 +221,7 @@ class QueryPersonsAction(BaseHesabixQueryAction):
         }
 
 
-class QueryPersonAction(BaseHesabixQueryAction):
+class QueryPersonAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.person_service import get_person_by_id
@@ -250,7 +250,7 @@ class QueryPersonAction(BaseHesabixQueryAction):
         }
 
 
-class QueryProductsAction(BaseHesabixQueryAction):
+class QueryProductsAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.product_service import list_products
@@ -291,7 +291,7 @@ class QueryProductsAction(BaseHesabixQueryAction):
         }
 
 
-class QueryProductAction(BaseHesabixQueryAction):
+class QueryProductAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.product_service import get_product
@@ -316,7 +316,7 @@ class QueryProductAction(BaseHesabixQueryAction):
         }
 
 
-class QueryDocumentsAction(BaseHesabixQueryAction):
+class QueryDocumentsAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.document_service import list_documents
@@ -358,7 +358,7 @@ class QueryDocumentsAction(BaseHesabixQueryAction):
         }
 
 
-class QueryDocumentAction(BaseHesabixQueryAction):
+class QueryDocumentAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.document_service import get_document
@@ -384,7 +384,7 @@ class QueryDocumentAction(BaseHesabixQueryAction):
         }
 
 
-class QueryInvoicesAction(BaseHesabixQueryAction):
+class QueryInvoicesAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         db = context.get("db")
@@ -421,7 +421,7 @@ class QueryInvoicesAction(BaseHesabixQueryAction):
         }
 
 
-class QueryReceiptsPaymentsAction(BaseHesabixQueryAction):
+class QueryReceiptsPaymentsAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         from app.services.receipt_payment_service import list_receipts_payments
@@ -463,7 +463,7 @@ class QueryReceiptsPaymentsAction(BaseHesabixQueryAction):
         }
 
 
-class QueryWarehouseDocumentsAction(BaseHesabixQueryAction):
+class QueryWarehouseDocumentsAction(BaseAbanQueryAction):
     @log_action_execution
     def execute(self, context, config, node_results):
         db = context.get("db")

@@ -11,9 +11,9 @@
 #   bash scripts/ensure_voice_chat.sh --non-interactive # فقط اگر INSTALL_VOICE=Y
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/hesabix}"
+APP_ROOT="${APP_ROOT:-/opt/aban}"
 API_DIR="${API_DIR:-${APP_ROOT}/app/abanAPI}"
-VOICE_DATA_DIR="${VOICE_DATA_DIR:-/var/lib/hesabix/voice-data}"
+VOICE_DATA_DIR="${VOICE_DATA_DIR:-/var/lib/aban/voice-data}"
 FROM_UPDATE=0
 NONINTERACTIVE=0
 
@@ -26,9 +26,9 @@ usage() {
 Usage: ensure_voice_chat.sh [--update] [--non-interactive]
 
   INSTALL_VOICE     y/Y to install, n/N to skip (prompt if unset and not --non-interactive)
-  APP_ROOT          default /opt/hesabix
+  APP_ROOT          default /opt/aban
   API_DIR           default ${APP_ROOT}/app/abanAPI
-  PIP_INDEX_URL                   Hesabix mirror (default p.mirror.hesabix.ir)
+  PIP_INDEX_URL                   Aban mirror (default p.mirror.hesabix.ir)
   VOICE_PIP_EXTRA_INDEX_URL       Optional extra PyPI index
   VOICE_PIP_FALLBACK_INDEX_URL    Fallback when numpy needs legacy CPU wheel (default: pypi.devneeds.ir)
 EOF
@@ -328,13 +328,13 @@ def fmt_val(v: str) -> str:
         return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
     return v
 
-piper_dir = os.path.join(os.environ.get("VOICE_DATA_DIR", "/var/lib/hesabix/voice-data"), "piper")
+piper_dir = os.path.join(os.environ.get("VOICE_DATA_DIR", "/var/lib/aban/voice-data"), "piper")
 updates = {
     "VOICE_ENABLED": "true",
     "VOICE_TTS_ENGINE": "piper",
     "VOICE_TTS_PIPER_VOICE_FA": "fa_IR-ganji-medium",
     "VOICE_TTS_PIPER_MODELS_DIR": piper_dir,
-    "VOICE_DATA_COLLECTION_DIR": os.environ.get("VOICE_DATA_DIR", "/var/lib/hesabix/voice-data"),
+    "VOICE_DATA_COLLECTION_DIR": os.environ.get("VOICE_DATA_DIR", "/var/lib/aban/voice-data"),
     "VOICE_DATA_COLLECTION_ENABLED": "false",
 }
 key_re = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")

@@ -8,7 +8,7 @@ import threading
 import uuid
 from typing import Callable, Dict, Optional
 
-LOG = logging.getLogger("hesabix.telephony.audiosocket")
+LOG = logging.getLogger("aban.telephony.audiosocket")
 
 # AudioSocket payload types (Asterisk)
 AS_UUID = 0x01
@@ -70,7 +70,7 @@ class AudioSocketServer:
 		self._sock.bind((self.host, self.port))
 		self._sock.listen(64)
 		self._sock.settimeout(1.0)
-		self._thread = threading.Thread(target=self._accept_loop, name="hesabix-audiosocket", daemon=True)
+		self._thread = threading.Thread(target=self._accept_loop, name="aban-audiosocket", daemon=True)
 		self._thread.start()
 		LOG.info("AudioSocket listening on %s:%s", self.host, self.port)
 

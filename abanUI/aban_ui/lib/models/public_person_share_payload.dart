@@ -177,7 +177,7 @@ class PublicLedgerItem {
       documentCode: json['document_code']?.toString(),
       documentType: json['document_type']?.toString(),
       documentTypeName: json['document_type_name']?.toString(),
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
         json['document_date'],
         rawValue: json['document_date_raw'],
       ),
@@ -196,7 +196,7 @@ class PublicLedgerItem {
 
   String formattedDate({bool jalali = true}) {
     if (documentDate == null) return '';
-    return HesabixDateUtils.formatForDisplay(documentDate, jalali);
+    return AbanDateUtils.formatForDisplay(documentDate, jalali);
   }
 }
 
@@ -229,7 +229,7 @@ class PublicInvoiceItem {
       documentCode: json['document_code']?.toString(),
       documentType: json['document_type']?.toString(),
       documentTypeName: json['document_type_name']?.toString(),
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
         json['document_date'],
         rawValue: json['document_date_raw'],
       ),
@@ -242,7 +242,7 @@ class PublicInvoiceItem {
 
   String formattedDate({bool jalali = true}) {
     if (documentDate == null) return '';
-    return HesabixDateUtils.formatForDisplay(documentDate, jalali);
+    return AbanDateUtils.formatForDisplay(documentDate, jalali);
   }
 }
 

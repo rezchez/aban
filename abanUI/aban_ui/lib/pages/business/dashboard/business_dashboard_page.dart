@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:reorderables/reorderables.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../../services/business_dashboard_service.dart';
 import '../../../core/api_client.dart';
 import '../../../models/business_dashboard_models.dart';
@@ -15,7 +15,7 @@ import '../../../utils/number_formatters.dart';
 import '../../../core/date_utils.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shamsi_date/shamsi_date.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../services/currency_service.dart';
 import '../../../utils/error_extractor.dart';
@@ -1184,7 +1184,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             final dateStr = it['document_date']?.toString();
             if (dateStr != null && dateStr.isNotEmpty) dateTime = DateTime.parse(dateStr.split('T')[0]);
           } catch (_) {}
-          final date = dateTime != null ? HesabixDateUtils.formatForDisplay(dateTime, isJalali) : DateFormatters.formatServerDateOnly(it['document_date']);
+          final date = dateTime != null ? AbanDateUtils.formatForDisplay(dateTime, isJalali) : DateFormatters.formatServerDateOnly(it['document_date']);
           final totalAmount = (it['total_amount'] as num?) ?? 0;
           final currencyCode = (it['currency_code'] ?? '').toString();
           final personNames = it['person_names_str'] ?? it['person_names'] ?? '';
@@ -1379,7 +1379,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             final dateStr = it['document_date']?.toString();
             if (dateStr != null && dateStr.isNotEmpty) dateTime = DateTime.parse(dateStr);
           } catch (_) {}
-          final date = dateTime != null ? HesabixDateUtils.formatForDisplay(dateTime, isJalali) : DateFormatters.formatServerDateOnly(it['document_date']);
+          final date = dateTime != null ? AbanDateUtils.formatForDisplay(dateTime, isJalali) : DateFormatters.formatServerDateOnly(it['document_date']);
           final net = formatWithThousands(it['net_amount']);
           final currency = (it['currency_code'] ?? '').toString();
           final itemsCount = (it['items_count'] ?? 0) as int;
@@ -1549,7 +1549,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     // در صورت خطا، از فرمت قبلی استفاده می‌کنیم
                   }
                   final date = dateTime != null 
-                      ? HesabixDateUtils.formatForDisplay(dateTime, isJalali)
+                      ? AbanDateUtils.formatForDisplay(dateTime, isJalali)
                       : DateFormatters.formatServerDateOnly(it['document_date']);
                   final net = formatWithThousands(it['net_amount']);
                   final currency = (it['currency_code'] ?? '').toString();

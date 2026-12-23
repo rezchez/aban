@@ -11,7 +11,7 @@ import '../../models/public_invoice_details.dart';
 import '../../services/public_person_share_service.dart';
 import '../../utils/currency_display_utils.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class PublicPersonShareLinkPage extends StatefulWidget {
   final String code;
@@ -31,7 +31,7 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
   bool _useJalaliCalendar = true;
 
   String _formatDate(DateTime? date) =>
-      HesabixDateUtils.formatForDisplay(date, _useJalaliCalendar);
+      AbanDateUtils.formatForDisplay(date, _useJalaliCalendar);
 
   NumberFormat _numberFormat() => NumberFormat('#,##0', 'fa_IR');
 

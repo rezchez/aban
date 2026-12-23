@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/core/business_panel_ui_store.dart';
-import 'package:hesabix_ui/core/business_route_paths.dart';
+import 'package:aban_ui/core/business_panel_ui_store.dart';
+import 'package:aban_ui/core/business_route_paths.dart';
 
 void main() {
   tearDown(() {

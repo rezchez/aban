@@ -45,7 +45,7 @@
 
 2. به پوشه پروژه بروید:
    
-   cd hesabixUI\hesabix_ui
+   cd abanUI\aban_ui
 
 3. Dependencies را نصب کنید:
    
@@ -57,7 +57,7 @@
 
 5. فایل اجرایی در مسیر زیر قرار می‌گیرد:
    
-   build\windows\x64\runner\Release\hesabix_ui.exe
+   build\windows\x64\runner\Release\aban_ui.exe
 
 بررسی نصب
 ------------------------------------------------

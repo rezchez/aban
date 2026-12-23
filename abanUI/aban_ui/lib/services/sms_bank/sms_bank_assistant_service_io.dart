@@ -13,7 +13,7 @@ import 'sms_bank_models.dart';
 import 'sms_bank_pattern_engine.dart';
 import 'sms_bank_seed_patterns.dart';
 
-const _kChannel = 'ir.hsxn.hesabix_ui/sms_bank';
+const _kChannel = 'ir.hsxn.aban_ui/sms_bank';
 const _kPrefsSettings = 'sms_bank_settings_v1';
 const _kPrefsPatterns = 'sms_bank_patterns_v1';
 const _kPrefsEvents = 'sms_bank_events_v1';
@@ -452,7 +452,7 @@ class SmsBankAssistantService {
         'id': event.id.hashCode & 0x7fffffff,
         'title': title,
         'body': body,
-        'deep_link': 'hesabix://sms-bank/capture?id=${event.id}',
+        'deep_link': 'aban://sms-bank/capture?id=${event.id}',
         'event_key': 'sms_bank_capture',
         'sms_bank_event_id': event.id,
       },

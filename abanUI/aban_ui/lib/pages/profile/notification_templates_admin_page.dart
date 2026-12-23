@@ -9,7 +9,7 @@ import '../../widgets/data_table/helpers/data_table_utils.dart';
 import '../../models/notification_template_model.dart';
 import '../../models/event_key_info.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class NotificationTemplatesAdminPage extends StatefulWidget {
   const NotificationTemplatesAdminPage({super.key});

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/services/voice/voice_phase.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_turn.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/services/voice/voice_phase.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_turn.dart';
 
 void main() {
   test('sendBlockReason blocks empty and approval without session, not voice', () {

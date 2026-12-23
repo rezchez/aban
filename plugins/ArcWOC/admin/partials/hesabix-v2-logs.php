@@ -3,77 +3,77 @@
  * Logs view
  *
  * @since      2.0.0
- * @package    Hesabix_V2
+ * @package    Aban_V2
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-$logs = Hesabix_V2_Log_Service::get_recent_logs(100);
-$debug_on = (bool) get_option('hesabix_v2_debug_mode');
+$logs = Aban_V2_Log_Service::get_recent_logs(100);
+$debug_on = (bool) get_option('aban_v2_debug_mode');
 
 /**
  * @param string|null $json_str
  * @return string
  */
-function hesabix_v2_logs_render_json_cell($json_str)
+function aban_v2_logs_render_json_cell($json_str)
 {
 	if ($json_str === null || $json_str === '') {
 		return '&mdash;';
 	}
 	$dec = json_decode($json_str, true);
 	if (!is_array($dec) && !is_object($dec)) {
-		return '<pre class="hesabix-v2-log-pre hesabix-v2-log-pre--raw">' . esc_html($json_str) . '</pre>';
+		return '<pre class="aban-v2-log-pre aban-v2-log-pre--raw">' . esc_html($json_str) . '</pre>';
 	}
 	$pretty = wp_json_encode($dec, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 	if ($pretty === false) {
-		return '<pre class="hesabix-v2-log-pre hesabix-v2-log-pre--raw">' . esc_html($json_str) . '</pre>';
+		return '<pre class="aban-v2-log-pre aban-v2-log-pre--raw">' . esc_html($json_str) . '</pre>';
 	}
 
-	return '<details class="hesabix-v2-log-json"><summary><span class="hesabix-v2-log-json-toggle">' . esc_html__('نمایش جزئیات', 'hesabix-v2') . '</span></summary><pre class="hesabix-v2-log-pre">' . esc_html($pretty) . '</pre></details>';
+	return '<details class="aban-v2-log-json"><summary><span class="aban-v2-log-json-toggle">' . esc_html__('نمایش جزئیات', 'aban-v2') . '</span></summary><pre class="aban-v2-log-pre">' . esc_html($pretty) . '</pre></details>';
 }
 ?>
 
-<div class="wrap hesabix-v2-wrap">
+<div class="wrap aban-v2-wrap">
 	<h1><?php echo esc_html(get_admin_page_title()); ?></h1>
 
-	<div class="notice notice-info hesabix-v2-log-policy" style="margin:12px 0;max-width:60rem;">
+	<div class="notice notice-info aban-v2-log-policy" style="margin:12px 0;max-width:60rem;">
 		<p style="margin:.4em 0;">
 			<?php if ($debug_on): ?>
-				<?php esc_html_e('حالت دیباگ فعال است: درخواست‌ها و پاسخ‌های API بین ووکامرس و حسابیکس، همراه با رخدادهای info و warning در جدول زیر ثبت می‌شوند. هدر Authorization در لاگ سانسور می‌شود.', 'hesabix-v2'); ?>
+				<?php esc_html_e('حالت دیباگ فعال است: درخواست‌ها و پاسخ‌های API بین ووکامرس و آبان، همراه با رخدادهای info و warning در جدول زیر ثبت می‌شوند. هدر Authorization در لاگ سانسور می‌شود.', 'aban-v2'); ?>
 			<?php else: ?>
-				<?php esc_html_e('حالت دیباگ غیرفعال است: فقط رخدادهای سطح خطا (error) در این جدول نگه داشته می‌شوند؛ جزئیات بدنهٔ درخواست و پاسخ هرجا در دسترس باشد در ستون‌های زیر ذخیره می‌شود.', 'hesabix-v2'); ?>
+				<?php esc_html_e('حالت دیباگ غیرفعال است: فقط رخدادهای سطح خطا (error) در این جدول نگه داشته می‌شوند؛ جزئیات بدنهٔ درخواست و پاسخ هرجا در دسترس باشد در ستون‌های زیر ذخیره می‌شود.', 'aban-v2'); ?>
 			<?php endif; ?>
 		</p>
 	</div>
 
 	<?php if (isset($_GET['logs_cleared'])): ?>
-		<div class="notice notice-success is-dismissible"><p><?php _e('لاگ‌ها با موفقیت پاک شدند.', 'hesabix-v2'); ?></p></div>
+		<div class="notice notice-success is-dismissible"><p><?php _e('لاگ‌ها با موفقیت پاک شدند.', 'aban-v2'); ?></p></div>
 	<?php endif; ?>
 
-	<div class="hesabix-v2-card">
-		<h2><?php _e('لاگ‌های سیستم', 'hesabix-v2'); ?></h2>
+	<div class="aban-v2-card">
+		<h2><?php _e('لاگ‌های سیستم', 'aban-v2'); ?></h2>
 		<p style="margin-bottom: 12px;">
-			<form method="post" action="" onsubmit="return confirm('<?php echo esc_js(__('آیا از پاک کردن تمام لاگ‌ها اطمینان دارید؟ این عمل قابل بازگشت نیست.', 'hesabix-v2')); ?>');">
-				<?php wp_nonce_field('hesabix_v2_clear_logs'); ?>
-				<button type="submit" name="hesabix_v2_clear_logs" value="1" class="button button-secondary"><?php _e('پاک کردن لاگ‌ها', 'hesabix-v2'); ?></button>
+			<form method="post" action="" onsubmit="return confirm('<?php echo esc_js(__('آیا از پاک کردن تمام لاگ‌ها اطمینان دارید؟ این عمل قابل بازگشت نیست.', 'aban-v2')); ?>');">
+				<?php wp_nonce_field('aban_v2_clear_logs'); ?>
+				<button type="submit" name="aban_v2_clear_logs" value="1" class="button button-secondary"><?php _e('پاک کردن لاگ‌ها', 'aban-v2'); ?></button>
 			</form>
 		</p>
 
 		<?php if (!empty($logs)): ?>
-			<table class="wp-list-table widefat fixed striped hesabix-v2-logs-table">
+			<table class="wp-list-table widefat fixed striped aban-v2-logs-table">
 				<thead>
 					<tr>
-						<th style="width:9em;"><?php _e('زمان', 'hesabix-v2'); ?></th>
-						<th><?php _e('نوع', 'hesabix-v2'); ?></th>
-						<th style="width:5em;"><?php _e('شناسه', 'hesabix-v2'); ?></th>
-						<th style="width:6em;"><?php _e('عملیات', 'hesabix-v2'); ?></th>
-						<th style="width:7em;"><?php _e('وضعیت', 'hesabix-v2'); ?></th>
-						<th style="width:5em;"><?php _e('زمان اجرا', 'hesabix-v2'); ?> (s)</th>
-						<th><?php _e('خلاصه پیام', 'hesabix-v2'); ?></th>
-						<th style="min-width:120px;"><?php _e('درخواست / داده ارسالی', 'hesabix-v2'); ?></th>
-						<th style="min-width:120px;"><?php _e('پاسخ / خطا', 'hesabix-v2'); ?></th>
+						<th style="width:9em;"><?php _e('زمان', 'aban-v2'); ?></th>
+						<th><?php _e('نوع', 'aban-v2'); ?></th>
+						<th style="width:5em;"><?php _e('شناسه', 'aban-v2'); ?></th>
+						<th style="width:6em;"><?php _e('عملیات', 'aban-v2'); ?></th>
+						<th style="width:7em;"><?php _e('وضعیت', 'aban-v2'); ?></th>
+						<th style="width:5em;"><?php _e('زمان اجرا', 'aban-v2'); ?> (s)</th>
+						<th><?php _e('خلاصه پیام', 'aban-v2'); ?></th>
+						<th style="min-width:120px;"><?php _e('درخواست / داده ارسالی', 'aban-v2'); ?></th>
+						<th style="min-width:120px;"><?php _e('پاسخ / خطا', 'aban-v2'); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -101,7 +101,7 @@ function hesabix_v2_logs_render_json_cell($json_str)
 							if ($summary === '' && !empty($log['response_data'])) {
 								$r2 = json_decode($log['response_data'], true);
 								if (is_array($r2) && isset($r2['status_code'])) {
-									$summary = __('HTTP', 'hesabix-v2') . ' ' . (string) $r2['status_code'];
+									$summary = __('HTTP', 'aban-v2') . ' ' . (string) $r2['status_code'];
 								}
 							}
 						}
@@ -109,7 +109,7 @@ function hesabix_v2_logs_render_json_cell($json_str)
 							$summary = (string) $log['action'];
 						}
 						?>
-						<tr class="hesabix-v2-log-row hesabix-v2-log-row--<?php echo esc_attr($log['status']); ?>">
+						<tr class="aban-v2-log-row aban-v2-log-row--<?php echo esc_attr($log['status']); ?>">
 							<td><?php echo esc_html($log['created_at']); ?></td>
 							<td><?php echo esc_html($log['entity_type']); ?></td>
 							<td><?php echo esc_html($log['entity_id']); ?></td>
@@ -121,7 +121,7 @@ function hesabix_v2_logs_render_json_cell($json_str)
 							</td>
 							<td dir="ltr" style="text-align:center;"><?php echo esc_html($exec); ?></td>
 							<td class="col-summary"><?php echo esc_html(wp_strip_all_tags($summary)); ?></td>
-							<td class="col-json"><?php echo wp_kses(hesabix_v2_logs_render_json_cell(isset($log['request_data']) ? $log['request_data'] : null), array(
+							<td class="col-json"><?php echo wp_kses(aban_v2_logs_render_json_cell(isset($log['request_data']) ? $log['request_data'] : null), array(
 								'details' => array('class' => true, 'open' => true),
 								'summary' => array('class' => true),
 								'span' => array('class' => true),
@@ -129,7 +129,7 @@ function hesabix_v2_logs_render_json_cell($json_str)
 								));
 
 							?></td>
-							<td class="col-json"><?php echo wp_kses(hesabix_v2_logs_render_json_cell(isset($log['response_data']) ? $log['response_data'] : null), array(
+							<td class="col-json"><?php echo wp_kses(aban_v2_logs_render_json_cell(isset($log['response_data']) ? $log['response_data'] : null), array(
 								'details' => array('class' => true, 'open' => true),
 								'summary' => array('class' => true),
 								'span' => array('class' => true),
@@ -140,14 +140,14 @@ function hesabix_v2_logs_render_json_cell($json_str)
 				</tbody>
 			</table>
 		<?php else: ?>
-			<p><?php _e('لاگی وجود ندارد', 'hesabix-v2'); ?></p>
+			<p><?php _e('لاگی وجود ندارد', 'aban-v2'); ?></p>
 		<?php endif; ?>
 	</div>
 </div>
 
 <style>
-.hesabix-v2-logs-table .col-summary { max-width: 14rem; word-break: break-word; }
-.hesabix-v2-log-pre {
+.aban-v2-logs-table .col-summary { max-width: 14rem; word-break: break-word; }
+.aban-v2-log-pre {
 	margin: .5em 0 0;
 	padding: .6em .75em;
 	background: #f6f7f7;
@@ -164,8 +164,8 @@ function hesabix_v2_logs_render_json_cell($json_str)
 	word-break: break-word;
 	max-width: 36rem;
 }
-.hesabix-v2-log-json summary { cursor: pointer; user-select: none; color: #2271b1; font-size: 12px; margin: .15em 0; }
-.hesabix-v2-log-json-toggle { border-bottom: 1px dashed currentColor; }
-.hesabix-v2-logs-table .status-debug { background: rgba(0,124,186,.06); }
-.hesabix-v2-logs-table .status-warning { background: rgba(214,144,17,.06); }
+.aban-v2-log-json summary { cursor: pointer; user-select: none; color: #2271b1; font-size: 12px; margin: .15em 0; }
+.aban-v2-log-json-toggle { border-bottom: 1px dashed currentColor; }
+.aban-v2-logs-table .status-debug { background: rgba(0,124,186,.06); }
+.aban-v2-logs-table .status-warning { background: rgba(214,144,17,.06); }
 </style>

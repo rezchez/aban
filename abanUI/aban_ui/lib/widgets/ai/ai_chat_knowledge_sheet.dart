@@ -1,9 +1,9 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart' show SnackBarHelper;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart' show SnackBarHelper;
 
 /// مدیریت دانشنامه کسب‌وکار (RAG lite).
 Future<void> showAIChatKnowledgeSheet({

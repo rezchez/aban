@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/support/ticket_csat_dialog.dart';
-import 'package:hesabix_ui/widgets/support/ticket_details_dialog.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/support/ticket_csat_dialog.dart';
+import 'package:aban_ui/widgets/support/ticket_details_dialog.dart';
 
 /// صفحه جزئیات تیکت (deep link و navigation مستقیم)
 class SupportTicketDetailPage extends StatefulWidget {

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.marketplace import BusinessPlugin, MarketplacePlugin
 
-PLUGIN_CODE = "woocommerce_hesabix"
+PLUGIN_CODE = "woocommerce_aban"
 
 
 def check_woocommerce_plugin_active(db: Session, business_id: int) -> bool:

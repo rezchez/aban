@@ -1,6 +1,6 @@
 import '../core/api_client.dart';
 
-/// وضعیت انتقال از حسابیکس قبلی برای کاربران؛ از [/api/v1/auth/public-config] خوانده می‌شود.
+/// وضعیت انتقال از آبان قبلی برای کاربران؛ از [/api/v1/auth/public-config] خوانده می‌شود.
 class LegacyApiImportPublicConfig {
   /// اگر از سرور نامشخص باشد فرض روشن بودن است تا UI قفل نشود.
   final bool enabledForUsers;

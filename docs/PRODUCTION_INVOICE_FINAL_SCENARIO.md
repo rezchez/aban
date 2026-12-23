@@ -235,7 +235,7 @@ cost_price = (مجموع هزینه مواد اولیه + هزینه عملیا�
 
 ### پیشنهاد 1: ایجاد `BomExplosionWidget`
 
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/invoice/bom_explosion_widget.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/invoice/bom_explosion_widget.dart`
 
 **ساختار**:
 ```dart

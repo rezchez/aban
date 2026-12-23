@@ -425,8 +425,8 @@ def build_public_payload(
         "online_payment": online_payment,
         "authenticity": {
             "verified": True,
-            "message_fa": "این فاکتور در سامانه حسابیکس (Hesabix) ثبت شده است.",
-            "message_en": "This invoice is registered in Hesabix.",
+            "message_fa": "این فاکتور در سامانه آبان (Aban) ثبت شده است.",
+            "message_en": "This invoice is registered in Aban.",
         },
     }
 

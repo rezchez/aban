@@ -18,7 +18,7 @@ import '../../widgets/report_template/embedded_pdf_iframe.dart';
 import '../../core/business_named_route_locations.dart';
 import '../../widgets/business_subpage_back_leading.dart';
 import 'report_template_html_editor_page.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 class ReportTemplatesPage extends StatefulWidget {
   final int businessId;

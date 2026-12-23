@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_l10n.dart';
+import 'package:aban_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 String adminTx(BuildContext context, String fa, String en) {

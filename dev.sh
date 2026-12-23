@@ -63,13 +63,13 @@ auto_detect_project_dir() {
     echo "$(cd "$FLUTTER_APP_DIR" && pwd)"
     return 0
   fi
-  local common_path="$REPO_ROOT/hesabixUI/hesabix_ui"
+  local common_path="$REPO_ROOT/abanUI/aban_ui"
   if [ -d "$common_path" ] && is_flutter_project_dir "$common_path"; then
     echo "$common_path"
     return 0
   fi
   local found
-  found=$(find "$REPO_ROOT/hesabixUI" -maxdepth 3 -type f -name pubspec.yaml 2>/dev/null | head -n 1 || true)
+  found=$(find "$REPO_ROOT/abanUI" -maxdepth 3 -type f -name pubspec.yaml 2>/dev/null | head -n 1 || true)
   if [ -n "$found" ]; then
     echo "$(cd "$(dirname "$found")" && pwd)"
     return 0
@@ -107,7 +107,7 @@ Starts backend (Python API) and frontend (Flutter Web) for development with
 live logs and hot reload. Both run in the same terminal; Ctrl+C stops both.
 
 Options:
-  --project PATH     Flutter project path (default: auto-detect hesabixUI/hesabix_ui).
+  --project PATH     Flutter project path (default: auto-detect abanUI/aban_ui).
   --api-port PORT    API port (default: $DEFAULT_API_PORT).
   --web-port PORT    Web server port (default: auto-detect from $DEFAULT_WEB_PORT).
   --host HOST        Web server hostname (default: $DEFAULT_HOST).

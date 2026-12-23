@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/utils/ai_content_sanitize.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_stream_turn.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/utils/ai_content_sanitize.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_stream_turn.dart';
 
 /// برچسب ابزار برای رویدادهای استریم (معمولاً از l10n).
 typedef AIChatToolLabelResolver =

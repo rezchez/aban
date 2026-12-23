@@ -169,5 +169,5 @@ API کامل در `adapters/api/v1/report_templates.py`:
 | باسلام | `adapters/api/v1/basalam_integration.py` |
 | قالب گزارش | `adapters/api/v1/report_templates.py`, `report_template_service.py` |
 | marketplace | `adapters/api/v1/marketplace.py` |
-| مسیرهای UI | `hesabixUI/.../business_named_route_locations.dart` |
+| مسیرهای UI | `abanUI/.../business_named_route_locations.dart` |
 | فازهای قبلی | `docs/AI_FUNCTION_ENRICHMENT_PHASES.md` |

@@ -11,9 +11,9 @@ import '../../utils/snackbar_helper.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/jalali_date_picker.dart';
-import '../../core/date_utils.dart' show HesabixDateUtils;
+import '../../core/date_utils.dart' show AbanDateUtils;
 import '../../core/calendar_controller.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WalletPayoutsAdminPage extends StatefulWidget {
   const WalletPayoutsAdminPage({super.key});
@@ -319,7 +319,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                                     filled: true,
                                   ),
                                   controller: TextEditingController(
-                                    text: HesabixDateUtils.formatForDisplay(
+                                    text: AbanDateUtils.formatForDisplay(
                                       selectedDate,
                                       _calendarCtrl?.isJalali ?? true,
                                     ),
@@ -775,7 +775,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                           } else {
                             return v.toString();
                           }
-                          return HesabixDateUtils.formatForDisplay(date, isJalali);
+                          return AbanDateUtils.formatForDisplay(date, isJalali);
                         },
                       ),
                       DateColumn('settlement_date', t.walletPayoutsAdminSettlementDate, 
@@ -794,7 +794,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                           } else {
                             return v.toString();
                           }
-                          return HesabixDateUtils.formatForDisplay(date, isJalali);
+                          return AbanDateUtils.formatForDisplay(date, isJalali);
                         },
                       ),
                       TextColumn('bank_tracking_code', t.bankTrackingCode, 
@@ -857,7 +857,7 @@ class _PayoutDetailSheet extends StatelessWidget {
     if (dateStr == null || dateStr.isEmpty) return '-';
     try {
       final date = DateTime.parse(dateStr);
-      return HesabixDateUtils.formatForDisplay(date, isJalali);
+      return AbanDateUtils.formatForDisplay(date, isJalali);
     } catch (_) {
       return dateStr;
     }

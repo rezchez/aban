@@ -371,7 +371,7 @@ curl -X DELETE "http://localhost:8000/api/v1/admin/users/operators/1" \
 
 ### 2.1 سرویس API در Flutter
 
-**فایل:** `hesabixUI/hesabix_ui/lib/services/admin_users_service.dart` (جدید)
+**فایل:** `abanUI/aban_ui/lib/services/admin_users_service.dart` (جدید)
 
 ```dart
 import '../core/api_client.dart';
@@ -428,12 +428,12 @@ class AdminUsersService {
 
 ### 2.2 صفحه مدیریت دسترسی‌ها
 
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/admin/user_app_permissions_page.dart` (جدید)
+**فایل:** `abanUI/aban_ui/lib/pages/admin/user_app_permissions_page.dart` (جدید)
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/admin_users_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/admin_users_service.dart';
 
 class UserAppPermissionsPage extends StatefulWidget {
   final int userId;
@@ -616,12 +616,12 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
 
 ### 2.3 صفحه لیست اپراتورها
 
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/admin/support_operators_page.dart` (جدید)
+**فایل:** `abanUI/aban_ui/lib/pages/admin/support_operators_page.dart` (جدید)
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/admin_users_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/admin_users_service.dart';
 
 class SupportOperatorsPage extends StatefulWidget {
   const SupportOperatorsPage({super.key});
@@ -787,7 +787,7 @@ class _SupportOperatorsPageState extends State<SupportOperatorsPage> {
 
 ### 2.4 افزودن به منوی تنظیمات
 
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/system_settings/services/settings_categorization_service.dart`
+**فایل:** `abanUI/aban_ui/lib/pages/system_settings/services/settings_categorization_service.dart`
 
 ```dart
 // در بخش items دسته 'users_businesses' (خط 154)، اضافه کنید:
@@ -806,7 +806,7 @@ SettingsItem(
 
 ### 2.5 افزودن Route ها
 
-**فایل:** `hesabixUI/hesabix_ui/lib/main.dart`
+**فایل:** `abanUI/aban_ui/lib/main.dart`
 
 ```dart
 // در بخش system-settings routes
@@ -907,7 +907,7 @@ GoRoute(
 
 در صورت بروز مشکل یا سوال:
 - مستندات API: `/docs` (Swagger UI)
-- لاگ‌های سیستم: `journalctl -u hesabix-api -f`
+- لاگ‌های سیستم: `journalctl -u aban-api -f`
 - لاگ‌های اپلیکیشن: فایل‌های log در `abanAPI/logs/`
 
 ---

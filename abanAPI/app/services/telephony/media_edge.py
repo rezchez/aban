@@ -18,7 +18,7 @@ import httpx
 from app.core.responses import ApiError
 from app.core.settings import get_settings
 
-LOG = logging.getLogger("hesabix.telephony.media_edge")
+LOG = logging.getLogger("aban.telephony.media_edge")
 
 ROLE_API = "api"
 ROLE_MEDIA_EDGE = "media_edge"
@@ -26,7 +26,7 @@ ROLE_AUTO = "auto"
 
 
 def process_role() -> str:
-	role = (get_settings().hesabix_process_role or ROLE_AUTO).strip().lower()
+	role = (get_settings().aban_process_role or ROLE_AUTO).strip().lower()
 	if role in (ROLE_API, ROLE_MEDIA_EDGE, ROLE_AUTO):
 		return role
 	return ROLE_AUTO
@@ -50,11 +50,11 @@ def require_media_edge_process() -> None:
 
 
 def media_edge_internal_base() -> str:
-	return (get_settings().hesabix_media_edge_url or "http://127.0.0.1:8001").rstrip("/")
+	return (get_settings().aban_media_edge_url or "http://127.0.0.1:8001").rstrip("/")
 
 
 def media_edge_internal_token() -> str:
-	return (get_settings().hesabix_media_edge_token or "").strip()
+	return (get_settings().aban_media_edge_token or "").strip()
 
 
 def fetch_media_edge_snapshot(*, pbx_id: Optional[int] = None, timeout_sec: float = 1.5) -> Optional[Dict[str, Any]]:
@@ -75,7 +75,7 @@ def fetch_media_edge_snapshot(*, pbx_id: Optional[int] = None, timeout_sec: floa
 	headers: Dict[str, str] = {}
 	token = media_edge_internal_token()
 	if token:
-		headers["X-Hesabix-Media-Edge-Token"] = token
+		headers["X-Aban-Media-Edge-Token"] = token
 	params: Dict[str, Any] = {}
 	if pbx_id is not None:
 		params["pbx_id"] = int(pbx_id)

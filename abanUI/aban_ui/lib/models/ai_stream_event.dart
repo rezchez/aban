@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/utils/ai_content_sanitize.dart';
+import 'package:aban_ui/utils/ai_content_sanitize.dart';
 
 /// کلید ذخیره trace در function_results (بک‌اند).
 const kAgentTraceStorageKey = '_agent_trace';

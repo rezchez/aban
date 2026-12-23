@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:hesabix_ui/services/backup_service.dart';
-import 'package:hesabix_ui/utils/job_status_utils.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/services/backup_service.dart';
+import 'package:aban_ui/utils/job_status_utils.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
 
 class ApiSyncDialog extends StatefulWidget {
   final int businessId;
@@ -39,7 +39,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   final BackupService _service = BackupService();
 
-  String _provider = 'hesabix';
+  String _provider = 'aban';
   final TextEditingController _serverUrlController =
       TextEditingController(text: _defaultAbanServerUrl);
   final TextEditingController _apiKeyController = TextEditingController();
@@ -76,21 +76,21 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
   Future<void> _loadSavedConfig() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedUrl = prefs.getString('hesabix_api_sync_server_url');
-      var savedKey = await _secureStorage.read(key: 'hesabix_api_sync_api_key_${widget.businessId}') ??
-          await _secureStorage.read(key: 'hesabix_api_sync_api_key');
+      final savedUrl = prefs.getString('aban_api_sync_server_url');
+      var savedKey = await _secureStorage.read(key: 'aban_api_sync_api_key_${widget.businessId}') ??
+          await _secureStorage.read(key: 'aban_api_sync_api_key');
       // Migrate existing keys out of SharedPreferences into OS-backed secure storage.
-      savedKey ??= prefs.getString('hesabix_api_sync_api_key_${widget.businessId}') ??
-          prefs.getString('hesabix_api_sync_api_key');
+      savedKey ??= prefs.getString('aban_api_sync_api_key_${widget.businessId}') ??
+          prefs.getString('aban_api_sync_api_key');
       if (savedKey != null && savedKey.isNotEmpty) {
         await _secureStorage.write(
-          key: 'hesabix_api_sync_api_key_${widget.businessId}',
+          key: 'aban_api_sync_api_key_${widget.businessId}',
           value: savedKey,
         );
-        await prefs.remove('hesabix_api_sync_api_key_${widget.businessId}');
-        await prefs.remove('hesabix_api_sync_api_key');
+        await prefs.remove('aban_api_sync_api_key_${widget.businessId}');
+        await prefs.remove('aban_api_sync_api_key');
       }
-      final savedProvider = prefs.getString('hesabix_api_sync_provider');
+      final savedProvider = prefs.getString('aban_api_sync_provider');
 
       if (mounted) {
         setState(() {
@@ -111,14 +111,14 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
   Future<void> _saveConfig(String serverUrl, String apiKey, String provider) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('hesabix_api_sync_server_url', serverUrl);
+      await prefs.setString('aban_api_sync_server_url', serverUrl);
       await _secureStorage.write(
-        key: 'hesabix_api_sync_api_key_${widget.businessId}',
+        key: 'aban_api_sync_api_key_${widget.businessId}',
         value: apiKey,
       );
-      await prefs.remove('hesabix_api_sync_api_key_${widget.businessId}');
-      await prefs.remove('hesabix_api_sync_api_key');
-      await prefs.setString('hesabix_api_sync_provider', provider);
+      await prefs.remove('aban_api_sync_api_key_${widget.businessId}');
+      await prefs.remove('aban_api_sync_api_key');
+      await prefs.setString('aban_api_sync_provider', provider);
     } catch (_) {}
   }
 
@@ -473,12 +473,12 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
               value: _provider,
               items: const [
                 DropdownMenuItem(
-                  value: 'hesabix',
+                  value: 'aban',
                   child: Row(
                     children: [
                       Icon(Icons.check_circle_rounded, color: Colors.teal, size: 18),
                       SizedBox(width: 8),
-                      Text('حسابیکس (Aban API) - فعال', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text('آبان (Aban API) - فعال', style: TextStyle(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -536,7 +536,7 @@ class _ApiSyncDialogState extends State<ApiSyncDialog> {
           obscureText: _obscureApiKey,
           decoration: InputDecoration(
             labelText: 'کلید API (API Key)',
-            hintText: 'کلید وب‌سرویس حسابیکس را وارد کنید',
+            hintText: 'کلید وب‌سرویس آبان را وارد کنید',
             prefixIcon: const Icon(Icons.key_rounded, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),

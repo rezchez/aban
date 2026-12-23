@@ -1,5 +1,5 @@
 #!/bin/bash
-# اسکریپت اعمال تنظیمات بهینه‌سازی PostgreSQL برای Hesabix
+# اسکریپت اعمال تنظیمات بهینه‌سازی PostgreSQL برای Aban
 # اجرا: sudo bash scripts/apply_postgresql_config.sh
 
 set -e
@@ -11,10 +11,10 @@ NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-CONFIG_SOURCE="${APP_ROOT}/config/postgresql-hesabix.conf"
-CONFIG_DEST_NAME="hesabix-optimization.conf"
+CONFIG_SOURCE="${APP_ROOT}/config/postgresql-aban.conf"
+CONFIG_DEST_NAME="aban-optimization.conf"
 
-echo -e "${GREEN}تنظیمات بهینه‌سازی PostgreSQL Hesabix${NC}"
+echo -e "${GREEN}تنظیمات بهینه‌سازی PostgreSQL Aban${NC}"
 
 if [[ ! -f "${CONFIG_SOURCE}" ]]; then
   echo -e "${RED}فایل پیکربندی یافت نشد: ${CONFIG_SOURCE}${NC}"

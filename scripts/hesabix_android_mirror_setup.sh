@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # یکجا: پچ flutter_tools/gradle + (در صورت وجود) gradlew --stop و clean
 #
-#   bash scripts/hesabix_android_mirror_setup.sh
+#   bash scripts/aban_android_mirror_setup.sh
 #
 # فقط پچ:
 #   bash scripts/patch_flutter_tools_gradle_mirror.sh

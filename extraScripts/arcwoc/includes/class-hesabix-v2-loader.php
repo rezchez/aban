@@ -3,11 +3,11 @@
  * Register all actions and filters for the plugin
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
-class Hesabix_V2_Loader
+class Aban_V2_Loader
 {
 	/**
 	 * The array of actions registered with WordPress.

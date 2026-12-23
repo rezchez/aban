@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/windows_update_platform.dart';
 import '../../main.dart' show navigatorKey;
@@ -34,7 +34,7 @@ class _WindowsCloseConfirmGateState extends State<WindowsCloseConfirmGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-const _channel = MethodChannel('hesabix/window_close');
+const _channel = MethodChannel('aban/window_close');
 
 bool _handlerInstalled = false;
 bool _confirming = false;

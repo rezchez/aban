@@ -144,7 +144,7 @@ def _find_skill_md_in_zip(data: bytes, subpath: str) -> bytes:
                 continue
             if name.startswith(prefix) and not name.endswith("/"):
                 rel = name[len(prefix) :]
-                if rel.startswith(("scripts/", "references/", "assets/")) or rel.lower() == "hesabix.compat.yaml":
+                if rel.startswith(("scripts/", "references/", "assets/")) or rel.lower() == "aban.compat.yaml":
                     try:
                         zf.writestr(f"{slug}/{rel}", outer.read(name))
                     except KeyError:

@@ -11,13 +11,13 @@ class AndroidNotificationContentBuilder {
   AndroidNotificationContentBuilder._();
 
   /// Small status-bar icon (white silhouette drawable).
-  static const String smallIconDrawable = 'ic_stat_hesabix';
+  static const String smallIconDrawable = 'ic_stat_aban';
 
   /// Large tray icon drawable name for the current system brightness.
   static String largeIconDrawableForTheme({Brightness? brightness}) {
     final b = brightness ?? PlatformDispatcher.instance.platformBrightness;
     // Dark theme → light logo; light theme → dark/blue logo.
-    return b == Brightness.dark ? 'ic_hesabix_logo_light' : 'ic_hesabix_logo';
+    return b == Brightness.dark ? 'ic_aban_logo_light' : 'ic_aban_logo';
   }
 
   static Future<({String title, String body})> build({

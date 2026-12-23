@@ -1,7 +1,7 @@
 # Build script for Flutter Windows Desktop in this repo.
 # Creates a standalone executable for Windows.
 #
-# Pub + engine artifact mirrors match deploy.sh set_flutter_mirror_env (Hesabix f.mirror).
+# Pub + engine artifact mirrors match deploy.sh set_flutter_mirror_env (Aban f.mirror).
 
 param(
     [string]$Project = "",
@@ -22,8 +22,8 @@ $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $REPO_ROOT = $SCRIPT_DIR
 
 # Same URLs as deploy.sh set_flutter_mirror_env()
-$HESABIX_PUB_HOSTED_URL = "https://dart.devneeds.ir"
-$HESABIX_FLUTTER_STORAGE_BASE_URL = "https://flutter.devneeds.ir"
+$ABAN_PUB_HOSTED_URL = "https://dart.devneeds.ir"
+$ABAN_FLUTTER_STORAGE_BASE_URL = "https://flutter.devneeds.ir"
 
 function Print-Usage {
     Write-Host "Usage: .\build_windows.ps1 [-Project <path>] [-Mode <debug|profile|release>] [-ApiBaseUrl <url>] [-PubHostedUrl <url>] [-FlutterStorageBaseUrl <url>] [-PreferEnvFlutterMirror] [-Clean] [-InstallDeps] [-Help]"
@@ -32,7 +32,7 @@ function Print-Usage {
     Write-Host "  -Project PATH     Flutter project path (contains pubspec.yaml). If not specified, will be auto-detected."
     Write-Host "  -Mode MODE        Build type: debug, profile, or release (default: release)."
     Write-Host "  -ApiBaseUrl URL   API base URL (default: https://hsxn.hesabix.ir)."
-    Write-Host "  -PubHostedUrl URL Override Pub mirror (default: deploy.sh Hesabix mirror)."
+    Write-Host "  -PubHostedUrl URL Override Pub mirror (default: deploy.sh Aban mirror)."
     Write-Host "  -FlutterStorageBaseUrl URL Override Flutter storage mirror (default: deploy.sh)."
     Write-Host "  -PreferEnvFlutterMirror   Keep existing env mirror vars when args do not override."
     Write-Host "  -Clean            Clean build directory before building."
@@ -42,7 +42,7 @@ function Print-Usage {
     Write-Host "Usage examples:"
     Write-Host "  .\build_windows.ps1"
     Write-Host "  .\build_windows.ps1 -Mode release -Clean"
-    Write-Host "  .\build_windows.ps1 -Project hesabixUI\hesabix_ui"
+    Write-Host "  .\build_windows.ps1 -Project abanUI\aban_ui"
     Write-Host "  .\build_windows.ps1 -ApiBaseUrl https://hsxn.hesabix.ir"
 }
 
@@ -225,7 +225,7 @@ if ($Project) {
         exit 1
     }
 } else {
-    $COMMON_PATH = Join-Path $REPO_ROOT "hesabixUI\hesabix_ui"
+    $COMMON_PATH = Join-Path $REPO_ROOT "abanUI\aban_ui"
     if (Test-Path -LiteralPath (Join-Path $COMMON_PATH "pubspec.yaml")) {
         $APP_DIR = $COMMON_PATH
     } else {
@@ -245,21 +245,21 @@ Write-Host ""
 
 Set-Location -LiteralPath $APP_DIR
 
-# Mirror policy: matches deploy.sh (always Hesabix) unless overridden or -PreferEnvFlutterMirror.
+# Mirror policy: matches deploy.sh (always Aban) unless overridden or -PreferEnvFlutterMirror.
 if ($PubHostedUrl) {
     $env:PUB_HOSTED_URL = $PubHostedUrl
 } elseif (-not $PreferEnvFlutterMirror) {
-    $env:PUB_HOSTED_URL = $HESABIX_PUB_HOSTED_URL
+    $env:PUB_HOSTED_URL = $ABAN_PUB_HOSTED_URL
 } elseif (-not $env:PUB_HOSTED_URL) {
-    $env:PUB_HOSTED_URL = $HESABIX_PUB_HOSTED_URL
+    $env:PUB_HOSTED_URL = $ABAN_PUB_HOSTED_URL
 }
 
 if ($FlutterStorageBaseUrl) {
     $env:FLUTTER_STORAGE_BASE_URL = $FlutterStorageBaseUrl
 } elseif (-not $PreferEnvFlutterMirror) {
-    $env:FLUTTER_STORAGE_BASE_URL = $HESABIX_FLUTTER_STORAGE_BASE_URL
+    $env:FLUTTER_STORAGE_BASE_URL = $ABAN_FLUTTER_STORAGE_BASE_URL
 } elseif (-not $env:FLUTTER_STORAGE_BASE_URL) {
-    $env:FLUTTER_STORAGE_BASE_URL = $HESABIX_FLUTTER_STORAGE_BASE_URL
+    $env:FLUTTER_STORAGE_BASE_URL = $ABAN_FLUTTER_STORAGE_BASE_URL
 }
 
 Write-Host "[step] Flutter pub/storage mirrors (deploy.sh defaults unless overridden):" -ForegroundColor Cyan
@@ -411,7 +411,7 @@ if ($EXECUTABLE -and (Test-Path -LiteralPath $EXECUTABLE)) {
     Write-Host "  Bundle DLLs:    $bundleDllCount in output folder"
     Write-Host "  data/assets:    $(if ($hasData) { 'present' } else { 'MISSING - run with -Clean and rebuild' })"
     Write-Host ""
-    Write-Host "Tip: Run hesabix_ui.exe from the folder above. Distribute the whole folder (exe + all DLLs + data/), not the .exe alone." -ForegroundColor DarkGray
+    Write-Host "Tip: Run aban_ui.exe from the folder above. Distribute the whole folder (exe + all DLLs + data/), not the .exe alone." -ForegroundColor DarkGray
     Write-Host "      For MSI + auto-update: .\build_windows_installer.ps1 then .\release_windows_forgejo.ps1" -ForegroundColor DarkGray
     Write-Host ""
 } else {

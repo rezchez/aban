@@ -1,4 +1,4 @@
-# راهنمای نهایی تقویم شمسی - Hesabix
+# راهنمای نهایی تقویم شمسی - Aban
 
 ## ✅ **پیاده‌سازی کامل شده**
 
@@ -137,7 +137,7 @@ jalali_data = CalendarConverter.to_jalali(datetime.now())
 
 ```bash
 # تست Frontend
-cd hesabixUI/hesabix_ui
+cd abanUI/aban_ui
 flutter analyze
 flutter build web
 

@@ -51,7 +51,7 @@ mysql --help | grep "Default options" -A 1
 # فایل mysql.conf در پروژه است
 
 # اگر MySQL مستقیماً نصب شده:
-sudo cp /var/www/ark/abanAPI/mysql.conf /etc/mysql/conf.d/hesabix.conf
+sudo cp /var/www/ark/abanAPI/mysql.conf /etc/mysql/conf.d/aban.conf
 ```
 
 #### 3. Restart MySQL

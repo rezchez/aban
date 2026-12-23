@@ -13,7 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Set
 
-LOG = logging.getLogger("hesabix.telephony.media_hub")
+LOG = logging.getLogger("aban.telephony.media_hub")
 
 # پروفایل رسانه فاز R1: PCM16LE 8kHz mono روی WSS (سازگار با Asterisk AudioSocket)
 MEDIA_PROFILE_PCM_WS_V1 = "pcm_ws_v1"

@@ -14,7 +14,7 @@ class AISkillSourceType(str, Enum):
 
     PORTABLE = "portable"
     ANTHROPIC_PREBUILT = "anthropic_prebuilt"
-    HESABIX_NATIVE = "hesabix_native"
+    ABAN_NATIVE = "aban_native"
 
 
 class AISkillVisibility(str, Enum):

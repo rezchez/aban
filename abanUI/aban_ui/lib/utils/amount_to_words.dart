@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 
 const _scalesFa = <String>[
   '',

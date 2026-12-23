@@ -1,12 +1,12 @@
-# تحلیل انتقال اشخاص از hesabixOld به hesabixpy
+# تحلیل انتقال اشخاص از abanOld به abanpy
 
 ## خلاصه اجرایی
 
-این سند تحلیل نحوه انتقال اشخاص (persons/contacts) از دیتابیس قدیمی (`hesabixOld`) به دیتابیس جدید (`hesabixpy`) را ارائه می‌دهد.
+این سند تحلیل نحوه انتقال اشخاص (persons/contacts) از دیتابیس قدیمی (`abanOld`) به دیتابیس جدید (`abanpy`) را ارائه می‌دهد.
 
 ## وضعیت فعلی
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 
 #### جدول `person`
 - **تعداد اشخاص**: 46,646
@@ -77,7 +77,7 @@
 - فروشنده: 906 (4.2%)
 - بازاریاب: 257 (1.2%)
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 
 #### جدول `persons`
 - **تعداد اشخاص فعلی**: 122
@@ -211,7 +211,7 @@ def get_person_types(old_person_id: int, person_type_mapping: Dict[int, str]) ->
 	"""
 	query = text("""
 		SELECT person_type_id
-		FROM hesabixOld.person_person_type
+		FROM abanOld.person_person_type
 		WHERE person_id = :person_id
 	""")
 	results = old_db.execute(query, {"person_id": old_person_id}).fetchall()
@@ -302,10 +302,10 @@ def get_alias_name(nikename: str | None, name: str | None) -> str:
 **SQL برای انتخاب**:
 ```sql
 SELECT p.*
-FROM hesabixOld.person p
+FROM abanOld.person p
 INNER JOIN business_id_mapping m ON p.bid_id = m.old_business_id
 WHERE NOT EXISTS (
-	SELECT 1 FROM hesabixpy.persons new
+	SELECT 1 FROM abanpy.persons new
 	WHERE new.business_id = m.new_business_id
 	  AND new.code = p.code
 )

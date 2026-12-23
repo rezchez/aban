@@ -46,7 +46,7 @@ permission_obj = permission_repo.create_or_update(
 
 ### 3. تغییرات در فرانت‌اند
 
-#### BusinessDashboardService (`hesabixUI/hesabix_ui/lib/services/business_dashboard_service.dart`)
+#### BusinessDashboardService (`abanUI/aban_ui/lib/services/business_dashboard_service.dart`)
 - متد `getUserBusinesses()` به‌روزرسانی شد
 - حالا از API جدید استفاده می‌کند که هم مالک و هم عضو را پشتیبانی می‌کند
 
@@ -98,7 +98,7 @@ permission_obj = permission_repo.create_or_update(
 - `adapters/api/v1/business_users.py` - اصلاح متد افزودن کاربر
 
 #### فرانت‌اند
-- `hesabixUI/hesabix_ui/lib/services/business_dashboard_service.dart` - به‌روزرسانی متد `getUserBusinesses`
+- `abanUI/aban_ui/lib/services/business_dashboard_service.dart` - به‌روزرسانی متد `getUserBusinesses`
 
 #### مستندات
 - `docs/JOIN_PERMISSION_SYSTEM.md` - مستندات کامل سیستم

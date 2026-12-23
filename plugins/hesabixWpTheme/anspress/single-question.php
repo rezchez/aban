@@ -1,8 +1,8 @@
 <?php
 /**
- * صفحه تکی سوال — طرح hesabix2
+ * صفحه تکی سوال — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -21,7 +21,7 @@ if ( 'future' !== get_post_status() ) {
 }
 ?>
 
-<div id="ap-single" class="ap-q hesabix2-ap-single clearfix" itemscope itemtype="https://schema.org/QAPage">
+<div id="ap-single" class="ap-q aban2-ap-single clearfix" itemscope itemtype="https://schema.org/QAPage">
 	<!-- هدر سوال -->
 	<section class="ap-single-hero ap-hero-qa rounded-2xl mb-8 overflow-hidden">
 		<div class="relative z-10 px-6 py-8 sm:py-10">

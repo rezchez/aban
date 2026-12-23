@@ -52,7 +52,7 @@ class DeepLinkHandler {
 
   /// پردازش payment callback
   static Map<String, dynamic>? parsePaymentCallback(Uri uri) {
-    if (uri.scheme == 'hesabix' && uri.host == 'payment' && uri.path.contains('callback')) {
+    if (uri.scheme == 'aban' && uri.host == 'payment' && uri.path.contains('callback')) {
       final params = uri.queryParameters;
       return {
         'tx_id': int.tryParse(params['tx_id'] ?? '0'),
@@ -66,7 +66,7 @@ class DeepLinkHandler {
 
   /// پردازش لینک‌های مختلف
   static String? getRouteFromDeepLink(Uri uri) {
-    if (uri.scheme != 'hesabix') return null;
+    if (uri.scheme != 'aban') return null;
 
     switch (uri.host) {
       case 'payment':

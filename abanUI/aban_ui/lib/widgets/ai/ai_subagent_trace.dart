@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
 
 const kSubagentLifecycleTools = {
   'spawn_subagent',

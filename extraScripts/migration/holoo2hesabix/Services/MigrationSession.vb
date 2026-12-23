@@ -3,9 +3,9 @@ Friend Class MigrationSession
 
     Public Property ApiBaseUrl As String = DefaultApiBaseUrl
     Public Property ApiKey As String = ""
-    Public Property CurrentUser As HesabixUser
-    Public Property Businesses As New List(Of HesabixBusiness)
-    Public Property SelectedBusiness As HesabixBusiness
+    Public Property CurrentUser As AbanUser
+    Public Property Businesses As New List(Of AbanBusiness)
+    Public Property SelectedBusiness As AbanBusiness
 
     Public Property SqlSettings As New SqlConnectionSettings()
     Public Property AvailableDatabases As List(Of HolooDatabaseInfo)
@@ -19,15 +19,15 @@ Friend Class MigrationSession
     Public Property SarfaslProfile As SarfaslProfile
     Public Property SarfaslProfileLocked As Boolean
 
-    Public ReadOnly Property IsHesabixConnected As Boolean
+    Public ReadOnly Property IsAbanConnected As Boolean
         Get
             Return CurrentUser IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(ApiKey)
         End Get
     End Property
 
-    Public ReadOnly Property CanProceedFromHesabix As Boolean
+    Public ReadOnly Property CanProceedFromAban As Boolean
         Get
-            Return IsHesabixConnected AndAlso SelectedBusiness IsNot Nothing
+            Return IsAbanConnected AndAlso SelectedBusiness IsNot Nothing
         End Get
     End Property
 
@@ -37,11 +37,11 @@ Friend Class MigrationSession
         End Get
     End Property
 
-    Public Sub ResetHesabixSelection()
+    Public Sub ResetAbanSelection()
         SelectedBusiness = Nothing
     End Sub
 
-    Public Sub ClearHesabixAuth()
+    Public Sub ClearAbanAuth()
         CurrentUser = Nothing
         Businesses.Clear()
         SelectedBusiness = Nothing

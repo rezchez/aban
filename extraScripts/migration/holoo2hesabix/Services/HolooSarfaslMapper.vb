@@ -1,7 +1,7 @@
 Imports System.Data.SqlClient
 
 ''' <summary>
-''' نگاشت سرفصل هلو (Col/Moien/Tafzili) به موجودیت‌های حسابیکس و کد حساب ثابت/اختصاصی.
+''' نگاشت سرفصل هلو (Col/Moien/Tafzili) به موجودیت‌های آبان و کد حساب ثابت/اختصاصی.
 ''' قاعده: بدون مقصد قطعی → ۰ / Nothing؛ هرگز FirstOrDefault یا سطل پیش‌فرض 70401.
 ''' </summary>
 Friend Class HolooSarfaslMapper
@@ -82,26 +82,26 @@ Friend Class HolooSarfaslMapper
                         Dim colLink = Convert.ToString(r.GetValue(3)).Trim()
                         Dim moienLink = Convert.ToString(r.GetValue(4)).Trim()
                         Dim tafLink = Convert.ToString(r.GetValue(5)).Trim()
-                        Dim hesabixId As Integer = 0
-                        If bankMap.Done.TryGetValue(holooId.ToString(), hesabixId) AndAlso hesabixId > 0 Then
-                            _bankByHolooId(holooId) = hesabixId
-                            banks.Add(Tuple.Create(hesabixId, accNo, title))
+                        Dim abanId As Integer = 0
+                        If bankMap.Done.TryGetValue(holooId.ToString(), abanId) AndAlso abanId > 0 Then
+                            _bankByHolooId(holooId) = abanId
+                            banks.Add(Tuple.Create(abanId, accNo, title))
                             If accNo.Length > 0 AndAlso Not _bankByAccountNumber.ContainsKey(accNo) Then
-                                _bankByAccountNumber(accNo) = hesabixId
+                                _bankByAccountNumber(accNo) = abanId
                             End If
                             ' لینک مستقیم سرفصل در ACOUND_N — منبع اصلی نگاشت بانک
                             If colLink = "102" OrElse colLink.Length = 0 Then
                                 Dim c = If(colLink.Length > 0, colLink, "102")
                                 If moienLink.Length > 0 OrElse tafLink.Length > 0 Then
-                                    _bankBySarKey(MakeKey(c, moienLink, tafLink)) = hesabixId
+                                    _bankBySarKey(MakeKey(c, moienLink, tafLink)) = abanId
                                     If tafLink.Length > 0 Then
                                         Dim parentKey = MakeKey(c, moienLink, "")
                                         If Not _bankBySarKey.ContainsKey(parentKey) Then
-                                            _bankBySarKey(parentKey) = hesabixId
+                                            _bankBySarKey(parentKey) = abanId
                                         End If
                                     End If
-                                    If title.Length > 0 Then RememberBankName(title, hesabixId)
-                                    If accNo.Length > 0 Then RememberBankName(accNo, hesabixId)
+                                    If title.Length > 0 Then RememberBankName(title, abanId)
+                                    If accNo.Length > 0 Then RememberBankName(accNo, abanId)
                                 End If
                             End If
                         End If
@@ -364,7 +364,7 @@ Friend Class HolooSarfaslMapper
     End Function
 
     ''' <summary>
-    ''' نگاشت Col(+Moien) هلو به کد حساب ثابت حسابیکس.
+    ''' نگاشت Col(+Moien) هلو به کد حساب ثابت آبان.
     ''' Nothing یعنی Skip (کنترل) یا نیاز به حساب اختصاصی / بعداً resolve.
     ''' </summary>
     Public Shared Function MapColToFixedCode(col As String, Optional moien As String = Nothing, Optional sarfaslName As String = Nothing) As String
@@ -492,9 +492,9 @@ Friend Class HolooSarfaslMapper
         Return "20519401" & m
     End Function
 
-    Private Sub RememberBankName(name As String, hesabixId As Integer)
-        If hesabixId <= 0 OrElse String.IsNullOrWhiteSpace(name) Then Return
-        _matchedBankNames.Add(Tuple.Create(name.Trim(), hesabixId))
+    Private Sub RememberBankName(name As String, abanId As Integer)
+        If abanId <= 0 OrElse String.IsNullOrWhiteSpace(name) Then Return
+        _matchedBankNames.Add(Tuple.Create(name.Trim(), abanId))
     End Sub
 
     ''' <summary>

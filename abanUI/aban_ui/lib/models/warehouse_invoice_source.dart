@@ -58,7 +58,7 @@ class WarehouseInvoiceSource {
       invoiceId: json['invoice_id'] as int,
       code: (json['code'] ?? '').toString(),
       invoiceType: (json['invoice_type'] ?? '').toString(),
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
         json['document_date'],
         rawValue: json['document_date_raw'],
       ),

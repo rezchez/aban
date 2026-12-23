@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# اگر hesabix-ui روی همین میزبان با nginx نصب باشد، بلاک‌های version.json،
+# اگر aban-ui روی همین میزبان با nginx نصب باشد، بلاک‌های version.json،
 # flutter_service_worker.js و ورودی‌های اصلی Flutter (بدون کش یک‌ساله) را اضافه/تکمیل می‌کند؛
 # سپس nginx -t و reload (نیاز به sudo روی غیر root).
 
 set -euo pipefail
 
-NGINX_UI_CONF="${NGINX_UI_CONF:-/etc/nginx/sites-available/hesabix-ui.conf}"
+NGINX_UI_CONF="${NGINX_UI_CONF:-/etc/nginx/sites-available/aban-ui.conf}"
 
 log() { echo "[ensure-nginx-ui] $*"; }
 warn() { echo "[ensure-nginx-ui] WARN: $*" >&2; }
@@ -59,7 +59,7 @@ TMP="$(mktemp)"
 trap 'rm -f "$TMP" "$BLOCKFILE" "$ENTRYFILE" "$ENTRY_BOOT" "$ENTRY_MAIN"' EXIT
 
 cat > "$ENTRY_BOOT" <<'BOOTBLK'
-  # hesabix: flutter entry js no long-cache (managed by scripts/ensure_nginx_ui_version_probe.sh)
+  # aban: flutter entry js no long-cache (managed by scripts/ensure_nginx_ui_version_probe.sh)
   location = /flutter_bootstrap.js {
     add_header Cache-Control "no-cache, must-revalidate" always;
     expires off;
@@ -83,7 +83,7 @@ MAINBLK
 } >"$ENTRYFILE"
 
 cat > "$BLOCKFILE" <<'NGINXBLK'
-  # hesabix: ui version probe + SW cache (managed by scripts/ensure_nginx_ui_version_probe.sh)
+  # aban: ui version probe + SW cache (managed by scripts/ensure_nginx_ui_version_probe.sh)
   # نسخهٔ build (همیشه تازه؛ پایهٔ تشخیص به‌روزرسانی در کلاینت)
   location = /version.json {
     add_header Cache-Control "no-store" always;
@@ -98,7 +98,7 @@ cat > "$BLOCKFILE" <<'NGINXBLK'
     try_files $uri =404;
   }
 
-  # hesabix: flutter entry js no long-cache (managed by scripts/ensure_nginx_ui_version_probe.sh)
+  # aban: flutter entry js no long-cache (managed by scripts/ensure_nginx_ui_version_probe.sh)
   location = /flutter_bootstrap.js {
     add_header Cache-Control "no-cache, must-revalidate" always;
     expires off;

@@ -1,9 +1,9 @@
 <?php
 /**
- * فهرست محصولات ووکامرس برای پنل حسابیکس.
+ * فهرست محصولات ووکامرس برای پنل آبان.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin
  */
 
 if (!defined('WPINC')) {
@@ -17,7 +17,7 @@ if (!class_exists('WP_List_Table')) {
 /**
  * @extends WP_List_Table
  */
-class Hesabix_V2_Products_List_Table extends WP_List_Table
+class Aban_V2_Products_List_Table extends WP_List_Table
 {
 	/**
 	 * @param array<string,mixed>|null $row
@@ -25,21 +25,21 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 	 */
 	private static function single_mapping_badge_markup($row)
 	{
-		if (!$row || empty($row['hesabix_id'])) {
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-muted">' . esc_html__('همگام نشده', 'hesabix-v2') . '</span>';
+		if (!$row || empty($row['aban_id'])) {
+			return '<span class="aban-v2-badge aban-v2-badge-muted">' . esc_html__('همگام نشده', 'aban-v2') . '</span>';
 		}
 		$st = isset($row['sync_status']) ? (string) $row['sync_status'] : 'synced';
-		$hid = (int) $row['hesabix_id'];
-		$label = __('شناسه کالا:', 'hesabix-v2') . ' ' . $hid;
+		$hid = (int) $row['aban_id'];
+		$label = __('شناسه کالا:', 'aban-v2') . ' ' . $hid;
 		if ($st === 'error') {
 			$err = isset($row['error_message']) ? (string) $row['error_message'] : '';
 			$short = $err !== '' ? mb_substr($err, 0, 120) : '';
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-error">' . esc_html__('خطا', 'hesabix-v2') . '</span><br />'
+			return '<span class="aban-v2-badge aban-v2-badge-error">' . esc_html__('خطا', 'aban-v2') . '</span><br />'
 				. '<small>' . esc_html($label) . '</small>'
 				. ($short !== '' ? '<br /><span class="description">' . esc_html($short) . '</span>' : '');
 		}
 		if ($st === 'pending') {
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-pending">' . esc_html__('در انتظار', 'hesabix-v2') . '</span><br /><small>' . esc_html($label) . '</small>';
+			return '<span class="aban-v2-badge aban-v2-badge-pending">' . esc_html__('در انتظار', 'aban-v2') . '</span><br /><small>' . esc_html($label) . '</small>';
 		}
 		$ls = isset($row['last_sync_at']) ? (string) $row['last_sync_at'] : '';
 		$extra = '';
@@ -51,14 +51,14 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 				) . '</span>';
 			}
 		}
-		return '<span class="hesabix-v2-badge hesabix-v2-badge-ok">' . esc_html__('همگام شده', 'hesabix-v2') . '</span><br /><small>' . esc_html($label) . '</small>' . $extra;
+		return '<span class="aban-v2-badge aban-v2-badge-ok">' . esc_html__('همگام شده', 'aban-v2') . '</span><br /><small>' . esc_html($label) . '</small>' . $extra;
 	}
 
 	/**
 	 * @param WC_Product $item
 	 * @return string
 	 */
-	private static function hesabix_badge_for_product($item)
+	private static function aban_badge_for_product($item)
 	{
 		if (!$item instanceof WC_Product) {
 			return '—';
@@ -67,7 +67,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 		if ($item->is_type('variable')) {
 			$children = $item->get_children();
 			if (empty($children)) {
-				return '<span class="hesabix-v2-badge hesabix-v2-badge-error">' . esc_html__('بدون واریانت', 'hesabix-v2') . '</span>';
+				return '<span class="aban-v2-badge aban-v2-badge-error">' . esc_html__('بدون واریانت', 'aban-v2') . '</span>';
 			}
 
 			$synced = 0;
@@ -77,8 +77,8 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 			$first_err = '';
 
 			foreach ($children as $vid) {
-				$row = Hesabix_V2_Product_Service::get_sync_status((int) $item->get_id(), (int) $vid);
-				if (!$row || empty($row['hesabix_id'])) {
+				$row = Aban_V2_Product_Service::get_sync_status((int) $item->get_id(), (int) $vid);
+				if (!$row || empty($row['aban_id'])) {
 					$none++;
 					continue;
 				}
@@ -97,24 +97,24 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 
 			$n = count($children);
 			/* translators: 1: synced count, 2: total variations */
-			$summary = sprintf(__('واریانت: %1$d از %2$d همگام', 'hesabix-v2'), $synced, $n);
+			$summary = sprintf(__('واریانت: %1$d از %2$d همگام', 'aban-v2'), $synced, $n);
 
 			if ($errors > 0) {
 				$short = $first_err !== '' ? mb_substr($first_err, 0, 100) : '';
-				return '<span class="hesabix-v2-badge hesabix-v2-badge-error">' . esc_html__('خطا', 'hesabix-v2') . '</span><br />'
+				return '<span class="aban-v2-badge aban-v2-badge-error">' . esc_html__('خطا', 'aban-v2') . '</span><br />'
 					. '<small>' . esc_html($summary) . '</small>'
 					. ($short !== '' ? '<br /><span class="description">' . esc_html($short) . '</span>' : '');
 			}
 			if ($pending > 0) {
-				return '<span class="hesabix-v2-badge hesabix-v2-badge-pending">' . esc_html__('در انتظار', 'hesabix-v2') . '</span><br /><small>' . esc_html($summary) . '</small>';
+				return '<span class="aban-v2-badge aban-v2-badge-pending">' . esc_html__('در انتظار', 'aban-v2') . '</span><br /><small>' . esc_html($summary) . '</small>';
 			}
 			if ($synced >= $n) {
-				return '<span class="hesabix-v2-badge hesabix-v2-badge-ok">' . esc_html__('همگام شده', 'hesabix-v2') . '</span><br /><small>' . esc_html($summary) . '</small>';
+				return '<span class="aban-v2-badge aban-v2-badge-ok">' . esc_html__('همگام شده', 'aban-v2') . '</span><br /><small>' . esc_html($summary) . '</small>';
 			}
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-muted">' . esc_html__('همگام نشده', 'hesabix-v2') . '</span><br /><small>' . esc_html($summary) . '</small>';
+			return '<span class="aban-v2-badge aban-v2-badge-muted">' . esc_html__('همگام نشده', 'aban-v2') . '</span><br /><small>' . esc_html($summary) . '</small>';
 		}
 
-		$row = Hesabix_V2_Product_Service::get_sync_status((int) $item->get_id());
+		$row = Aban_V2_Product_Service::get_sync_status((int) $item->get_id());
 		return self::single_mapping_badge_markup(is_array($row) ? $row : null);
 	}
 
@@ -145,7 +145,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 	 */
 	public function no_items()
 	{
-		esc_html_e('محصولی با این فیلتر یافت نشد.', 'hesabix-v2');
+		esc_html_e('محصولی با این فیلتر یافت نشد.', 'aban-v2');
 	}
 
 	/**
@@ -155,11 +155,11 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 	{
 		return array(
 			'cb' => '<input type="checkbox" />',
-			'product' => __('محصول', 'hesabix-v2'),
-			'sku_col' => __('SKU', 'hesabix-v2'),
-			'type_col' => __('نوع', 'hesabix-v2'),
-			'hesabix' => __('حسابیکس', 'hesabix-v2'),
-			'actions' => __('عملیات', 'hesabix-v2'),
+			'product' => __('محصول', 'aban-v2'),
+			'sku_col' => __('SKU', 'aban-v2'),
+			'type_col' => __('نوع', 'aban-v2'),
+			'aban' => __('آبان', 'aban-v2'),
+			'actions' => __('عملیات', 'aban-v2'),
 		);
 	}
 
@@ -199,7 +199,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 			'<span class="description">#%d</span><br /><a href="%s"><strong>%s</strong></a>',
 			$pid,
 			esc_url($url ? $url : '#'),
-			esc_html($name !== '' ? $name : __('(بدون عنوان)', 'hesabix-v2'))
+			esc_html($name !== '' ? $name : __('(بدون عنوان)', 'aban-v2'))
 		);
 	}
 
@@ -229,9 +229,9 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 	 * @param WC_Product $item
 	 * @return string
 	 */
-	protected function column_hesabix($item)
+	protected function column_aban($item)
 	{
-		return self::hesabix_badge_for_product($item);
+		return self::aban_badge_for_product($item);
 	}
 
 	/**
@@ -240,11 +240,11 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 	 */
 	protected function column_actions($item)
 	{
-		$label = __('همگام‌سازی با حسابیکس', 'hesabix-v2');
+		$label = __('همگام‌سازی با آبان', 'aban-v2');
 		return sprintf(
-			'<button type="button" class="button button-small hesabix-v2-product-sync" data-product-id="%d" %s>%s</button>',
+			'<button type="button" class="button button-small aban-v2-product-sync" data-product-id="%d" %s>%s</button>',
 			(int) $item->get_id(),
-			disabled(!get_option('hesabix_v2_enabled'), false, false),
+			disabled(!get_option('aban_v2_enabled'), false, false),
 			esc_html($label)
 		);
 	}
@@ -276,15 +276,15 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 		}
 
 		$opts = array(
-			'all' => __('همهٔ محصولات (والد)', 'hesabix-v2'),
-			'synced' => __('دارای همگام‌سازی موفق', 'hesabix-v2'),
-			'not_synced' => __('بدون ردیف نگاشت', 'hesabix-v2'),
-			'error' => __('خطای همگام‌سازی', 'hesabix-v2'),
-			'pending' => __('در انتظار (نگاشت)', 'hesabix-v2'),
+			'all' => __('همهٔ محصولات (والد)', 'aban-v2'),
+			'synced' => __('دارای همگام‌سازی موفق', 'aban-v2'),
+			'not_synced' => __('بدون ردیف نگاشت', 'aban-v2'),
+			'error' => __('خطای همگام‌سازی', 'aban-v2'),
+			'pending' => __('در انتظار (نگاشت)', 'aban-v2'),
 		);
 
-		echo '<div class="alignleft actions hesabix-v2-product-filters">';
-		echo '<label for="hx_prod_filter" class="screen-reader-text">' . esc_html__('فیلتر حسابیکس', 'hesabix-v2') . '</label>';
+		echo '<div class="alignleft actions aban-v2-product-filters">';
+		echo '<label for="hx_prod_filter" class="screen-reader-text">' . esc_html__('فیلتر آبان', 'aban-v2') . '</label>';
 		echo '<select name="hx_prod_filter" id="hx_prod_filter">';
 		foreach ($opts as $val => $lab) {
 			printf(
@@ -295,7 +295,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 			);
 		}
 		echo '</select>';
-		submit_button(__('فیلتر', 'hesabix-v2'), 'secondary', 'filter_action', false);
+		submit_button(__('فیلتر', 'aban-v2'), 'secondary', 'filter_action', false);
 		echo '</div>';
 	}
 
@@ -338,8 +338,8 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 			$order_raw = 'asc';
 		}
 
-		$business_id = (int) get_option('hesabix_v2_business_id');
-		$map_table = $wpdb->prefix . 'hesabix_v2';
+		$business_id = (int) get_option('aban_v2_business_id');
+		$map_table = $wpdb->prefix . 'aban_v2';
 		$posts_table = $wpdb->posts;
 
 		$dir = ('DESC' === strtoupper($order_raw)) ? 'DESC' : 'ASC';

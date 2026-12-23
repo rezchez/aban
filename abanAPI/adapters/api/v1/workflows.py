@@ -986,7 +986,7 @@ async def get_actions_metadata(
 ):
     """دریافت metadata actionها با پشتیبانی از ترجمه"""
     from app.services.workflow.i18n import translate_metadata
-    from app.services.workflow.i18n.hesabix_data_actions_i18n import get_workflow_action_keys
+    from app.services.workflow.i18n.aban_data_actions_i18n import get_workflow_action_keys
 
     _wf_data_action_keys = get_workflow_action_keys()
 
@@ -1057,7 +1057,7 @@ async def get_workflow_translations(
         OTHER_ACTIONS_TRANSLATIONS,
         BUSINESS_BACKUP_TRANSLATIONS,
     )
-    from app.services.workflow.i18n.hesabix_data_actions_i18n import WORKFLOW_ACTION_TRANSLATIONS
+    from app.services.workflow.i18n.aban_data_actions_i18n import WORKFLOW_ACTION_TRANSLATIONS
     from app.services.workflow.i18n.workflow_translations import (
         TRIGGER_TRANSLATIONS_BY_KEY,
         CRM_WEB_CHAT_SEND_MESSAGE_TRANSLATIONS,

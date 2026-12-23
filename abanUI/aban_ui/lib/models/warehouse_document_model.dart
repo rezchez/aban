@@ -78,7 +78,7 @@ class WarehouseDocument {
       code: (json['code'] ?? '') as String,
       docType: (json['doc_type'] ?? json['docType'] ?? '') as String,
       status: (json['status'] ?? '') as String,
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
         json['document_date'],
         rawValue: json['document_date_raw'],
       ),
@@ -94,11 +94,11 @@ class WarehouseDocument {
       sourceInvoiceTypeLabelFa: json['source_invoice_type_label_fa'] as String?,
       sourceInvoicePartyName: json['source_invoice_party_name'] as String?,
       notes: json['notes'] as String?,
-      createdAt: HesabixDateUtils.parseApiDate(
+      createdAt: AbanDateUtils.parseApiDate(
         json['created_at'],
         rawValue: json['created_at_raw'],
       ),
-      updatedAt: HesabixDateUtils.parseApiDate(
+      updatedAt: AbanDateUtils.parseApiDate(
         json['updated_at'],
         rawValue: json['updated_at_raw'],
       ),

@@ -8,7 +8,7 @@
 | **Header ها** | `API-KEY`, `activeBid`, `activeYear` | `Authorization: Bearer`, `X-Business-ID`, `X-Fiscal-Year-ID` | استاندارد HTTP |
 | **مدیریت Business** | در Header | در URL + Header | RESTful |
 | **انقضا** | ندارد | دارد (optional) | کنترل بهتر |
-| **Revoke** | دشوار | آسان (از پنل حسابیکس) | مدیریت آسان‌تر |
+| **Revoke** | دشوار | آسان (از پنل آبان) | مدیریت آسان‌تر |
 | **چندین کلید** | خیر | بله | انعطاف بیشتر |
 | **IP Whitelist** | خیر | بله | امنیت بیشتر |
 
@@ -96,9 +96,9 @@
 ### V1 (قدیمی)
 
 ```sql
-wp_hesabix (تک جدول)
+wp_aban (تک جدول)
 ├── id
-├── id_hesabix
+├── id_aban
 ├── obj_type ('product', 'customer', 'order')
 ├── id_ps (WooCommerce ID)
 └── id_ps_attribute (Variation ID)
@@ -107,12 +107,12 @@ wp_hesabix (تک جدول)
 ### V2 (جدید)
 
 ```sql
-wp_hesabix_v2 (mapping جدول اصلی)
+wp_aban_v2 (mapping جدول اصلی)
 ├── id
 ├── entity_type
 ├── wc_id
 ├── wc_parent_id
-├── hesabix_id
+├── aban_id
 ├── business_id (جدید!)
 ├── sync_status (جدید!)
 ├── last_sync_at (جدید!)
@@ -120,13 +120,13 @@ wp_hesabix_v2 (mapping جدول اصلی)
 ├── retry_count (جدید!)
 └── meta_data (جدید!)
 
-wp_hesabix_v2_sync_log (لاگ جدید!)
+wp_aban_v2_sync_log (لاگ جدید!)
 ├── request_data
 ├── response_data
 ├── execution_time
 └── ...
 
-wp_hesabix_v2_queue (صف جدید!)
+wp_aban_v2_queue (صف جدید!)
 ├── priority
 ├── attempts
 └── ...
@@ -139,23 +139,23 @@ wp_hesabix_v2_queue (صف جدید!)
 ### V1 (قدیمی)
 
 ```php
-hesabix_account_api         // API Key
-hesabix_account_bid         // Business ID
-hesabix_account_year        // Fiscal Year
-hesabix_live_mode           // Boolean
-hesabix_last_log_check_id   // Integer
+aban_account_api         // API Key
+aban_account_bid         // Business ID
+aban_account_year        // Fiscal Year
+aban_live_mode           // Boolean
+aban_last_log_check_id   // Integer
 ```
 
 ### V2 (جدید)
 
 ```php
-hesabix_v2_api_key          // Personal API Key
-hesabix_v2_business_id      // Business ID
-hesabix_v2_fiscal_year_id   // Fiscal Year ID
-hesabix_v2_enabled          // Boolean
-hesabix_v2_sync_settings    // JSON Object
-hesabix_v2_debug_mode       // Boolean
-hesabix_v2_user_email       // String
+aban_v2_api_key          // Personal API Key
+aban_v2_business_id      // Business ID
+aban_v2_fiscal_year_id   // Fiscal Year ID
+aban_v2_enabled          // Boolean
+aban_v2_sync_settings    // JSON Object
+aban_v2_debug_mode       // Boolean
+aban_v2_user_email       // String
 ```
 
 **مزیت:** هیچ تداخلی با نسخه قدیمی ندارد!
@@ -167,25 +167,25 @@ hesabix_v2_user_email       // String
 ### V1 (قدیمی)
 
 ```
-Hesabix
-Hesabix_Api
-Hesabix_Admin
-HesabixItemService
-HesabixCustomerService
+Aban
+Aban_Api
+Aban_Admin
+AbanItemService
+AbanCustomerService
 ```
 
 ### V2 (جدید)
 
 ```
-Hesabix_V2
-Hesabix_V2_Api
-Hesabix_V2_Admin
-Hesabix_V2_Product_Service
-Hesabix_V2_Customer_Service
-Hesabix_V2_Invoice_Service
-Hesabix_V2_Sync_Service
-Hesabix_V2_DB_Service
-Hesabix_V2_Log_Service
+Aban_V2
+Aban_V2_Api
+Aban_V2_Admin
+Aban_V2_Product_Service
+Aban_V2_Customer_Service
+Aban_V2_Invoice_Service
+Aban_V2_Sync_Service
+Aban_V2_DB_Service
+Aban_V2_Log_Service
 ```
 
 **مزیت:** نام‌گذاری واضح و بدون تداخل
@@ -308,24 +308,24 @@ V1 Uninstalled + V2 Active
 
 ```php
 // تک جدول برای همه
-wp_hesabix:
-  product #123 → hesabix code 456
-  customer #789 → hesabix code 111
+wp_aban:
+  product #123 → aban code 456
+  customer #789 → aban code 111
 ```
 
 ### V2
 
 ```php
 // جداول تخصصی
-wp_hesabix_v2:
-  product #123 (business 1) → hesabix id 456
-  product #123 (business 2) → hesabix id 789
-  customer #456 (business 1) → hesabix id 111
+wp_aban_v2:
+  product #123 (business 1) → aban id 456
+  product #123 (business 2) → aban id 789
+  customer #456 (business 1) → aban id 111
 
-wp_hesabix_v2_sync_log:
+wp_aban_v2_sync_log:
   تاریخچه کامل عملیات
 
-wp_hesabix_v2_queue:
+wp_aban_v2_queue:
   صف عملیات منتظر
 ```
 
@@ -341,7 +341,7 @@ wp_hesabix_v2_queue:
 1. User creates product in WC
 2. Plugin calls /api/commodity/mod
 3. Response: {Success: true, Result: {Code: 123}}
-4. Plugin saves to wp_hesabix table
+4. Plugin saves to wp_aban table
 ```
 
 ### V2 - ایجاد محصول
@@ -370,14 +370,14 @@ wp_hesabix_v2_queue:
 ### V1 - ارسال محصول
 
 ```php
-$hesabixItem = array(
+$abanItem = array(
     'code' => $code,
     'name' => $product->get_title(),
     'priceSell' => $product->get_price()
 );
 
-$hesabix = new Hesabix_Api();
-$response = $hesabix->itemSave($hesabixItem);
+$aban = new Aban_Api();
+$response = $aban->itemSave($abanItem);
 
 if ($response->Success) {
     // ذخیره
@@ -387,14 +387,14 @@ if ($response->Success) {
 ### V2 - ارسال محصول
 
 ```php
-$product_data = Hesabix_V2_Mapper::wc_product_to_api($product, $product_id);
+$product_data = Aban_V2_Mapper::wc_product_to_api($product, $product_id);
 
-$api = new Hesabix_V2_Api();
+$api = new Aban_V2_Api();
 $response = $api->create_product($product_data);
 
 if ($response['success']) {
     $db->save_mapping('product', $product_id, null, $response['data']['id']);
-    Hesabix_V2_Log_Service::info('Product synced', [...]);
+    Aban_V2_Log_Service::info('Product synced', [...]);
 }
 ```
 
@@ -413,9 +413,9 @@ if ($response['success']) {
 ```
 WordPress/WooCommerce
         ↓
-   Hesabix_Admin
+   Aban_Admin
         ↓
-    Hesabix_Api
+    Aban_Api
         ↓
   API V1 (app.hesabix.ir)
 ```
@@ -425,18 +425,18 @@ WordPress/WooCommerce
 ```
 WordPress/WooCommerce
         ↓
-  Hesabix_V2_Admin
+  Aban_V2_Admin
         ↓
-  Hesabix_V2_Sync_Service
+  Aban_V2_Sync_Service
         ↓
-  Hesabix_V2_Mapper
+  Aban_V2_Mapper
         ↓
-  Hesabix_V2_Api
+  Aban_V2_Api
         ↓
   API V2 (api.hesabix.ir/v1)
         ↓
-  Hesabix_V2_DB_Service
-  Hesabix_V2_Log_Service
+  Aban_V2_DB_Service
+  Aban_V2_Log_Service
 ```
 
 **مزیت:** معماری Layered و قابل تست

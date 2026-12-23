@@ -17,7 +17,7 @@ class AndroidApkDownloadCoordinator {
   static final AndroidApkDownloadCoordinator instance =
       AndroidApkDownloadCoordinator._();
 
-  static const apkUpdateGroup = 'hesabix_apk_update';
+  static const apkUpdateGroup = 'aban_apk_update';
   static const apkUpdatesDirectory = 'apk_updates';
 
   final _states = StreamController<AndroidApkDownloadSession>.broadcast();
@@ -131,7 +131,7 @@ class AndroidApkDownloadCoordinator {
 
     final safeName = _safeFilename(release.apk.name);
     final taskId =
-        'hesabix_apk_${release.tagName.replaceAll(RegExp(r'[^\w.\-]+'), '_')}';
+        'aban_apk_${release.tagName.replaceAll(RegExp(r'[^\w.\-]+'), '_')}';
 
     // applicationSupport maps to Android getFilesDir() (…/files/), which
     // FileProvider already exposes. applicationDocuments (…/app_flutter/) is
@@ -150,7 +150,7 @@ class AndroidApkDownloadCoordinator {
       displayName: release.version.toString(),
       metaData: release.tagName,
       headers: const {
-        'User-Agent': 'HesabixAndroidUpdate/1.0',
+        'User-Agent': 'AbanAndroidUpdate/1.0',
         'Accept': '*/*',
       },
     );

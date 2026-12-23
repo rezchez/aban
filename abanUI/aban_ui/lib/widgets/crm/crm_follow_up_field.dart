@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
 
 /// انتخاب تاریخ/ساعت پیگیری با میانبرهای سریع (امروز / فردا / +۳ روز).
 class CrmFollowUpField extends StatelessWidget {
@@ -50,7 +50,7 @@ class CrmFollowUpField extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final display = value == null
         ? 'تعیین نشده'
-        : HesabixDateUtils.formatDateTime(value, _isJalali);
+        : AbanDateUtils.formatDateTime(value, _isJalali);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

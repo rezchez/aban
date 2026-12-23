@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
-import 'package:hesabix_ui/widgets/support/ticket_event_timeline.dart';
-import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
-import 'package:hesabix_ui/widgets/support/priority_indicator.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/widgets/support/sla_indicator.dart';
+import 'package:aban_ui/widgets/support/ticket_event_timeline.dart';
+import 'package:aban_ui/widgets/support/ticket_status_chip.dart';
+import 'package:aban_ui/widgets/support/priority_indicator.dart';
 
 /// Operator sidebar: customer info, SLA, properties, history.
 class TicketMetaSidebar extends StatelessWidget {
@@ -29,7 +29,7 @@ class TicketMetaSidebar extends StatelessWidget {
   String _fmt(DateTime dt) {
     final local = dt.isUtc ? dt.toLocal() : dt;
     final isJalali = calendarController?.isJalali ?? true;
-    return date_utils.HesabixDateUtils.formatDateTime(local, isJalali);
+    return date_utils.AbanDateUtils.formatDateTime(local, isJalali);
   }
 
   @override

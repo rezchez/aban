@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/models/credit_models.dart';
-import 'package:hesabix_ui/services/credit_api_service.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/date_utils.dart' show HesabixDateUtils;
+import 'package:aban_ui/models/credit_models.dart';
+import 'package:aban_ui/services/credit_api_service.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/date_utils.dart' show AbanDateUtils;
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 class InstallmentPlansPage extends StatefulWidget {
   final int businessId;
@@ -641,7 +641,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
     for (int i = 0; i < showCount; i++) {
       final due = DateTime.now().add(Duration(days: periodDays * i));
       final total = perPrincipal + perInterest;
-      final dueDisplay = HesabixDateUtils.formatForDisplay(due.toLocal(), isJalali);
+      final dueDisplay = AbanDateUtils.formatForDisplay(due.toLocal(), isJalali);
       previewRows.add(
         Row(
           children: [

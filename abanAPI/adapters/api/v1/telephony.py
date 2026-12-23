@@ -389,13 +389,13 @@ def connector_heartbeat(
 	request: Request,
 	payload: Dict[str, Any] = Body(...),
 	authorization: Optional[str] = Header(None),
-	x_hesabix_business_id: Optional[int] = Header(None, alias="X-Hesabix-Business-Id"),
-	x_hesabix_pbx_id: Optional[int] = Header(None, alias="X-Hesabix-Pbx-Id"),
+	x_aban_business_id: Optional[int] = Header(None, alias="X-Aban-Business-Id"),
+	x_aban_pbx_id: Optional[int] = Header(None, alias="X-Aban-Pbx-Id"),
 	db: Session = Depends(get_db),
 ) -> dict:
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or payload.get("business_id") or 0)
-	pbx_id = int(x_hesabix_pbx_id or payload.get("pbx_id") or 0)
+	business_id = int(x_aban_business_id or payload.get("business_id") or 0)
+	pbx_id = int(x_aban_pbx_id or payload.get("pbx_id") or 0)
 	if not business_id or not pbx_id:
 		raise ApiError("VALIDATION_ERROR", "business_id and pbx_id required.", http_status=400)
 	pbx = svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
@@ -407,15 +407,15 @@ def connector_events(
 	request: Request,
 	payload: Dict[str, Any] = Body(...),
 	authorization: Optional[str] = Header(None),
-	x_hesabix_business_id: Optional[int] = Header(None, alias="X-Hesabix-Business-Id"),
-	x_hesabix_pbx_id: Optional[int] = Header(None, alias="X-Hesabix-Pbx-Id"),
+	x_aban_business_id: Optional[int] = Header(None, alias="X-Aban-Business-Id"),
+	x_aban_pbx_id: Optional[int] = Header(None, alias="X-Aban-Pbx-Id"),
 	db: Session = Depends(get_db),
 ) -> dict:
 	from app.services.telephony import recording_service as rec_svc
 
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or payload.get("business_id") or 0)
-	pbx_id = int(x_hesabix_pbx_id or payload.get("pbx_id") or 0)
+	business_id = int(x_aban_business_id or payload.get("business_id") or 0)
+	pbx_id = int(x_aban_pbx_id or payload.get("pbx_id") or 0)
 	if not business_id or not pbx_id:
 		raise ApiError("VALIDATION_ERROR", "business_id and pbx_id required.", http_status=400)
 	pbx = svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
@@ -439,14 +439,14 @@ def connector_events(
 def connector_poll(
 	request: Request,
 	authorization: Optional[str] = Header(None),
-	x_hesabix_business_id: Optional[int] = Header(None, alias="X-Hesabix-Business-Id"),
-	x_hesabix_pbx_id: Optional[int] = Header(None, alias="X-Hesabix-Pbx-Id"),
+	x_aban_business_id: Optional[int] = Header(None, alias="X-Aban-Business-Id"),
+	x_aban_pbx_id: Optional[int] = Header(None, alias="X-Aban-Pbx-Id"),
 	limit: int = Query(10, ge=1, le=50),
 	db: Session = Depends(get_db),
 ) -> dict:
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or 0)
-	pbx_id = int(x_hesabix_pbx_id or 0)
+	business_id = int(x_aban_business_id or 0)
+	pbx_id = int(x_aban_pbx_id or 0)
 	if not business_id or not pbx_id:
 		raise ApiError("VALIDATION_ERROR", "business_id and pbx_id required.", http_status=400)
 	pbx = svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
@@ -459,13 +459,13 @@ def connector_ack(
 	command_id: str,
 	payload: Dict[str, Any] = Body(default=None),
 	authorization: Optional[str] = Header(None),
-	x_hesabix_business_id: Optional[int] = Header(None, alias="X-Hesabix-Business-Id"),
-	x_hesabix_pbx_id: Optional[int] = Header(None, alias="X-Hesabix-Pbx-Id"),
+	x_aban_business_id: Optional[int] = Header(None, alias="X-Aban-Business-Id"),
+	x_aban_pbx_id: Optional[int] = Header(None, alias="X-Aban-Pbx-Id"),
 	db: Session = Depends(get_db),
 ) -> dict:
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or 0)
-	pbx_id = int(x_hesabix_pbx_id or 0)
+	business_id = int(x_aban_business_id or 0)
+	pbx_id = int(x_aban_pbx_id or 0)
 	if not business_id or not pbx_id:
 		raise ApiError("VALIDATION_ERROR", "business_id and pbx_id required.", http_status=400)
 	pbx = svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
@@ -477,16 +477,16 @@ def connector_recording_meta(
 	request: Request,
 	payload: Dict[str, Any] = Body(...),
 	authorization: Optional[str] = Header(None),
-	x_hesabix_business_id: Optional[int] = Header(None, alias="X-Hesabix-Business-Id"),
-	x_hesabix_pbx_id: Optional[int] = Header(None, alias="X-Hesabix-Pbx-Id"),
+	x_aban_business_id: Optional[int] = Header(None, alias="X-Aban-Business-Id"),
+	x_aban_pbx_id: Optional[int] = Header(None, alias="X-Aban-Pbx-Id"),
 	db: Session = Depends(get_db),
 ) -> dict:
 	from adapters.db.models.telephony import TelephonyCall
 	from app.services.telephony.recording_service import apply_recording_meta, bump_metric
 
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or payload.get("business_id") or 0)
-	pbx_id = int(x_hesabix_pbx_id or payload.get("pbx_id") or 0)
+	business_id = int(x_aban_business_id or payload.get("business_id") or 0)
+	pbx_id = int(x_aban_pbx_id or payload.get("pbx_id") or 0)
 	pbx = svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
 	uniqueid = str(payload.get("uniqueid") or "")
 	call = (
@@ -727,7 +727,7 @@ def _require_media_edge() -> None:
 def media_edge_internal_snapshot(
 	request: Request,
 	pbx_id: Optional[int] = Query(default=None),
-	x_hesabix_media_edge_token: Optional[str] = Header(default=None),
+	x_aban_media_edge_token: Optional[str] = Header(default=None),
 ) -> dict:
 	"""وضعیت media_hub برای API workers (فقط localhost یا token داخلی)."""
 	from app.core.settings import get_settings
@@ -736,8 +736,8 @@ def media_edge_internal_snapshot(
 
 	client = request.client.host if request.client else ""
 	settings = get_settings()
-	expected = (settings.hesabix_media_edge_token or "").strip()
-	token_ok = bool(expected) and (x_hesabix_media_edge_token or "").strip() == expected
+	expected = (settings.aban_media_edge_token or "").strip()
+	token_ok = bool(expected) and (x_aban_media_edge_token or "").strip() == expected
 	localhost_ok = client in ("127.0.0.1", "::1", "localhost")
 	if not (localhost_ok or token_ok):
 		raise ApiError("FORBIDDEN", "internal only", http_status=403)
@@ -868,7 +868,7 @@ async def softphone_outbound_call(
 	from app.services.telephony import softphone_service as soft_svc
 	from app.services.telephony.media_hub import media_hub
 
-	log = logging.getLogger("hesabix.telephony.api")
+	log = logging.getLogger("aban.telephony.api")
 	result = soft_svc.start_outbound_relay_call(db, business_id, ctx.get_user_id(), payload or {})
 	session_id = result.get("session_id")
 	call = result.get("call") or {}
@@ -906,7 +906,7 @@ async def softphone_answer_call(
 	from app.services.telephony import softphone_service as soft_svc
 	from app.services.telephony.media_hub import media_hub
 
-	log = logging.getLogger("hesabix.telephony.api")
+	log = logging.getLogger("aban.telephony.api")
 	result = soft_svc.enqueue_answer_inbound(db, business_id, ctx.get_user_id(), call_id, payload or {})
 	session_id = result.get("session_id")
 	as_uuid = result.get("audiosocket_uuid")
@@ -951,15 +951,15 @@ def connector_media_events(
 	request: Request,
 	payload: Dict[str, Any] = Body(...),
 	authorization: Optional[str] = Header(default=None),
-	x_hesabix_business_id: Optional[str] = Header(default=None),
-	x_hesabix_pbx_id: Optional[str] = Header(default=None),
+	x_aban_business_id: Optional[str] = Header(default=None),
+	x_aban_pbx_id: Optional[str] = Header(default=None),
 	_: None = Depends(_require_media_edge),
 	db: Session = Depends(get_db),
 ) -> dict:
 	"""رویدادهای کنترل رسانه از Connector (علاوه بر WSS)."""
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or 0)
-	pbx_id = int(x_hesabix_pbx_id or 0)
+	business_id = int(x_aban_business_id or 0)
+	pbx_id = int(x_aban_pbx_id or 0)
 	pbx = svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
 	from app.services.telephony.media_hub import media_hub
 
@@ -972,13 +972,13 @@ def connector_media_quality(
 	request: Request,
 	payload: Dict[str, Any] = Body(...),
 	authorization: Optional[str] = Header(default=None),
-	x_hesabix_business_id: Optional[str] = Header(default=None),
-	x_hesabix_pbx_id: Optional[str] = Header(default=None),
+	x_aban_business_id: Optional[str] = Header(default=None),
+	x_aban_pbx_id: Optional[str] = Header(default=None),
 	db: Session = Depends(get_db),
 ) -> dict:
 	token = _bearer_token(authorization)
-	business_id = int(x_hesabix_business_id or 0)
-	pbx_id = int(x_hesabix_pbx_id or 0)
+	business_id = int(x_aban_business_id or 0)
+	pbx_id = int(x_aban_pbx_id or 0)
 	svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
 	from app.services.telephony import softphone_service as soft_svc
 

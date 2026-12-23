@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
 import 'ai_agent_trace_timeline.dart';
 import 'ai_agent_todo_list.dart';
 import 'ai_chat_design.dart';

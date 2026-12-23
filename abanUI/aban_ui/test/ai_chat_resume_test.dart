@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_resume.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_resume.dart';
 
 void main() {
   group('resumeHintFromFunctionResults', () {

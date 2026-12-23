@@ -3408,7 +3408,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminStorageFtpDirectoryHint =>
-      'Remote folder for stored files (e.g. /hesabix_files)';
+      'Remote folder for stored files (e.g. /aban_files)';
 
   @override
   String get adminStorageLocalBasePath => 'Base path';
@@ -12551,7 +12551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsServiceLogsDescription =>
-      'View logs for hesabix-api, hesabix-rq-worker, and hesabix-notification-moderation and manage services';
+      'View logs for aban-api, aban-rq-worker, and aban-notification-moderation and manage services';
 
   @override
   String get settingsBusinessActivityLogs => 'Business Activity Logs';
@@ -16459,7 +16459,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get woocommerceColumnOrderType => 'Order type';
 
   @override
-  String get woocommerceColumnHesabixId => 'Aban ID';
+  String get woocommerceColumnAbanId => 'Aban ID';
 
   @override
   String get woocommerceColumnSyncStatus => 'Sync status';
@@ -16642,7 +16642,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get woocommerceControlRefreshTooltip => 'Refresh all sections';
 
   @override
-  String get woocommerceControlStatsTitle => 'Mapping stats (hesabix_v2 table)';
+  String get woocommerceControlStatsTitle => 'Mapping stats (aban_v2 table)';
 
   @override
   String get woocommerceControlPluginTitle => 'Plugin version & updates';

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/widgets/ai/ai_subagent_trace.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/widgets/ai/ai_subagent_trace.dart';
 
 void main() {
   test('timeline hides spawn tools and nested child steps', () {

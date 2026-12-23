@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/models/invoice_transaction.dart';
-import 'package:hesabix_ui/models/receipt_payment_document.dart';
+import 'package:aban_ui/models/invoice_transaction.dart';
+import 'package:aban_ui/models/receipt_payment_document.dart';
 import 'package:uuid/uuid.dart';
 
 num? _toNum(dynamic v) {

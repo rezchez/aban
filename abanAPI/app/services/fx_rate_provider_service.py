@@ -20,8 +20,8 @@ from app.services.encryption_service import get_encryption_service
 
 logger = logging.getLogger(__name__)
 
-ENV_BRSAPI_KEY = "HESABIX_FX_BRSAPI_API_KEY"
-ENV_MESGHAL_KEY = "HESABIX_FX_MESGHAL_API_KEY"
+ENV_BRSAPI_KEY = "ABAN_FX_BRSAPI_API_KEY"
+ENV_MESGHAL_KEY = "ABAN_FX_MESGHAL_API_KEY"
 DEFAULT_BRS_BASE = "https://Api.BrsApi.ir"
 DEFAULT_BRS_PATH = "/Market/Gold_Currency.php"
 DEFAULT_MESGHAL_BASE = "https://api.tala.ir"
@@ -302,7 +302,7 @@ def fetch_brsapi_currency_payload(api_key: str, base_url: str, path: str) -> Tup
 	p = path if path.startswith("/") else f"/{path}"
 	url = f"{base}{p}"
 	headers = {
-		"User-Agent": "HesabixFX/1.0 (+https://hesabix.ir)",
+		"User-Agent": "AbanFX/1.0 (+https://hesabix.ir)",
 		"Accept": "application/json,text/plain,*/*",
 	}
 	last_exc: Exception | None = None
@@ -436,7 +436,7 @@ def fetch_mesghal_currency_payload(
 	p = path if path.startswith("/") else f"/{path}"
 	url = f"{base}{p}"
 	headers = {
-		"User-Agent": "HesabixFX/1.0 (+https://hesabix.ir)",
+		"User-Agent": "AbanFX/1.0 (+https://hesabix.ir)",
 		"Accept": "application/json,text/plain,*/*",
 	}
 	params: Dict[str, str] = {}
@@ -568,7 +568,7 @@ def fetch_and_store_provider(db: Session, provider: FxRateProvider) -> Dict[str,
 			if not api_key:
 				raise ApiError(
 					"FX_API_KEY_MISSING",
-					"کلید API برای BRS تنظیم نشده است (ادمین یا متغیر محیطی HESABIX_FX_BRSAPI_API_KEY)",
+					"کلید API برای BRS تنظیم نشده است (ادمین یا متغیر محیطی ABAN_FX_BRSAPI_API_KEY)",
 					http_status=400,
 				)
 			cfg = _parse_config(provider.config_json)
@@ -599,7 +599,7 @@ def fetch_and_store_provider(db: Session, provider: FxRateProvider) -> Dict[str,
 			if not api_key:
 				raise ApiError(
 					"FX_API_KEY_MISSING",
-					"کلید API برای مثقال/ارائه‌دهنده دوم تنظیم نشده است (ادمین یا HESABIX_FX_MESGHAL_API_KEY)",
+					"کلید API برای مثقال/ارائه‌دهنده دوم تنظیم نشده است (ادمین یا ABAN_FX_MESGHAL_API_KEY)",
 					http_status=400,
 				)
 			cfg = _mesghal_effective_config(provider)

@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/models/receipt_payment_document.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/models/receipt_payment_document.dart';
 
 /// پاسخ API برای لیست اسناد
 class ReceiptPaymentListResponse {

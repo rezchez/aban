@@ -4,7 +4,7 @@ import '../../core/api_client.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 
 /// صفحه مدیریت قالب‌های نوتیفیکیشن کسب‌وکار

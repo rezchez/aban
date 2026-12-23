@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/models/project_model.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/models/project_model.dart';
 
 /// سرویس مدیریت پروژه‌ها
 class ProjectService {

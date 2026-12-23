@@ -192,7 +192,7 @@ def _entity_search(
     if entity in _PHASE2_ENTITIES:
         return _phase2_entity_search(db, business_id, entity, filters, user_context)
     if entity == "warehouse_document":
-        from app.services.workflow.actions.hesabix_query_actions import (
+        from app.services.workflow.actions.aban_query_actions import (
             _search_warehouse_documents_internal,
         )
 
@@ -241,7 +241,7 @@ def _entity_search(
         return list_documents(db, business_id, q)
 
     if entity == "invoice":
-        from app.services.workflow.actions.hesabix_query_actions import (
+        from app.services.workflow.actions.aban_query_actions import (
             _list_invoices_workflow,
         )
 

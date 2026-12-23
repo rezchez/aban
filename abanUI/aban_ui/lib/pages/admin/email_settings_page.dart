@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/email_models.dart';
-import 'package:hesabix_ui/services/email_service.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/email_models.dart';
+import 'package:aban_ui/services/email_service.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class EmailSettingsPage extends StatefulWidget {
   const EmailSettingsPage({super.key});

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../utils/workflow_basalam_guard.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// پالت node های قابل افزودن به workflow
 class WorkflowNodePalette extends StatelessWidget {

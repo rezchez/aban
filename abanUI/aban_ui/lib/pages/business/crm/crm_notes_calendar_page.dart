@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/crm/crm_note_editor_dialog.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/crm/crm_note_editor_dialog.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
 import 'package:shamsi_date/shamsi_date.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 enum _CalViewMode { week, month }
 
@@ -99,7 +99,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
     final sel = _selectedDay ?? DateTime.now();
     final start = _saturdayWeekStart(sel);
     final end = start.add(const Duration(days: 6));
-    return '${HesabixDateUtils.formatForDisplay(start, isJ)} — ${HesabixDateUtils.formatForDisplay(end, isJ)}';
+    return '${AbanDateUtils.formatForDisplay(start, isJ)} — ${AbanDateUtils.formatForDisplay(end, isJ)}';
   }
 
   @override
@@ -180,8 +180,8 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
     });
     try {
       final range = _monthGregorianRange();
-      final fromS = HesabixDateUtils.formatForApiDate(range.$1);
-      final toS = HesabixDateUtils.formatForApiDate(range.$2);
+      final fromS = AbanDateUtils.formatForApiDate(range.$1);
+      final toS = AbanDateUtils.formatForApiDate(range.$2);
       final list = await _crm.listCrmNotes(
         businessId: widget.businessId,
         fromDate: fromS,
@@ -236,12 +236,12 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
   String _monthTitle() {
     if (widget.calendarController.isJalali) {
       final j = Jalali.fromDateTime(_monthStartLocal);
-      return HesabixDateUtils.formatForDisplayWithMonthName(
+      return AbanDateUtils.formatForDisplayWithMonthName(
         Jalali(j.year, j.month, 15).toDateTime(),
         true,
       );
     }
-    return HesabixDateUtils.formatForDisplayWithMonthName(_monthStartLocal, false);
+    return AbanDateUtils.formatForDisplayWithMonthName(_monthStartLocal, false);
   }
 
   List<String> _weekdayHeaders(String lang) {
@@ -279,7 +279,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
   }
 
   String _dayKey(DateTime dt) {
-    return HesabixDateUtils.formatForApiDate(DateTime(dt.year, dt.month, dt.day));
+    return AbanDateUtils.formatForApiDate(DateTime(dt.year, dt.month, dt.day));
   }
 
   Iterable<Map<String, dynamic>> _notesForDay(DateTime day) sync* {
@@ -330,7 +330,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
       final raw = (m['starts_at_raw'] ?? m['starts_at'] ?? '').toString();
       final dt = DateTime.tryParse(raw);
       if (dt != null) {
-        timeLine = HesabixDateUtils.formatDateTime(dt, widget.calendarController.isJalali);
+        timeLine = AbanDateUtils.formatDateTime(dt, widget.calendarController.isJalali);
       }
     }
     final headline = title.isNotEmpty ? title : typeTitle;
@@ -659,7 +659,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Tooltip(
-                    message: HesabixDateUtils.formatForDisplay(cell, widget.calendarController.isJalali),
+                    message: AbanDateUtils.formatForDisplay(cell, widget.calendarController.isJalali),
                     child: Material(
                       color: bg,
                       borderRadius: BorderRadius.circular(8),
@@ -738,7 +738,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
                       style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     Text(
-                      HesabixDateUtils.formatForDisplay(d, widget.calendarController.isJalali),
+                      AbanDateUtils.formatForDisplay(d, widget.calendarController.isJalali),
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -803,7 +803,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.crmNotesCalendarTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(onPressed: _goToday, tooltip: t.crmNotesToday, icon: const Icon(Icons.today_outlined)),
           IconButton(onPressed: _loadMonth, tooltip: t.crmNotesRefresh, icon: const Icon(Icons.refresh)),

@@ -222,7 +222,7 @@ await service.createPayment(
 ### 1. Import کردن سرویس:
 
 ```dart
-import 'package:hesabix_ui/services/receipt_payment_service.dart';
+import 'package:aban_ui/services/receipt_payment_service.dart';
 ```
 
 ### 2. ایجاد instance:
@@ -534,12 +534,12 @@ await service.createPayment(
 ## 📚 منابع مرتبط
 
 - [مستندات API](/abanAPI/README.md)
-- [راهنمای استفاده از Flutter](/hesabixUI/hesabix_ui/README.md)
+- [راهنمای استفاده از Flutter](/abanUI/aban_ui/README.md)
 - [ساختار حساب‌ها](/docs/ACCOUNTS_STRUCTURE.md)
 
 ---
 
 **تاریخ ایجاد**: 2025-01-13  
 **نسخه**: 1.0.0  
-**توسعه‌دهنده**: تیم Hesabix
+**توسعه‌دهنده**: تیم Aban
 

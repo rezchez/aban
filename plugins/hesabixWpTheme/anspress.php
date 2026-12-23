@@ -1,8 +1,8 @@
 <?php
 /**
- * قالب پایه AnsPress — سازگار با hesabix2
+ * قالب پایه AnsPress — سازگار با aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 

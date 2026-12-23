@@ -52,7 +52,7 @@ def _bitpay_amount_unit(cfg: Dict[str, Any]) -> str:
 
 
 def _bitpay_wire_amount(internal_rial_amount: float, cfg: Dict[str, Any]) -> int:
-	"""تبدیل مبلغ داخلی (ریال حسابیکس) به واحد ارسالی بیت‌پی."""
+	"""تبدیل مبلغ داخلی (ریال آبان) به واحد ارسالی بیت‌پی."""
 	amt = float(internal_rial_amount)
 	if _bitpay_amount_unit(cfg) == "toman":
 		return int(round(amt / 10.0))

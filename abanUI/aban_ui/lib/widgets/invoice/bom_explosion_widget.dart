@@ -6,7 +6,7 @@ import '../../services/product_service.dart';
 import '../../widgets/invoice/product_combobox_widget.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// ویجت انفجار فرمول تولید برای استفاده در فاکتور تولید
 /// این ویجت فقط در فاکتور تولید نمایش داده می‌شود

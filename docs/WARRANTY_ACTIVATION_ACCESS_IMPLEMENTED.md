@@ -97,15 +97,15 @@ https://domain.com/public/warranty/activate?code=WR-ABC12345&serial=XYZ789012
 
 ## فایل‌های تغییر یافته
 
-1. ✅ `hesabixUI/hesabix_ui/lib/main.dart`
+1. ✅ `abanUI/aban_ui/lib/main.dart`
    - اضافه شدن 4 route جدید
 
-2. ✅ `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`
+2. ✅ `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`
    - اضافه شدن import `flutter/services.dart`
    - اضافه شدن دکمه لینک در AppBar
    - اضافه شدن متد `_showActivationLinkDialog`
 
-3. ✅ `hesabixUI/hesabix_ui/lib/widgets/warranty/warranty_code_details_dialog.dart`
+3. ✅ `abanUI/aban_ui/lib/widgets/warranty/warranty_code_details_dialog.dart`
    - اضافه شدن imports لازم
    - اضافه شدن بخش "لینک فعال‌سازی"
    - اضافه شدن متد `_buildActivationSection`

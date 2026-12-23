@@ -101,7 +101,7 @@ class _TelephonyLiveDashboardPageState extends State<TelephonyLiveDashboardPage>
     return Scaffold(
       appBar: AppBar(
         title: const Text('داشبورد زنده تماس'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
         ],

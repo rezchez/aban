@@ -21,15 +21,15 @@
 	}
 
 	function appendFeedback(html) {
-		$('#hesabix-v2-products-ajax-feedback').append(html);
+		$('#aban-v2-products-ajax-feedback').append(html);
 	}
 
 	function clearFeedback() {
-		$('#hesabix-v2-products-ajax-feedback').empty();
+		$('#aban-v2-products-ajax-feedback').empty();
 	}
 
 	function orphanCfg() {
-		return window.hesabix_v2_products || {};
+		return window.aban_v2_products || {};
 	}
 
 	function orphanStrings() {
@@ -37,16 +37,16 @@
 	}
 
 	function appendOrphanFeedback(html) {
-		$('#hesabix-v2-orphans-feedback').append(html);
+		$('#aban-v2-orphans-feedback').append(html);
 	}
 
 	function clearOrphanFeedback() {
-		$('#hesabix-v2-orphans-feedback').empty();
+		$('#aban-v2-orphans-feedback').empty();
 	}
 
 	function getSelectedOrphanIds() {
 		var ids = [];
-		$('#hesabix-v2-orphans-table tbody input.hesabix-v2-orphan-cb:checked').each(function () {
+		$('#aban-v2-orphans-table tbody input.aban-v2-orphan-cb:checked').each(function () {
 			var v = parseInt($(this).val(), 10);
 			if (v > 0) {
 				ids.push(v);
@@ -56,7 +56,7 @@
 	}
 
 	function setOrphanActionButtonsEnabled(enabled) {
-		$('#hesabix-v2-orphans-dry-run, #hesabix-v2-orphans-cleanup').prop('disabled', !enabled);
+		$('#aban-v2-orphans-dry-run, #aban-v2-orphans-cleanup').prop('disabled', !enabled);
 	}
 
 	function escapeHtml(str) {
@@ -68,14 +68,14 @@
 	}
 
 	function renderOrphans(candidates, counts) {
-		var $tbody = $('#hesabix-v2-orphans-table tbody');
+		var $tbody = $('#aban-v2-orphans-table tbody');
 		$tbody.empty();
 		var s = orphanStrings();
 
 		if (!candidates || !candidates.length) {
-			$('#hesabix-v2-orphans-table-wrap').hide();
+			$('#aban-v2-orphans-table-wrap').hide();
 			setOrphanActionButtonsEnabled(false);
-			$('#hesabix-v2-orphans-summary').text(
+			$('#aban-v2-orphans-summary').text(
 				counts && typeof counts.total !== 'undefined'
 					? escapeHtml((counts.total || 0) + ' — ' + (s.orphanDone || ''))
 					: ''
@@ -84,7 +84,7 @@
 		}
 
 		candidates.forEach(function (row) {
-			var hid = parseInt(row.hesabix_id, 10) || 0;
+			var hid = parseInt(row.aban_id, 10) || 0;
 			var tier = row.tier === 'medium' ? s.orphanTierMedium || 'medium' : s.orphanTierHigh || 'high';
 			var wcLabel = row.parent_name || '';
 			if (row.wc_parent_id) {
@@ -99,7 +99,7 @@
 				'<tr data-tier="' +
 				escapeHtml(row.tier || 'high') +
 				'">' +
-				'<th class="check-column"><input type="checkbox" class="hesabix-v2-orphan-cb" value="' +
+				'<th class="check-column"><input type="checkbox" class="aban-v2-orphan-cb" value="' +
 				hid +
 				'" ' +
 				checked +
@@ -128,9 +128,9 @@
 			$tbody.append(tr);
 		});
 
-		$('#hesabix-v2-orphans-table-wrap').show();
+		$('#aban-v2-orphans-table-wrap').show();
 		setOrphanActionButtonsEnabled(true);
-		$('#hesabix-v2-orphans-summary').text(
+		$('#aban-v2-orphans-summary').text(
 			(counts
 				? 'total=' +
 				  (counts.total || 0) +
@@ -149,7 +149,7 @@
 		var size = orphanCfg().orphan_chunk_size || 8;
 		var batches = chunk(ids, size);
 		var i = 0;
-		var allowMedium = $('#hesabix-v2-orphans-allow-medium').is(':checked') ? 1 : 0;
+		var allowMedium = $('#aban-v2-orphans-allow-medium').is(':checked') ? 1 : 0;
 
 		function next() {
 			if (i >= batches.length) {
@@ -161,9 +161,9 @@
 			var part = batches[i];
 			i += 1;
 			$.post(orphanCfg().ajax_url, {
-				action: 'hesabix_v2_orphans_cleanup_batch',
+				action: 'aban_v2_orphans_cleanup_batch',
 				nonce: orphanCfg().nonce,
-				hesabix_ids: part,
+				aban_ids: part,
 				dry_run: dryRun ? 1 : 0,
 				allow_medium: allowMedium,
 				deactivate_if_used: 1,
@@ -192,7 +192,7 @@
 									'<div class="notice ' +
 										cls +
 										' inline"><p><strong>HX#' +
-										escapeHtml(row.hesabix_id) +
+										escapeHtml(row.aban_id) +
 										'</strong> [' +
 										escapeHtml(row.action || '') +
 										'] — ' +
@@ -218,7 +218,7 @@
 	}
 
 	function runBatches(ids, done) {
-		var batches = chunk(ids, window.hesabix_v2_products.chunk_size || 8);
+		var batches = chunk(ids, window.aban_v2_products.chunk_size || 8);
 		var i = 0;
 
 		function next() {
@@ -230,9 +230,9 @@
 			}
 			var part = batches[i];
 			i += 1;
-			$.post(window.hesabix_v2_products.ajax_url, {
-				action: 'hesabix_v2_products_sync_batch',
-				nonce: window.hesabix_v2_products.nonce,
+			$.post(window.aban_v2_products.ajax_url, {
+				action: 'aban_v2_products_sync_batch',
+				nonce: window.aban_v2_products.nonce,
 				product_ids: part,
 			})
 				.done(function (res) {
@@ -240,7 +240,7 @@
 						var msg =
 							res && res.data && res.data.message
 								? res.data.message
-								: window.hesabix_v2_products.strings.genericError || '';
+								: window.aban_v2_products.strings.genericError || '';
 						appendFeedback('<div class="notice notice-error inline"><p>' + msg + '</p></div>');
 					} else if (res.data && res.data.results) {
 						res.data.results.forEach(function (row) {
@@ -262,7 +262,7 @@
 				.fail(function () {
 					appendFeedback(
 						'<div class="notice notice-error inline"><p>' +
-							(window.hesabix_v2_products.strings.requestFailed || '') +
+							(window.aban_v2_products.strings.requestFailed || '') +
 							'</p></div>'
 					);
 					next();
@@ -273,12 +273,12 @@
 	}
 
 	$(function () {
-		$(document).on('click', '.hesabix-v2-product-sync', function () {
+		$(document).on('click', '.aban-v2-product-sync', function () {
 			var id = parseInt($(this).data('product-id'), 10);
 			if (!id) {
 				return;
 			}
-			if (!window.confirm(window.hesabix_v2_products.strings.confirmSync || '')) {
+			if (!window.confirm(window.aban_v2_products.strings.confirmSync || '')) {
 				return;
 			}
 			clearFeedback();
@@ -287,12 +287,12 @@
 			});
 		});
 
-		$('#hesabix-v2-products-bulk-sync').on('click', function () {
+		$('#aban-v2-products-bulk-sync').on('click', function () {
 			var ids = getSelectedProductIds();
 			if (!ids.length) {
 				return;
 			}
-			if (!window.confirm(window.hesabix_v2_products.strings.confirmBulkSync || '')) {
+			if (!window.confirm(window.aban_v2_products.strings.confirmBulkSync || '')) {
 				return;
 			}
 			clearFeedback();
@@ -301,21 +301,21 @@
 			});
 		});
 
-		$('#hesabix-v2-orphans-select-all').on('change', function () {
+		$('#aban-v2-orphans-select-all').on('change', function () {
 			var on = $(this).is(':checked');
-			$('#hesabix-v2-orphans-table tbody input.hesabix-v2-orphan-cb:not(:disabled)').prop('checked', on);
+			$('#aban-v2-orphans-table tbody input.aban-v2-orphan-cb:not(:disabled)').prop('checked', on);
 		});
 
-		$('#hesabix-v2-orphans-scan').on('click', function () {
+		$('#aban-v2-orphans-scan').on('click', function () {
 			var $btn = $(this);
 			$btn.prop('disabled', true);
 			clearOrphanFeedback();
-			$('#hesabix-v2-orphans-summary').text(orphanStrings().orphanScanning || '…');
+			$('#aban-v2-orphans-summary').text(orphanStrings().orphanScanning || '…');
 
 			$.post(orphanCfg().ajax_url, {
-				action: 'hesabix_v2_orphans_scan',
+				action: 'aban_v2_orphans_scan',
 				nonce: orphanCfg().nonce,
-				include_name_heuristics: $('#hesabix-v2-orphans-include-heuristic').is(':checked') ? 1 : 0,
+				include_name_heuristics: $('#aban-v2-orphans-include-heuristic').is(':checked') ? 1 : 0,
 			})
 				.done(function (res) {
 					if (!res || !res.success) {
@@ -349,7 +349,7 @@
 				});
 		});
 
-		$('#hesabix-v2-orphans-dry-run').on('click', function () {
+		$('#aban-v2-orphans-dry-run').on('click', function () {
 			var ids = getSelectedOrphanIds();
 			if (!ids.length) {
 				window.alert(orphanStrings().orphanNoSelection || '');
@@ -362,7 +362,7 @@
 			runOrphanBatches(ids, true, function () {});
 		});
 
-		$('#hesabix-v2-orphans-cleanup').on('click', function () {
+		$('#aban-v2-orphans-cleanup').on('click', function () {
 			var ids = getSelectedOrphanIds();
 			if (!ids.length) {
 				window.alert(orphanStrings().orphanNoSelection || '');

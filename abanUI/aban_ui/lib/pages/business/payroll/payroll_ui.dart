@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 import '../../../utils/number_formatters.dart' show formatWithThousands;
 import '../../../utils/number_normalizer.dart'

@@ -1,8 +1,8 @@
 <?php
 /**
- * آیتم هر پاسخ — طرح hesabix2
+ * آیتم هر پاسخ — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -15,7 +15,7 @@ if ( ! ap_user_can_read_answer() ) {
 }
 ?>
 
-<div id="post-<?php the_ID(); ?>" class="ap-answer hesabix2-ap-answer answer<?php echo ap_is_selected() ? ' best-answer' : ''; ?>" apid="<?php the_ID(); ?>" ap="answer">
+<div id="post-<?php the_ID(); ?>" class="ap-answer aban2-ap-answer answer<?php echo ap_is_selected() ? ' best-answer' : ''; ?>" apid="<?php the_ID(); ?>" ap="answer">
 	<div class="ap-content ap-answer-card bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-6 mb-6 <?php echo ap_is_selected() ? 'ap-best-answer ring-2 ring-success-500/50 border-success-400' : ''; ?>" itemprop="suggestedAnswer<?php echo ap_is_selected() ? ' acceptedAnswer' : ''; ?>" itemscope itemtype="https://schema.org/Answer">
 		<?php if ( ap_is_selected() ) : ?>
 			<div class="flex items-center gap-2 mb-4 px-3 py-1.5 rounded-lg bg-success-500/15 text-success-700 text-sm font-medium w-fit">

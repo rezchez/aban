@@ -19,5 +19,5 @@ if ! command -v flutter >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "Starting Hesabix UI (Flutter Web)..."
+echo "Starting Aban UI (Flutter Web)..."
 exec bash run_web.sh --port 8080 --mode debug

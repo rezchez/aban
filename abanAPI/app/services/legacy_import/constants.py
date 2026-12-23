@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-# Default Hesabix cloud; users may override for self-hosted legacy installs.
+# Default Aban cloud; users may override for self-hosted legacy installs.
 DEFAULT_LEGACY_SERVER_URL = "https://app.hesabix.ir"
 
 LEGACY_ARCHIVE_CREATE_PATH = "/api/backup/archive/create"
@@ -9,7 +9,7 @@ LEGACY_BUSINESS_LIST_PATH = "/api/business/list"
 LEGACY_PERSON_TYPES_PATH = "/api/person/types/get"
 LEGACY_ACCOUNTING_DOC_GET_PATH = "/api/accounting/doc/get"
 
-# Hesabix v1 person_type.id → Persian label (fallback if API types unavailable)
+# Aban v1 person_type.id → Persian label (fallback if API types unavailable)
 DEFAULT_LEGACY_PERSON_TYPE_ID_MAP: dict[int, str] = {
     1: "مشتری",
     2: "بازاریاب",

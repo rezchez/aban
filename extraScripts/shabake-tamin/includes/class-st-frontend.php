@@ -78,7 +78,7 @@ final class Shabake_Tamin_Frontend {
 		wp_enqueue_style( 'shabake-tamin-catalog' );
 		wp_enqueue_script( 'shabake-tamin-catalog' );
 
-		$base = Shabake_Tamin_Hesabix_API::base_url();
+		$base = Shabake_Tamin_Aban_API::base_url();
 
 		wp_localize_script(
 			'shabake-tamin-catalog',
@@ -86,7 +86,7 @@ final class Shabake_Tamin_Frontend {
 			array(
 				'restBase'      => esc_url_raw( rest_url( Shabake_Tamin_REST::NS . '/' ) ),
 				'apiPublicBase' => $base,
-				'configured'    => Shabake_Tamin_Hesabix_API::is_configured(),
+				'configured'    => Shabake_Tamin_Aban_API::is_configured(),
 				'noImageUrl'    => esc_url_raw( ST_PLUGIN_URL . 'assets/images/noimage.png' ),
 				'i18n'          => array(
 					'loadMore'       => __( 'بارگذاری بیشتر', 'shabake-tamin' ),

@@ -66,15 +66,15 @@
 ### Frontend
 
 #### فایل‌های حذف شونده:
-1. `hesabixUI/hesabix_ui/lib/services/inventory_transfer_service.dart`
-2. `hesabixUI/hesabix_ui/lib/widgets/transfer/inventory_transfer_form_dialog.dart`
-3. `hesabixUI/hesabix_ui/lib/pages/business/inventory_transfers_page.dart`
+1. `abanUI/aban_ui/lib/services/inventory_transfer_service.dart`
+2. `abanUI/aban_ui/lib/widgets/transfer/inventory_transfer_form_dialog.dart`
+3. `abanUI/aban_ui/lib/pages/business/inventory_transfers_page.dart`
 
 #### فایل‌های نیاز به تغییر:
-1. `hesabixUI/hesabix_ui/lib/main.dart` - حذف route `/business/:business_id/inventory-transfers`
-2. `hesabixUI/hesabix_ui/lib/pages/business/business_shell.dart` - حذف منوی "حواله‌ها" (shipments)
-3. `hesabixUI/hesabix_ui/lib/pages/business/kardex_page.dart` - حذف فیلتر `inventory_transfer` (اما همچنان از `document_type='inventory_transfer'` استفاده می‌شود)
-4. `hesabixUI/hesabix_ui/lib/l10n/app_fa.arb` و `app_en.arb` - حذف رشته‌های مربوط به `shipments` و `inventory_transfer`
+1. `abanUI/aban_ui/lib/main.dart` - حذف route `/business/:business_id/inventory-transfers`
+2. `abanUI/aban_ui/lib/pages/business/business_shell.dart` - حذف منوی "حواله‌ها" (shipments)
+3. `abanUI/aban_ui/lib/pages/business/kardex_page.dart` - حذف فیلتر `inventory_transfer` (اما همچنان از `document_type='inventory_transfer'` استفاده می‌شود)
+4. `abanUI/aban_ui/lib/l10n/app_fa.arb` و `app_en.arb` - حذف رشته‌های مربوط به `shipments` و `inventory_transfer`
 
 ## تغییرات اصلی
 

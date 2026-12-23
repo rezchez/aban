@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
-import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/support_ticket_clipboard.dart';
+import 'package:aban_ui/widgets/support/support_semantic_colors.dart';
 
 class MessageBubble extends StatelessWidget {
   final SupportMessage message;
@@ -192,7 +192,7 @@ class MessageBubble extends StatelessWidget {
       message: message,
       formatDateTime: (date) {
         final isJalali = calendarController?.isJalali ?? true;
-        return date_utils.HesabixDateUtils.formatDateTime(date, isJalali);
+        return date_utils.AbanDateUtils.formatDateTime(date, isJalali);
       },
     );
     await copySupportTextToClipboard(context, text);
@@ -229,7 +229,7 @@ class MessageBubble extends StatelessWidget {
     if (difference.isNegative) return l10n.justNow;
     if (difference.inDays > 0 || difference.inHours >= 24) {
       final isJalali = calendarController?.isJalali ?? true;
-      return date_utils.HesabixDateUtils.formatDateTime(localDateTime, isJalali);
+      return date_utils.AbanDateUtils.formatDateTime(localDateTime, isJalali);
     }
     if (difference.inHours > 0) return l10n.hoursAgo(difference.inHours.toString());
     if (difference.inMinutes > 0) return l10n.minutesAgo(difference.inMinutes.toString());

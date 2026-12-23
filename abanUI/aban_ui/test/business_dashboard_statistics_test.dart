@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/business_dashboard_models.dart';
-import 'package:hesabix_ui/utils/currency_display_utils.dart';
+import 'package:aban_ui/models/business_dashboard_models.dart';
+import 'package:aban_ui/utils/currency_display_utils.dart';
 
 void main() {
   test('BusinessStatistics parses currency unit for launcher sales', () {

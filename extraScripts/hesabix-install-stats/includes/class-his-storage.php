@@ -2,7 +2,7 @@
 /**
  * لایهٔ ذخیره و upsert نمونه‌ها/رویدادها.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ final class HIS_Storage {
 	 */
 	public static function instances_table() {
 		global $wpdb;
-		return $wpdb->prefix . 'hesabix_install_instances';
+		return $wpdb->prefix . 'aban_install_instances';
 	}
 
 	/**
@@ -25,7 +25,7 @@ final class HIS_Storage {
 	 */
 	public static function events_table() {
 		global $wpdb;
-		return $wpdb->prefix . 'hesabix_install_events';
+		return $wpdb->prefix . 'aban_install_events';
 	}
 
 	/**
@@ -80,18 +80,18 @@ final class HIS_Storage {
 	public static function normalize_payload( array $raw ) {
 		$install_id = isset( $raw['install_id'] ) ? strtolower( trim( (string) $raw['install_id'] ) ) : '';
 		if ( ! self::is_valid_install_id( $install_id ) ) {
-			return new WP_Error( 'his_bad_install_id', __( 'install_id نامعتبر است.', 'hesabix-install-stats' ), array( 'status' => 400 ) );
+			return new WP_Error( 'his_bad_install_id', __( 'install_id نامعتبر است.', 'aban-install-stats' ), array( 'status' => 400 ) );
 		}
 
 		$event = isset( $raw['event'] ) ? strtolower( trim( (string) $raw['event'] ) ) : '';
 		if ( ! in_array( $event, self::allowed_events(), true ) ) {
-			return new WP_Error( 'his_bad_event', __( 'event نامعتبر است.', 'hesabix-install-stats' ), array( 'status' => 400 ) );
+			return new WP_Error( 'his_bad_event', __( 'event نامعتبر است.', 'aban-install-stats' ), array( 'status' => 400 ) );
 		}
 
 		$api_domain = self::sanitize_domain( isset( $raw['api_domain'] ) ? $raw['api_domain'] : '' );
 		$ui_domain  = self::sanitize_domain( isset( $raw['ui_domain'] ) ? $raw['ui_domain'] : '' );
 		if ( $api_domain === '' && $ui_domain === '' ) {
-			return new WP_Error( 'his_bad_domain', __( 'حداقل یکی از api_domain یا ui_domain لازم است.', 'hesabix-install-stats' ), array( 'status' => 400 ) );
+			return new WP_Error( 'his_bad_domain', __( 'حداقل یکی از api_domain یا ui_domain لازم است.', 'aban-install-stats' ), array( 'status' => 400 ) );
 		}
 
 		$bool = static function ( $v ) {
@@ -255,7 +255,7 @@ final class HIS_Storage {
 				array( '%d' )
 			);
 			if ( false === $updated ) {
-				return new WP_Error( 'his_db_update', __( 'خطا در به‌روزرسانی نمونه.', 'hesabix-install-stats' ), array( 'status' => 500 ) );
+				return new WP_Error( 'his_db_update', __( 'خطا در به‌روزرسانی نمونه.', 'aban-install-stats' ), array( 'status' => 500 ) );
 			}
 			$is_new = false;
 		} else {
@@ -273,7 +273,7 @@ final class HIS_Storage {
 				array_merge( array( '%s' ), $common_formats, array( '%s', '%d' ) )
 			);
 			if ( false === $inserted ) {
-				return new WP_Error( 'his_db_insert', __( 'خطا در ثبت نمونه.', 'hesabix-install-stats' ), array( 'status' => 500 ) );
+				return new WP_Error( 'his_db_insert', __( 'خطا در ثبت نمونه.', 'aban-install-stats' ), array( 'status' => 500 ) );
 			}
 			$is_new = true;
 		}
@@ -294,7 +294,7 @@ final class HIS_Storage {
 			array( '%s', '%s', '%s', '%s', '%s' )
 		);
 		if ( false === $ev ) {
-			return new WP_Error( 'his_db_event', __( 'خطا در ثبت رویداد.', 'hesabix-install-stats' ), array( 'status' => 500 ) );
+			return new WP_Error( 'his_db_event', __( 'خطا در ثبت رویداد.', 'aban-install-stats' ), array( 'status' => 500 ) );
 		}
 
 		self::maybe_prune_old_events();

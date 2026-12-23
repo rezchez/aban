@@ -1,8 +1,8 @@
 <?php
 /**
- * صفحه ۴۰۴ — طرح hesabix2
+ * صفحه ۴۰۴ — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 get_header();
@@ -10,7 +10,7 @@ get_header();
 $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
 ?>
 
-<section class="hesabix2-404 min-h-[70vh] flex flex-col justify-center py-16 sm:py-24 relative overflow-hidden">
+<section class="aban2-404 min-h-[70vh] flex flex-col justify-center py-16 sm:py-24 relative overflow-hidden">
 	<!-- پس‌زمینه نرم -->
 	<div class="absolute inset-0 bg-gradient-to-b from-light-50/80 via-transparent to-brand-500/5 pointer-events-none" aria-hidden="true"></div>
 	<div class="absolute top-1/4 left-1/4 w-72 h-72 bg-brand-400/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
@@ -19,7 +19,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
 	<div class="<?php echo $wrap; ?> relative z-10">
 		<div class="max-w-2xl mx-auto text-center">
 			<!-- روبات معیوب انیمیشن‌دار -->
-			<div id="hesabix2-404-robot" class="hesabix2-404-robot mb-8 flex justify-center" aria-hidden="true">
+			<div id="aban2-404-robot" class="aban2-404-robot mb-8 flex justify-center" aria-hidden="true">
 				<div class="robot-container relative">
 					<svg id="robot-svg" class="w-64 h-72 sm:w-80 sm:h-96 min-w-[16rem] text-slate-500" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<!-- آنتن کج (گروه برای چرخش) -->
@@ -61,17 +61,17 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
 				</div>
 			</div>
 			<!-- عدد ۴۰۴ با استایل متمایز -->
-			<div class="hesabix2-404-number mb-6" aria-hidden="true">
+			<div class="aban2-404-number mb-6" aria-hidden="true">
 				<span class="inline-block text-[8rem] sm:text-[10rem] font-black leading-none bg-clip-text text-transparent bg-gradient-to-l from-brand-500 via-brand-400 to-accent-400 drop-shadow-sm">
 					۴۰۴
 				</span>
 			</div>
 
 			<h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-3">
-				<?php esc_html_e('صفحه پیدا نشد', 'hesabix2'); ?>
+				<?php esc_html_e('صفحه پیدا نشد', 'aban2'); ?>
 			</h1>
 			<p class="text-slate-600 mb-8 text-lg leading-relaxed">
-				<?php esc_html_e('متأسفانه صفحه‌ای که دنبالش هستید وجود ندارد یا جابه‌جا شده است.', 'hesabix2'); ?>
+				<?php esc_html_e('متأسفانه صفحه‌ای که دنبالش هستید وجود ندارد یا جابه‌جا شده است.', 'aban2'); ?>
 			</p>
 
 			<!-- دکمه‌ها -->
@@ -80,19 +80,19 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
 					<svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
 					</svg>
-					<?php esc_html_e('بازگشت به صفحه اصلی', 'hesabix2'); ?>
+					<?php esc_html_e('بازگشت به صفحه اصلی', 'aban2'); ?>
 				</a>
 				<a href="<?php echo esc_url(home_url('/contact/')); ?>" class="inline-flex items-center justify-center gap-2 border-2 border-slate-300 text-slate-700 hover:border-brand-500 hover:text-brand-600 font-medium px-6 py-3.5 rounded-2xl transition min-h-[52px] w-full sm:w-auto">
 					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
 					</svg>
-					<?php esc_html_e('تماس با پشتیبانی', 'hesabix2'); ?>
+					<?php esc_html_e('تماس با پشتیبانی', 'aban2'); ?>
 				</a>
 			</div>
 
 			<!-- جستجو (اختیاری) -->
 			<div class="mt-12 pt-8 border-t border-slate-200/80">
-				<p class="text-slate-500 text-sm mb-4"><?php esc_html_e('یا از جستجو استفاده کنید:', 'hesabix2'); ?></p>
+				<p class="text-slate-500 text-sm mb-4"><?php esc_html_e('یا از جستجو استفاده کنید:', 'aban2'); ?></p>
 				<?php get_search_form(); ?>
 			</div>
 		</div>
@@ -100,10 +100,10 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
 </section>
 
 <style>
-.hesabix2-404-robot .robot-container { transform-origin: center bottom; transition: transform 0.08s ease-out; }
-.hesabix2-404-robot .robot-head { transform-origin: 60px 37px; }
-.hesabix2-404-robot .robot-antenna { transform-origin: 60px 8px; }
-.hesabix2-404-robot .antenna-bulb { filter: drop-shadow(0 0 4px currentColor); }
+.aban2-404-robot .robot-container { transform-origin: center bottom; transition: transform 0.08s ease-out; }
+.aban2-404-robot .robot-head { transform-origin: 60px 37px; }
+.aban2-404-robot .robot-antenna { transform-origin: 60px 8px; }
+.aban2-404-robot .antenna-bulb { filter: drop-shadow(0 0 4px currentColor); }
 .robot-spark { position: absolute; width: 4px; height: 4px; background: #f97316; border-radius: 50%; opacity: 0; pointer-events: none; }
 </style>
 
@@ -111,7 +111,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
 (function() {
 	'use strict';
 
-	var robot = document.getElementById('hesabix2-404-robot');
+	var robot = document.getElementById('aban2-404-robot');
 	if (!robot) return;
 
 	var svg = document.getElementById('robot-svg');

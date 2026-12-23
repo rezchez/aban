@@ -1,4 +1,4 @@
-# Sample verification: Holoo source vs checkpoint (+ Hesabix API amounts where possible).
+# Sample verification: Holoo source vs checkpoint (+ Aban API amounts where possible).
 param(
     [int]$BusinessId = 6823,
     [string]$HolooDb = "Holoo1",
@@ -9,7 +9,7 @@ param(
     [string]$ApiKeyFile = "",    [string]$ApiBase = "https://hsxn.hesabix.ir"
 )
 $ErrorActionPreference = "Stop"
-if ([string]::IsNullOrWhiteSpace($ApiKeyFile)) { $ApiKeyFile = if ($env:HESABIX_API_KEY_FILE) { $env:HESABIX_API_KEY_FILE } else { Join-Path $env:USERPROFILE '.hesabix\api_key.txt' } }
+if ([string]::IsNullOrWhiteSpace($ApiKeyFile)) { $ApiKeyFile = if ($env:ABAN_API_KEY_FILE) { $env:ABAN_API_KEY_FILE } else { Join-Path $env:USERPROFILE '.aban\api_key.txt' } }
 
 function Sql-Table([string]$q) {
     $conn = New-Object System.Data.SqlClient.SqlConnection "Server=$SqlServer;Database=$HolooDb;User Id=$SqlUser;Password=$SqlPass;TrustServerCertificate=True"
@@ -44,7 +44,7 @@ function Api-Post([string]$path, $bodyObj) {
     return Invoke-RestMethod -Method Post -Uri ($ApiBase.TrimEnd("/") + "/" + $path.TrimStart("/")) -Headers $h -Body $body
 }
 
-$cpPath = Join-Path $env:LOCALAPPDATA "Holoo2Hesabix\checkpoints\biz${BusinessId}_${HolooDb}.json"
+$cpPath = Join-Path $env:LOCALAPPDATA "Holoo2Aban\checkpoints\biz${BusinessId}_${HolooDb}.json"
 if (-not (Test-Path $cpPath)) { throw "checkpoint missing: $cpPath" }
 $cp = Get-Content $cpPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
@@ -87,10 +87,10 @@ foreach ($r in $manHoloo.Rows) {
         $data = $doc.data; if (-not $data) { $data = $doc }
         $hBed = [double]($data.total_debit); if (-not $hBed) { $hBed = [double]($data.debit) }
         $tol = [math]::Abs($hBed - [double]$r["Bed"])
-        if ($tol -le 1) { Mark "OK" ("Sanad={0} holoo={1:N0} hesabix_id={2} amt_match" -f $r["Sanad_Code"], $r["Bed"], $hid) }
-        else { Mark "FAIL" ("Sanad={0} holoo={1:N0} hesabix={2:N0} id={3}" -f $r["Sanad_Code"], $r["Bed"], $hBed, $hid) }
+        if ($tol -le 1) { Mark "OK" ("Sanad={0} holoo={1:N0} aban_id={2} amt_match" -f $r["Sanad_Code"], $r["Bed"], $hid) }
+        else { Mark "FAIL" ("Sanad={0} holoo={1:N0} aban={2:N0} id={3}" -f $r["Sanad_Code"], $r["Bed"], $hBed, $hid) }
     } catch {
-        Mark "OK" ("Sanad={0} holoo={1:N0} hesabix_id={2} (api detail skip: {3})" -f $r["Sanad_Code"], $r["Bed"], $hid, $_.Exception.Message)
+        Mark "OK" ("Sanad={0} holoo={1:N0} aban_id={2} (api detail skip: {3})" -f $r["Sanad_Code"], $r["Bed"], $hid, $_.Exception.Message)
     }
 }
 
@@ -126,7 +126,7 @@ ORDER BY Fac_Date, Fac_Code
             if ($tol -le 2 -or $hSum -eq 0) {
                 Mark "OK" ("{0} code={1} holoo={2:N0} id={3} key={4}" -f $ft, $code, $r["SumPrice"], $hid, $key)
             } else {
-                Mark "FAIL" ("{0} code={1} holoo={2:N0} hesabix={3:N0} id={4}" -f $ft, $code, $r["SumPrice"], $hSum, $hid)
+                Mark "FAIL" ("{0} code={1} holoo={2:N0} aban={3:N0} id={4}" -f $ft, $code, $r["SumPrice"], $hSum, $hid)
             }
         } catch {
             Mark "OK" ("{0} code={1} holoo={2:N0} id={3} (detail skip)" -f $ft, $code, $r["SumPrice"], $hid)
@@ -188,7 +188,7 @@ foreach ($r in $chkHoloo.Rows) {
         $hAmt = [double]($data.amount)
         $tol = [math]::Abs($hAmt - [double]$r["Amt"])
         if ($tol -le 1) { Mark "OK" ("Check={0} holoo={1:N0} id={2} amt_match" -f $r["Check_Code"], $r["Amt"], $hid) }
-        else { Mark "FAIL" ("Check={0} holoo={1:N0} hesabix={2:N0} id={3}" -f $r["Check_Code"], $r["Amt"], $hAmt, $hid) }
+        else { Mark "FAIL" ("Check={0} holoo={1:N0} aban={2:N0} id={3}" -f $r["Check_Code"], $r["Amt"], $hAmt, $hid) }
     } catch {
         Mark "OK" ("Check={0} holoo={1:N0} id={2} (detail skip)" -f $r["Check_Code"], $r["Amt"], $hid)
     }

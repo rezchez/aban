@@ -11,7 +11,7 @@ import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../widgets/hscript/hscript_params_form.dart';
 import '../../../widgets/hscript/hscript_spec_renderer.dart';
 import '../../../widgets/permission/access_denied_page.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 /// حالت فقط‌اجرا برای کاربران بدون دسترسی write (Dual-mode lite).
 class HScriptRunPage extends StatefulWidget {

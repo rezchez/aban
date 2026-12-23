@@ -32,7 +32,7 @@ Friend Class DocumentTransferService
 
     Public Async Function RunAsync(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         selectedModules As IEnumerable(Of MigrationModule),
         currencyId As Integer,
         Optional resetCheckpoint As Boolean = False,
@@ -109,13 +109,13 @@ Friend Class DocumentTransferService
         Dim earliestStart = years.Min(Function(y) y.StartDate)
         For Each fy In years.OrderBy(Function(y) y.StartDate)
             ct.ThrowIfCancellationRequested()
-            If fy.HesabixId <= 0 Then
-                RaiseProgress(fy.Title, 0, 0, "شناسه سال مالی حسابیکس نامشخص — رد شد", True)
+            If fy.AbanId <= 0 Then
+                RaiseProgress(fy.Title, 0, 0, "شناسه سال مالی آبان نامشخص — رد شد", True)
                 Continue For
             End If
 
             RaiseProgress(fy.Title, 0, 0, "تعویض نرم سال مالی جاری...")
-            Await api.SetCurrentFiscalYearAsync(businessId, fy.HesabixId, ct).ConfigureAwait(False)
+            Await api.SetCurrentFiscalYearAsync(businessId, fy.AbanId, ct).ConfigureAwait(False)
 
             If firstYear AndAlso mods.Contains(MigrationModule.FiscalYearsAndOpening) Then
                 Await TransferOpeningBalance(
@@ -198,7 +198,7 @@ Friend Class DocumentTransferService
 
     Private Async Function EnsureFiscalYears(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         years As List(Of DetectedFiscalYear),
         ct As CancellationToken
@@ -215,12 +215,12 @@ Friend Class DocumentTransferService
         Dim ensured = Await api.EnsureFiscalYearsAsync(businessId, slices, years.First().StartDate, ct).ConfigureAwait(False)
         ApplyFiscalYearIds(years, ensured.Items)
 
-        If years.Any(Function(y) y.HesabixId <= 0) Then
+        If years.Any(Function(y) y.AbanId <= 0) Then
             Dim listed = Await api.ListFiscalYearsAsync(businessId, ct).ConfigureAwait(False)
             ApplyFiscalYearIds(years, listed)
         End If
 
-        Dim unresolved = years.Where(Function(y) y.HesabixId <= 0).Select(Function(y) y.Title).ToList()
+        Dim unresolved = years.Where(Function(y) y.AbanId <= 0).Select(Function(y) y.Title).ToList()
         If unresolved.Count > 0 Then
             RaiseProgress("سال مالی", years.Count, years.Count,
                           "آماده: ایجاد " & ensured.CreatedCount.ToString() & " / موجود " & ensured.ReusedCount.ToString() &
@@ -233,13 +233,13 @@ Friend Class DocumentTransferService
     End Function
 
     Private Async Function AlignDefaultFiscalYearForMigration(
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         years As List(Of DetectedFiscalYear),
         ct As CancellationToken
     ) As Task
         If years Is Nothing OrElse years.Count = 0 Then Return
-        Dim listed As List(Of HesabixFiscalYear) = Nothing
+        Dim listed As List(Of AbanFiscalYear) = Nothing
         Try
             listed = Await api.ListFiscalYearsAsync(businessId, ct).ConfigureAwait(False)
         Catch
@@ -263,34 +263,34 @@ Friend Class DocumentTransferService
                       "سال پیش‌فرض همپوشان یافت شد — تنظیم به «" & first.Title & "»...")
         Try
             Await api.UpdateCurrentFiscalYearAsync(businessId, first.Title, first.StartDate, first.EndDate, ct).ConfigureAwait(False)
-            first.HesabixId = only.Id
+            first.AbanId = only.Id
         Catch ex As Exception
             RaiseProgress("سال مالی", 0, years.Count, "هشدار تنظیم سال پیش‌فرض: " & ex.Message, True)
         End Try
     End Function
 
-    Private Shared Sub ApplyFiscalYearIds(years As List(Of DetectedFiscalYear), items As IEnumerable(Of HesabixFiscalYear))
+    Private Shared Sub ApplyFiscalYearIds(years As List(Of DetectedFiscalYear), items As IEnumerable(Of AbanFiscalYear))
         If items Is Nothing Then Return
         For Each item In items
             If item Is Nothing OrElse item.Id <= 0 Then Continue For
             Dim match = MatchDetectedFiscalYear(years, item)
-            If match IsNot Nothing AndAlso match.HesabixId <= 0 Then
-                match.HesabixId = item.Id
+            If match IsNot Nothing AndAlso match.AbanId <= 0 Then
+                match.AbanId = item.Id
             End If
         Next
     End Sub
 
-    Private Shared Function MatchDetectedFiscalYear(years As List(Of DetectedFiscalYear), item As HesabixFiscalYear) As DetectedFiscalYear
+    Private Shared Function MatchDetectedFiscalYear(years As List(Of DetectedFiscalYear), item As AbanFiscalYear) As DetectedFiscalYear
         Dim startParsed As Date
         If TryParseApiDate(item.StartDate, startParsed) Then
-            Dim byDate = years.FirstOrDefault(Function(y) y.HesabixId <= 0 AndAlso y.StartDate = startParsed.Date)
+            Dim byDate = years.FirstOrDefault(Function(y) y.AbanId <= 0 AndAlso y.StartDate = startParsed.Date)
             If byDate IsNot Nothing Then Return byDate
             ' تحمل یک روز اختلاف به‌خاطر timezone/جلالی
-            byDate = years.FirstOrDefault(Function(y) y.HesabixId <= 0 AndAlso Math.Abs((y.StartDate - startParsed.Date).TotalDays) <= 1)
+            byDate = years.FirstOrDefault(Function(y) y.AbanId <= 0 AndAlso Math.Abs((y.StartDate - startParsed.Date).TotalDays) <= 1)
             If byDate IsNot Nothing Then Return byDate
         End If
         If Not String.IsNullOrWhiteSpace(item.Title) Then
-            Dim byTitle = years.FirstOrDefault(Function(y) y.HesabixId <= 0 AndAlso
+            Dim byTitle = years.FirstOrDefault(Function(y) y.AbanId <= 0 AndAlso
                 String.Equals(y.Title.Trim(), item.Title.Trim(), StringComparison.OrdinalIgnoreCase))
             If byTitle IsNot Nothing Then Return byTitle
         End If
@@ -330,7 +330,7 @@ Friend Class DocumentTransferService
 
     Private Async Function TransferOpeningBalance(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         currencyId As Integer,
         fy As DetectedFiscalYear,
@@ -349,7 +349,7 @@ Friend Class DocumentTransferService
         ct As CancellationToken
     ) As Task
         Dim modCp = cp.EnsureModule(MigrationModule.FiscalYearsAndOpening.ToString())
-        Dim obKey = "OB:" & fy.HesabixId.ToString()
+        Dim obKey = "OB:" & fy.AbanId.ToString()
         If modCp.Done.ContainsKey(obKey) Then
             RaiseProgress("افتتاحیه", 0, 0, "قبلاً ثبت شده — رد شد")
             Return
@@ -470,7 +470,7 @@ Friend Class DocumentTransferService
                 End If
                 If acctId <= 0 Then
                     skipped += 1
-                    blockReasons.Add("کد حسابیکس یافت نشد: " & code)
+                    blockReasons.Add("کد آبان یافت نشد: " & code)
                     Continue For
                 End If
                 Dim b = GetOrAddBucket(merged, "A:" & code)
@@ -609,7 +609,7 @@ Friend Class DocumentTransferService
         End If
 
         Dim payload As New JObject From {
-            {"fiscal_year_id", fy.HesabixId},
+            {"fiscal_year_id", fy.AbanId},
             {"document_date", ApiDateFormat.ToIsoDate(fy.StartDate)},
             {"currency_id", currencyId},
             {"account_lines", accountLines},
@@ -621,8 +621,8 @@ Friend Class DocumentTransferService
 
         Try
             Await api.UpsertOpeningBalanceAsync(businessId, payload, ct).ConfigureAwait(False)
-            Await api.PostOpeningBalanceAsync(businessId, fy.HesabixId, ct).ConfigureAwait(False)
-            modCp.Done(obKey) = fy.HesabixId
+            Await api.PostOpeningBalanceAsync(businessId, fy.AbanId, ct).ConfigureAwait(False)
+            modCp.Done(obKey) = fy.AbanId
             modCp.Failed.Remove(obKey)
             If modCp.Failed.Count = 0 Then modCp.Completed = True
             store.Save(cp)
@@ -660,7 +660,7 @@ Friend Class DocumentTransferService
 
     Private Shared Async Function ResolveAccountId(
         map As Dictionary(Of String, Integer),
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         code As String,
         ct As CancellationToken
@@ -672,7 +672,7 @@ Friend Class DocumentTransferService
 
     Private Async Function TransferInvoicesForYear(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         currencyId As Integer,
         fy As DetectedFiscalYear,
@@ -778,7 +778,7 @@ Friend Class DocumentTransferService
     End Class
 
     Private Async Function InvoiceWorkerLoopAsync(
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         fy As DetectedFiscalYear,
         queue As ConcurrentQueue(Of PreparedInvoiceItem),
@@ -876,7 +876,7 @@ Friend Class DocumentTransferService
         If TypeOf ex.InnerException Is TaskCanceledException Then Return True
         If TypeOf ex.InnerException Is OperationCanceledException Then Return True
         If TypeOf ex Is TimeoutException Then Return True
-        Dim apiEx = TryCast(ex, HesabixApiException)
+        Dim apiEx = TryCast(ex, AbanApiException)
         If apiEx IsNot Nothing Then
             If apiEx.StatusCode = 408 OrElse apiEx.StatusCode = 429 OrElse
                apiEx.StatusCode = 500 OrElse
@@ -904,7 +904,7 @@ Friend Class DocumentTransferService
     End Function
 
     Private Async Function SendInvoiceChunkWithRetry(
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         fy As DetectedFiscalYear,
         items As JArray,
@@ -1203,7 +1203,7 @@ Friend Class DocumentTransferService
     End Function
 
     Private Async Function PostWarehouseForInvoices(
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         invoiceIds As List(Of Integer),
         cp As TransferCheckpoint,
@@ -1261,7 +1261,7 @@ Friend Class DocumentTransferService
 
     Private Async Function TransferStandaloneReceipts(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         currencyId As Integer,
         fy As DetectedFiscalYear,
@@ -1438,7 +1438,7 @@ Friend Class DocumentTransferService
 
     Private Async Function TransferChecksForYear(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         currencyId As Integer,
         fy As DetectedFiscalYear,
@@ -1664,7 +1664,7 @@ Friend Class DocumentTransferService
 
     Private Async Function TransferExpenseIncomeForYear(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         currencyId As Integer,
         fy As DetectedFiscalYear,
@@ -1943,7 +1943,7 @@ Friend Class DocumentTransferService
 
     Private Async Function TransferManualJournalsForYear(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         businessId As Integer,
         currencyId As Integer,
         fy As DetectedFiscalYear,
@@ -2197,15 +2197,15 @@ Friend Class DocumentTransferService
 
     Private Async Function BuildHolooMoneyToCurrencyMapAsync(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         defaultCurrencyId As Integer,
         ct As CancellationToken
     ) As Task(Of Dictionary(Of Integer, Integer))
         Dim map As New Dictionary(Of Integer, Integer)
         Dim holooMoney = Await Task.Run(Function() New HolooBaseDataReader().ReadCurrencies(session.SqlSettings), ct).ConfigureAwait(False)
-        Dim hesabix = Await api.ListCurrenciesAsync(ct).ConfigureAwait(False)
+        Dim aban = Await api.ListCurrenciesAsync(ct).ConfigureAwait(False)
         For Each hm In holooMoney
-            Dim matched = hesabix.FirstOrDefault(Function(c) _
+            Dim matched = aban.FirstOrDefault(Function(c) _
                 String.Equals(If(c.Title, "").Trim(), If(hm.Name, "").Trim(), StringComparison.OrdinalIgnoreCase) OrElse
                 String.Equals(If(c.Code, "").Trim(), If(hm.Name, "").Trim(), StringComparison.OrdinalIgnoreCase) OrElse
                 String.Equals(If(c.Code, "").Trim(), hm.Code.ToString(), StringComparison.OrdinalIgnoreCase))

@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/services/admin_activity_log_service.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/services/admin_activity_log_service.dart';
+import 'package:aban_ui/widgets/data_table/data_table.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه‌ی پنل سوپرادمین برای مشاهده‌ی لاگ فعالیت همه‌ی کسب‌وکارها.
 ///
@@ -293,7 +293,7 @@ class _BusinessActivityLogsAdminPageState
     final dt = value is DateTime ? value : DateTime.tryParse(value.toString());
     if (dt == null) return value.toString();
     final isJalali = _calendarController?.isJalali ?? false;
-    return HesabixDateUtils.formatForDisplay(dt, isJalali);
+    return AbanDateUtils.formatForDisplay(dt, isJalali);
   }
 
   // ---------------- DataTable config ----------------

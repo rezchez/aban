@@ -16,7 +16,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../widgets/loading_indicator.dart';
 import '../../widgets/permission/permission_widgets.dart';
 import '../../widgets/report_template/embedded_pdf_iframe.dart';
-import '../../core/hesabix_back.dart';
+import '../../core/aban_back.dart';
 
 /// Pre-filled content when opening the HTML editor from Studio (advanced mode).
 class ReportTemplateHtmlEditorSeed {
@@ -437,12 +437,12 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
     final t = AppLocalizations.of(context);
     final title = widget.isNew ? t.reportTemplateNewHtml : t.reportTemplateEdit;
 
-    return HesabixBackInterceptor(
+    return AbanBackInterceptor(
       onWillPop: _confirmDiscard,
       child: Scaffold(
         appBar: AppBar(
           title: Text(title),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
           actions: [
             if (_convertFromStudio)
               const Padding(

@@ -2,14 +2,14 @@ import '../../services/deep_link_handler.dart';
 
 /// Normalizes SMS-bank notification / deep-link launches for GoRouter.
 ///
-/// Native notifications use `hesabix://sms-bank/capture?id=…` which Flutter
+/// Native notifications use `aban://sms-bank/capture?id=…` which Flutter
 /// maps to `/capture?id=…` — a path with no registered route. Bootstrap shows
 /// the quick-capture sheet instead; routing must not land on 404.
 class SmsBankLaunchNavigation {
   SmsBankLaunchNavigation._();
 
   static bool isSmsBankCaptureUri(Uri uri) {
-    if (uri.scheme == 'hesabix' && uri.host == 'sms-bank') {
+    if (uri.scheme == 'aban' && uri.host == 'sms-bank') {
       return uri.path.contains('capture') ||
           (uri.queryParameters['id']?.isNotEmpty ?? false);
     }
@@ -51,7 +51,7 @@ class SmsBankLaunchNavigation {
   /// GoRouter [initialLocation]: never start on the synthetic `/capture` path.
   ///
   /// On desktop (especially Windows), [Uri.base] is a `file://` URI to the
-  /// executable / working directory (e.g. `/C:/Program Files/Hesabix/...`).
+  /// executable / working directory (e.g. `/C:/Program Files/Aban/...`).
   /// Using that as the initial route lands on the 404 page. Web uses http(s)
   /// and keeps the real path; Android typically has `file:///` with path `/`.
   static String normalizeInitialLocation(Uri base) {
@@ -74,12 +74,12 @@ class SmsBankLaunchNavigation {
   }
 
   /// True for paths that came from a desktop filesystem location, not an app route
-  /// (e.g. `/C:/Program Files/Hesabix/...`).
+  /// (e.g. `/C:/Program Files/Aban/...`).
   static bool isFilesystemRoutePath(String path) {
     if (path.isEmpty || path == '/') return false;
     // Windows drive letter as first segment: /C:/... or /C:\...
     if (RegExp(r'^/[A-Za-z]:').hasMatch(path)) return true;
-    // Some Windows builds omit the colon: /D/hesabixArc/...
+    // Some Windows builds omit the colon: /D/abanArc/...
     if (RegExp(r'^/[A-Za-z]/').hasMatch(path)) return true;
     if (path.contains(r'\') || path.toLowerCase().endsWith('.exe')) return true;
     return false;
@@ -121,7 +121,7 @@ class SmsBankLaunchNavigation {
     final uri = Uri.tryParse(explicit);
     if (uri != null && isSmsBankCaptureUri(uri)) return null;
     if (explicit.startsWith('/')) return explicit;
-    if (uri != null && uri.scheme == 'hesabix') {
+    if (uri != null && uri.scheme == 'aban') {
       return DeepLinkHandler.getRouteFromDeepLink(uri);
     }
     return null;

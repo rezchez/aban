@@ -4,7 +4,7 @@
 
 ### 1️⃣ منوی کناری (Sidebar Menu)
 
-**فایل**: `/hesabixUI/hesabix_ui/lib/pages/business/business_shell.dart`
+**فایل**: `/abanUI/aban_ui/lib/pages/business/business_shell.dart`
 
 **تغییرات**:
 ```dart
@@ -26,7 +26,7 @@ _MenuItem(
 
 ### 2️⃣ صفحه تعمیرگاه (Page)
 
-**فایل**: `/hesabixUI/hesabix_ui/lib/pages/business/repair_shop_page.dart`
+**فایل**: `/abanUI/aban_ui/lib/pages/business/repair_shop_page.dart`
 
 **قابلیت‌ها**:
 - ✅ بررسی وضعیت افزونه (فعال/غیرفعال)
@@ -46,7 +46,7 @@ _MenuItem(
 
 ### 3️⃣ مسیریابی (Routing)
 
-**فایل**: `/hesabixUI/hesabix_ui/lib/main.dart`
+**فایل**: `/abanUI/aban_ui/lib/main.dart`
 
 **Route اضافه شده**:
 ```dart
@@ -128,7 +128,7 @@ GoRoute(
 
 1. **اجرای برنامه**:
    ```bash
-   cd /var/www/ark/hesabixUI/hesabix_ui
+   cd /var/www/ark/abanUI/aban_ui
    flutter run -d chrome
    ```
 

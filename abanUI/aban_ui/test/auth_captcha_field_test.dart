@@ -4,9 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/pages/auth/widgets/auth_captcha_field.dart';
-import 'package:hesabix_ui/pages/auth/widgets/sign_in_form.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/pages/auth/widgets/auth_captcha_field.dart';
+import 'package:aban_ui/pages/auth/widgets/sign_in_form.dart';
 
 // 1x1 transparent PNG
 final Uint8List _validPngBytes = base64Decode(

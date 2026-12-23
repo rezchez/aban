@@ -42,7 +42,7 @@ export DB_PASSWORD=your_password
 2. ✅ **ایجاد فایل کانفیگ Persistent**:
    - پیدا کردن فایل کانفیگ MySQL
    - ایجاد Backup از فایل موجود
-   - اضافه کردن تنظیمات Hesabix به فایل کانفیگ
+   - اضافه کردن تنظیمات Aban به فایل کانفیگ
 
 3. ✅ **نمایش تنظیمات اعمال شده**:
    - بررسی و نمایش تمام تنظیمات جدید
@@ -118,7 +118,7 @@ cd /var/www/ark/abanAPI
 # (این قبلاً در docker-compose.yml تنظیم شده است)
 
 # برای MySQL نصب شده روی سیستم:
-sudo cp mysql.conf /etc/mysql/conf.d/hesabix-optimization.cnf
+sudo cp mysql.conf /etc/mysql/conf.d/aban-optimization.cnf
 
 # یا اضافه کردن به فایل اصلی:
 sudo nano /etc/mysql/my.cnf
@@ -358,13 +358,13 @@ docker-compose restart db
 
 ```bash
 # ورود به Container
-docker exec -it hesabix-mysql bash
+docker exec -it aban-mysql bash
 
 # اجرای دستورات SQL
 mysql -u root -p < /path/to/apply_mysql_config_sql.sql
 
 # یا به صورت مستقیم
-docker exec -i hesabix-mysql mysql -u root -p < scripts/apply_mysql_config_sql.sql
+docker exec -i aban-mysql mysql -u root -p < scripts/apply_mysql_config_sql.sql
 ```
 
 ---

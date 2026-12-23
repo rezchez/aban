@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
-import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/utils/support_ticket_clipboard.dart';
+import 'package:aban_ui/widgets/support/support_semantic_colors.dart';
 
 /// Pinned initial ticket request — collapsed by default for operators to save thread space.
 class TicketPinnedRequest extends StatelessWidget {

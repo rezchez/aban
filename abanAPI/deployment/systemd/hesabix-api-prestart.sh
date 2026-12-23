@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# اجرا با دسترسی root (ExecStartPre=! در hesabix-api.service)
+# اجرا با دسترسی root (ExecStartPre=! در aban-api.service)
 # ۱) systemctl daemon-reload — بعد از تغییر یونیت‌ها یا اسکریپت‌هایی مثل build_web
 # ۲) در صورت نبودن/خرابی وابستگی‌های Python، نصب از آینه‌ها مطابق deploy.sh
 
@@ -12,7 +12,7 @@ API_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 VENV_PY="${API_DIR}/.venv/bin/python"
 PIP="${API_DIR}/.venv/bin/pip"
 
-log() { echo "hesabix-api-prestart: $*" >&2; }
+log() { echo "aban-api-prestart: $*" >&2; }
 
 APP_ROOT="$(cd "${API_DIR}/../.." && pwd)"
 ENSURE_SECRETS="${APP_ROOT}/app/scripts/ensure_api_production_secrets.sh"
@@ -56,7 +56,7 @@ if run_as_www env PYTHONPATH="${API_DIR}" "$VENV_PY" -c "import app.main" 2>/dev
   exit 0
 fi
 
-log "import app.main failed; attempting pip install -e . from Hesabix PyPI mirror..."
+log "import app.main failed; attempting pip install -e . from Aban PyPI mirror..."
 
 set_pip_env_for_url() {
   local index_url="$1"

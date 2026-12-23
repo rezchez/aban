@@ -260,7 +260,7 @@ def normalize_article6_status(value: Any) -> str | None:
     return None
 
 
-def _hesabix_status(info: dict[str, Any]) -> tuple[str | None, str | None]:
+def _aban_status(info: dict[str, Any]) -> tuple[str | None, str | None]:
     """(tax_status, error message) in Aban's vocabulary for one API v2 result."""
     phase = _phase(info)
     if phase in (_PHASE_AWAITING_SEND, _PHASE_PENDING):
@@ -405,7 +405,7 @@ def _send_or_update(
 ) -> dict[str, Any]:
     current = _inquire_one(client, token, internal_id)
     if current is not None:
-        status, error = _hesabix_status(current)
+        status, error = _aban_status(current)
         if status in ("pending", "finalized"):
             return _record(db, document, current, mode=mode, status=status)
         if mode == "return":
@@ -461,7 +461,7 @@ def _send_or_update(
         found = _inquire_one(client, token, internal_id)
         if found is None:
             raise
-        status, error = _hesabix_status(found)
+        status, error = _aban_status(found)
         return _record(db, document, found, mode=mode, status=status or "pending", error_message=error)
 
     item = _first_item(response)
@@ -470,7 +470,7 @@ def _send_or_update(
     if _duplicate_internal_id(response, item):
         found = _inquire_one(client, token, internal_id)
         if found is not None:
-            status, error = _hesabix_status(found)
+            status, error = _aban_status(found)
             return _record(db, document, found, mode=mode, status=status or "pending", error_message=error)
     raise _rejected(response, item)
 
@@ -528,7 +528,7 @@ def _cancel(
     cancel_id = _cancel_internal_id(internal_id)
     existing = _inquire_one(client, token, cancel_id)
     if existing is not None and _issue(existing) == _ISSUE_CANCELLATION:
-        status, error = _hesabix_status(existing)
+        status, error = _aban_status(existing)
         return _record(db, document, existing, mode="cancel", status=status or "pending",
                        error_message=error, record_tax_id=False)
     body = {
@@ -550,7 +550,7 @@ def _cancel(
     if response.get("result") == -2:
         found = _inquire_one(client, token, cancel_id)
         if found is not None:
-            status, error = _hesabix_status(found)
+            status, error = _aban_status(found)
             return _record(db, document, found, mode="cancel", status=status or "pending",
                            error_message=error, record_tax_id=False)
     item = _first_item(response)
@@ -627,7 +627,7 @@ def prepare_motamed_asa_environment(
         raise ApiError(
             "MOTAMED_ASA_STATUS_INQUIRY_FAILED", str(exc), http_status=502 if exc.is_transient else 400
         ) from exc
-    if held is not None and _hesabix_status(held)[0] != "failed":
+    if held is not None and _aban_status(held)[0] != "failed":
         raise _environment_mismatch(invoice_sandbox)
     extra = dict(document.extra_info or {})
     # Nothing of the chain in the other environment belongs to the new one.
@@ -735,7 +735,7 @@ def _document_result(document: Document, info: dict[str, Any] | None) -> dict[st
     is_own = issue == own_issue and (mode != "return" or not own_tax_id or own_tax_id == info.get("taxId"))
 
     if is_own:
-        status, error = _hesabix_status(info)
+        status, error = _aban_status(info)
         if mode == "cancel" and status == "finalized":
             updates["tax_cancelled_in_modian"] = True
         elif mode in ("normal", "corrective", "return") and info.get("taxId"):

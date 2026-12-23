@@ -1,4 +1,4 @@
-package ir.hsxn.hesabix_ui.smsbank
+package ir.hsxn.aban_ui.smsbank
 
 import android.content.Context
 import org.json.JSONArray
@@ -9,7 +9,7 @@ import org.json.JSONObject
  * Prefs file is dedicated so it works while Flutter is dead.
  */
 object SmsBankStore {
-    private const val PREFS = "hesabix_sms_bank_native_v1"
+    private const val PREFS = "aban_sms_bank_native_v1"
     private const val KEY_CONFIG = "config_json"
     private const val KEY_PENDING = "pending_events_json"
     private const val KEY_FINGERPRINTS = "fingerprints_json"

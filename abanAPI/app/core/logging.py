@@ -1,5 +1,5 @@
 """
-پیکربندی متمرکز لاگ برای Hesabix API.
+پیکربندی متمرکز لاگ برای Aban API.
 
 پیش‌فرض پروداکشن: حداقل خروجی (WARNING)، بدون فایل روی دیسک مگر با LOG_FILE.
 برای عیب‌یابی: متغیر محیطی LOG_LEVEL=DEBUG (یا INFO) و سپس ری‌استارت سرویس.
@@ -68,7 +68,7 @@ def get_logging_diagnostics() -> dict[str, Any]:
 		"log_file_env": log_file or None,
 		"log_format": os.getenv("LOG_FORMAT", "json").strip().lower() or "json",
 		"known_levels": list(KNOWN_LEVELS),
-		"hint": "برای دیباگ معمولاً LOG_LEVEL=DEBUG در محیط سرویس و سپس systemctl restart hesabix-api",
+		"hint": "برای دیباگ معمولاً LOG_LEVEL=DEBUG در محیط سرویس و سپس systemctl restart aban-api",
 		"loggers": [
 			_level("uvicorn"),
 			_level("uvicorn.access"),

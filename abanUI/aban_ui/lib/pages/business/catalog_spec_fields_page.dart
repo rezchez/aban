@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/auth_store.dart';
 import '../../services/catalog_spec_field_service.dart';
@@ -10,7 +10,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/permission/permission_widgets.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class CatalogSpecFieldItem {
   final int id;

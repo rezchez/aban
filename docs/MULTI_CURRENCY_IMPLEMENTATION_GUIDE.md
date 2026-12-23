@@ -1,4 +1,4 @@
-# راهنمای فنی پیاده‌سازی چندارزی عملیاتی (Hesabix)
+# راهنمای فنی پیاده‌سازی چندارزی عملیاتی (Aban)
 
 **وضعیت:** نسخه ۱ پیاده‌سازی‌شده (هسته عملیاتی) — برنامه نسخه ۲ در `MULTI_CURRENCY_EXECUTION_PLAN.md` بخش‌های ۱۶–۱۸  
 **مخاطب:** تیم توسعه Backend / Flutter  
@@ -10,7 +10,7 @@
 
 ## ۱. خلاصه اجرایی
 
-امروز حسابیکس **چندارزی در سطح سند** دارد (ارز اصلی/فرعی، تاریخچه نرخ دستی، تسعیر فاکتور، فیلتر ارز در بسیاری گزارش‌ها). درخواست کاربر عمدتاً به **چندارزی عملیاتی** مربوط است:
+امروز آبان **چندارزی در سطح سند** دارد (ارز اصلی/فرعی، تاریخچه نرخ دستی، تسعیر فاکتور، فیلتر ارز در بسیاری گزارش‌ها). درخواست کاربر عمدتاً به **چندارزی عملیاتی** مربوط است:
 
 | قابلیت | وضعیت فعلی | هدف |
 |--------|------------|-----|
@@ -525,7 +525,7 @@ Transaction Rate  = نرخ قفل‌شده روی همان تراکنش/قسط (
 - `abanAPI/adapters/api/v1/business_currency_rates.py`
 
 ### Frontend
-- `hesabixUI/hesabix_ui/lib/core/auth_store.dart` (افزودن flag)
+- `abanUI/aban_ui/lib/core/auth_store.dart` (افزودن flag)
 - shell کسب‌وکار (toolbar)
 - `widgets/invoice/invoice_fx_rate_field.dart`
 - `widgets/invoice/invoice_transactions_widget.dart`
@@ -566,4 +566,4 @@ Transaction Rate  = نرخ قفل‌شده روی همان تراکنش/قسط (
 - BRS API (`brsapi.ir`) به‌عنوان provider اول
 - ثبت سریع تسعیر کسب‌وکار از اسنپ‌شات (`apply-from-global`)
 
-کلید API را در ریپو commit نکنید؛ از UI ادمین یا `HESABIX_FX_BRSAPI_API_KEY` تنظیم کنید.
+کلید API را در ریپو commit نکنید؛ از UI ادمین یا `ABAN_FX_BRSAPI_API_KEY` تنظیم کنید.

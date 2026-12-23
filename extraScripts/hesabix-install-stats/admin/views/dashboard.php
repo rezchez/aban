@@ -2,7 +2,7 @@
 /**
  * داشبورد آمار نصب.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  *
  * @var array $summary
  * @var array $by_day
@@ -37,10 +37,10 @@ $render_dist = static function ( $title, array $rows ) use ( $dist_max ) {
 	echo '<div class="his-panel">';
 	echo '<h2>' . esc_html( $title ) . '</h2>';
 	if ( ! $rows ) {
-		echo '<p class="his-muted">' . esc_html__( 'داده‌ای نیست.', 'hesabix-install-stats' ) . '</p></div>';
+		echo '<p class="his-muted">' . esc_html__( 'داده‌ای نیست.', 'aban-install-stats' ) . '</p></div>';
 		return;
 	}
-	echo '<table class="his-table"><thead><tr><th>' . esc_html__( 'مورد', 'hesabix-install-stats' ) . '</th><th>' . esc_html__( 'تعداد', 'hesabix-install-stats' ) . '</th></tr></thead><tbody>';
+	echo '<table class="his-table"><thead><tr><th>' . esc_html__( 'مورد', 'aban-install-stats' ) . '</th><th>' . esc_html__( 'تعداد', 'aban-install-stats' ) . '</th></tr></thead><tbody>';
 	foreach ( $rows as $r ) {
 		$label = ( $r['label'] === '' || $r['label'] === null ) ? '—' : (string) $r['label'];
 		echo '<tr><td>' . esc_html( $label ) . ' ' . HIS_Admin::bar_html( (int) $r['c'], $max ) . '</td><td>' . esc_html( (string) (int) $r['c'] ) . '</td></tr>';
@@ -49,34 +49,34 @@ $render_dist = static function ( $title, array $rows ) use ( $dist_max ) {
 };
 ?>
 <div class="wrap his-wrap">
-	<h1><?php echo esc_html__( 'آمار نصب Hesabix', 'hesabix-install-stats' ); ?></h1>
+	<h1><?php echo esc_html__( 'آمار نصب Aban', 'aban-install-stats' ); ?></h1>
 	<p class="his-muted">
-		<?php echo esc_html__( 'جمع‌آوری ناشناس/نیمه‌ناشناس از سرورهایی که Hesabix را با deploy.sh یا hesabix -update نصب/به‌روز می‌کنند.', 'hesabix-install-stats' ); ?>
+		<?php echo esc_html__( 'جمع‌آوری ناشناس/نیمه‌ناشناس از سرورهایی که Aban را با deploy.sh یا aban -update نصب/به‌روز می‌کنند.', 'aban-install-stats' ); ?>
 	</p>
 
 	<div class="his-cards">
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'کل نمونه‌ها', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['total_instances'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'فعال ۷ روز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['active_7d'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'فعال ۳۰ روز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['active_30d'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'ساکت ۹۰+ روز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['silent_90d'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'نصب امروز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['installs_today'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'نصب ۷ روز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['installs_7d'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'نصب ۳۰ روز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['installs_30d'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'آپدیت ۳۰ روز', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['updates_30d'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'SSL API', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['ssl_api_count'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'SSL UI', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['ssl_ui_count'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'Voice', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['voice_count'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'pgAdmin', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['pgadmin_count'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'میانگین RAM (MB)', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['avg_ram_mb'] ); ?></span></div>
-		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'میانگین CPU', 'hesabix-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['avg_cpu_cores'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'کل نمونه‌ها', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['total_instances'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'فعال ۷ روز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['active_7d'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'فعال ۳۰ روز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['active_30d'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'ساکت ۹۰+ روز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['silent_90d'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'نصب امروز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['installs_today'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'نصب ۷ روز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['installs_7d'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'نصب ۳۰ روز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['installs_30d'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'آپدیت ۳۰ روز', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['updates_30d'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'SSL API', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['ssl_api_count'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'SSL UI', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['ssl_ui_count'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'Voice', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['voice_count'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'pgAdmin', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['pgadmin_count'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'میانگین RAM (MB)', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['avg_ram_mb'] ); ?></span></div>
+		<div class="his-card"><span class="his-card__label"><?php esc_html_e( 'میانگین CPU', 'aban-install-stats' ); ?></span><span class="his-card__value"><?php echo esc_html( (string) $summary['avg_cpu_cores'] ); ?></span></div>
 	</div>
 
 	<div class="his-panel" style="margin-bottom:20px;">
-		<h2><?php esc_html_e( 'رویدادها — ۳۰ روز اخیر', 'hesabix-install-stats' ); ?></h2>
+		<h2><?php esc_html_e( 'رویدادها — ۳۰ روز اخیر', 'aban-install-stats' ); ?></h2>
 		<?php if ( ! $by_day ) : ?>
-			<p class="his-muted"><?php esc_html_e( 'هنوز رویدادی ثبت نشده.', 'hesabix-install-stats' ); ?></p>
+			<p class="his-muted"><?php esc_html_e( 'هنوز رویدادی ثبت نشده.', 'aban-install-stats' ); ?></p>
 		<?php else : ?>
-			<div class="his-spark" title="<?php esc_attr_e( 'همه رویدادها', 'hesabix-install-stats' ); ?>">
+			<div class="his-spark" title="<?php esc_attr_e( 'همه رویدادها', 'aban-install-stats' ); ?>">
 				<?php foreach ( $by_day as $row ) : ?>
 					<?php
 					$h = max( 4, (int) round( ( (int) $row['c'] / $max_day ) * 80 ) );
@@ -88,7 +88,7 @@ $render_dist = static function ( $title, array $rows ) use ( $dist_max ) {
 				<?php
 				printf(
 					/* translators: %d: number of install events in 30 days */
-					esc_html__( 'نصب در ۳۰ روز: %d', 'hesabix-install-stats' ),
+					esc_html__( 'نصب در ۳۰ روز: %d', 'aban-install-stats' ),
 					(int) array_sum( array_map( static function ( $r ) {
 						return (int) $r['c'];
 					}, $installs_day ) )
@@ -100,26 +100,26 @@ $render_dist = static function ( $title, array $rows ) use ( $dist_max ) {
 
 	<div class="his-grid-2">
 		<?php
-		$render_dist( __( 'توزیع سیستم‌عامل', 'hesabix-install-stats' ), $os );
-		$render_dist( __( 'توزیع معماری', 'hesabix-install-stats' ), $arch );
-		$render_dist( __( 'توزیع RAM', 'hesabix-install-stats' ), $ram );
-		$render_dist( __( 'توزیع CPU', 'hesabix-install-stats' ), $cpu );
-		$render_dist( __( 'شاخه Git', 'hesabix-install-stats' ), $branch );
-		$render_dist( __( 'نسخه اپ', 'hesabix-install-stats' ), $app_ver );
-		$render_dist( __( 'آینه pip', 'hesabix-install-stats' ), $pip );
-		$render_dist( __( 'آینه Flutter', 'hesabix-install-stats' ), $flutter );
+		$render_dist( __( 'توزیع سیستم‌عامل', 'aban-install-stats' ), $os );
+		$render_dist( __( 'توزیع معماری', 'aban-install-stats' ), $arch );
+		$render_dist( __( 'توزیع RAM', 'aban-install-stats' ), $ram );
+		$render_dist( __( 'توزیع CPU', 'aban-install-stats' ), $cpu );
+		$render_dist( __( 'شاخه Git', 'aban-install-stats' ), $branch );
+		$render_dist( __( 'نسخه اپ', 'aban-install-stats' ), $app_ver );
+		$render_dist( __( 'آینه pip', 'aban-install-stats' ), $pip );
+		$render_dist( __( 'آینه Flutter', 'aban-install-stats' ), $flutter );
 		?>
 	</div>
 
 	<p>
-		<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=hesabix-install-stats-instances' ) ); ?>">
-			<?php esc_html_e( 'مشاهده لیست نمونه‌ها', 'hesabix-install-stats' ); ?>
+		<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=aban-install-stats-instances' ) ); ?>">
+			<?php esc_html_e( 'مشاهده لیست نمونه‌ها', 'aban-install-stats' ); ?>
 		</a>
-		<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=hesabix-install-stats-domains' ) ); ?>">
-			<?php esc_html_e( 'مشاهده دامنه‌ها', 'hesabix-install-stats' ); ?>
+		<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=aban-install-stats-domains' ) ); ?>">
+			<?php esc_html_e( 'مشاهده دامنه‌ها', 'aban-install-stats' ); ?>
 		</a>
 		<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?his_export=csv' ), 'his_export_csv' ) ); ?>">
-			<?php esc_html_e( 'خروجی CSV', 'hesabix-install-stats' ); ?>
+			<?php esc_html_e( 'خروجی CSV', 'aban-install-stats' ); ?>
 		</a>
 	</p>
 </div>

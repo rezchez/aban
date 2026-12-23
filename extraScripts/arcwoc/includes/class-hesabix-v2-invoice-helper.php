@@ -1,16 +1,16 @@
 <?php
 /**
- * Invoice options & tag resolution for WooCommerce → Hesabix sync.
+ * Invoice options & tag resolution for WooCommerce → Aban sync.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Invoice_Helper
+class Aban_V2_Invoice_Helper
 {
 	/**
 	 * Merge legacy keys and defaults into sync settings.
@@ -74,8 +74,8 @@ class Hesabix_V2_Invoice_Helper
 		$sync['shipping_adjustment_account_id'] = isset($sync['shipping_adjustment_account_id'])
 			? absint($sync['shipping_adjustment_account_id'])
 			: 0;
-		if (!array_key_exists('sync_category_link_by_name_in_hesabix', $sync)) {
-			$sync['sync_category_link_by_name_in_hesabix'] = false;
+		if (!array_key_exists('sync_category_link_by_name_in_aban', $sync)) {
+			$sync['sync_category_link_by_name_in_aban'] = false;
 		}
 		if (!isset($sync['track_inventory_policy']) || !is_string($sync['track_inventory_policy'])) {
 			$sync['track_inventory_policy'] = 'wc';
@@ -102,12 +102,12 @@ class Hesabix_V2_Invoice_Helper
 		}
 		$sync['queue_items_per_cron_run'] = max(1, min(500, absint($sync['queue_items_per_cron_run'])));
 
-		if (class_exists('Hesabix_V2_Gateway_Fee_Service')) {
-			$sync = Hesabix_V2_Gateway_Fee_Service::normalize_sync_settings($sync);
+		if (class_exists('Aban_V2_Gateway_Fee_Service')) {
+			$sync = Aban_V2_Gateway_Fee_Service::normalize_sync_settings($sync);
 		}
 
-		if (class_exists('Hesabix_V2_Product_Sync_Payload')) {
-			$sync = Hesabix_V2_Product_Sync_Payload::normalize_sync_settings($sync);
+		if (class_exists('Aban_V2_Product_Sync_Payload')) {
+			$sync = Aban_V2_Product_Sync_Payload::normalize_sync_settings($sync);
 		}
 
 		return $sync;
@@ -135,13 +135,13 @@ class Hesabix_V2_Invoice_Helper
 	}
 
 	/**
-	 * Resolve Hesabix document tag IDs for invoice payload (website tag + manual IDs).
+	 * Resolve Aban document tag IDs for invoice payload (website tag + manual IDs).
 	 *
 	 * @return int[]
 	 */
 	public static function resolve_invoice_tag_ids()
 	{
-		$sync = self::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync = self::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		$ids = self::parse_extra_tag_ids(isset($sync['invoice_extra_tag_ids']) ? $sync['invoice_extra_tag_ids'] : '');
 
 		if (!empty($sync['invoice_tag_website_enabled'])) {
@@ -171,13 +171,13 @@ class Hesabix_V2_Invoice_Helper
 			return null;
 		}
 
-		$cache_key = 'hesabix_v2_itag_' . md5($name);
+		$cache_key = 'aban_v2_itag_' . md5($name);
 		$cached = get_transient($cache_key);
 		if ($cached !== false && $cached !== '') {
 			return (int) $cached;
 		}
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$list = $api->list_invoice_tags(false);
 		if (!empty($list['success']) && isset($list['data']['items']) && is_array($list['data']['items'])) {
 			foreach ($list['data']['items'] as $it) {
@@ -241,7 +241,7 @@ class Hesabix_V2_Invoice_Helper
 	}
 
 	/**
-	 * آیا با توجه به وضعیت/پرداخت سفارش، فاکتور ارسالی به حسابیکس باید قطعی باشد؟
+	 * آیا با توجه به وضعیت/پرداخت سفارش، فاکتور ارسالی به آبان باید قطعی باشد؟
 	 * وقتی invoice_is_proforma خاموش است، همیشه true (یعنی همیشه قطعی).
 	 *
 	 * @param WC_Order $order
@@ -254,7 +254,7 @@ class Hesabix_V2_Invoice_Helper
 			return true;
 		}
 		if ($sync === null) {
-			$sync = self::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+			$sync = self::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		} else {
 			$sync = self::normalize_sync_settings($sync);
 		}

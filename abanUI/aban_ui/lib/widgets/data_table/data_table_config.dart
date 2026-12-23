@@ -202,7 +202,7 @@ class DataTableConfig<T> {
   final String? subtitle;
   // Header controls
   final bool showBackButton;
-  /// Optional. Data tables ignore this and always use [hesabixNavigateBack].
+  /// Optional. Data tables ignore this and always use [abanNavigateBack].
   final VoidCallback? onBack;
   final bool showTableIcon;
   final bool showSearch;

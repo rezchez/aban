@@ -1,11 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/business_nav.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/ai/ai_skill_publish_dialog.dart';
+import 'package:aban_ui/core/business_nav.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/ai/ai_skill_publish_dialog.dart';
 
 /// مدیریت مهارت‌های AI نصب‌شده (فعال/غیرفعال، import ZIP).
 Future<void> showAIChatSkillsSheet({

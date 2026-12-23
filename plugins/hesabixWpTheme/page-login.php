@@ -1,8 +1,8 @@
 <?php
 /**
- * قالب صفحه ورود — طرح Hesabix2
+ * قالب صفحه ورود — طرح Aban2
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if (!defined('ABSPATH')) {
@@ -19,16 +19,16 @@ if (is_user_logged_in()) {
 $error = '';
 $login_redirect = isset($_GET['redirect_to']) ? esc_url_raw(wp_unslash($_GET['redirect_to'])) : home_url('/');
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hesabix2_login_nonce'])) {
-    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['hesabix2_login_nonce'])), 'hesabix2_login')) {
-        $error = __('خطا در اعتبارسنجی. لطفاً دوباره تلاش کنید.', 'hesabix2');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aban2_login_nonce'])) {
+    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aban2_login_nonce'])), 'aban2_login')) {
+        $error = __('خطا در اعتبارسنجی. لطفاً دوباره تلاش کنید.', 'aban2');
     } else {
         $user_login = isset($_POST['log']) ? sanitize_text_field(wp_unslash($_POST['log'])) : '';
         $password   = isset($_POST['pwd']) ? $_POST['pwd'] : '';
         $remember   = !empty($_POST['rememberme']);
 
         if (empty($user_login) || empty($password)) {
-            $error = __('نام کاربری و کلمه عبور را وارد کنید.', 'hesabix2');
+            $error = __('نام کاربری و کلمه عبور را وارد کنید.', 'aban2');
         } else {
             $creds = array(
                 'user_login'    => $user_login,
@@ -90,7 +90,7 @@ get_header();
                 <?php endif; ?>
 
                 <form method="post" action="<?php echo esc_url(get_permalink()); ?>" class="auth-form" novalidate>
-                    <?php wp_nonce_field('hesabix2_login', 'hesabix2_login_nonce'); ?>
+                    <?php wp_nonce_field('aban2_login', 'aban2_login_nonce'); ?>
                     <input type="hidden" name="redirect_to" value="<?php echo esc_attr($login_redirect); ?>">
 
                     <div class="auth-field">

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/monitoring_service.dart';
 import '../../services/monitoring_ws_client.dart';
@@ -10,7 +10,7 @@ import '../../widgets/monitoring/metric_line_chart.dart';
 import '../../widgets/monitoring/metric_gauge.dart';
 import '../../widgets/monitoring/area_chart_widget.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class SystemMonitoringPage extends StatefulWidget {
   const SystemMonitoringPage({super.key});
@@ -1156,7 +1156,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       // فراخوانی API restart
       await ApiClient().post(
         '/api/v1/admin/system-services/restart',
-        query: {'service_name': 'hesabix-notification-moderation'},
+        query: {'service_name': 'aban-notification-moderation'},
       );
       
       if (mounted) {

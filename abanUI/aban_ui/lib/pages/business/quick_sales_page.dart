@@ -15,7 +15,7 @@ import '../../services/category_service.dart';
 import '../../core/api_client.dart';
 import '../../constants/invoice_print_paper.dart';
 import '../../core/auth_store.dart';
-import '../../core/hesabix_back.dart';
+import '../../core/aban_back.dart';
 import '../../core/calendar_controller.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -47,8 +47,8 @@ import '../../widgets/inputs/frequent_description_text_field.dart';
 import '../../widgets/barcode/web_barcode_scan_screen.dart';
 import '../../utils/general_barcode_utils.dart';
 import '../../utils/responsive_helper.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// کد کسب‌وکاری برای نمایش در فروش سریع: اگر [code] با [id] یکی باشد، از `product_code`، `tax_code` یا اولین بارکد عمومی استفاده می‌شود.
 String? _quickSalesDisplayProductBusinessCode(Map<String, dynamic> p) {
@@ -3413,8 +3413,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
     final scaffold = Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: shouldShowHesabixBackButton(),
-        leading: hesabixBackAppBarLeading(
+        automaticallyImplyLeading: shouldShowAbanBackButton(),
+        leading: abanBackAppBarLeading(
           context,
           businessId: widget.businessId,
         ),

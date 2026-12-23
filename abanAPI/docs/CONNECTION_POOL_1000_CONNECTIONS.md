@@ -68,10 +68,10 @@ max_overflow = 500
 ### 1. بررسی لاگ‌ها
 ```bash
 # بررسی connection leak warnings
-journalctl -u hesabix-api | grep "connection leak"
+journalctl -u aban-api | grep "connection leak"
 
 # بررسی pool usage
-journalctl -u hesabix-api | grep "High connection pool usage"
+journalctl -u aban-api | grep "High connection pool usage"
 ```
 
 ### 2. بررسی از طریق API
@@ -117,12 +117,12 @@ SHOW PROCESSLIST;
 
 ### 1. Restart سرویس API
 ```bash
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 ```
 
 ### 2. بررسی لاگ‌ها
 ```bash
-sudo journalctl -u hesabix-api -f
+sudo journalctl -u aban-api -f
 ```
 
 ### 3. تست Connection Pool
@@ -174,8 +174,8 @@ curl http://localhost:8000/api/v1/health | jq .data.connection_pool
 
 ## 🔄 بعد از اعمال تغییرات
 
-1. Restart سرویس API: `sudo systemctl restart hesabix-api`
-2. بررسی لاگ‌ها: `journalctl -u hesabix-api -f`
+1. Restart سرویس API: `sudo systemctl restart aban-api`
+2. بررسی لاگ‌ها: `journalctl -u aban-api -f`
 3. تست Health Check: `curl http://localhost:8000/api/v1/health`
 4. Monitoring: بررسی pool usage و connection leak warnings
 

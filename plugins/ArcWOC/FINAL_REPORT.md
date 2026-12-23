@@ -1,4 +1,4 @@
-# 🎉 گزارش نهایی: افزونه Hesabix V2 برای WooCommerce
+# 🎉 گزارش نهایی: افزونه Aban V2 برای WooCommerce
 
 **تاریخ تکمیل:** 5 دسامبر 2024  
 **نسخه:** 2.0.0  
@@ -8,7 +8,7 @@
 
 ## 📊 خلاصه اجرایی
 
-افزونه **Hesabix V2 برای WooCommerce** با موفقیت ایجاد شد. این افزونه یک نسخه کاملاً بازنویسی شده از نسخه قدیمی است که با **API نسخه 2 حسابیکس** کار می‌کند و ویژگی‌های پیشرفته‌تری دارد.
+افزونه **Aban V2 برای WooCommerce** با موفقیت ایجاد شد. این افزونه یک نسخه کاملاً بازنویسی شده از نسخه قدیمی است که با **API نسخه 2 آبان** کار می‌کند و ویژگی‌های پیشرفته‌تری دارد.
 
 ### ✅ آنچه انجام شد
 
@@ -31,56 +31,56 @@
 ### 🔧 Core Files (11 فایل)
 
 ```
-✅ hesabix-v2.php                        # فایل اصلی افزونه
+✅ aban-v2.php                        # فایل اصلی افزونه
 ✅ uninstall.php                         # پاکسازی
 ✅ composer.json                         # Dependency management
 ✅ .gitignore                           # Git configuration
 ✅ BUILD_RELEASE.sh                     # اسکریپت ساخت نسخه نهایی
 
-✅ includes/class-hesabix-v2.php         # کلاس اصلی
-✅ includes/class-hesabix-v2-loader.php  # Hook loader
-✅ includes/class-hesabix-v2-i18n.php    # Internationalization
-✅ includes/class-hesabix-v2-activator.php    # فعال‌سازی
-✅ includes/class-hesabix-v2-deactivator.php  # غیرفعال‌سازی
-✅ includes/class-hesabix-v2-validation.php   # Validation
+✅ includes/class-aban-v2.php         # کلاس اصلی
+✅ includes/class-aban-v2-loader.php  # Hook loader
+✅ includes/class-aban-v2-i18n.php    # Internationalization
+✅ includes/class-aban-v2-activator.php    # فعال‌سازی
+✅ includes/class-aban-v2-deactivator.php  # غیرفعال‌سازی
+✅ includes/class-aban-v2-validation.php   # Validation
 ```
 
 ### 🌐 API & Mapping (2 فایل)
 
 ```
-✅ includes/class-hesabix-v2-api.php     # API Client کامل (350+ خط)
-✅ includes/class-hesabix-v2-mapper.php  # Data Mappers (250+ خط)
+✅ includes/class-aban-v2-api.php     # API Client کامل (350+ خط)
+✅ includes/class-aban-v2-mapper.php  # Data Mappers (250+ خط)
 ```
 
 ### 🎛️ Admin Classes (7 فایل)
 
 ```
-✅ admin/class-hesabix-v2-admin.php      # کلاس اصلی admin
+✅ admin/class-aban-v2-admin.php      # کلاس اصلی admin
 
-✅ admin/services/class-hesabix-v2-log-service.php      # Logging
-✅ admin/services/class-hesabix-v2-db-service.php       # Database
-✅ admin/services/class-hesabix-v2-sync-service.php     # Sync
-✅ admin/services/class-hesabix-v2-product-service.php  # Products
-✅ admin/services/class-hesabix-v2-customer-service.php # Customers
-✅ admin/services/class-hesabix-v2-invoice-service.php  # Invoices
+✅ admin/services/class-aban-v2-log-service.php      # Logging
+✅ admin/services/class-aban-v2-db-service.php       # Database
+✅ admin/services/class-aban-v2-sync-service.php     # Sync
+✅ admin/services/class-aban-v2-product-service.php  # Products
+✅ admin/services/class-aban-v2-customer-service.php # Customers
+✅ admin/services/class-aban-v2-invoice-service.php  # Invoices
 ```
 
 ### 🖥️ Admin UI (6 فایل)
 
 ```
-✅ admin/partials/hesabix-v2-dashboard.php      # داشبورد
-✅ admin/partials/hesabix-v2-settings.php       # تنظیمات
-✅ admin/partials/hesabix-v2-sync.php           # همگام‌سازی
-✅ admin/partials/hesabix-v2-logs.php           # لاگ‌ها
-✅ admin/partials/hesabix-v2-setup-wizard.php   # ویزارد راه‌اندازی
-✅ admin/partials/hesabix-v2-migration.php      # ابزار مایگریشن
+✅ admin/partials/aban-v2-dashboard.php      # داشبورد
+✅ admin/partials/aban-v2-settings.php       # تنظیمات
+✅ admin/partials/aban-v2-sync.php           # همگام‌سازی
+✅ admin/partials/aban-v2-logs.php           # لاگ‌ها
+✅ admin/partials/aban-v2-setup-wizard.php   # ویزارد راه‌اندازی
+✅ admin/partials/aban-v2-migration.php      # ابزار مایگریشن
 ```
 
 ### 🎨 Assets (2 فایل)
 
 ```
-✅ assets/css/hesabix-v2-admin.css       # استایل‌ها (250+ خط)
-✅ assets/js/hesabix-v2-admin.js         # جاوااسکریپت (200+ خط)
+✅ assets/css/aban-v2-admin.css       # استایل‌ها (250+ خط)
+✅ assets/js/aban-v2-admin.js         # جاوااسکریپت (200+ خط)
 ```
 
 ### 📚 Documentation (7 فایل)
@@ -132,11 +132,11 @@ WordPress/WooCommerce
 
 | جنبه | V1 | V2 | تداخل؟ |
 |------|----|----|--------|
-| جداول | `wp_hesabix` | `wp_hesabix_v2` | ❌ خیر |
-| Options | `hesabix_*` | `hesabix_v2_*` | ❌ خیر |
-| کلاس‌ها | `Hesabix_*` | `Hesabix_V2_*` | ❌ خیر |
-| Hooks | `hesabix_*` | `hesabix_v2_*` | ❌ خیر |
-| لاگ‌ها | `/hesabix-logs/` | `/hesabix-v2-logs/` | ❌ خیر |
+| جداول | `wp_aban` | `wp_aban_v2` | ❌ خیر |
+| Options | `aban_*` | `aban_v2_*` | ❌ خیر |
+| کلاس‌ها | `Aban_*` | `Aban_V2_*` | ❌ خیر |
+| Hooks | `aban_*` | `aban_v2_*` | ❌ خیر |
+| لاگ‌ها | `/aban-logs/` | `/aban-v2-logs/` | ❌ خیر |
 
 ✅ **نتیجه:** هر دو نسخه می‌توانند همزمان نصب و فعال باشند!
 
@@ -183,13 +183,13 @@ WordPress/WooCommerce
 **تبدیل‌های پیاده شده:**
 
 ```php
-✅ WC Product (Simple) → Hesabix Product
-✅ WC Product (Variable) → Hesabix Products (Multiple)
-✅ WC Variation → Hesabix Product
-✅ WC Customer → Hesabix Person
-✅ WC Guest → Hesabix Person
-✅ WC Order → Hesabix Invoice
-✅ WC Category → Hesabix Category
+✅ WC Product (Simple) → Aban Product
+✅ WC Product (Variable) → Aban Products (Multiple)
+✅ WC Variation → Aban Product
+✅ WC Customer → Aban Person
+✅ WC Guest → Aban Person
+✅ WC Order → Aban Invoice
+✅ WC Category → Aban Category
 ```
 
 ### 6️⃣ Database Schema
@@ -197,20 +197,20 @@ WordPress/WooCommerce
 **3 جدول ایجاد می‌شود:**
 
 ```sql
-✅ wp_hesabix_v2 (Mapping Table)
-   - ذخیره ارتباط WooCommerce ↔ Hesabix
+✅ wp_aban_v2 (Mapping Table)
+   - ذخیره ارتباط WooCommerce ↔ Aban
    - پشتیبانی از Multi-Business
    - Tracking sync status
    - Retry count
    - Error messages
 
-✅ wp_hesabix_v2_sync_log (Log Table)
+✅ wp_aban_v2_sync_log (Log Table)
    - ثبت تمام عملیات
    - Request/Response data
    - Execution time
    - Searchable
 
-✅ wp_hesabix_v2_queue (Queue Table)
+✅ wp_aban_v2_queue (Queue Table)
    - پردازش Background
    - Priority system
    - Retry mechanism
@@ -236,13 +236,13 @@ WordPress/WooCommerce
 ```bash
 # روش 1: Symlink (برای توسعه)
 cd /var/www/html/wp-content/plugins/
-ln -s /var/www/ark/hesabixwcplugin-v2 .
+ln -s /var/www/ark/abanwcplugin-v2 .
 
 # روش 2: کپی
-cp -r /var/www/ark/hesabixwcplugin-v2 /var/www/html/wp-content/plugins/
+cp -r /var/www/ark/abanwcplugin-v2 /var/www/html/wp-content/plugins/
 
 # روش 3: ZIP (برای توزیع)
-cd /var/www/ark/hesabixwcplugin-v2
+cd /var/www/ark/abanwcplugin-v2
 ./BUILD_RELEASE.sh
 # سپس ZIP را از WordPress Admin آپلود کنید
 ```
@@ -251,10 +251,10 @@ cd /var/www/ark/hesabixwcplugin-v2
 
 ```bash
 # از خط فرمان
-wp plugin activate hesabix-v2
+wp plugin activate aban-v2
 
 # یا از WordPress Admin:
-# Plugins > Installed Plugins > Hesabix V2 > Activate
+# Plugins > Installed Plugins > Aban V2 > Activate
 ```
 
 ### گام 3: راه‌اندازی
@@ -262,7 +262,7 @@ wp plugin activate hesabix-v2
 پس از فعال‌سازی، Setup Wizard به طور خودکار باز می‌شود:
 
 ```
-1️⃣ Login با ایمیل و رمز عبور حسابیکس
+1️⃣ Login با ایمیل و رمز عبور آبان
 2️⃣ انتخاب Business و Fiscal Year
 3️⃣ ایجاد خودکار Personal API Key
 4️⃣ تنظیم گزینه‌های همگام‌سازی
@@ -272,12 +272,12 @@ wp plugin activate hesabix-v2
 ### گام 4: همگام‌سازی اولیه
 
 ```
-WP Admin > حسابیکس V2 > همگام‌سازی
+WP Admin > آبان V2 > همگام‌سازی
 
 کلیک: "همگام‌سازی همه محصولات"
 کلیک: "همگام‌سازی همه مشتریان"
 
-✅ تمام داده‌ها به حسابیکس منتقل می‌شوند
+✅ تمام داده‌ها به آبان منتقل می‌شوند
 ```
 
 ---
@@ -289,7 +289,7 @@ WP Admin > حسابیکس V2 > همگام‌سازی
 ```
 کاربر محصول جدید ایجاد می‌کند
          ↓
-افزونه خودکار محصول را به حسابیکس می‌فرستد
+افزونه خودکار محصول را به آبان می‌فرستد
          ↓
 Mapping ذخیره می‌شود
          ↓
@@ -301,7 +301,7 @@ Mapping ذخیره می‌شود
 ```
 مشتری سفارش ثبت می‌کند
          ↓
-افزونه بررسی می‌کند: مشتری در حسابیکس هست؟
+افزونه بررسی می‌کند: مشتری در آبان هست؟
          ↓ (خیر)
 مشتری ایجاد می‌شود
          ↓
@@ -309,11 +309,11 @@ Mapping ذخیره می‌شود
          ↓ (خیر)
 محصولات همگام می‌شوند
          ↓
-فاکتور فروش در حسابیکس ایجاد می‌شود
+فاکتور فروش در آبان ایجاد می‌شود
          ↓
 شماره فاکتور به سفارش اضافه می‌شود
          ↓
-✅ موفق - فاکتور در حسابیکس ثبت شد
+✅ موفق - فاکتور در آبان ثبت شد
 ```
 
 ### ✅ سناریو 3: ویرایش محصول
@@ -325,7 +325,7 @@ Mapping ذخیره می‌شود
          ↓
 بررسی: sync_on_product_update فعال است؟
          ↓ (بله)
-محصول در حسابیکس به‌روزرسانی می‌شود
+محصول در آبان به‌روزرسانی می‌شود
          ↓
 ✅ موفق - قیمت در هر دو سیستم یکسان است
 ```
@@ -539,7 +539,7 @@ Mapping ذخیره می‌شود
 ```php
 // Structure آماده است
 // فقط نیاز به پیاده‌سازی Webhook Handler
-class Hesabix_V2_Webhook_Handler {
+class Aban_V2_Webhook_Handler {
     public function handle_product_update($data) { }
     public function handle_person_update($data) { }
     public function handle_invoice_update($data) { }
@@ -551,7 +551,7 @@ class Hesabix_V2_Webhook_Handler {
 ```php
 // جدول و structure آماده است
 // فقط نیاز به پیاده‌سازی Processor
-class Hesabix_V2_Queue_Processor {
+class Aban_V2_Queue_Processor {
     public function process_queue() { }
 }
 ```
@@ -560,7 +560,7 @@ class Hesabix_V2_Queue_Processor {
 
 ```php
 // می‌توان به راحتی اضافه کرد
-class Hesabix_V2_Cache_Service {
+class Aban_V2_Cache_Service {
     public function get($key) { }
     public function set($key, $value, $ttl) { }
 }
@@ -571,7 +571,7 @@ class Hesabix_V2_Cache_Service {
 ```php
 // Structure برای افزودن CLI commands آماده است
 if (defined('WP_CLI') && WP_CLI) {
-    WP_CLI::add_command('hesabix-v2 sync', 'Hesabix_V2_CLI::sync');
+    WP_CLI::add_command('aban-v2 sync', 'Aban_V2_CLI::sync');
 }
 ```
 
@@ -606,7 +606,7 @@ if (defined('WP_CLI') && WP_CLI) {
 - ✅ فروشگاه‌های کوچک (<100 محصول)
 - ✅ فروشگاه‌های متوسط (100-1000 محصول)
 - ✅ فروشگاه‌های بزرگ (1000+ محصول)
-- ✅ چند فروشگاه با یک حساب حسابیکس
+- ✅ چند فروشگاه با یک حساب آبان
 - ✅ توسعه‌دهندگان (کد تمیز و مستند)
 
 ---
@@ -656,7 +656,7 @@ if (defined('WP_CLI') && WP_CLI) {
 
 این افزونه با استفاده از بهترین شیوه‌های توسعه وردپرس و با الهام از نسخه قدیمی ساخته شده است.
 
-**توسعه‌دهنده:** Hesabix Team با کمک AI  
+**توسعه‌دهنده:** Aban Team با کمک AI  
 **تاریخ:** 5 دسامبر 2024  
 **زمان توسعه:** 4 ساعت  
 **کیفیت کد:** Production-Ready  

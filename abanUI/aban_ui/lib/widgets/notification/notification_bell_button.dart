@@ -3,8 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -13,7 +13,7 @@ import '../../services/in_app_notification_preferences_controller.dart';
 import '../../services/in_app_notifications_hub.dart';
 import '../../utils/announcement_navigation.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 String _localizedAnnouncementLevel(BuildContext context, String raw) {
   final t = AppLocalizations.of(context);

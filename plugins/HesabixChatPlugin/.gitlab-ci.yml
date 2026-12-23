@@ -1,14 +1,14 @@
-# Hesabix Chat — بسته وردپرس + مانیفست به‌روزرسانی
+# Aban Chat — بسته وردپرس + مانیفست به‌روزرسانی
 # اجرای اصلی روی تگ v* (مثلاً v1.0.11)
 #
 # GitLab > Settings > CI/CD > Variables (اختیاری ولی برای انتشار خودکار لازم):
-#   HESABIX_GITLAB_TOKEN  [ماسک] — باید حداقل api، write_package_registry، write_repository
+#   ABAN_GITLAB_TOKEN  [ماسک] — باید حداقل api، write_package_registry، write_repository
 #
 # اگر توکن نباشد، فقط build اجرا می‌شود. برای کامیت خودکار dist/update.json و آپلود zip
 # باید Package Registry و دسترسی کامیت فعال باشد.
 # لینک Generic Package باید برای وردپرس (بدون هدر) قابل GET باشد — معمولاً پروژه public.
 #
-# جریان: نسخه در hesabix-chat.php و تگ vX.Y.Z را هماهنگ کنید → تگ بزنید →
+# جریان: نسخه در aban-chat.php و تگ vX.Y.Z را هماهنگ کنید → تگ بزنید →
 #   build (zip) → package_publish (registry) → manifest_commit (dist/update.json روی main)
 
 workflow:
@@ -24,13 +24,13 @@ stages:
 
 variables:
   FF_USE_FASTZIP: "true"
-  HESABIX_MIN_WP: "5.8"
-  HESABIX_TESTED_WP: "6.6"
-  HESABIX_MIN_PHP: "7.4"
-  HESABIX_NAME: "Hesabix Web Chat"
-  HESABIX_HOMEPAGE: "https://hesabix.ir"
-  HESABIX_MANIFEST_FILE: "dist/update.json"
-  HESABIX_ZIP_BASENAME: "hesabix-chat"
+  ABAN_MIN_WP: "5.8"
+  ABAN_TESTED_WP: "6.6"
+  ABAN_MIN_PHP: "7.4"
+  ABAN_NAME: "Aban Web Chat"
+  ABAN_HOMEPAGE: "https://hesabix.ir"
+  ABAN_MANIFEST_FILE: "dist/update.json"
+  ABAN_ZIP_BASENAME: "aban-chat"
 
 .build_common: &build_common
   image: alpine:3.20
@@ -52,20 +52,20 @@ build:
         --exclude='.git' --exclude='.git*' \
         --exclude='.gitlab-ci.yml' \
         --exclude='build' \
-        --exclude='hesabix-chat-*.zip' \
-        ./ "build/${HESABIX_ZIP_BASENAME}/"
-    - test -f "build/${HESABIX_ZIP_BASENAME}/hesabix-chat.php"
+        --exclude='aban-chat-*.zip' \
+        ./ "build/${ABAN_ZIP_BASENAME}/"
+    - test -f "build/${ABAN_ZIP_BASENAME}/aban-chat.php"
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ] && echo "$CI_COMMIT_TAG" | grep -qE '^v[0-9]'; then
         export VERSION="${CI_COMMIT_TAG#v}"
       else
         export VERSION="${CI_COMMIT_SHORT_SHA:-dev}"
       fi
-    - "cd build && zip -rq \"../hesabix-chat-${VERSION}.zip\" \"${HESABIX_ZIP_BASENAME}\""
-    - ls -la "hesabix-chat-${VERSION}.zip"
+    - "cd build && zip -rq \"../aban-chat-${VERSION}.zip\" \"${ABAN_ZIP_BASENAME}\""
+    - ls -la "aban-chat-${VERSION}.zip"
   artifacts:
     paths:
-      - "hesabix-chat-*.zip"
+      - "aban-chat-*.zip"
     expire_in: 1 week
 
 # آپلود Generic Package
@@ -74,20 +74,20 @@ package_publish:
   stage: publish
   needs: ["build"]
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v[0-9]+/ && $HESABIX_GITLAB_TOKEN
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+/ && $ABAN_GITLAB_TOKEN
   script:
     - set -euo pipefail
     - VERSION="${CI_COMMIT_TAG#v}"
-    - ZIP="hesabix-chat-${VERSION}.zip"
+    - ZIP="aban-chat-${VERSION}.zip"
     - test -f "$ZIP"
     - 'echo "→ Upload generic package v${VERSION}..."'
     - |
       curl -fSsS \
-        --header "PRIVATE-TOKEN: ${HESABIX_GITLAB_TOKEN}" \
+        --header "PRIVATE-TOKEN: ${ABAN_GITLAB_TOKEN}" \
         --upload-file "$ZIP" \
-        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/hesabix-chat/${VERSION}/hesabix-chat-${VERSION}.zip" \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/aban-chat/${VERSION}/aban-chat-${VERSION}.zip" \
         -o /dev/null
-    - "echo \"PACKAGED_URL=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/hesabix-chat/${VERSION}/hesabix-chat-${VERSION}.zip\""
+    - "echo \"PACKAGED_URL=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/aban-chat/${VERSION}/aban-chat-${VERSION}.zip\""
 
 # کامیت dist/update.json روی شاخهٔ پیش‌فرض
 manifest_commit:
@@ -95,21 +95,21 @@ manifest_commit:
   stage: manifest
   needs: ["package_publish"]
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v[0-9]+/ && $HESABIX_GITLAB_TOKEN
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+/ && $ABAN_GITLAB_TOKEN
   script: |
     set -euo pipefail
     VERSION="${CI_COMMIT_TAG#v}"
     BR="${CI_DEFAULT_BRANCH:-main}"
     LASTUPD="$(date -I 2>/dev/null || date '+%Y-%m-%d')"
-    download_url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/hesabix-chat/${VERSION}/hesabix-chat-${VERSION}.zip"
+    download_url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/aban-chat/${VERSION}/aban-chat-${VERSION}.zip"
     jq -n \
-      --arg name "${HESABIX_NAME}" \
+      --arg name "${ABAN_NAME}" \
       --arg ver "${VERSION}" \
       --arg url "${download_url}" \
-      --arg req "${HESABIX_MIN_WP}" \
-      --arg tested "${HESABIX_TESTED_WP}" \
-      --arg php "${HESABIX_MIN_PHP}" \
-      --arg home "${HESABIX_HOMEPAGE}" \
+      --arg req "${ABAN_MIN_WP}" \
+      --arg tested "${ABAN_TESTED_WP}" \
+      --arg php "${ABAN_MIN_PHP}" \
+      --arg home "${ABAN_HOMEPAGE}" \
       --arg d "${LASTUPD}" \
       '{
         name: $name,
@@ -121,12 +121,12 @@ manifest_commit:
         homepage: $home,
         last_updated: $d,
         sections: {
-          description: "اتصال سایت وردپرس به چت وب CRM حسابیکس.",
+          description: "اتصال سایت وردپرس به چت وب CRM آبان.",
           changelog: ("<p>انتشار " + $ver + ".</p>")
         }
-      }' | jq . > "tmp-m.json" && install -D "tmp-m.json" "${HESABIX_MANIFEST_FILE}"
-    echo "— ${HESABIX_MANIFEST_FILE} —" && head -c 500 "${HESABIX_MANIFEST_FILE}"; echo
-    MFILE="${HESABIX_MANIFEST_FILE}"
+      }' | jq . > "tmp-m.json" && install -D "tmp-m.json" "${ABAN_MANIFEST_FILE}"
+    echo "— ${ABAN_MANIFEST_FILE} —" && head -c 500 "${ABAN_MANIFEST_FILE}"; echo
+    MFILE="${ABAN_MANIFEST_FILE}"
     post_commit() {
       _act="$1"
       _body="$(jq -n \
@@ -138,7 +138,7 @@ manifest_commit:
         '{ branch: $b, commit_message: $msg, actions: [ { action: $a, file_path: $fp, content: $c } ] }' )" || return 1
       _code="$(curl -sS -o /tmp/mresp.json -w '%{http_code}' \
         --request POST \
-        --header "PRIVATE-TOKEN: ${HESABIX_GITLAB_TOKEN}" \
+        --header "PRIVATE-TOKEN: ${ABAN_GITLAB_TOKEN}" \
         --header "Content-Type: application/json" \
         --data "$_body" \
         "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/commits" )" || true

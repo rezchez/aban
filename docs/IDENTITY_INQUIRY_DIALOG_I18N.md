@@ -329,7 +329,7 @@ Text(t.inquiryError)
 ### 1. تولید فایل‌های ترجمه / Generate Localization Files
 
 ```bash
-cd hesabixUI/hesabix_ui
+cd abanUI/aban_ui
 flutter gen-l10n
 ```
 

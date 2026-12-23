@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Hesabix CLI – update / services / domains / SSL / mirrors / reload itself.
+# Aban CLI – update / services / domains / SSL / mirrors / reload itself.
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/hesabix}"
+APP_ROOT="${APP_ROOT:-/opt/aban}"
 
 # Installed copy lives in /usr/local/bin; libs stay in the deployed repo.
-hesabix_resolve_script_dir() {
+aban_resolve_script_dir() {
   if [[ -d "${APP_ROOT}/app/scripts/lib" ]]; then
     printf '%s' "${APP_ROOT}/app/scripts"
     return 0
@@ -16,27 +16,27 @@ hesabix_resolve_script_dir() {
     printf '%s' "${self_dir}"
     return 0
   fi
-  echo "Hesabix scripts not found (expected ${APP_ROOT}/app/scripts/lib)." >&2
+  echo "Aban scripts not found (expected ${APP_ROOT}/app/scripts/lib)." >&2
   return 1
 }
 
-HESABIX_SCRIPT_DIR="$(hesabix_resolve_script_dir)" || exit 1
+ABAN_SCRIPT_DIR="$(aban_resolve_script_dir)" || exit 1
 
 if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
-  echo "Run as root (e.g. sudo hesabix -update or sudo hesabix -domains show)" >&2
+  echo "Run as root (e.g. sudo aban -update or sudo aban -domains show)" >&2
   exit 1
 fi
 
 usage() {
   cat <<'USAGE'
 Usage:
-  hesabix -update [-source REPO_URL] [-branch BRANCH] [-y]
-  hesabix -services {start|stop|restart|status|show}
-  hesabix -domains {show|set|apply} [options]
-  hesabix -ssl {status|enable|renew} [options]
-  hesabix -mirrors [show|set] [options]
-  hesabix -branding {show|set|default|apply} [options]
-  hesabix -cli reload
+  aban -update [-source REPO_URL] [-branch BRANCH] [-y]
+  aban -services {start|stop|restart|status|show}
+  aban -domains {show|set|apply} [options]
+  aban -ssl {status|enable|renew} [options]
+  aban -mirrors [show|set] [options]
+  aban -branding {show|set|default|apply} [options]
+  aban -cli reload
 
   -update           Run update (pull, migrate, restart, rebuild frontend, reload nginx)
                     First shows Python/Flutter mirrors and lets you pick (Enter keeps current)
@@ -45,9 +45,9 @@ Usage:
   -y, --yes         Skip the mirror prompt and use the saved selection
   -source URL       Override repo URL (default: from initial deploy)
   -branch NAME      Override branch (default: from initial deploy)
-  -services ACTION  Control Hesabix systemd units:
-                      always: hesabix-api, hesabix-rq-worker, hesabix-notification-moderation
-                      if installed: hesabix-api-media (Softphone Media Edge), pgadmin4
+  -services ACTION  Control Aban systemd units:
+                      always: aban-api, aban-rq-worker, aban-notification-moderation
+                      if installed: aban-api-media (Softphone Media Edge), pgadmin4
                       show is an alias for status
 
   -domains show     Show configured API/UI/pgAdmin domains and URLs
@@ -68,28 +68,28 @@ Usage:
   -mirrors          Probe Python and Flutter mirrors, show the saved choice, then pick
   -mirrors show     List mirrors with live status; mark the currently saved selection
   -mirrors set      Save a new selection (interactive, or flags below)
-      --pip NAME|URL             Python/PyPI index (hesabix|official|tuna|aliyun|devneeds|URL)
+      --pip NAME|URL             Python/PyPI index (aban|official|tuna|aliyun|devneeds|URL)
       --pub NAME|URL             Flutter pub host
       --storage NAME|URL         Flutter engine/storage host
       --flutter NAME             Set pub+storage from the same preset
 
   -branding show    Show saved UI branding (logos/icons/app names for web and Android)
   -branding set     Save custom branding pack path and optional names
-      --dir PATH             Branding pack directory (default: /opt/hesabix/branding)
+      --dir PATH             Branding pack directory (default: /opt/aban/branding)
       --name-fa NAME         Persian app display name
       --name-en NAME         English app display name
       --rebuild              Rebuild and publish Flutter web after saving
-  -branding default Reset to Hesabix logos and names [--rebuild]
+  -branding default Reset to Aban logos and names [--rebuild]
   -branding apply   Rebuild Flutter web with the currently saved branding
                     Android: ./build_android.sh (same .deploy_env; does not run from this command)
 
-  -cli reload       Reload /usr/local/bin/hesabix from the deployed repo
+  -cli reload       Reload /usr/local/bin/aban from the deployed repo
 USAGE
 }
 
-reload_hesabix_cli() {
-  local src="${APP_ROOT}/app/scripts/hesabix"
-  local target="/usr/local/bin/hesabix"
+reload_aban_cli() {
+  local src="${APP_ROOT}/app/scripts/aban"
+  local target="/usr/local/bin/aban"
 
   if [[ ! -f "${src}" ]]; then
     echo "CLI source not found: ${src}" >&2
@@ -108,13 +108,13 @@ reload_hesabix_cli() {
       old_sum="$(sha256sum "${target}" | awk '{print $1}')"
       if [[ "${new_sum}" == "${old_sum}" ]]; then
         rm -f "${tmp}" 2>/dev/null || true
-        echo "hesabix CLI is already up-to-date."
+        echo "aban CLI is already up-to-date."
         return 0
       fi
     else
       if cmp -s "${tmp}" "${target}"; then
         rm -f "${tmp}" 2>/dev/null || true
-        echo "hesabix CLI is already up-to-date."
+        echo "aban CLI is already up-to-date."
         return 0
       fi
     fi
@@ -122,43 +122,43 @@ reload_hesabix_cli() {
 
   mv -f "${tmp}" "${target}"
   chmod 755 "${target}" 2>/dev/null || true
-  echo "hesabix CLI reloaded from ${src}."
+  echo "aban CLI reloaded from ${src}."
   return 0
 }
 
 ensure_api_journalctl_env() {
-  local dropin_dir="/etc/systemd/system/hesabix-api.service.d"
+  local dropin_dir="/etc/systemd/system/aban-api.service.d"
   local dropin_file="${dropin_dir}/10-journalctl-env.conf"
   mkdir -p "${dropin_dir}"
   cat > "${dropin_file}" <<'EOF'
 [Service]
-Environment=HESABIX_ALLOW_SUDO_JOURNALCTL=1
+Environment=ABAN_ALLOW_SUDO_JOURNALCTL=1
 EOF
   systemctl daemon-reload
 }
 
-hesabix_unit_loaded() {
+aban_unit_loaded() {
   [[ "$(systemctl show "${1}.service" -p LoadState --value 2>/dev/null)" == "loaded" ]]
 }
 
-collect_hesabix_service_units() {
+collect_aban_service_units() {
   # stdout: space-separated unit names (without .service) in start/restart order
-  local -a core=( hesabix-api hesabix-rq-worker hesabix-notification-moderation )
+  local -a core=( aban-api aban-rq-worker aban-notification-moderation )
   local -a extra=()
   local u
 
   for u in "${core[@]}"; do
-    if ! hesabix_unit_loaded "${u}"; then
+    if ! aban_unit_loaded "${u}"; then
       echo "Expected systemd unit is missing or not loaded: ${u}.service (re-run deploy.sh backend step)" >&2
       return 1
     fi
   done
 
   # Softphone Media Edge (workers=1, in-memory media_hub) — must restart with API after update
-  if hesabix_unit_loaded hesabix-api-media; then
-    extra+=( hesabix-api-media )
+  if aban_unit_loaded aban-api-media; then
+    extra+=( aban-api-media )
   fi
-  if hesabix_unit_loaded pgadmin4; then
+  if aban_unit_loaded pgadmin4; then
     extra+=( pgadmin4 )
   fi
 
@@ -169,7 +169,7 @@ collect_hesabix_service_units() {
   printf '\n'
 }
 
-run_hesabix_services() {
+run_aban_services() {
   local action="$1"
   local units_line
   local -a units=()
@@ -181,11 +181,11 @@ run_hesabix_services() {
     action="status"
   fi
 
-  units_line="$(collect_hesabix_service_units)" || exit 1
+  units_line="$(collect_aban_service_units)" || exit 1
   # shellcheck disable=SC2206
   units=( ${units_line} )
 
-  echo "Hesabix units: ${units[*]}"
+  echo "Aban units: ${units[*]}"
 
   case "${action}" in
     start)
@@ -218,14 +218,14 @@ run_hesabix_services() {
 run_domains_command() {
   local action="$1"
   shift
-  # shellcheck source=lib/hesabix_domains.sh
-  source "${HESABIX_SCRIPT_DIR}/lib/hesabix_domains.sh"
+  # shellcheck source=lib/aban_domains.sh
+  source "${ABAN_SCRIPT_DIR}/lib/aban_domains.sh"
   case "${action}" in
-    show) hesabix_domains_show ;;
-    set) hesabix_domains_set "$@" ;;
+    show) aban_domains_show ;;
+    set) aban_domains_set "$@" ;;
     apply)
-      hesabix_load_deploy_env
-      hesabix_apply_nginx_domain_configs
+      aban_load_deploy_env
+      aban_apply_nginx_domain_configs
       ;;
     *)
       echo "Invalid -domains action: ${action}. Use: show|set|apply" >&2
@@ -237,12 +237,12 @@ run_domains_command() {
 run_ssl_command() {
   local action="$1"
   shift
-  # shellcheck source=lib/hesabix_ssl.sh
-  source "${HESABIX_SCRIPT_DIR}/lib/hesabix_ssl.sh"
+  # shellcheck source=lib/aban_ssl.sh
+  source "${ABAN_SCRIPT_DIR}/lib/aban_ssl.sh"
   case "${action}" in
-    status) hesabix_ssl_status ;;
-    enable) hesabix_ssl_enable_targets "$@" ;;
-    renew) hesabix_ssl_renew "$@" ;;
+    status) aban_ssl_status ;;
+    enable) aban_ssl_enable_targets "$@" ;;
+    renew) aban_ssl_renew "$@" ;;
     *)
       echo "Invalid -ssl action: ${action}. Use: status|enable|renew" >&2
       return 1
@@ -251,15 +251,15 @@ run_ssl_command() {
 }
 
 run_mirrors_command() {
-  # shellcheck source=lib/hesabix_mirrors.sh
-  source "${HESABIX_SCRIPT_DIR}/lib/hesabix_mirrors.sh"
-  hesabix_mirrors_command "$@"
+  # shellcheck source=lib/aban_mirrors.sh
+  source "${ABAN_SCRIPT_DIR}/lib/aban_mirrors.sh"
+  aban_mirrors_command "$@"
 }
 
 run_branding_command() {
-  # shellcheck source=lib/hesabix_branding.sh
-  source "${HESABIX_SCRIPT_DIR}/lib/hesabix_branding.sh"
-  hesabix_branding_command "$@"
+  # shellcheck source=lib/aban_branding.sh
+  source "${ABAN_SCRIPT_DIR}/lib/aban_branding.sh"
+  aban_branding_command "$@"
 }
 
 UPDATE_MODE=""
@@ -286,7 +286,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -cli)
       if [[ $# -lt 2 || -z "${2:-}" ]]; then
-        echo "hesabix -cli requires an action: reload" >&2
+        echo "aban -cli requires an action: reload" >&2
         exit 1
       fi
       CLI_ACTION="$2"
@@ -310,7 +310,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -services)
       if [[ $# -lt 2 || -z "${2:-}" ]]; then
-        echo "hesabix -services requires an action: start|stop|restart|status|show" >&2
+        echo "aban -services requires an action: start|stop|restart|status|show" >&2
         exit 1
       fi
       SERVICES_ACTION="$2"
@@ -318,7 +318,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -domains)
       if [[ $# -lt 2 || -z "${2:-}" ]]; then
-        echo "hesabix -domains requires an action: show|set|apply" >&2
+        echo "aban -domains requires an action: show|set|apply" >&2
         exit 1
       fi
       DOMAINS_ACTION="$2"
@@ -328,7 +328,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -ssl)
       if [[ $# -lt 2 || -z "${2:-}" ]]; then
-        echo "hesabix -ssl requires an action: status|enable|renew" >&2
+        echo "aban -ssl requires an action: status|enable|renew" >&2
         exit 1
       fi
       SSL_ACTION="$2"
@@ -349,7 +349,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -branding)
       if [[ $# -lt 2 || -z "${2:-}" ]]; then
-        echo "hesabix -branding requires an action: show|set|default|apply" >&2
+        echo "aban -branding requires an action: show|set|default|apply" >&2
         exit 1
       fi
       BRANDING_ACTION="$2"
@@ -374,7 +374,7 @@ if [[ -n "${CLI_ACTION}" ]]; then
     exit 1
   fi
   case "${CLI_ACTION}" in
-    reload) reload_hesabix_cli ;;
+    reload) reload_aban_cli ;;
     *) echo "Invalid -cli action: ${CLI_ACTION}. Use: reload" >&2; exit 1 ;;
   esac
   exit $?
@@ -386,7 +386,7 @@ if [[ -n "${DOMAINS_ACTION}" ]]; then
     exit 1
   fi
   if [[ "${DOMAINS_ACTION}" != "show" ]] && [[ ! -f "${APP_ROOT}/.deploy_env" ]]; then
-    echo "Hesabix not deployed yet. Run deploy.sh first." >&2
+    echo "Aban not deployed yet. Run deploy.sh first." >&2
     exit 1
   fi
   run_domains_command "${DOMAINS_ACTION}" "${DOMAINS_ARGS[@]}"
@@ -399,7 +399,7 @@ if [[ -n "${MIRRORS_ACTION}" ]]; then
     exit 1
   fi
   if [[ ! -f "${APP_ROOT}/.deploy_env" ]]; then
-    echo "Hesabix not deployed yet. Run deploy.sh first." >&2
+    echo "Aban not deployed yet. Run deploy.sh first." >&2
     exit 1
   fi
   run_mirrors_command "${MIRRORS_ACTION}" "${MIRRORS_ARGS[@]}"
@@ -412,7 +412,7 @@ if [[ -n "${BRANDING_ACTION}" ]]; then
     exit 1
   fi
   if [[ ! -f "${APP_ROOT}/.deploy_env" ]]; then
-    echo "Hesabix not deployed yet. Run deploy.sh first." >&2
+    echo "Aban not deployed yet. Run deploy.sh first." >&2
     exit 1
   fi
   run_branding_command "${BRANDING_ACTION}" "${BRANDING_ARGS[@]}"
@@ -425,7 +425,7 @@ if [[ -n "${SSL_ACTION}" ]]; then
     exit 1
   fi
   if [[ "${SSL_ACTION}" != "status" ]] && [[ ! -f "${APP_ROOT}/.deploy_env" ]]; then
-    echo "Hesabix not deployed yet. Run deploy.sh first." >&2
+    echo "Aban not deployed yet. Run deploy.sh first." >&2
     exit 1
   fi
   run_ssl_command "${SSL_ACTION}" "${SSL_ARGS[@]}"
@@ -433,7 +433,7 @@ if [[ -n "${SSL_ACTION}" ]]; then
 fi
 
 if [[ ! -f "${APP_ROOT}/.deploy_env" ]]; then
-  echo "Hesabix not deployed yet. Run deploy.sh first." >&2
+  echo "Aban not deployed yet. Run deploy.sh first." >&2
   exit 1
 fi
 
@@ -447,7 +447,7 @@ if [[ -n "${SERVICES_ACTION}" ]]; then
     start|stop|restart|status|show) ;;
     *) echo "Invalid -services action: ${SERVICES_ACTION}. Use: start|stop|restart|status|show" >&2; exit 1 ;;
   esac
-  run_hesabix_services "${SERVICES_ACTION}"
+  run_aban_services "${SERVICES_ACTION}"
   exit 0
 fi
 
@@ -466,7 +466,7 @@ set +a
 [[ -n "${SOURCE_URL}" ]] && export REPO_URL="${SOURCE_URL}"
 [[ -n "${BRANCH_OVERRIDE}" ]] && export BRANCH="${BRANCH_OVERRIDE}"
 if [[ -n "${SKIP_MIRROR_PROMPT}" ]]; then
-  export HESABIX_SKIP_MIRROR_PROMPT=1
+  export ABAN_SKIP_MIRROR_PROMPT=1
 fi
 export APP_ROOT
 

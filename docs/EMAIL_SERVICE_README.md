@@ -1,8 +1,8 @@
-# سرویس ایمیل حسابیکس
+# سرویس ایمیل آبان
 
 ## نمای کلی
 
-سرویس ایمیل حسابیکس یک سیستم داخلی برای ارسال ایمیل است که توسعه‌دهندگان می‌توانند به راحتی از آن استفاده کنند. این سرویس از SMTP استفاده می‌کند و تنظیمات اتصال در دیتابیس ذخیره می‌شود.
+سرویس ایمیل آبان یک سیستم داخلی برای ارسال ایمیل است که توسعه‌دهندگان می‌توانند به راحتی از آن استفاده کنند. این سرویس از SMTP استفاده می‌کند و تنظیمات اتصال در دیتابیس ذخیره می‌شود.
 
 ## ویژگی‌ها
 
@@ -34,7 +34,7 @@ abanAPI/
 ### Frontend
 
 ```
-hesabixUI/hesabix_ui/lib/
+abanUI/aban_ui/lib/
 ├── models/email_models.dart                    # مدل‌های Flutter
 ├── services/email_service.dart                 # سرویس Flutter
 ├── pages/admin/email_settings_page.dart        # صفحه مدیریت
@@ -48,7 +48,7 @@ hesabixUI/hesabix_ui/lib/
 ### 1. ارسال ایمیل ساده
 
 ```dart
-import 'package:hesabix_ui/services/email_service.dart';
+import 'package:aban_ui/services/email_service.dart';
 
 final emailService = EmailService();
 
@@ -207,4 +207,4 @@ await emailService.sendNotificationEmail(
 
 **نسخه**: 1.0.0  
 **تاریخ**: 2025-01-17  
-**نویسنده**: تیم توسعه حسابیکس
+**نویسنده**: تیم توسعه آبان

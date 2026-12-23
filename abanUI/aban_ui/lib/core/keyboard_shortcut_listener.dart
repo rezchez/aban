@@ -8,7 +8,7 @@ import '../main.dart' show navigatorKey;
 import '../l10n/app_localizations.dart';
 import '../widgets/ai/ai_quick_start.dart';
 import '../widgets/ping_pong/ping_pong_dialog.dart';
-import '../widgets/memorial/hesabix_developers_memorial_dialog.dart';
+import '../widgets/memorial/aban_developers_memorial_dialog.dart';
 import '../widgets/calculator/calculator_dialog.dart';
 
 class KeyboardShortcutListener extends StatefulWidget {
@@ -27,7 +27,7 @@ class KeyboardShortcutListener extends StatefulWidget {
 class _KeyboardShortcutListenerState extends State<KeyboardShortcutListener> {
   final List<LogicalKeyboardKey> _keySequence = [];
 
-  /// میانبر مخفی: Q سپس hesabix → پینگ‌پونگ
+  /// میانبر مخفی: Q سپس aban → پینگ‌پونگ
   static const List<LogicalKeyboardKey> _pingPongSequence = [
     LogicalKeyboardKey.keyQ,
     LogicalKeyboardKey.keyH,
@@ -318,7 +318,7 @@ class _KeyboardShortcutListenerState extends State<KeyboardShortcutListener> {
   }
 
   // ---------------------------------------------------------------------------
-  // Easter eggs (Q → hesabix / jam)
+  // Easter eggs (Q → aban / jam)
   // ---------------------------------------------------------------------------
 
   void _handleEasterEggKeyEvent(KeyDownEvent event) {
@@ -426,7 +426,7 @@ class _KeyboardShortcutListenerState extends State<KeyboardShortcutListener> {
 
   void _openMemorialDialog() {
     _openShortcutDialog(
-      dialog: const HesabixDevelopersMemorialDialog(),
+      dialog: const AbanDevelopersMemorialDialog(),
       barrierDismissible: true,
     );
   }

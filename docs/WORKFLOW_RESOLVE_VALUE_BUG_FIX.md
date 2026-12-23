@@ -164,7 +164,7 @@ _resolve_value_static("$node_id", {}, {"node_id": 42})  # ✅ 42
 
 ```bash
 # اگر از systemd استفاده می‌کنید:
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 
 # یا Docker:
 docker-compose restart api

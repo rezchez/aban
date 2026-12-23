@@ -51,22 +51,22 @@ def run_migration():
     print(f"=== Starting migration for Business: {b.id} ({b.name}) ===")
 
     # 1. Load exported data
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
         base_accounts_data = {item['code']: item for item in json.load(f)}
 
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
         index_codes_data = {item['code']: item for item in json.load(f)}
 
-    # 2. Existing entities in Hesabix
+    # 2. Existing entities in Aban
     accs = db.query(Account).filter(Account.business_id == BUSINESS_ID).all()
     acc_by_code = {a.code: a for a in accs}
-    print(f"Current accounts in Hesabix: {len(accs)}")
+    print(f"Current accounts in Aban: {len(accs)}")
 
     persons = db.query(Person).filter(Person.business_id == BUSINESS_ID).all()
     person_by_alias = {normalize_text(p.alias_name): p for p in persons if p.alias_name}
     existing_person_codes = {p.code for p in persons if p.code}
     next_person_code = max(existing_person_codes or [0]) + 1
-    print(f"Current persons in Hesabix: {len(persons)}, next code: {next_person_code}")
+    print(f"Current persons in Aban: {len(persons)}, next code: {next_person_code}")
 
     banks = db.query(BankAccount).filter(BankAccount.business_id == BUSINESS_ID).all()
     bank_map = {
@@ -107,7 +107,7 @@ def run_migration():
             created_base += 1
     if created_base > 0:
         db.commit()
-        print(f"Created {created_base} missing base accounts in Hesabix.")
+        print(f"Created {created_base} missing base accounts in Aban.")
 
     # 4. Create missing Persons (Group 2)
     created_persons = 0
@@ -132,14 +132,14 @@ def run_migration():
                 next_person_code += 1
     if created_persons > 0:
         db.commit()
-        print(f"Created {created_persons} missing persons in Hesabix.")
+        print(f"Created {created_persons} missing persons in Aban.")
 
     # 5. Create missing Sub-Accounts (10xxx, 30xxx and used 20xxx)
     # We inspect all documents to see which (base_code, suffix) pairs exist
     years = ['1398', '1399', '1400', '1401', '1402', '1403']
     created_subs = 0
     for y in years:
-        with open(f'/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
+        with open(f'/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
             docs = json.load(f)
         for doc in docs:
             for line in doc.get('lines', []):
@@ -169,7 +169,7 @@ def run_migration():
                             created_subs += 1
     if created_subs > 0:
         db.commit()
-        print(f"Created {created_subs} missing sub-accounts in Hesabix.")
+        print(f"Created {created_subs} missing sub-accounts in Aban.")
 
     # 6. Fiscal Years Creation / Resolution
     fy_specs = {
@@ -225,7 +225,7 @@ def run_migration():
             db.commit()
             print("  Cleaned successfully.")
 
-        with open(f'/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
+        with open(f'/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/documents_{y}.json', 'r', encoding='utf-8-sig') as f:
             docs = json.load(f)
 
         docs_created = 0
@@ -347,7 +347,7 @@ def run_migration():
             print(f"  BALANCED: No (Difference: {diff:,.0f})")
 
     db.close()
-    print("\n=== ALL YEARS (1398-1403) SUCCESSFULLY IMPORTED INTO HESABIX! ===")
+    print("\n=== ALL YEARS (1398-1403) SUCCESSFULLY IMPORTED INTO ABAN! ===")
 
 if __name__ == '__main__':
     run_migration()

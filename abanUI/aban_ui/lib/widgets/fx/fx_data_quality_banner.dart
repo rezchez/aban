@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// بنر هشدار کیفیت داده چندارزی (خطوط بدون معادل پایه).
 class FxDataQualityBanner extends StatelessWidget {

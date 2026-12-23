@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/services/sms_bank/sms_bank_launch_navigation.dart';
+import 'package:aban_ui/services/sms_bank/sms_bank_launch_navigation.dart';
 
 void main() {
   group('normalizeInitialLocation', () {
     test('maps Windows file:// install path to /', () {
-      final base = Uri.parse('file:///C:/Program%20Files/Hesabix/');
+      final base = Uri.parse('file:///C:/Program%20Files/Aban/');
       expect(SmsBankLaunchNavigation.normalizeInitialLocation(base), '/');
       expect(SmsBankLaunchNavigation.shouldOverridePlatformDefault(base), isTrue);
     });
 
     test('maps Windows file:// exe path to /', () {
-      final base = Uri.parse('file:///D:/hesabixArc/build/windows/x64/runner/Debug/hesabix_ui.exe');
+      final base = Uri.parse('file:///D:/abanArc/build/windows/x64/runner/Debug/aban_ui.exe');
       expect(SmsBankLaunchNavigation.normalizeInitialLocation(base), '/');
       expect(SmsBankLaunchNavigation.isFilesystemRoutePath(base.path), isTrue);
     });
@@ -31,15 +31,15 @@ void main() {
     });
 
     test('maps sms-bank capture to /', () {
-      final base = Uri.parse('hesabix://sms-bank/capture?id=42');
+      final base = Uri.parse('aban://sms-bank/capture?id=42');
       expect(SmsBankLaunchNavigation.normalizeInitialLocation(base), '/');
     });
   });
 
   group('isFilesystemRoutePath', () {
     test('detects Windows drive paths', () {
-      expect(SmsBankLaunchNavigation.isFilesystemRoutePath('/C:/Program Files/Hesabix'), isTrue);
-      expect(SmsBankLaunchNavigation.isFilesystemRoutePath('/D/hesabixArc/build'), isTrue);
+      expect(SmsBankLaunchNavigation.isFilesystemRoutePath('/C:/Program Files/Aban'), isTrue);
+      expect(SmsBankLaunchNavigation.isFilesystemRoutePath('/D/abanArc/build'), isTrue);
       expect(SmsBankLaunchNavigation.isFilesystemRoutePath('/user/profile/dashboard'), isFalse);
       expect(SmsBankLaunchNavigation.isFilesystemRoutePath('/'), isFalse);
     });
@@ -54,19 +54,19 @@ void main() {
     });
 
     test('rejects filesystem-like paths', () {
-      expect(SmsBankLaunchNavigation.isRecognizedAppRoutePath('/C:/Program Files/Hesabix'), isFalse);
-      expect(SmsBankLaunchNavigation.isRecognizedAppRoutePath('/Program Files/Hesabix'), isFalse);
+      expect(SmsBankLaunchNavigation.isRecognizedAppRoutePath('/C:/Program Files/Aban'), isFalse);
+      expect(SmsBankLaunchNavigation.isRecognizedAppRoutePath('/Program Files/Aban'), isFalse);
     });
   });
 
   group('shouldRedirectUnknownPathToRoot', () {
     test('redirects unknown desktop paths', () {
       expect(
-        SmsBankLaunchNavigation.shouldRedirectUnknownPathToRoot('/C:/Program Files/Hesabix'),
+        SmsBankLaunchNavigation.shouldRedirectUnknownPathToRoot('/C:/Program Files/Aban'),
         isTrue,
       );
       expect(
-        SmsBankLaunchNavigation.shouldRedirectUnknownPathToRoot('/Program Files/Hesabix'),
+        SmsBankLaunchNavigation.shouldRedirectUnknownPathToRoot('/Program Files/Aban'),
         isTrue,
       );
       expect(

@@ -152,10 +152,10 @@
 5. ✅ `abanAPI/app/services/workflow/actions/communication_actions.py`
 
 ### Frontend (3 فایل):
-1. ✅ `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
-2. ✅ `hesabixUI/hesabix_ui/lib/services/workflow_service.dart`
-3. ✅ `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_context_menu.dart`
-4. ✅ `hesabixUI/hesabix_ui/lib/pages/business/workflow_visual_editor_page.dart`
+1. ✅ `abanUI/aban_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
+2. ✅ `abanUI/aban_ui/lib/services/workflow_service.dart`
+3. ✅ `abanUI/aban_ui/lib/widgets/workflow/workflow_node_context_menu.dart`
+4. ✅ `abanUI/aban_ui/lib/pages/business/workflow_visual_editor_page.dart`
 
 ### مستندات (4 فایل):
 1. ✅ `WORKFLOW_FILTERS_IMPROVEMENTS.md`
@@ -265,7 +265,7 @@
 
 ```bash
 # پاک کردن cache
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter clean
 
 # دریافت dependencies

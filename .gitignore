@@ -1,5 +1,5 @@
 # ==============================================================================
-# Hesabix Root .gitignore
+# Aban Root .gitignore
 # ==============================================================================
 
 # Databases and Backups
@@ -56,14 +56,14 @@ wheels/
 .packages
 .pub-cache/
 .pub/
-hesabixUI/hesabix_ui/build/
-hesabixUI/hesabix_ui/.dart_tool/
-hesabixUI/hesabix_ui/.flutter-plugins
-hesabixUI/hesabix_ui/.flutter-plugins-dependencies
-hesabixUI/hesabix_ui/linux/flutter/ephemeral/
-hesabixUI/hesabix_ui/windows/flutter/ephemeral/
-hesabixUI/hesabix_ui/android/.gradle/
-hesabixUI/hesabix_ui/android/local.properties
+abanUI/aban_ui/build/
+abanUI/aban_ui/.dart_tool/
+abanUI/aban_ui/.flutter-plugins
+abanUI/aban_ui/.flutter-plugins-dependencies
+abanUI/aban_ui/linux/flutter/ephemeral/
+abanUI/aban_ui/windows/flutter/ephemeral/
+abanUI/aban_ui/android/.gradle/
+abanUI/aban_ui/android/local.properties
 
 # Next.js & Node.js
 node_modules/
@@ -107,3 +107,7 @@ Thumbs.db
 scripts/aban-control/
 scripts/aban_control_ui.py
 *.desktop
+
+# codebase-memory-mcp
+.codebase-memory/
+.cbm/

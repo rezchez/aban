@@ -1,38 +1,38 @@
 services:
   db:
     image: postgres:16
-    container_name: hesabix-postgres
+    container_name: aban-postgres
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: root
-      POSTGRES_DB: hesabix
-      POSTGRES_USER: hesabix
+      POSTGRES_DB: aban
+      POSTGRES_USER: aban
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hesabix -d hesabix"]
+      test: ["CMD-SHELL", "pg_isready -U aban -d aban"]
       interval: 10s
       timeout: 5s
       retries: 10
 
   api:
     build: ./abanAPI
-    container_name: hesabix-api
+    container_name: aban-api
     restart: unless-stopped
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
     environment:
-      APP_NAME: Hesabix API
+      APP_NAME: Aban API
       ENVIRONMENT: development
       DEBUG: "true"
       API_V1_PREFIX: /api/v1
       APP_VERSION: 0.1.0
-      DB_USER: hesabix
+      DB_USER: aban
       DB_PASSWORD: root
       DB_HOST: db
       DB_PORT: 5432
-      DB_NAME: hesabix
+      DB_NAME: aban
       SQLALCHEMY_ECHO: "false"
       LOG_LEVEL: INFO
     ports:

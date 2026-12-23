@@ -1,17 +1,17 @@
 /**
- * Admin JavaScript for Hesabix V2
+ * Admin JavaScript for Aban V2
  *
  * @since      2.0.0
- * @package    Hesabix_V2
+ * @package    Aban_V2
  */
 
 (function($) {
 	'use strict';
 
 	/**
-	 * Main Hesabix V2 Admin object
+	 * Main Aban V2 Admin object
 	 */
-	var HesabixV2Admin = {
+	var AbanV2Admin = {
 
 		summaryRequest: null,
 
@@ -31,28 +31,28 @@
 		 */
 		bindEvents: function() {
 			// Test connection
-			$(document).on('click', '.hesabix-v2-test-connection', this.testConnection);
+			$(document).on('click', '.aban-v2-test-connection', this.testConnection);
 
-			$(document).on('click', '#hesabix-v2-bridge-generate-token', this.bridgeGenerateToken);
+			$(document).on('click', '#aban-v2-bridge-generate-token', this.bridgeGenerateToken);
 
-			$(document).on('click', '#hesabix-v2-mp-refresh-license', this.refreshMarketplaceLicense);
-			$(document).on('click', '#hesabix-v2-mp-dismiss-banner', this.dismissMarketplaceBanner);
+			$(document).on('click', '#aban-v2-mp-refresh-license', this.refreshMarketplaceLicense);
+			$(document).on('click', '#aban-v2-mp-dismiss-banner', this.dismissMarketplaceBanner);
 		},
 
 		refreshMarketplaceLicense: function(e) {
 			e.preventDefault();
-			if (typeof hesabix_v2_ajax === 'undefined') {
+			if (typeof aban_v2_ajax === 'undefined') {
 				return;
 			}
-			var st = hesabix_v2_ajax.strings || {};
+			var st = aban_v2_ajax.strings || {};
 			var $btn = $(this);
 			if (!$btn.data('orig-label')) {
 				$btn.data('orig-label', $btn.text());
 			}
 			$btn.prop('disabled', true).text(st.mp_checking || '…');
-			$.post(hesabix_v2_ajax.ajax_url, {
-				action: 'hesabix_v2_marketplace_license_refresh',
-				nonce: hesabix_v2_ajax.nonce
+			$.post(aban_v2_ajax.ajax_url, {
+				action: 'aban_v2_marketplace_license_refresh',
+				nonce: aban_v2_ajax.nonce
 			})
 				.done(function(res) {
 					if (res && res.success && res.data && res.data.active) {
@@ -74,17 +74,17 @@
 
 		dismissMarketplaceBanner: function(e) {
 			e.preventDefault();
-			if (typeof hesabix_v2_ajax === 'undefined') {
+			if (typeof aban_v2_ajax === 'undefined') {
 				return;
 			}
-			var st = hesabix_v2_ajax.strings || {};
-			$.post(hesabix_v2_ajax.ajax_url, {
-				action: 'hesabix_v2_marketplace_banner_dismiss',
-				nonce: hesabix_v2_ajax.nonce
+			var st = aban_v2_ajax.strings || {};
+			$.post(aban_v2_ajax.ajax_url, {
+				action: 'aban_v2_marketplace_banner_dismiss',
+				nonce: aban_v2_ajax.nonce
 			})
 				.done(function(res) {
 					if (res && res.success) {
-						$('.hesabix-v2-mp-banner').slideUp(200, function() {
+						$('.aban-v2-mp-banner').slideUp(200, function() {
 							$(this).remove();
 						});
 					} else {
@@ -97,23 +97,23 @@
 		},
 
 		bootstrapConnectionPanels: function() {
-			var $settings = $('#hesabix-v2-settings-connection-live');
-			var $dash = $('#hesabix-v2-dashboard-connection-extra');
+			var $settings = $('#aban-v2-settings-connection-live');
+			var $dash = $('#aban-v2-dashboard-connection-extra');
 
 			function fill($container) {
 				if (!$container || !$container.length) {
 					return;
 				}
-				var st = hesabix_v2_ajax.strings || {};
+				var st = aban_v2_ajax.strings || {};
 				$container.attr('aria-busy', 'true');
-				HesabixV2Admin.requestConnectionSummary(function(response) {
+				AbanV2Admin.requestConnectionSummary(function(response) {
 					$container.removeAttr('aria-busy');
 					if (response.success) {
-						$container.html(HesabixV2Admin.buildSnapshotMarkup(response));
+						$container.html(AbanV2Admin.buildSnapshotMarkup(response));
 					} else {
 						$container.html(
-							'<p class="hesabix-v2-muted">' + HesabixV2Admin.escapeHtml(st.connection_detail_failed) + '</p>' +
-								'<p class="description">' + HesabixV2Admin.escapeHtml(response.message || '') + '</p>'
+							'<p class="aban-v2-muted">' + AbanV2Admin.escapeHtml(st.connection_detail_failed) + '</p>' +
+								'<p class="description">' + AbanV2Admin.escapeHtml(response.message || '') + '</p>'
 						);
 					}
 				});
@@ -124,7 +124,7 @@
 		},
 
 		requestConnectionSummary: function(doneCb) {
-			if (typeof hesabix_v2_ajax === 'undefined') {
+			if (typeof aban_v2_ajax === 'undefined') {
 				return;
 			}
 			if (this.summaryRequest && this.summaryRequest.abort) {
@@ -133,11 +133,11 @@
 				} catch (e) { /* noop */ }
 			}
 			this.summaryRequest = $.ajax({
-				url: hesabix_v2_ajax.ajax_url,
+				url: aban_v2_ajax.ajax_url,
 				type: 'POST',
 				data: {
-					action: 'hesabix_v2_connection_summary',
-					nonce: hesabix_v2_ajax.nonce
+					action: 'aban_v2_connection_summary',
+					nonce: aban_v2_ajax.nonce
 				},
 				success: function(response) {
 					if (typeof doneCb === 'function') {
@@ -146,7 +146,7 @@
 				},
 				error: function() {
 					if (typeof doneCb === 'function') {
-						var st = (hesabix_v2_ajax && hesabix_v2_ajax.strings) ? hesabix_v2_ajax.strings : {};
+						var st = (aban_v2_ajax && aban_v2_ajax.strings) ? aban_v2_ajax.strings : {};
 						doneCb({
 							success: false,
 							message: st.connection_detail_failed || ''
@@ -164,9 +164,9 @@
 		},
 
 		buildSnapshotMarkup: function(payload) {
-			var st = (hesabix_v2_ajax && hesabix_v2_ajax.strings) ? hesabix_v2_ajax.strings : {};
+			var st = (aban_v2_ajax && aban_v2_ajax.strings) ? aban_v2_ajax.strings : {};
 			if (!payload || !payload.connection) {
-				return '<p class="hesabix-v2-muted">' + this.escapeHtml(st.connection_detail_failed) + '</p>';
+				return '<p class="aban-v2-muted">' + this.escapeHtml(st.connection_detail_failed) + '</p>';
 			}
 			var conn = payload.connection || {};
 			var rows = [];
@@ -175,14 +175,14 @@
 				if (value == null || value === '') {
 					return '';
 				}
-				return '<tr><th scope="row">' + HesabixV2Admin.escapeHtml(label) +
-					'</th><td>' + HesabixV2Admin.escapeHtml(value) + '</td></tr>';
+				return '<tr><th scope="row">' + AbanV2Admin.escapeHtml(label) +
+					'</th><td>' + AbanV2Admin.escapeHtml(value) + '</td></tr>';
 			}
 
 			var bid = parseInt(conn.stored_business_id, 10);
 			if (!bid) {
-				return '<p class="hesabix-v2-muted">' +
-					HesabixV2Admin.escapeHtml(st.connection_detail_failed) + '</p>';
+				return '<p class="aban-v2-muted">' +
+					AbanV2Admin.escapeHtml(st.connection_detail_failed) + '</p>';
 			}
 
 			rows.push(row(st.lbl_business_id, String(bid)));
@@ -251,27 +251,27 @@
 
 			var notices = '';
 			if (conn.business_note) {
-				notices += '<p class="hesabix-v2-muted hesabix-v2-connection-note">' +
+				notices += '<p class="aban-v2-muted aban-v2-connection-note">' +
 					this.escapeHtml(conn.business_note) + '</p>';
 			}
 			if (conn.fiscal_year_note) {
-				notices += '<p class="hesabix-v2-muted hesabix-v2-connection-note">' +
+				notices += '<p class="aban-v2-muted aban-v2-connection-note">' +
 					this.escapeHtml(conn.fiscal_year_note) + '</p>';
 			}
 
-			var body = notices + '<table class="hesabix-v2-connection-detail-table widefat striped"><tbody>' +
+			var body = notices + '<table class="aban-v2-connection-detail-table widefat striped"><tbody>' +
 				rows.join('') + '</tbody></table>';
 			return body;
 		},
 
 		bindChangeBusinessWarning: function() {
-			$(document).on('click', '.hesabix-v2-change-connection-trigger', function(e) {
+			$(document).on('click', '.aban-v2-change-connection-trigger', function(e) {
 				var dest = $(this).attr('href');
 				if (!dest) {
 					return;
 				}
 				e.preventDefault();
-				HesabixV2Admin.openConnectionActionDialog({
+				AbanV2Admin.openConnectionActionDialog({
 					mode: 'change',
 					destUrl: dest
 				});
@@ -279,9 +279,9 @@
 		},
 
 		bindDisconnect: function() {
-			$(document).on('click', '.hesabix-v2-disconnect-trigger', function(e) {
+			$(document).on('click', '.aban-v2-disconnect-trigger', function(e) {
 				e.preventDefault();
-				HesabixV2Admin.openConnectionActionDialog({
+				AbanV2Admin.openConnectionActionDialog({
 					mode: 'disconnect'
 				});
 			});
@@ -291,7 +291,7 @@
 		 * @param {{mode:string, destUrl?:string}} opts
 		 */
 		openConnectionActionDialog: function(opts) {
-			var st = (hesabix_v2_ajax && hesabix_v2_ajax.strings) ? hesabix_v2_ajax.strings : {};
+			var st = (aban_v2_ajax && aban_v2_ajax.strings) ? aban_v2_ajax.strings : {};
 			var mode = opts && opts.mode === 'change' ? 'change' : 'disconnect';
 			var title = mode === 'change' ? (st.warn_change_business_title || '') : (st.warn_disconnect_title || '');
 			var body = mode === 'change' ? (st.warn_change_business_body || '') : (st.warn_disconnect_body || '');
@@ -299,19 +299,19 @@
 			var cancelLabel = mode === 'change' ? (st.warn_change_business_cancel || '') : (st.warn_disconnect_cancel || '');
 
 			var html = ''
-				+ '<div class="hesabix-v2-warn-overlay" role="presentation">'
-				+ '<div class="hesabix-v2-warn-dialog" role="dialog" aria-labelledby="hesabix-v2-warn-title">'
-				+ '<div class="hesabix-v2-warn-dialog__header"><h3 id="hesabix-v2-warn-title">'
+				+ '<div class="aban-v2-warn-overlay" role="presentation">'
+				+ '<div class="aban-v2-warn-dialog" role="dialog" aria-labelledby="aban-v2-warn-title">'
+				+ '<div class="aban-v2-warn-dialog__header"><h3 id="aban-v2-warn-title">'
 				+ this.escapeHtml(title)
 				+ '</h3></div>'
-				+ '<div class="hesabix-v2-warn-dialog__body"><p>'
+				+ '<div class="aban-v2-warn-dialog__body"><p>'
 				+ this.escapeHtml(body)
 				+ '</p>'
-				+ '<p class="hesabix-v2-warn-status hesabix-v2-muted" hidden></p>'
+				+ '<p class="aban-v2-warn-status aban-v2-muted" hidden></p>'
 				+ '</div>'
-				+ '<div class="hesabix-v2-warn-dialog__footer">'
-				+ '<button type="button" class="button button-primary hesabix-v2-warn-ok">' + this.escapeHtml(okLabel) + '</button> '
-				+ '<button type="button" class="button hesabix-v2-warn-cancel">' + this.escapeHtml(cancelLabel) + '</button>'
+				+ '<div class="aban-v2-warn-dialog__footer">'
+				+ '<button type="button" class="button button-primary aban-v2-warn-ok">' + this.escapeHtml(okLabel) + '</button> '
+				+ '<button type="button" class="button aban-v2-warn-cancel">' + this.escapeHtml(cancelLabel) + '</button>'
 				+ '</div></div></div>';
 
 			var $ovl = $(html);
@@ -323,13 +323,13 @@
 					return;
 				}
 				$ovl.remove();
-				$(document).off('keydown.hesabixv2warn');
+				$(document).off('keydown.abanv2warn');
 			}
 
 			function setBusy(on) {
 				busy = !!on;
-				$ovl.find('.hesabix-v2-warn-ok, .hesabix-v2-warn-cancel').prop('disabled', busy);
-				var $status = $ovl.find('.hesabix-v2-warn-status');
+				$ovl.find('.aban-v2-warn-ok, .aban-v2-warn-cancel').prop('disabled', busy);
+				var $status = $ovl.find('.aban-v2-warn-status');
 				if (busy) {
 					$status.text(st.disconnecting || '…').prop('hidden', false);
 				} else {
@@ -338,13 +338,13 @@
 			}
 
 			function runDisconnect() {
-				if (typeof hesabix_v2_ajax === 'undefined') {
+				if (typeof aban_v2_ajax === 'undefined') {
 					return;
 				}
 				setBusy(true);
-				$.post(hesabix_v2_ajax.ajax_url, {
-					action: 'hesabix_v2_disconnect',
-					nonce: hesabix_v2_ajax.nonce,
+				$.post(aban_v2_ajax.ajax_url, {
+					action: 'aban_v2_disconnect',
+					nonce: aban_v2_ajax.nonce,
 					redirect_to_setup: mode === 'change' ? 1 : 0
 				})
 					.done(function(resp) {
@@ -354,11 +354,11 @@
 						}
 						setBusy(false);
 						var msg = (resp && resp.message) ? resp.message : (st.disconnect_failed || '');
-						$ovl.find('.hesabix-v2-warn-status').text(msg).prop('hidden', false);
+						$ovl.find('.aban-v2-warn-status').text(msg).prop('hidden', false);
 					})
 					.fail(function() {
 						setBusy(false);
-						$ovl.find('.hesabix-v2-warn-status').text(st.disconnect_failed || '').prop('hidden', false);
+						$ovl.find('.aban-v2-warn-status').text(st.disconnect_failed || '').prop('hidden', false);
 					});
 			}
 
@@ -368,15 +368,15 @@
 				}
 			});
 
-			$ovl.find('.hesabix-v2-warn-cancel').on('click', function() {
+			$ovl.find('.aban-v2-warn-cancel').on('click', function() {
 				teardown();
 			});
 
-			$ovl.find('.hesabix-v2-warn-ok').on('click', function() {
+			$ovl.find('.aban-v2-warn-ok').on('click', function() {
 				runDisconnect();
 			});
 
-			$(document).on('keydown.hesabixv2warn', function(ev) {
+			$(document).on('keydown.abanv2warn', function(ev) {
 				if (ev.keyCode === 27) {
 					ev.preventDefault();
 					teardown();
@@ -384,7 +384,7 @@
 			});
 
 			setTimeout(function() {
-				$ovl.find('.hesabix-v2-warn-cancel').trigger('focus');
+				$ovl.find('.aban-v2-warn-cancel').trigger('focus');
 			}, 30);
 		},
 
@@ -399,24 +399,24 @@
 			if (e) {
 				e.preventDefault();
 			}
-			if (typeof hesabix_v2_ajax === 'undefined') {
+			if (typeof aban_v2_ajax === 'undefined') {
 				return;
 			}
-			var $btn = $('#hesabix-v2-bridge-generate-token');
-			var $out = $('#hesabix-v2-bridge-token-inline');
+			var $btn = $('#aban-v2-bridge-generate-token');
+			var $out = $('#aban-v2-bridge-token-inline');
 			$btn.prop('disabled', true);
 			$out.text('…');
 			$.ajax({
-				url: hesabix_v2_ajax.ajax_url,
+				url: aban_v2_ajax.ajax_url,
 				type: 'POST',
 				data: {
-					action: 'hesabix_v2_bridge_generate_token',
-					nonce: hesabix_v2_ajax.nonce
+					action: 'aban_v2_bridge_generate_token',
+					nonce: aban_v2_ajax.nonce
 				},
 				success: function(response) {
 					var token = (response && response.data && response.data.token) ? response.data.token : '';
 					if (response && response.success && token) {
-						$out.html('<strong style="color:#1d2327;">' + HesabixV2Admin.escapeHtml(token) + '</strong>');
+						$out.html('<strong style="color:#1d2327;">' + AbanV2Admin.escapeHtml(token) + '</strong>');
 					} else {
 						var m = (response && response.data && response.data.message) ? response.data.message : '';
 						if (!m && response && response.message) {
@@ -443,42 +443,42 @@
 			}
 
 			var $btn = $(this);
-			var resultSel = ($btn.attr('data-hesabix-connection-result') || '#connection-result').trim();
-			var extraSel = ($btn.attr('data-hesabix-connection-extra') || '#hesabix-v2-dashboard-connection-extra').trim();
+			var resultSel = ($btn.attr('data-aban-connection-result') || '#connection-result').trim();
+			var extraSel = ($btn.attr('data-aban-connection-extra') || '#aban-v2-dashboard-connection-extra').trim();
 			var $result = $(resultSel);
 			var extra = $(extraSel);
-			var originalText = $btn.data('hesabixOriginalLabel');
+			var originalText = $btn.data('abanOriginalLabel');
 			if (typeof originalText !== 'string' || originalText === '') {
 				originalText = $btn.text().trim();
-				$btn.data('hesabixOriginalLabel', originalText);
+				$btn.data('abanOriginalLabel', originalText);
 			}
-			var st = (hesabix_v2_ajax && hesabix_v2_ajax.strings) ? hesabix_v2_ajax.strings : {};
+			var st = (aban_v2_ajax && aban_v2_ajax.strings) ? aban_v2_ajax.strings : {};
 			var testingText = st.testing_connection || '';
 
 			$btn.prop('disabled', true).text(testingText || originalText || '…');
 			$result.html('');
 
 			if (extra.length && st.loading_connection_detail) {
-				extra.html('<p class="hesabix-v2-muted">' + HesabixV2Admin.escapeHtml(st.loading_connection_detail) + '</p>');
+				extra.html('<p class="aban-v2-muted">' + AbanV2Admin.escapeHtml(st.loading_connection_detail) + '</p>');
 			}
 
 			$.ajax({
-				url: hesabix_v2_ajax.ajax_url,
+				url: aban_v2_ajax.ajax_url,
 				type: 'POST',
 				data: {
-					action: 'hesabix_v2_test_connection',
-					nonce: hesabix_v2_ajax.nonce
+					action: 'aban_v2_test_connection',
+					nonce: aban_v2_ajax.nonce
 				},
 				success: function(response) {
 					if (extra.length) {
 						if (response.success) {
-							extra.html(HesabixV2Admin.buildSnapshotMarkup(response));
+							extra.html(AbanV2Admin.buildSnapshotMarkup(response));
 						} else if (response.connection) {
 							extra.empty();
 						}
 					}
 					var noticeCls = response.success ? 'notice-success' : 'notice-error';
-					var msg = HesabixV2Admin.escapeHtml(response.message || (st.error || ''));
+					var msg = AbanV2Admin.escapeHtml(response.message || (st.error || ''));
 					$result.html('<div class="notice ' + noticeCls + '"><p>' + msg + '</p></div>');
 				},
 				error: function(xhr, status, error) {
@@ -486,7 +486,7 @@
 						extra.empty();
 					}
 					$result.html('<div class="notice notice-error"><p>'
-						+ HesabixV2Admin.escapeHtml((st.error || '') + ': ' + (error || status))
+						+ AbanV2Admin.escapeHtml((st.error || '') + ': ' + (error || status))
 						+ '</p></div>');
 				},
 				complete: function() {
@@ -499,7 +499,7 @@
 		 * Initialize tooltips
 		 */
 		initTooltips: function() {
-			$('.hesabix-tooltip').hover(
+			$('.aban-tooltip').hover(
 				function() {
 					$(this).attr('title', '');
 				},
@@ -509,7 +509,7 @@
 		},
 
 		showLoading: function($element) {
-			$element.html('<div class="hesabix-v2-loading">در حال بارگذاری</div>');
+			$element.html('<div class="aban-v2-loading">در حال بارگذاری</div>');
 		},
 
 		showSuccess: function($element, message) {
@@ -529,18 +529,18 @@
 	};
 
 	$(document).ready(function() {
-		HesabixV2Admin.init();
+		AbanV2Admin.init();
 
-		var $tabWrap = $('.hesabix-v2-settings-tabs');
+		var $tabWrap = $('.aban-v2-settings-tabs');
 		if ($tabWrap.length) {
 			var $tabs = $tabWrap.find('.nav-tab');
-			var $panels = $('.hesabix-v2-tab-panel');
+			var $panels = $('.aban-v2-tab-panel');
 			function activateTab(id) {
 				$tabs.removeClass('nav-tab-active').attr('aria-selected', 'false');
 				$tabs.filter('[data-tab="' + id + '"]').addClass('nav-tab-active').attr('aria-selected', 'true');
 				$panels.attr('hidden', true);
 				$panels.filter('[data-tab="' + id + '"]').removeAttr('hidden');
-				var $saveWrap = $('#hesabix-v2-settings-save-wrap');
+				var $saveWrap = $('#aban-v2-settings-save-wrap');
 				if ($saveWrap.length) {
 					if (id === 'system') {
 						$saveWrap.attr('hidden', true);
@@ -549,7 +549,7 @@
 					}
 				}
 				if (window.history && window.history.replaceState) {
-					window.history.replaceState(null, '', '#hesabix-v2-tab-' + id);
+					window.history.replaceState(null, '', '#aban-v2-tab-' + id);
 				}
 			}
 			$tabWrap.on('click', '.nav-tab', function(ev) {
@@ -559,38 +559,38 @@
 					activateTab(id);
 				}
 			});
-			var m = /^#hesabix-v2-tab-(.+)$/.exec(window.location.hash || '');
+			var m = /^#aban-v2-tab-(.+)$/.exec(window.location.hash || '');
 			if (m && m[1] && $panels.filter('[data-tab="' + m[1] + '"]').length) {
 				activateTab(m[1]);
 			}
 		}
 
-		var $finalizeRow = $('.hesabix-v2-proforma-finalize-settings');
+		var $finalizeRow = $('.aban-v2-proforma-finalize-settings');
 		if ($finalizeRow.length) {
-			function hesabixV2ToggleProformaFinalize() {
+			function abanV2ToggleProformaFinalize() {
 				var proformaSelected = $('input[name="invoice_doc_mode"][value="proforma"]').is(':checked');
 				$finalizeRow.css('display', proformaSelected ? '' : 'none');
 			}
-			$(document).on('change', 'input[name="invoice_doc_mode"]', hesabixV2ToggleProformaFinalize);
-			hesabixV2ToggleProformaFinalize();
+			$(document).on('change', 'input[name="invoice_doc_mode"]', abanV2ToggleProformaFinalize);
+			abanV2ToggleProformaFinalize();
 		}
 
-		var $productSyncPreset = $('#hesabix_v2_product_sync_preset');
+		var $productSyncPreset = $('#aban_v2_product_sync_preset');
 		if ($productSyncPreset.length) {
-			function hesabixV2ToggleProductSyncFields() {
+			function abanV2ToggleProductSyncFields() {
 				var preset = $productSyncPreset.val() || 'accounting';
-				var $advanced = $('.hesabix-v2-product-sync-advanced-only');
-				var $fieldRows = $('.hesabix-v2-product-sync-field-rows .hesabix-v2-product-sync-field-row');
+				var $advanced = $('.aban-v2-product-sync-advanced-only');
+				var $fieldRows = $('.aban-v2-product-sync-field-rows .aban-v2-product-sync-field-row');
 
 				$advanced.toggle(preset === 'advanced');
 				$fieldRows.toggle(preset !== 'import_only');
 			}
 
-			$productSyncPreset.on('change', hesabixV2ToggleProductSyncFields);
-			hesabixV2ToggleProductSyncFields();
+			$productSyncPreset.on('change', abanV2ToggleProductSyncFields);
+			abanV2ToggleProductSyncFields();
 		}
 	});
 
-	window.HesabixV2Admin = HesabixV2Admin;
+	window.AbanV2Admin = AbanV2Admin;
 
 })(jQuery);

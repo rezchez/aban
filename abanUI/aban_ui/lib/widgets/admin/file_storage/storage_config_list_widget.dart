@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
-import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_card.dart';
+import 'package:aban_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
+import 'package:aban_ui/widgets/admin/file_storage/storage_config_card.dart';
 import '../../../core/api_client.dart';
 import '../../../l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 
 class StorageConfigListWidget extends StatefulWidget {

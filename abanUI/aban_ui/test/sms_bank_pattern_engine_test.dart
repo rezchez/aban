@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/services/sms_bank/sms_bank_match_policy.dart';
-import 'package:hesabix_ui/services/sms_bank/sms_bank_models.dart';
-import 'package:hesabix_ui/services/sms_bank/sms_bank_pattern_engine.dart';
-import 'package:hesabix_ui/services/sms_bank/sms_bank_seed_patterns.dart';
+import 'package:aban_ui/services/sms_bank/sms_bank_match_policy.dart';
+import 'package:aban_ui/services/sms_bank/sms_bank_models.dart';
+import 'package:aban_ui/services/sms_bank/sms_bank_pattern_engine.dart';
+import 'package:aban_ui/services/sms_bank/sms_bank_seed_patterns.dart';
 
 void main() {
   final seeds = SmsBankSeedPatterns.build(businessId: 1);

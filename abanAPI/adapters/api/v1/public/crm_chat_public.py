@@ -1,5 +1,5 @@
 # noqa: D100
-"""API عمومی چت وب CRM (بدون ورود Hesabix؛ فقط با public_key ویجت و توکن بازدیدکننده)."""
+"""API عمومی چت وب CRM (بدون ورود Aban؛ فقط با public_key ویجت و توکن بازدیدکننده)."""
 from __future__ import annotations
 
 import io

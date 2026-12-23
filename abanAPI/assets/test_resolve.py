@@ -61,13 +61,13 @@ def test_resolve():
                             missing_subaccs.add((full_code, base_code, suffix, name))
                             
     print(f"Total lines across 1398-1403: {total_lines}")
-    print(f"Missing base accounts in Hesabix: {len(missing_bases)}")
+    print(f"Missing base accounts in Aban: {len(missing_bases)}")
     for b in list(missing_bases)[:15]:
         print("  Missing base:", b)
-    print(f"Missing persons in Hesabix: {len(missing_persons)}")
+    print(f"Missing persons in Aban: {len(missing_persons)}")
     for p in list(missing_persons)[:15]:
         print("  Missing person:", p)
-    print(f"Missing sub-accounts in Hesabix: {len(missing_subaccs)}")
+    print(f"Missing sub-accounts in Aban: {len(missing_subaccs)}")
     for s in list(missing_subaccs)[:15]:
         print("  Missing subacc:", s)
         

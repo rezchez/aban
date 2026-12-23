@@ -1,4 +1,4 @@
-package ir.hsxn.hesabix_ui.smsbank
+package ir.hsxn.aban_ui.smsbank
 
 import android.content.BroadcastReceiver
 import android.content.Context

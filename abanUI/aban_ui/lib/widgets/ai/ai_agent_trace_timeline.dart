@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/utils/ai_markdown_normalize.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/utils/ai_markdown_normalize.dart';
 import 'ai_chat_l10n.dart';
 import 'ai_chat_design.dart';
 import 'ai_chat_subagent_card.dart';

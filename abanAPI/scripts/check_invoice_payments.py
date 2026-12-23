@@ -21,7 +21,7 @@ DB_CONFIG = {
     "password": "136431",
     "host": "localhost",
     "port": 3306,
-    "database": "hesabixpy"
+    "database": "abanpy"
 }
 
 def create_connection():

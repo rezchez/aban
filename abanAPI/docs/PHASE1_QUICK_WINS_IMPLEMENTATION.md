@@ -95,7 +95,7 @@ docker-compose up -d
 اگر MySQL به صورت دستی نصب شده، فایل `mysql.conf` را در مسیر زیر کپی کنید:
 
 ```bash
-sudo cp mysql.conf /etc/mysql/conf.d/hesabix-optimization.cnf
+sudo cp mysql.conf /etc/mysql/conf.d/aban-optimization.cnf
 sudo systemctl restart mysql
 ```
 

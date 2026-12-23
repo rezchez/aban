@@ -31,9 +31,9 @@ from app.services.ai.ai_tool_hybrid import (
 )
 from app.services.ai.ai_tool_intent import iterations_for_query
 
-ADAPTIVE_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/tool-adaptive-k")
-HYBRID_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/tool-hybrid")
-PHASE8_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-8")
+ADAPTIVE_DIR = Path("/opt/aban/app/docs/ai-agent/evals/tool-adaptive-k")
+HYBRID_DIR = Path("/opt/aban/app/docs/ai-agent/evals/tool-hybrid")
+PHASE8_DIR = Path("/opt/aban/app/docs/ai-agent/evals/phase-8")
 
 TARGET_RECALL = 0.95
 

@@ -2,7 +2,7 @@
 /**
  * جزئیات یک نمونه.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  *
  * @var array|null $instance
  * @var array      $events
@@ -11,20 +11,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$back = admin_url( 'admin.php?page=hesabix-install-stats-instances' );
+$back = admin_url( 'admin.php?page=aban-install-stats-instances' );
 ?>
 <div class="wrap his-wrap">
-	<p><a href="<?php echo esc_url( $back ); ?>">&larr; <?php esc_html_e( 'بازگشت به لیست', 'hesabix-install-stats' ); ?></a></p>
+	<p><a href="<?php echo esc_url( $back ); ?>">&larr; <?php esc_html_e( 'بازگشت به لیست', 'aban-install-stats' ); ?></a></p>
 
 	<?php if ( ! $instance ) : ?>
-		<h1><?php esc_html_e( 'نمونه یافت نشد', 'hesabix-install-stats' ); ?></h1>
+		<h1><?php esc_html_e( 'نمونه یافت نشد', 'aban-install-stats' ); ?></h1>
 	<?php else : ?>
 		<h1><?php echo esc_html( $instance['api_domain'] ?: $instance['ui_domain'] ?: $install_id ); ?></h1>
 		<p class="his-mono his-muted"><?php echo esc_html( $instance['install_id'] ); ?></p>
 
 		<div class="his-grid-2">
 			<div class="his-panel">
-				<h2><?php esc_html_e( 'وضعیت فعلی', 'hesabix-install-stats' ); ?></h2>
+				<h2><?php esc_html_e( 'وضعیت فعلی', 'aban-install-stats' ); ?></h2>
 				<table class="his-table">
 					<?php
 					$fields = array(
@@ -65,16 +65,16 @@ $back = admin_url( 'admin.php?page=hesabix-install-stats-instances' );
 			</div>
 
 			<div class="his-panel">
-				<h2><?php esc_html_e( 'تاریخچه رویدادها', 'hesabix-install-stats' ); ?></h2>
+				<h2><?php esc_html_e( 'تاریخچه رویدادها', 'aban-install-stats' ); ?></h2>
 				<?php if ( ! $events ) : ?>
-					<p class="his-muted"><?php esc_html_e( 'رویدادی نیست.', 'hesabix-install-stats' ); ?></p>
+					<p class="his-muted"><?php esc_html_e( 'رویدادی نیست.', 'aban-install-stats' ); ?></p>
 				<?php else : ?>
 					<table class="his-table">
 						<thead>
 							<tr>
-								<th><?php esc_html_e( 'زمان (UTC)', 'hesabix-install-stats' ); ?></th>
-								<th><?php esc_html_e( 'رویداد', 'hesabix-install-stats' ); ?></th>
-								<th><?php esc_html_e( 'IP', 'hesabix-install-stats' ); ?></th>
+								<th><?php esc_html_e( 'زمان (UTC)', 'aban-install-stats' ); ?></th>
+								<th><?php esc_html_e( 'رویداد', 'aban-install-stats' ); ?></th>
+								<th><?php esc_html_e( 'IP', 'aban-install-stats' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>

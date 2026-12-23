@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
+import 'package:aban_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
+import 'package:aban_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
 
 /// ویجت فرم ورودی برای استعلام نام صاحب کارت
 class CardInquiryWidget extends ZohalInquiryFormWidget {

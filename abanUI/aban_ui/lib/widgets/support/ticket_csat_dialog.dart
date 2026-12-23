@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 /// CSAT (1–5 stars) dialog after ticket closure.
 class TicketCsatDialog extends StatefulWidget {

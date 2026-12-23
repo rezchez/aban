@@ -7,16 +7,16 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
-import 'package:hesabix_ui/l10n/app_l10n.dart';
+import 'package:aban_ui/l10n/app_l10n.dart';
 import '../../models/tax_settings_model.dart';
 import '../../services/tax_settings_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
 import '../../widgets/marketplace/moadian_plugin_gate.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class TaxSettingsPage extends StatefulWidget {
   final int businessId;

@@ -1,7 +1,7 @@
 # Build script for Flutter Android on Windows in this repo.
 # Creates Android App Bundle (AAB) and APK files.
 #
-# Pub + engine artifact mirrors match deploy.sh set_flutter_mirror_env (Hesabix f.mirror).
+# Pub + engine artifact mirrors match deploy.sh set_flutter_mirror_env (Aban f.mirror).
 
 param(
     [string]$Project = "",
@@ -29,8 +29,8 @@ $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $REPO_ROOT = $SCRIPT_DIR
 
 # Same URLs as deploy.sh set_flutter_mirror_env()
-$HESABIX_PUB_HOSTED_URL = "https://f.mirror.hesabix.ir/pub"
-$HESABIX_FLUTTER_STORAGE_BASE_URL = "https://f.mirror.hesabix.ir/gcs"
+$ABAN_PUB_HOSTED_URL = "https://f.mirror.hesabix.ir/pub"
+$ABAN_FLUTTER_STORAGE_BASE_URL = "https://f.mirror.hesabix.ir/gcs"
 
 $buildAabEnabled = $true
 $buildApkEnabled = $true
@@ -56,7 +56,7 @@ function Print-Usage {
     Write-Host "  -BuildApk / -NoApk        Enable/disable APK build (default: enabled)."
     Write-Host "  -UniversalApk             Build universal APK (all ABIs, default: disabled)."
     Write-Host "  -SplitApk / -NoSplitApk   Enable/disable split APKs per ABI (default: enabled)."
-    Write-Host "  -PubHostedUrl URL         Override Pub mirror (default: deploy.sh Hesabix mirror)."
+    Write-Host "  -PubHostedUrl URL         Override Pub mirror (default: deploy.sh Aban mirror)."
     Write-Host "  -FlutterStorageBaseUrl URL Override Flutter storage mirror (default: deploy.sh)."
     Write-Host "  -PreferEnvFlutterMirror   If set, keep existing PUB_HOSTED_URL / FLUTTER_STORAGE_BASE_URL when not overridden by args."
     Write-Host "  -Clean                    Clean build directory before building."
@@ -66,7 +66,7 @@ function Print-Usage {
     Write-Host "Usage examples:"
     Write-Host "  .\build_android_windows.ps1"
     Write-Host "  .\build_android_windows.ps1 -Mode release -Clean"
-    Write-Host "  .\build_android_windows.ps1 -Project hesabixUI\hesabix_ui -NoAab -UniversalApk"
+    Write-Host "  .\build_android_windows.ps1 -Project abanUI\aban_ui -NoAab -UniversalApk"
     Write-Host "  .\build_android_windows.ps1 -ApiBaseUrl https://hsxn.hesabix.ir"
 }
 
@@ -152,14 +152,14 @@ function Invoke-UnblockAndroidTree {
     }
 }
 
-function Get-HesabixGradleMirrorFromGradleProperties {
+function Get-AbanGradleMirrorFromGradleProperties {
     param([string]$AndroidDir)
     $gp = Join-Path $AndroidDir "gradle.properties"
     if (-not (Test-Path -LiteralPath $gp)) { return $null }
     foreach ($line in Get-Content -LiteralPath $gp -ErrorAction SilentlyContinue) {
         $t = $line.Trim()
         if ($t.Length -eq 0 -or $t.StartsWith("#")) { continue }
-        if ($t -match '^\s*hesabix\.gradle\.mirror\s*=\s*(.+)\s*$') {
+        if ($t -match '^\s*aban\.gradle\.mirror\s*=\s*(.+)\s*$') {
             return $Matches[1].Trim().Trim('"')
         }
     }
@@ -221,7 +221,7 @@ function Resolve-AppDir {
         exit 1
     }
 
-    $commonPath = Join-Path $REPO_ROOT "hesabixUI\hesabix_ui"
+    $commonPath = Join-Path $REPO_ROOT "abanUI\aban_ui"
     if (Test-Path -LiteralPath (Join-Path $commonPath "pubspec.yaml")) {
         return (Resolve-Path -LiteralPath $commonPath).Path
     }
@@ -277,24 +277,24 @@ Write-Host "[step] Java detected." -ForegroundColor Green
 $APP_DIR = Resolve-AppDir -ProjectArg $Project
 Set-Location -LiteralPath $APP_DIR
 
-# Mirror policy: matches deploy.sh (always Hesabix) unless explicitly overridden or -PreferEnvFlutterMirror.
+# Mirror policy: matches deploy.sh (always Aban) unless explicitly overridden or -PreferEnvFlutterMirror.
 if ($PubHostedUrl) {
     $env:PUB_HOSTED_URL = $PubHostedUrl
 } elseif (-not $PreferEnvFlutterMirror) {
-    $env:PUB_HOSTED_URL = $HESABIX_PUB_HOSTED_URL
+    $env:PUB_HOSTED_URL = $ABAN_PUB_HOSTED_URL
 } elseif (-not $env:PUB_HOSTED_URL) {
-    $env:PUB_HOSTED_URL = $HESABIX_PUB_HOSTED_URL
+    $env:PUB_HOSTED_URL = $ABAN_PUB_HOSTED_URL
 }
 
 if ($FlutterStorageBaseUrl) {
     $env:FLUTTER_STORAGE_BASE_URL = $FlutterStorageBaseUrl
 } elseif (-not $PreferEnvFlutterMirror) {
-    $env:FLUTTER_STORAGE_BASE_URL = $HESABIX_FLUTTER_STORAGE_BASE_URL
+    $env:FLUTTER_STORAGE_BASE_URL = $ABAN_FLUTTER_STORAGE_BASE_URL
 } elseif (-not $env:FLUTTER_STORAGE_BASE_URL) {
-    $env:FLUTTER_STORAGE_BASE_URL = $HESABIX_FLUTTER_STORAGE_BASE_URL
+    $env:FLUTTER_STORAGE_BASE_URL = $ABAN_FLUTTER_STORAGE_BASE_URL
 }
 
-Write-Host "[step] Flutter pub/storage mirrors (deploy.sh Hesabix defaults unless overridden):" -ForegroundColor Cyan
+Write-Host "[step] Flutter pub/storage mirrors (deploy.sh Aban defaults unless overridden):" -ForegroundColor Cyan
 
 Write-Host ""
 Write-Host "Repo root:             $REPO_ROOT"
@@ -342,12 +342,12 @@ if (-not (Test-Path -LiteralPath (Join-Path $androidGradleRoot "gradlew.bat"))) 
 Write-Host "[step] Unblocking Zone.Identifier on android\ (reduces some Permission denied cases on Windows)..." -ForegroundColor DarkGray
 Invoke-UnblockAndroidTree -ProjectRoot $APP_DIR
 
-$gradleMirrorFromProps = Get-HesabixGradleMirrorFromGradleProperties -AndroidDir $androidGradleRoot
+$gradleMirrorFromProps = Get-AbanGradleMirrorFromGradleProperties -AndroidDir $androidGradleRoot
 if ($gradleMirrorFromProps) {
-    $env:HESABIX_GRADLE_MIRROR = $gradleMirrorFromProps
-    Write-Host "[step] HESABIX_GRADLE_MIRROR from android\gradle.properties: $gradleMirrorFromProps" -ForegroundColor DarkGray
-} elseif ($env:HESABIX_GRADLE_MIRROR) {
-    Write-Host "[step] HESABIX_GRADLE_MIRROR (already set in env): $($env:HESABIX_GRADLE_MIRROR)" -ForegroundColor DarkGray
+    $env:ABAN_GRADLE_MIRROR = $gradleMirrorFromProps
+    Write-Host "[step] ABAN_GRADLE_MIRROR from android\gradle.properties: $gradleMirrorFromProps" -ForegroundColor DarkGray
+} elseif ($env:ABAN_GRADLE_MIRROR) {
+    Write-Host "[step] ABAN_GRADLE_MIRROR (already set in env): $($env:ABAN_GRADLE_MIRROR)" -ForegroundColor DarkGray
 }
 
 Write-AndroidNdkPreflight -SdkRoot $androidSdkPath -AndroidDir $androidGradleRoot
@@ -358,7 +358,7 @@ try {
     if (-not (Test-Path -LiteralPath $gradleUserHome)) {
         New-Item -ItemType Directory -Path $gradleUserHome -Force | Out-Null
     }
-    $probe = Join-Path $gradleUserHome ".hesabix_gradle_write_probe"
+    $probe = Join-Path $gradleUserHome ".aban_gradle_write_probe"
     Set-Content -LiteralPath $probe -Value "" -Encoding ascii -ErrorAction Stop
     Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
 } catch {

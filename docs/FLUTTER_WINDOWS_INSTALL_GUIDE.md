@@ -86,7 +86,7 @@ flutter config --enable-windows-desktop
 برای نصب dependencies پروژه Flutter:
 
 ```powershell
-cd hesabixUI\hesabix_ui
+cd abanUI\aban_ui
 flutter pub get
 ```
 
@@ -95,31 +95,31 @@ flutter pub get
 ### ساخت نسخه Debug
 
 ```powershell
-cd hesabixUI\hesabix_ui
+cd abanUI\aban_ui
 flutter build windows
 ```
 
 فایل اجرایی در مسیر زیر قرار می‌گیرد:
 ```
-hesabixUI\hesabix_ui\build\windows\x64\runner\Debug\hesabix_ui.exe
+abanUI\aban_ui\build\windows\x64\runner\Debug\aban_ui.exe
 ```
 
 ### ساخت نسخه Release
 
 ```powershell
-cd hesabixUI\hesabix_ui
+cd abanUI\aban_ui
 flutter build windows --release
 ```
 
 فایل اجرایی در مسیر زیر قرار می‌گیرد:
 ```
-hesabixUI\hesabix_ui\build\windows\x64\runner\Release\hesabix_ui.exe
+abanUI\aban_ui\build\windows\x64\runner\Release\aban_ui.exe
 ```
 
 ### اجرای مستقیم در حالت توسعه
 
 ```powershell
-cd hesabixUI\hesabix_ui
+cd abanUI\aban_ui
 flutter run -d windows
 ```
 

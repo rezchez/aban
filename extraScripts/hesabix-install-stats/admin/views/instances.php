@@ -2,7 +2,7 @@
 /**
  * لیست نمونه‌ها.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  *
  * @var array  $result
  * @var int    $page
@@ -15,47 +15,47 @@ defined( 'ABSPATH' ) || exit;
 $items = $result['items'];
 $total = (int) $result['total'];
 $pages = max( 1, (int) ceil( $total / 25 ) );
-$base  = admin_url( 'admin.php?page=hesabix-install-stats-instances' );
+$base  = admin_url( 'admin.php?page=aban-install-stats-instances' );
 ?>
 <div class="wrap his-wrap">
-	<h1><?php esc_html_e( 'نمونه‌های نصب‌شده', 'hesabix-install-stats' ); ?></h1>
+	<h1><?php esc_html_e( 'نمونه‌های نصب‌شده', 'aban-install-stats' ); ?></h1>
 
 	<form method="get" class="his-filters">
-		<input type="hidden" name="page" value="hesabix-install-stats-instances" />
-		<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'جستجو: دامنه، IP، install_id…', 'hesabix-install-stats' ); ?>" class="regular-text" />
+		<input type="hidden" name="page" value="aban-install-stats-instances" />
+		<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'جستجو: دامنه، IP، install_id…', 'aban-install-stats' ); ?>" class="regular-text" />
 		<select name="active">
-			<option value=""><?php esc_html_e( 'همه', 'hesabix-install-stats' ); ?></option>
-			<option value="7" <?php selected( $active, '7' ); ?>><?php esc_html_e( 'فعال ۷ روز', 'hesabix-install-stats' ); ?></option>
-			<option value="30" <?php selected( $active, '30' ); ?>><?php esc_html_e( 'فعال ۳۰ روز', 'hesabix-install-stats' ); ?></option>
-			<option value="silent90" <?php selected( $active, 'silent90' ); ?>><?php esc_html_e( 'ساکت ۹۰+ روز', 'hesabix-install-stats' ); ?></option>
+			<option value=""><?php esc_html_e( 'همه', 'aban-install-stats' ); ?></option>
+			<option value="7" <?php selected( $active, '7' ); ?>><?php esc_html_e( 'فعال ۷ روز', 'aban-install-stats' ); ?></option>
+			<option value="30" <?php selected( $active, '30' ); ?>><?php esc_html_e( 'فعال ۳۰ روز', 'aban-install-stats' ); ?></option>
+			<option value="silent90" <?php selected( $active, 'silent90' ); ?>><?php esc_html_e( 'ساکت ۹۰+ روز', 'aban-install-stats' ); ?></option>
 		</select>
-		<?php submit_button( __( 'فیلتر', 'hesabix-install-stats' ), 'secondary', '', false ); ?>
-		<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?his_export=csv' ), 'his_export_csv' ) ); ?>"><?php esc_html_e( 'CSV', 'hesabix-install-stats' ); ?></a>
+		<?php submit_button( __( 'فیلتر', 'aban-install-stats' ), 'secondary', '', false ); ?>
+		<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?his_export=csv' ), 'his_export_csv' ) ); ?>"><?php esc_html_e( 'CSV', 'aban-install-stats' ); ?></a>
 	</form>
 
-	<p class="his-muted"><?php echo esc_html( sprintf( /* translators: %d count */ __( 'تعداد: %d', 'hesabix-install-stats' ), $total ) ); ?></p>
+	<p class="his-muted"><?php echo esc_html( sprintf( /* translators: %d count */ __( 'تعداد: %d', 'aban-install-stats' ), $total ) ); ?></p>
 
 	<table class="wp-list-table widefat striped">
 		<thead>
 			<tr>
-				<th><?php esc_html_e( 'دامنه API', 'hesabix-install-stats' ); ?></th>
-				<th><?php esc_html_e( 'دامنه UI', 'hesabix-install-stats' ); ?></th>
-				<th><?php esc_html_e( 'IP', 'hesabix-install-stats' ); ?></th>
-				<th><?php esc_html_e( 'سخت‌افزار', 'hesabix-install-stats' ); ?></th>
-				<th><?php esc_html_e( 'OS', 'hesabix-install-stats' ); ?></th>
-				<th><?php esc_html_e( 'آخرین رویداد', 'hesabix-install-stats' ); ?></th>
-				<th><?php esc_html_e( 'آخرین بازدید', 'hesabix-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'دامنه API', 'aban-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'دامنه UI', 'aban-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'IP', 'aban-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'سخت‌افزار', 'aban-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'OS', 'aban-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'آخرین رویداد', 'aban-install-stats' ); ?></th>
+				<th><?php esc_html_e( 'آخرین بازدید', 'aban-install-stats' ); ?></th>
 			</tr>
 		</thead>
 		<tbody>
 			<?php if ( ! $items ) : ?>
-				<tr><td colspan="7"><?php esc_html_e( 'موردی یافت نشد.', 'hesabix-install-stats' ); ?></td></tr>
+				<tr><td colspan="7"><?php esc_html_e( 'موردی یافت نشد.', 'aban-install-stats' ); ?></td></tr>
 			<?php else : ?>
 				<?php foreach ( $items as $row ) : ?>
 					<?php
 					$detail = add_query_arg(
 						array(
-							'page'       => 'hesabix-install-stats-instances',
+							'page'       => 'aban-install-stats-instances',
 							'install_id' => $row['install_id'],
 						),
 						admin_url( 'admin.php' )

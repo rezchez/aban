@@ -2,10 +2,10 @@
 # (Flutter surfaces this as "Gradle does not have execution permission").
 #
 # Usage (from repo root):
-#   powershell -ExecutionPolicy Bypass -File .\scripts\fix_windows_android_gradle_permission_denied.ps1 [-Project hesabixUI\hesabix_ui] [-ResetLocalGradleCaches]
+#   powershell -ExecutionPolicy Bypass -File .\scripts\fix_windows_android_gradle_permission_denied.ps1 [-Project abanUI\aban_ui] [-ResetLocalGradleCaches]
 
 param(
-    [string]$Project = "hesabixUI\hesabix_ui",
+    [string]$Project = "abanUI\aban_ui",
     [switch]$ResetLocalGradleCaches
 )
 
@@ -43,7 +43,7 @@ try {
     if (-not (Test-Path -LiteralPath $gradleHome)) {
         New-Item -ItemType Directory -Path $gradleHome -Force | Out-Null
     }
-    $p = Join-Path $gradleHome ".write_probe_hesabix"
+    $p = Join-Path $gradleHome ".write_probe_aban"
     Set-Content -LiteralPath $p -Value "ok" -Encoding ascii -ErrorAction Stop
     Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
     Write-Host "        OK — directory is writable." -ForegroundColor Green

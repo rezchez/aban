@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/permission_guard.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/business_fx_auto_sync_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/widgets/multi_currency_gate.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/permission_guard.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/business_fx_auto_sync_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/business_subpage_back_leading.dart';
+import 'package:aban_ui/widgets/multi_currency_gate.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// زمان‌بندی خودکار ثبت نرخ تسعیر از اسنپ‌شات مرکزی + آفست per ارز.
 class FxAutoSyncSettingsPage extends StatefulWidget {

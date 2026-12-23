@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/widgets/ai/ai_visualization_spec.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/widgets/ai/ai_visualization_spec.dart';
 
 const _listKeys = [
   'records',

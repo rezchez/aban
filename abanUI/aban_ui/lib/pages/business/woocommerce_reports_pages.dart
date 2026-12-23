@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/business_nav.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/pages/business/woocommerce/woocommerce_l10n_format.dart';
-import 'package:hesabix_ui/services/woocommerce_integration_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/business_nav.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/pages/business/woocommerce/woocommerce_l10n_format.dart';
+import 'package:aban_ui/services/woocommerce_integration_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 Widget _reportsWooSettingsPromoCard(BuildContext context, int businessId) {
   final t = AppLocalizations.of(context);
@@ -115,7 +115,7 @@ class _WooCommerceReportsOverviewPageState extends State<WooCommerceReportsOverv
     return Scaffold(
       appBar: AppBar(
         title: Text(t.reportsWooOverviewTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: _reportsWooAppBarActions(context, t, widget.businessId, _load),
       ),
       body: SafeArea(
@@ -346,12 +346,12 @@ class _WooCommerceRecentOrdersReportPageState extends State<WooCommerceRecentOrd
         ),
         TextColumn('billing_email', t.woocommerceColumnBillingEmail),
         TextColumn(
-          'hesabix_id',
-          t.branded(t.woocommerceColumnHesabixId),
+          'aban_id',
+          t.branded(t.woocommerceColumnAbanId),
           sortable: false,
           formatter: (item) {
             if (item is! Map<String, dynamic>) return null;
-            final v = item['hesabix_id'];
+            final v = item['aban_id'];
             if (v == null) return '-';
             return formatWooInteger(context, v);
           },
@@ -364,7 +364,7 @@ class _WooCommerceRecentOrdersReportPageState extends State<WooCommerceRecentOrd
           builder: (item, index) => wooReportSyncStatusCell(t, item),
         ),
       ],
-      searchFields: const ['id', 'number', 'type', 'status', 'billing_email', 'hesabix_id', 'sync_status'],
+      searchFields: const ['id', 'number', 'type', 'status', 'billing_email', 'aban_id', 'sync_status'],
       showFilters: false,
       showPagination: true,
       showRefreshButton: false,
@@ -385,7 +385,7 @@ class _WooCommerceRecentOrdersReportPageState extends State<WooCommerceRecentOrd
     return Scaffold(
       appBar: AppBar(
         title: Text(t.reportsWooRecentOrdersTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: _reportsWooAppBarActions(context, t, widget.businessId, _load),
       ),
       body: SafeArea(
@@ -502,12 +502,12 @@ class _WooCommerceCatalogReportPageState extends State<WooCommerceCatalogReportP
           formatter: (item) => item is Map<String, dynamic> ? formatProductPriceDisplay(context, item) : null,
         ),
         TextColumn(
-          'hesabix_id',
-          t.branded(t.woocommerceColumnHesabixId),
+          'aban_id',
+          t.branded(t.woocommerceColumnAbanId),
           sortable: false,
           formatter: (item) {
             if (item is! Map<String, dynamic>) return null;
-            final v = item['hesabix_id'];
+            final v = item['aban_id'];
             if (v == null) return '-';
             return formatWooInteger(context, v);
           },
@@ -520,7 +520,7 @@ class _WooCommerceCatalogReportPageState extends State<WooCommerceCatalogReportP
           builder: (item, index) => wooReportSyncStatusCell(t, item),
         ),
       ],
-      searchFields: const ['id', 'name', 'sku', 'type', 'price', 'hesabix_id', 'sync_status'],
+      searchFields: const ['id', 'name', 'sku', 'type', 'price', 'aban_id', 'sync_status'],
       showFilters: false,
       showPagination: true,
       showRefreshButton: false,
@@ -541,7 +541,7 @@ class _WooCommerceCatalogReportPageState extends State<WooCommerceCatalogReportP
     return Scaffold(
       appBar: AppBar(
         title: Text(t.reportsWooCatalogTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: _reportsWooAppBarActions(context, t, widget.businessId, _load),
       ),
       body: SafeArea(
@@ -638,7 +638,7 @@ class _WooCommerceBridgeHealthReportPageState extends State<WooCommerceBridgeHea
     return Scaffold(
       appBar: AppBar(
         title: Text(t.reportsWooBridgeTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: _reportsWooAppBarActions(context, t, widget.businessId, _load),
       ),
       body: SafeArea(

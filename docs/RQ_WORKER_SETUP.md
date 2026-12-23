@@ -119,7 +119,7 @@ pip install rq redis
 
 ### مرحله 3: ساخت سرویس Systemd
 
-فایل سرویس قبلاً ایجاد شده است: `/etc/systemd/system/hesabix-rq-worker.service`
+فایل سرویس قبلاً ایجاد شده است: `/etc/systemd/system/aban-rq-worker.service`
 
 اگر نیاز به ساخت مجدد دارید، به بخش [ساخت سرویس Systemd](#ساخت-سرویس-systemd) مراجعه کنید.
 
@@ -130,26 +130,26 @@ pip install rq redis
 sudo systemctl daemon-reload
 
 # فعال کردن startup خودکار
-sudo systemctl enable hesabix-rq-worker
+sudo systemctl enable aban-rq-worker
 
 # راه‌اندازی سرویس
-sudo systemctl start hesabix-rq-worker
+sudo systemctl start aban-rq-worker
 
 # بررسی وضعیت
-sudo systemctl status hesabix-rq-worker
+sudo systemctl status aban-rq-worker
 ```
 
 ### مرحله 5: بررسی لاگ‌ها
 
 ```bash
 # مشاهده لاگ‌های real-time
-sudo journalctl -u hesabix-rq-worker -f
+sudo journalctl -u aban-rq-worker -f
 
 # مشاهده آخرین لاگ‌ها
-sudo journalctl -u hesabix-rq-worker -n 50
+sudo journalctl -u aban-rq-worker -n 50
 
 # مشاهده لاگ‌های امروز
-sudo journalctl -u hesabix-rq-worker --since today
+sudo journalctl -u aban-rq-worker --since today
 ```
 
 ---
@@ -160,41 +160,41 @@ sudo journalctl -u hesabix-rq-worker --since today
 
 ```bash
 # راه‌اندازی
-sudo systemctl start hesabix-rq-worker
+sudo systemctl start aban-rq-worker
 
 # متوقف کردن
-sudo systemctl stop hesabix-rq-worker
+sudo systemctl stop aban-rq-worker
 
 # راه‌اندازی مجدد
-sudo systemctl restart hesabix-rq-worker
+sudo systemctl restart aban-rq-worker
 
 # مشاهده وضعیت
-sudo systemctl status hesabix-rq-worker
+sudo systemctl status aban-rq-worker
 
 # فعال کردن startup خودکار
-sudo systemctl enable hesabix-rq-worker
+sudo systemctl enable aban-rq-worker
 
 # غیرفعال کردن startup خودکار
-sudo systemctl disable hesabix-rq-worker
+sudo systemctl disable aban-rq-worker
 ```
 
 ### مشاهده Logs
 
 ```bash
 # Real-time logs
-sudo journalctl -u hesabix-rq-worker -f
+sudo journalctl -u aban-rq-worker -f
 
 # آخرین 100 خط
-sudo journalctl -u hesabix-rq-worker -n 100
+sudo journalctl -u aban-rq-worker -n 100
 
 # Logs با timestamp
-sudo journalctl -u hesabix-rq-worker --since "1 hour ago"
+sudo journalctl -u aban-rq-worker --since "1 hour ago"
 
 # Logs با grep
-sudo journalctl -u hesabix-rq-worker | grep ERROR
+sudo journalctl -u aban-rq-worker | grep ERROR
 
 # Export logs به فایل
-sudo journalctl -u hesabix-rq-worker > /tmp/rq-worker.log
+sudo journalctl -u aban-rq-worker > /tmp/rq-worker.log
 ```
 
 ---
@@ -205,14 +205,14 @@ sudo journalctl -u hesabix-rq-worker > /tmp/rq-worker.log
 
 ```bash
 # وضعیت سرویس
-sudo systemctl status hesabix-rq-worker
+sudo systemctl status aban-rq-worker
 
 # بررسی فعال بودن
-systemctl is-active hesabix-rq-worker
+systemctl is-active aban-rq-worker
 # باید "active" باشد
 
 # بررسی فعال بودن در startup
-systemctl is-enabled hesabix-rq-worker
+systemctl is-enabled aban-rq-worker
 # باید "enabled" باشد
 ```
 
@@ -279,8 +279,8 @@ Starting RQ worker for queues: high, default, email, reports, exports, low
 
 **علائم:**
 ```
-● hesabix-rq-worker.service - Hesabix RQ Worker
-   Loaded: loaded (/etc/systemd/system/hesabix-rq-worker.service)
+● aban-rq-worker.service - Aban RQ Worker
+   Loaded: loaded (/etc/systemd/system/aban-rq-worker.service)
    Active: failed (Result: exit-code)
 ```
 
@@ -288,7 +288,7 @@ Starting RQ worker for queues: high, default, email, reports, exports, low
 
 ```bash
 # بررسی لاگ‌های خطا
-sudo journalctl -u hesabix-rq-worker -n 50
+sudo journalctl -u aban-rq-worker -n 50
 
 # بررسی دسترسی فایل
 ls -la /var/www/ark/abanAPI/rq_worker.py
@@ -334,7 +334,7 @@ python -c "from app.core.queue import get_redis_connection; conn = get_redis_con
 
 ```bash
 # بررسی لاگ‌های خطا
-sudo journalctl -u hesabix-rq-worker -n 200 | grep -i error
+sudo journalctl -u aban-rq-worker -n 200 | grep -i error
 
 # بررسی Memory
 free -h
@@ -394,11 +394,11 @@ sudo -u www-data ls -la /var/www/ark/abanAPI/
 
 ### فایل سرویس Systemd
 
-فایل سرویس در مسیر `/etc/systemd/system/hesabix-rq-worker.service` ذخیره می‌شود:
+فایل سرویس در مسیر `/etc/systemd/system/aban-rq-worker.service` ذخیره می‌شود:
 
 ```ini
 [Unit]
-Description=Hesabix RQ Worker (Background Jobs)
+Description=Aban RQ Worker (Background Jobs)
 Documentation=https://github.com/miguelgrinberg/python-rq
 After=network.target redis.service mysql.service
 Wants=redis.service
@@ -451,12 +451,12 @@ WantedBy=multi-user.target
 
 ```bash
 # ایجاد فایل سرویس
-sudo nano /etc/systemd/system/hesabix-rq-worker.service
+sudo nano /etc/systemd/system/aban-rq-worker.service
 
 # یا استفاده از cat
-sudo tee /etc/systemd/system/hesabix-rq-worker.service > /dev/null <<'EOF'
+sudo tee /etc/systemd/system/aban-rq-worker.service > /dev/null <<'EOF'
 [Unit]
-Description=Hesabix RQ Worker (Background Jobs)
+Description=Aban RQ Worker (Background Jobs)
 After=network.target redis.service mysql.service
 Wants=redis.service
 
@@ -478,14 +478,14 @@ WantedBy=multi-user.target
 EOF
 
 # تنظیم دسترسی
-sudo chmod 644 /etc/systemd/system/hesabix-rq-worker.service
+sudo chmod 644 /etc/systemd/system/aban-rq-worker.service
 
 # Reload systemd
 sudo systemctl daemon-reload
 
 # فعال کردن
-sudo systemctl enable hesabix-rq-worker
-sudo systemctl start hesabix-rq-worker
+sudo systemctl enable aban-rq-worker
+sudo systemctl start aban-rq-worker
 ```
 
 ### اجرای چند Worker
@@ -494,17 +494,17 @@ sudo systemctl start hesabix-rq-worker
 
 ```bash
 # ایجاد سرویس‌های متعدد
-sudo cp /etc/systemd/system/hesabix-rq-worker.service /etc/systemd/system/hesabix-rq-worker-1.service
-sudo cp /etc/systemd/system/hesabix-rq-worker.service /etc/systemd/system/hesabix-rq-worker-2.service
+sudo cp /etc/systemd/system/aban-rq-worker.service /etc/systemd/system/aban-rq-worker-1.service
+sudo cp /etc/systemd/system/aban-rq-worker.service /etc/systemd/system/aban-rq-worker-2.service
 
 # تغییر Description و نام سرویس
-sudo sed -i 's/Hesabix RQ Worker/Hesabix RQ Worker 1/g' /etc/systemd/system/hesabix-rq-worker-1.service
-sudo sed -i 's/hesabix-rq-worker/hesabix-rq-worker-1/g' /etc/systemd/system/hesabix-rq-worker-1.service
+sudo sed -i 's/Aban RQ Worker/Aban RQ Worker 1/g' /etc/systemd/system/aban-rq-worker-1.service
+sudo sed -i 's/aban-rq-worker/aban-rq-worker-1/g' /etc/systemd/system/aban-rq-worker-1.service
 
 # راه‌اندازی
 sudo systemctl daemon-reload
-sudo systemctl enable hesabix-rq-worker-1 hesabix-rq-worker-2
-sudo systemctl start hesabix-rq-worker-1 hesabix-rq-worker-2
+sudo systemctl enable aban-rq-worker-1 aban-rq-worker-2
+sudo systemctl start aban-rq-worker-1 aban-rq-worker-2
 ```
 
 یا استفاده از **Supervisor** برای مدیریت چند Worker.
@@ -531,7 +531,7 @@ sudo systemctl start hesabix-rq-worker-1 hesabix-rq-worker-2
 
 **پاسخ:**
 ```bash
-sudo systemctl stop hesabix-rq-worker
+sudo systemctl stop aban-rq-worker
 ```
 
 ### Q4: اگر Worker متوقف شود، Jobs چه می‌شوند؟

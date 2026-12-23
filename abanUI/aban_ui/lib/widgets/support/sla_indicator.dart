@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
+import 'package:aban_ui/widgets/support/support_semantic_colors.dart';
 
 /// Visual SLA indicator for support tickets.
 class SlaIndicator extends StatelessWidget {

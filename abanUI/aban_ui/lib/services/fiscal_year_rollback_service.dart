@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 /// استخراج پیام خطای خوانا برای API های برگشت از سال مالی.
 class FiscalYearRollbackService {

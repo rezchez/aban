@@ -32,7 +32,7 @@ from app.services.ai.ai_tool_discovery_gold import (
 from app.services.ai.ai_tool_intent import query_expects_tool_use, ranking_intent_domains
 from app.services.ai.ai_tool_retrieval_index import ToolRetrievalIndex
 
-PHASE10_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-10")
+PHASE10_DIR = Path("/opt/aban/app/docs/ai-agent/evals/phase-10")
 CANDIDATE_NS = (20, 50, 100, 200)
 FINAL_KS = (10, 15, 20)
 TARGET_CANDIDATE_RECALL = 0.99

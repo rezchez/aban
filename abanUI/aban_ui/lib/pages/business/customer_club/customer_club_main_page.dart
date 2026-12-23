@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
@@ -12,7 +12,7 @@ import '../../../utils/snackbar_helper.dart';
 import '../../../widgets/invoice/person_combobox_widget.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import 'customer_club_analytics_tab.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// صفحهٔ اصلی باشگاه مشتریان (تراکنش‌ها و در صورت مجوز اصلاح دستی). تنظیمات در مسیر جدا است.
 class CustomerClubMainPage extends StatefulWidget {
@@ -100,7 +100,7 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
     if (s.isEmpty) return '';
     final parsed = DateTime.tryParse(s);
     if (parsed == null) return s;
-    return HesabixDateUtils.formatDateTime(parsed.toLocal(), _isJalaliCalendar);
+    return AbanDateUtils.formatDateTime(parsed.toLocal(), _isJalaliCalendar);
   }
 
   String _transactionTypeLabel(AppLocalizations t, String? raw) {
@@ -265,7 +265,7 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
     return Scaffold(
       appBar: AppBar(
         title: Text(t.customerClubTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [

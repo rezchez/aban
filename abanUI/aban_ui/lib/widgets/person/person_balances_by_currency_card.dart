@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/utils/currency_display_utils.dart';
-import 'package:hesabix_ui/widgets/multi_currency_gate.dart';
+import 'package:aban_ui/utils/currency_display_utils.dart';
+import 'package:aban_ui/widgets/multi_currency_gate.dart';
 
 /// کارت مانده شخص به تفکیک ارز — فقط وقتی MC=ON و بیش از یک ارز یا ارز غیرپایه.
 class PersonBalancesByCurrencyCard extends StatelessWidget {

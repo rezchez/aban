@@ -39,5 +39,5 @@ while ($rd.Read()) {
 }
 $rd.Close()
 Write-Output ("TOTAL`t{0:N0}`t{1:N0}`t{2:N0}" -f $sumD, $sumC, ($sumD-$sumC))
-Write-Output "Note: exclude 005/006. Invoice GL and checks are included; Hesabix proof must use same buckets."
+Write-Output "Note: exclude 005/006. Invoice GL and checks are included; Aban proof must use same buckets."
 $conn.Close()

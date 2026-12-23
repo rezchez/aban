@@ -1,18 +1,18 @@
 <?php
 /**
- * تعیین انبار خط فاکتور حسابیکس از روی سفارش ووکامرس (روش حمل، سپس منطقه ارسال، سپس پیش‌فرض).
+ * تعیین انبار خط فاکتور آبان از روی سفارش ووکامرس (روش حمل، سپس منطقه ارسال، سپس پیش‌فرض).
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Invoice_Warehouse_Service
+class Aban_V2_Invoice_Warehouse_Service
 {
-	const OPTION_KEY = 'hesabix_v2_invoice_warehouse_rules';
+	const OPTION_KEY = 'aban_v2_invoice_warehouse_rules';
 
 	/**
 	 * @return array{resolution:string, rules:array<int, array{type:string,key:string,warehouse_id:int}>}
@@ -89,7 +89,7 @@ class Hesabix_V2_Invoice_Warehouse_Service
 	}
 
 	/**
-	 * شناسه انبار حسابیکس برای تمام خطوط یک فاکتور فروش.
+	 * شناسه انبار آبان برای تمام خطوط یک فاکتور فروش.
 	 *
 	 * @param WC_Order $order
 	 * @return int|null بدون تنظیم پیش‌فرض معتبر = null تا خط بدون warehouse_id بمانَد
@@ -102,12 +102,12 @@ class Hesabix_V2_Invoice_Warehouse_Service
 		$wc_order = (is_object($order) && $order instanceof WC_Order) ? $order : null;
 
 		if (!$wc_order) {
-			return apply_filters('hesabix_v2_resolved_invoice_warehouse_id', $resolved, null);
+			return apply_filters('aban_v2_resolved_invoice_warehouse_id', $resolved, null);
 		}
 
 		$config = self::get_config();
 		if ($config['resolution'] !== 'rules' || empty($config['rules'])) {
-			return apply_filters('hesabix_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
+			return apply_filters('aban_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
 		}
 
 		$method_keys = self::shipping_method_keys_from_order($wc_order);
@@ -116,17 +116,17 @@ class Hesabix_V2_Invoice_Warehouse_Service
 		foreach ($config['rules'] as $rule) {
 			if ($rule['type'] === 'shipping_method' && self::matches_shipping_rule($rule['key'], $method_keys)) {
 				$resolved = (int) $rule['warehouse_id'];
-				return apply_filters('hesabix_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
+				return apply_filters('aban_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
 			}
 			if ($rule['type'] === 'shipping_zone' && $zone_id !== null && $rule['key'] === (string) (int) $zone_id) {
 				$resolved = (int) $rule['warehouse_id'];
-				return apply_filters('hesabix_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
+				return apply_filters('aban_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
 			}
 		}
 
 		$resolved = ($fallback > 0) ? $fallback : null;
 
-		return apply_filters('hesabix_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
+		return apply_filters('aban_v2_resolved_invoice_warehouse_id', $resolved, $wc_order);
 	}
 
 	/**
@@ -218,7 +218,7 @@ class Hesabix_V2_Invoice_Warehouse_Service
 			),
 		);
 
-		$package = apply_filters('hesabix_v2_invoice_warehouse_zone_package', $package, $order);
+		$package = apply_filters('aban_v2_invoice_warehouse_zone_package', $package, $order);
 
 		try {
 			$zone_obj = WC_Shipping_Zones::get_zone_matching_package($package);
@@ -238,7 +238,7 @@ class Hesabix_V2_Invoice_Warehouse_Service
 	 */
 	private static function fallback_default_warehouse_id()
 	{
-		$w = get_option('hesabix_v2_default_warehouse_id', '');
+		$w = get_option('aban_v2_default_warehouse_id', '');
 
 		return ($w !== '' && $w !== null) ? absint($w) : 0;
 	}

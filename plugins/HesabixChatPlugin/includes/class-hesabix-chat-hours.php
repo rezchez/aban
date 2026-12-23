@@ -2,19 +2,19 @@
 /**
  * ساعت کاری، تعطیلات و پیام خارج از حضور ویجیت.
  *
- * @package HesabixChat
+ * @package AbanChat
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Hesabix_Chat_Business_Hours
+ * Aban_Chat_Business_Hours
  */
-final class Hesabix_Chat_Business_Hours {
+final class Aban_Chat_Business_Hours {
 
-	const AJAX_ACTION = 'hesabix_chat_hours_status';
+	const AJAX_ACTION = 'aban_chat_hours_status';
 
-	const NONCE_ACTION = 'hesabix_chat_hours_v1';
+	const NONCE_ACTION = 'aban_chat_hours_v1';
 
 	public static function init() {
 		add_action( 'wp_ajax_' . self::AJAX_ACTION, array( __CLASS__, 'ajax_status' ) );
@@ -24,7 +24,7 @@ final class Hesabix_Chat_Business_Hours {
 	public static function ajax_status() {
 		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 		$r = self::evaluate_for_public();
-		$r = apply_filters( 'hesabix_chat_hours_ajax_response', $r, Hesabix_Chat_Admin::get_options() );
+		$r = apply_filters( 'aban_chat_hours_ajax_response', $r, Aban_Chat_Admin::get_options() );
 		if ( ! is_array( $r ) || ! isset( $r['outside_hours'], $r['message'] ) ) {
 			wp_send_json_error( array( 'message' => 'invalid' ), 500 );
 		}
@@ -42,9 +42,9 @@ final class Hesabix_Chat_Business_Hours {
 	 */
 	public static function evaluate_for_public( $o = null ) {
 		if ( null === $o ) {
-			$o = Hesabix_Chat_Admin::get_options();
+			$o = Aban_Chat_Admin::get_options();
 		}
-		$o = apply_filters( 'hesabix_chat_business_hours_options', $o );
+		$o = apply_filters( 'aban_chat_business_hours_options', $o );
 		if ( empty( $o['business_hours_enabled'] ) ) {
 			return array(
 				'outside_hours' => false,
@@ -64,13 +64,13 @@ final class Hesabix_Chat_Business_Hours {
 	 */
 	public static function localize_snapshot( $o = null ): array {
 		if ( null === $o ) {
-			$o = Hesabix_Chat_Admin::get_options();
+			$o = Aban_Chat_Admin::get_options();
 		}
 		$r = self::evaluate_for_public( $o );
 
 		return array(
 			'outside' => ! empty( $r['outside_hours'] ),
-			'message' => ! empty( $r['outside_hours'] ) ? Hesabix_Chat_Admin::business_hours_visitor_message_line( $o ) : '',
+			'message' => ! empty( $r['outside_hours'] ) ? Aban_Chat_Admin::business_hours_visitor_message_line( $o ) : '',
 			'raw'     => $r,
 		);
 	}
@@ -81,7 +81,7 @@ final class Hesabix_Chat_Business_Hours {
 	 * @return array{outside_hours: bool, message: string}
 	 */
 	private static function evaluate_at( array $o, DateTimeImmutable $instant ) {
-		$sched    = Hesabix_Chat_Admin::normalize_business_hours_schedule( isset( $o['business_hours_schedule'] ) ? $o['business_hours_schedule'] : null );
+		$sched    = Aban_Chat_Admin::normalize_business_hours_schedule( isset( $o['business_hours_schedule'] ) ? $o['business_hours_schedule'] : null );
 		$holidays = isset( $o['business_hours_holidays'] ) && is_array( $o['business_hours_holidays'] ) ? $o['business_hours_holidays'] : array();
 
 		$ymd = $instant->format( 'Y-m-d' );
@@ -93,7 +93,7 @@ final class Hesabix_Chat_Business_Hours {
 			if ( $ymd === $h ) {
 				return array(
 					'outside_hours' => true,
-					'message'       => Hesabix_Chat_Admin::business_hours_visitor_message_line( $o ),
+					'message'       => Aban_Chat_Admin::business_hours_visitor_message_line( $o ),
 				);
 			}
 		}
@@ -107,19 +107,19 @@ final class Hesabix_Chat_Business_Hours {
 		if ( ! empty( $row['closed'] ) ) {
 			return array(
 				'outside_hours' => true,
-				'message'       => Hesabix_Chat_Admin::business_hours_visitor_message_line( $o ),
+				'message'       => Aban_Chat_Admin::business_hours_visitor_message_line( $o ),
 			);
 		}
 
-		$open  = Hesabix_Chat_Admin::sanitize_time_hm( isset( $row['open'] ) ? (string) $row['open'] : '' );
-		$close = Hesabix_Chat_Admin::sanitize_time_hm( isset( $row['close'] ) ? (string) $row['close'] : '' );
+		$open  = Aban_Chat_Admin::sanitize_time_hm( isset( $row['open'] ) ? (string) $row['open'] : '' );
+		$close = Aban_Chat_Admin::sanitize_time_hm( isset( $row['close'] ) ? (string) $row['close'] : '' );
 
-		$o_min = Hesabix_Chat_Admin::minutes_from_hm( $open );
-		$c_min = Hesabix_Chat_Admin::minutes_from_hm( $close );
+		$o_min = Aban_Chat_Admin::minutes_from_hm( $open );
+		$c_min = Aban_Chat_Admin::minutes_from_hm( $close );
 		if ( null === $o_min || null === $c_min || $o_min === $c_min ) {
 			return array(
 				'outside_hours' => true,
-				'message'       => Hesabix_Chat_Admin::business_hours_visitor_message_line( $o ),
+				'message'       => Aban_Chat_Admin::business_hours_visitor_message_line( $o ),
 			);
 		}
 
@@ -127,7 +127,7 @@ final class Hesabix_Chat_Business_Hours {
 			// شیفت شب پشتیبانی نمی‌شود؛ خارج از وقت تلقی شود تا ناخوشیگیری نشود.
 			return array(
 				'outside_hours' => true,
-				'message'       => Hesabix_Chat_Admin::business_hours_visitor_message_line( $o ),
+				'message'       => Aban_Chat_Admin::business_hours_visitor_message_line( $o ),
 			);
 		}
 
@@ -143,7 +143,7 @@ final class Hesabix_Chat_Business_Hours {
 
 		return array(
 			'outside_hours' => true,
-			'message'       => Hesabix_Chat_Admin::business_hours_visitor_message_line( $o ),
+			'message'       => Aban_Chat_Admin::business_hours_visitor_message_line( $o ),
 		);
 	}
 

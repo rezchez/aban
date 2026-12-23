@@ -2,7 +2,7 @@
 /**
  * کوئری‌های آماری برای داشبورد و خروجی.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  */
 
 defined( 'ABSPATH' ) || exit;

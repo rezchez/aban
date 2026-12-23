@@ -118,14 +118,14 @@ def bulk_upsert_products_integration(
             continue
 
         raw_pid = raw.get("product_id")
-        hesabix_product_id = None
+        aban_product_id = None
         if raw_pid not in (None, ""):
             try:
-                hesabix_product_id = int(raw_pid)
+                aban_product_id = int(raw_pid)
             except (ValueError, TypeError):
-                hesabix_product_id = None
-        if hesabix_product_id is not None and hesabix_product_id <= 0:
-            hesabix_product_id = None
+                aban_product_id = None
+        if aban_product_id is not None and aban_product_id <= 0:
+            aban_product_id = None
 
         def _row(st: str, pid: Any, err: Optional[str], msg: Optional[str]) -> Dict[str, Any]:
             o: Dict[str, Any] = {**base, "status": st, "product_id": pid}
@@ -135,7 +135,7 @@ def bulk_upsert_products_integration(
                 o["message"] = msg
             return o
 
-        need_create = hesabix_product_id is None
+        need_create = aban_product_id is None
 
         if not need_create:
             if not can_edit:
@@ -144,7 +144,7 @@ def bulk_upsert_products_integration(
 
             belongs = (
                 db.query(Product.id)
-                .filter(Product.id == hesabix_product_id, Product.business_id == business_id)
+                .filter(Product.id == aban_product_id, Product.business_id == business_id)
                 .first()
             )
             if not belongs:
@@ -161,7 +161,7 @@ def bulk_upsert_products_integration(
                     continue
                 try:
                     if wants_ob:
-                        existing = db.get(Product, hesabix_product_id)
+                        existing = db.get(Product, aban_product_id)
                         previous_warehouse_id = (
                             existing.default_warehouse_id if existing is not None else None
                         )
@@ -169,7 +169,7 @@ def bulk_upsert_products_integration(
                             db,
                             business_id,
                             user_id,
-                            hesabix_product_id,
+                            aban_product_id,
                             p_upd,
                             update_product_fn=_update_product_deferred,
                             previous_warehouse_id=previous_warehouse_id,
@@ -177,7 +177,7 @@ def bulk_upsert_products_integration(
                     else:
                         out = update_product(
                             db,
-                            hesabix_product_id,
+                            aban_product_id,
                             business_id,
                             p_upd,
                             defer_cache_invalidation=True,
@@ -195,7 +195,7 @@ def bulk_upsert_products_integration(
                     nid = out["data"].get("id")
                     any_success = True
                     results.append(
-                        _row("updated", int(nid) if nid is not None else hesabix_product_id, None, None)
+                        _row("updated", int(nid) if nid is not None else aban_product_id, None, None)
                     )
                     continue
                 if out is None and create_if_update_missing:

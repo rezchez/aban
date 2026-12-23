@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-اسکریپت تحلیل و بررسی اسناد حسابداری برای انتقال از hesabixOld به hesabixpy
+اسکریپت تحلیل و بررسی اسناد حسابداری برای انتقال از abanOld به abanpy
 
 این اسکریپت:
 - ساختار جدول hesabdari_doc و hesabdari_row در دیتابیس قدیمی را بررسی می‌کند
@@ -24,7 +24,7 @@ from sqlalchemy.orm import sessionmaker, Session
 
 
 class DocumentsAnalyzer:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy",
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -658,8 +658,8 @@ class DocumentsAnalyzer:
 
 def main():
 	parser = argparse.ArgumentParser(description="تحلیل و بررسی اسناد حسابداری برای انتقال")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--db-user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--db-password", default="136431", help="رمز عبور دیتابیس")
 	parser.add_argument("--db-host", default="localhost", help="آدرس دیتابیس")

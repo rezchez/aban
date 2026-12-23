@@ -6,7 +6,7 @@ Friend Class PreflightService
 
     Public Async Function BuildReportAsync(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         Optional ct As CancellationToken = Nothing
     ) As Task(Of PreflightReport)
         Dim report As New PreflightReport()
@@ -24,12 +24,12 @@ Friend Class PreflightService
 
         api.Configure(session.ApiBaseUrl, session.ApiKey)
         Dim biz = Await api.GetBusinessDetailsAsync(session.SelectedBusiness.Id, ct).ConfigureAwait(True)
-        report.HesabixBusinessName = If(biz.Name, session.SelectedBusiness.Name)
-        report.HesabixCurrencyId = biz.DefaultCurrencyId
-        report.HesabixCurrencyCode = If(biz.DefaultCurrencyCode, "")
-        report.HesabixCurrencyTitle = If(biz.DefaultCurrencyTitle, "")
+        report.AbanBusinessName = If(biz.Name, session.SelectedBusiness.Name)
+        report.AbanCurrencyId = biz.DefaultCurrencyId
+        report.AbanCurrencyCode = If(biz.DefaultCurrencyCode, "")
+        report.AbanCurrencyTitle = If(biz.DefaultCurrencyTitle, "")
 
-        report.CurrencyMatched = CurrenciesMatch(report.HolooBaseCurrency, report.HesabixCurrencyCode, report.HesabixCurrencyTitle)
+        report.CurrencyMatched = CurrenciesMatch(report.HolooBaseCurrency, report.AbanCurrencyCode, report.AbanCurrencyTitle)
 
         Dim selected = If(session.SelectedModules, MigrationModuleInfo.GetAllModules())
         report.FullHistorySelected = selected.Any(Function(m) m.Selected AndAlso MigrationModuleInfo.IsDocumentModule(m.ModuleKey))
@@ -37,23 +37,23 @@ Friend Class PreflightService
         report.Issues.Add(New PreflightIssue With {
             .Severity = "info",
             .Title = "نام شرکت / کسب‌وکار",
-            .Detail = "هلو: «" & report.HolooCompanyName & "»  |  حسابیکس: «" & report.HesabixBusinessName & "»"
+            .Detail = "هلو: «" & report.HolooCompanyName & "»  |  آبان: «" & report.AbanBusinessName & "»"
         })
 
         If report.CurrencyMatched Then
             report.Issues.Add(New PreflightIssue With {
                 .Severity = "info",
                 .Title = "تطبیق ارز پایه",
-                .Detail = "ارز پایه هلو («" & report.HolooBaseCurrency & "») با ارز کسب‌وکار حسابیکس («" &
-                          If(String.IsNullOrWhiteSpace(report.HesabixCurrencyTitle), report.HesabixCurrencyCode, report.HesabixCurrencyTitle) & "») سازگار به نظر می‌رسد."
+                .Detail = "ارز پایه هلو («" & report.HolooBaseCurrency & "») با ارز کسب‌وکار آبان («" &
+                          If(String.IsNullOrWhiteSpace(report.AbanCurrencyTitle), report.AbanCurrencyCode, report.AbanCurrencyTitle) & "») سازگار به نظر می‌رسد."
             })
         Else
             report.CanProceed = False
             report.Issues.Add(New PreflightIssue With {
                 .Severity = "error",
                 .Title = "عدم تطابق ارز پایه",
-                .Detail = "ارز پایه هلو: «" & report.HolooBaseCurrency & "» — ارز کسب‌وکار حسابیکس: «" &
-                          report.HesabixCurrencyTitle & " / " & report.HesabixCurrencyCode & "». " &
+                .Detail = "ارز پایه هلو: «" & report.HolooBaseCurrency & "» — ارز کسب‌وکار آبان: «" &
+                          report.AbanCurrencyTitle & " / " & report.AbanCurrencyCode & "». " &
                           "قبل از انتقال اطلاعات پایه، ارز کسب‌وکار مقصد را بررسی کنید یا تأیید دستی بدهید."
             })
         End If
@@ -66,7 +66,7 @@ Friend Class PreflightService
                     .Title = "حالت چندارزی",
                     .Detail = "استفاده ارزی عملیاتی دیده شد (فاکتور: " & cm.InvoiceForeignUsage.ToString("N0") &
                               "، سند: " & cm.SanadForeignUsage.ToString("N0") & "). " &
-                              "فاکتورها با نگاشت MONEY→ارز حسابیکس و Price_Dollari منتقل می‌شوند؛ ارزهای بدون نگاشت نام روی ارز پایه می‌مانند."
+                              "فاکتورها با نگاشت MONEY→ارز آبان و Price_Dollari منتقل می‌شوند؛ ارزهای بدون نگاشت نام روی ارز پایه می‌مانند."
                 })
             Else
                 report.Issues.Add(New PreflightIssue With {
@@ -219,15 +219,15 @@ Friend Class PreflightService
         Return report
     End Function
 
-    Private Shared Function CurrenciesMatch(holooName As String, hesabixCode As String, hesabixTitle As String) As Boolean
+    Private Shared Function CurrenciesMatch(holooName As String, abanCode As String, abanTitle As String) As Boolean
         Dim h = NormalizeCurrencyText(holooName)
-        Dim c = NormalizeCurrencyText(hesabixCode)
-        Dim t = NormalizeCurrencyText(hesabixTitle)
+        Dim c = NormalizeCurrencyText(abanCode)
+        Dim t = NormalizeCurrencyText(abanTitle)
         If String.IsNullOrWhiteSpace(h) Then Return False
 
         Dim holooIsIrr = IsIranianRialToken(h)
-        Dim hesabixIsIrr = IsIranianRialToken(c) OrElse IsIranianRialToken(t)
-        If holooIsIrr AndAlso hesabixIsIrr Then Return True
+        Dim abanIsIrr = IsIranianRialToken(c) OrElse IsIranianRialToken(t)
+        If holooIsIrr AndAlso abanIsIrr Then Return True
 
         If Not String.IsNullOrWhiteSpace(t) AndAlso (h.Contains(t) OrElse t.Contains(h)) Then Return True
         If Not String.IsNullOrWhiteSpace(c) AndAlso (h.Contains(c) OrElse c.Contains(h)) Then Return True

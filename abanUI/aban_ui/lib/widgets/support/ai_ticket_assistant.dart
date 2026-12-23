@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/ai/ai_channel_assist_stream.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_l10n.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/ai/ai_channel_assist_stream.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_l10n.dart';
 import '../../utils/snackbar_helper.dart';
 
 /// Widget برای کمک AI در پاسخ به تیکت‌های پشتیبانی

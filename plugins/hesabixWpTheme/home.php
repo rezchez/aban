@@ -1,9 +1,9 @@
 <?php
 /**
  * قالب لیست مطالب وبلاگ
- * با الهام از قالب Hesabix
+ * با الهام از قالب Aban
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 get_header();
@@ -30,7 +30,7 @@ $blog_query = new WP_Query($args);
 $max_pages = $blog_query->max_num_pages;
 
 $form_action = $blog_page_id ? get_permalink($blog_page_id) : home_url('/');
-$layout_class = hesabix2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'layout-wrap layout--single';
+$layout_class = aban2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'layout-wrap layout--single';
 ?>
 
 <div class="<?php echo esc_attr($layout_class); ?>">
@@ -40,7 +40,7 @@ $layout_class = hesabix2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'l
         <div class="absolute inset-0 bg-black/30"></div>
         <div class="relative container mx-auto px-4 py-16 lg:py-20">
             <div class="text-center text-white">
-                <h1 class="blog-hero-title text-3xl lg:text-5xl font-bold mb-4">وبلاگ حسابیکس</h1>
+                <h1 class="blog-hero-title text-3xl lg:text-5xl font-bold mb-4">وبلاگ آبان</h1>
                 <p class="blog-hero-desc text-lg text-white/90 max-w-2xl mx-auto">جدیدترین اطلاعات و خبرها از دنیای حسابداری</p>
             </div>
         </div>
@@ -71,7 +71,7 @@ $layout_class = hesabix2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'l
                 <?php while ($blog_query->have_posts()) : $blog_query->the_post(); ?>
                     <?php
                     $categories = get_the_category();
-                    $reading_time = hesabix2_reading_time(get_the_content());
+                    $reading_time = aban2_reading_time(get_the_content());
                     $post_views = get_post_meta(get_the_ID(), 'post_views_count', true) ?: '0';
                     ?>
                     <article id="post-<?php the_ID(); ?>" <?php post_class('blog-card group relative'); ?>>
@@ -195,7 +195,7 @@ $layout_class = hesabix2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'l
     </div>
 </main>
 
-<?php if (hesabix2_has_sidebar()) : ?>
+<?php if (aban2_has_sidebar()) : ?>
     <aside class="layout-sidebar" role="complementary">
         <?php dynamic_sidebar('sidebar-1'); ?>
     </aside>

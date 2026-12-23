@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
+import 'package:aban_ui/services/crm_service.dart';
 
 /// انتخاب چند برچسب برای سرنخ/فرصت فروش. برچسب‌ها از سرور بارگذاری می‌شوند.
 class CrmTagSelector extends StatefulWidget {

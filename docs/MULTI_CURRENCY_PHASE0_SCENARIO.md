@@ -27,7 +27,7 @@
 | نمادهای نمونه | `USD`, `EUR`, `AED`, `GBP`, `JPY` (JPY = قیمت یکصد ین), `USDT_IRT`, … |
 | ساختار پاسخ | `{ "gold": [...], "currency": [ { symbol, name, price, unit, time_unix, ... } ] }` |
 
-**تبدیل به ارز پایه حسابیکس (معمولاً IRR):**  
+**تبدیل به ارز پایه آبان (معمولاً IRR):**  
 `rate_irr = price_toman × 10`  
 یعنی ۱ دلار ≈ `193200` تومان ≈ `1,932,000` ریال.
 
@@ -140,7 +140,7 @@
 | D2 واحد | اسنپ‌شات مرکزی `price_irr` دارد؛ تبدیل به پایه کسب‌وکار در apply |
 | Provider اول | `brsapi` (رایگان Gold_Currency) |
 | مثقال | ردیف غیرفعال/placeholder تا پیاده‌سازی بعدی |
-| کلید | رمزنگاری DB + fallback اختیاری env `HESABIX_FX_BRSAPI_API_KEY` |
+| کلید | رمزنگاری DB + fallback اختیاری env `ABAN_FX_BRSAPI_API_KEY` |
 
 ---
 

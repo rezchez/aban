@@ -1,9 +1,9 @@
 <?php
 /**
- * فهرست مشتریان ووکامرس برای پنل حسابیکس.
+ * فهرست مشتریان ووکامرس برای پنل آبان.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin
  */
 
 if (!defined('WPINC')) {
@@ -17,7 +17,7 @@ if (!class_exists('WP_List_Table')) {
 /**
  * @extends WP_List_Table
  */
-class Hesabix_V2_Customers_List_Table extends WP_List_Table
+class Aban_V2_Customers_List_Table extends WP_List_Table
 {
 	/** @param WP_User $user */
 	private static function formatted_billing_phone($user)
@@ -44,23 +44,23 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 	 * @param array<string,mixed>|null $row
 	 * @return string
 	 */
-	private static function hesabix_badge_markup($row)
+	private static function aban_badge_markup($row)
 	{
-		if (!$row || empty($row['hesabix_id'])) {
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-muted">' . esc_html__('همگام نشده', 'hesabix-v2') . '</span>';
+		if (!$row || empty($row['aban_id'])) {
+			return '<span class="aban-v2-badge aban-v2-badge-muted">' . esc_html__('همگام نشده', 'aban-v2') . '</span>';
 		}
 		$st = isset($row['sync_status']) ? (string) $row['sync_status'] : 'synced';
-		$hid = (int) $row['hesabix_id'];
-		$label = __('شناسه شخص:', 'hesabix-v2') . ' ' . $hid;
+		$hid = (int) $row['aban_id'];
+		$label = __('شناسه شخص:', 'aban-v2') . ' ' . $hid;
 		if ($st === 'error') {
 			$err = isset($row['error_message']) ? (string) $row['error_message'] : '';
 			$short = $err !== '' ? mb_substr($err, 0, 120) : '';
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-error">' . esc_html__('خطا', 'hesabix-v2') . '</span><br />'
+			return '<span class="aban-v2-badge aban-v2-badge-error">' . esc_html__('خطا', 'aban-v2') . '</span><br />'
 				. '<small>' . esc_html($label) . '</small>'
 				. ($short !== '' ? '<br /><span class="description">' . esc_html($short) . '</span>' : '');
 		}
 		if ($st === 'pending') {
-			return '<span class="hesabix-v2-badge hesabix-v2-badge-pending">' . esc_html__('در انتظار', 'hesabix-v2') . '</span><br /><small>' . esc_html($label) . '</small>';
+			return '<span class="aban-v2-badge aban-v2-badge-pending">' . esc_html__('در انتظار', 'aban-v2') . '</span><br /><small>' . esc_html($label) . '</small>';
 		}
 		$ls = isset($row['last_sync_at']) ? (string) $row['last_sync_at'] : '';
 		$extra = '';
@@ -72,7 +72,7 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 				) . '</span>';
 			}
 		}
-		return '<span class="hesabix-v2-badge hesabix-v2-badge-ok">' . esc_html__('همگام شده', 'hesabix-v2') . '</span><br /><small>' . esc_html($label) . '</small>' . $extra;
+		return '<span class="aban-v2-badge aban-v2-badge-ok">' . esc_html__('همگام شده', 'aban-v2') . '</span><br /><small>' . esc_html($label) . '</small>' . $extra;
 	}
 
 	/** @param WP_User $item */
@@ -99,18 +99,18 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 
 	public function no_items()
 	{
-		esc_html_e('مشتری‌ای با این فیلتر یافت نشد.', 'hesabix-v2');
+		esc_html_e('مشتری‌ای با این فیلتر یافت نشد.', 'aban-v2');
 	}
 
 	public function get_columns()
 	{
 		return array(
 			'cb' => '<input type="checkbox" />',
-			'customer' => __('مشتری', 'hesabix-v2'),
-			'phone' => __('تلفن صورتحساب', 'hesabix-v2'),
-			'roles_col' => __('نقش', 'hesabix-v2'),
-			'hesabix' => __('حسابیکس', 'hesabix-v2'),
-			'actions' => __('عملیات', 'hesabix-v2'),
+			'customer' => __('مشتری', 'aban-v2'),
+			'phone' => __('تلفن صورتحساب', 'aban-v2'),
+			'roles_col' => __('نقش', 'aban-v2'),
+			'aban' => __('آبان', 'aban-v2'),
+			'actions' => __('عملیات', 'aban-v2'),
 		);
 	}
 
@@ -150,20 +150,20 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 	}
 
 	/** @param WP_User $item */
-	protected function column_hesabix($item)
+	protected function column_aban($item)
 	{
-		$row = Hesabix_V2_Customer_Service::get_sync_status((int) $item->ID);
-		return self::hesabix_badge_markup(is_array($row) ? $row : null);
+		$row = Aban_V2_Customer_Service::get_sync_status((int) $item->ID);
+		return self::aban_badge_markup(is_array($row) ? $row : null);
 	}
 
 	/** @param WP_User $item */
 	protected function column_actions($item)
 	{
-		$label = __('همگام‌سازی با حسابیکس', 'hesabix-v2');
+		$label = __('همگام‌سازی با آبان', 'aban-v2');
 		return sprintf(
-			'<button type="button" class="button button-small hesabix-v2-customer-sync" data-customer-id="%d" %s>%s</button>',
+			'<button type="button" class="button button-small aban-v2-customer-sync" data-customer-id="%d" %s>%s</button>',
 			(int) $item->ID,
-			disabled(!get_option('hesabix_v2_enabled'), false, false),
+			disabled(!get_option('aban_v2_enabled'), false, false),
 			esc_html($label)
 		);
 	}
@@ -186,15 +186,15 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 		}
 
 		$opts = array(
-			'all' => __('همهٔ مشتریان', 'hesabix-v2'),
-			'synced' => __('همگام‌شده با حسابیکس', 'hesabix-v2'),
-			'not_synced' => __('همگام‌نشده', 'hesabix-v2'),
-			'error' => __('خطای همگام‌سازی', 'hesabix-v2'),
-			'pending' => __('در انتظار (نگاشت)', 'hesabix-v2'),
+			'all' => __('همهٔ مشتریان', 'aban-v2'),
+			'synced' => __('همگام‌شده با آبان', 'aban-v2'),
+			'not_synced' => __('همگام‌نشده', 'aban-v2'),
+			'error' => __('خطای همگام‌سازی', 'aban-v2'),
+			'pending' => __('در انتظار (نگاشت)', 'aban-v2'),
 		);
 
-		echo '<div class="alignleft actions hesabix-v2-customer-filters">';
-		echo '<label for="hx_cust_filter" class="screen-reader-text">' . esc_html__('فیلتر حسابیکس', 'hesabix-v2') . '</label>';
+		echo '<div class="alignleft actions aban-v2-customer-filters">';
+		echo '<label for="hx_cust_filter" class="screen-reader-text">' . esc_html__('فیلتر آبان', 'aban-v2') . '</label>';
 		echo '<select name="hx_cust_filter" id="hx_cust_filter">';
 		foreach ($opts as $val => $lab) {
 			printf(
@@ -205,7 +205,7 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 			);
 		}
 		echo '</select>';
-		submit_button(__('فیلتر', 'hesabix-v2'), 'secondary', 'filter_action', false);
+		submit_button(__('فیلتر', 'aban-v2'), 'secondary', 'filter_action', false);
 		echo '</div>';
 	}
 
@@ -255,7 +255,7 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 		$columns = $this->get_columns();
 		$this->_column_headers = array($columns, array(), $this->get_sortable_columns());
 
-		$roles = Hesabix_V2_Customer_Service::get_customer_list_roles();
+		$roles = Aban_V2_Customer_Service::get_customer_list_roles();
 		if ($roles === array()) {
 			$this->set_pagination_args(
 				array(
@@ -293,8 +293,8 @@ class Hesabix_V2_Customers_List_Table extends WP_List_Table
 			$order_raw = 'desc';
 		}
 
-		$business_id = (int) get_option('hesabix_v2_business_id');
-		$map_table = $wpdb->prefix . 'hesabix_v2';
+		$business_id = (int) get_option('aban_v2_business_id');
+		$map_table = $wpdb->prefix . 'aban_v2';
 
 		$wp_orderby = ('display_name' === $orderby_raw) ? 'display_name' : ('user_login' === $orderby_raw ? 'login' : 'registered');
 		$wp_order = $order_raw;

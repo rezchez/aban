@@ -39,4 +39,4 @@ else
 fi
 
 log "Done. Wheel count: $(find "${OUT}" -maxdepth 1 -name '*.whl' | wc -l)"
-log "Sync to server: rsync -av ${OUT}/ root@SERVER:/opt/hesabix/app/abanAPI/vendor/voice_wheels/"
+log "Sync to server: rsync -av ${OUT}/ root@SERVER:/opt/aban/app/abanAPI/vendor/voice_wheels/"

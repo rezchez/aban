@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/core/api_client.dart';
+import 'package:aban_ui/core/api_client.dart';
 
 /// زمان‌بندی خودکار ثبت نرخ تسعیر از اسنپ‌شات مرکزی + آفست.
 class BusinessFxAutoSyncService {

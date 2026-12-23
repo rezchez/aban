@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build-time UI branding overlay for Hesabix Flutter web and Android.
+# Build-time UI branding overlay for Aban Flutter web and Android.
 #
 # Pack layout (flat or nested — first match wins):
 #   BRANDING_DIR/
@@ -12,43 +12,43 @@
 #
 # Env / .deploy_env:
 #   BRANDING_MODE=default|custom   (empty → default)
-#   BRANDING_DIR=/opt/hesabix/branding
+#   BRANDING_DIR=/opt/aban/branding
 #   APP_NAME_FA=…  APP_NAME_EN=…
 #
-# When mode is default (or unset): no-op — Hesabix logos/names stay as in the repo.
+# When mode is default (or unset): no-op — Aban logos/names stay as in the repo.
 # Android APK applies the same pack via build_android.sh (overlay + dart-define + restore).
 
 # shellcheck shell=bash
 
-HESABIX_BRANDING_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=hesabix_deploy_env.sh
-if [[ -r "${HESABIX_BRANDING_LIB_DIR}/hesabix_deploy_env.sh" ]]; then
+ABAN_BRANDING_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=aban_deploy_env.sh
+if [[ -r "${ABAN_BRANDING_LIB_DIR}/aban_deploy_env.sh" ]]; then
   # shellcheck disable=SC1091
-  source "${HESABIX_BRANDING_LIB_DIR}/hesabix_deploy_env.sh"
+  source "${ABAN_BRANDING_LIB_DIR}/aban_deploy_env.sh"
 fi
 
-_HESABIX_BRANDING_BACKUP_DIR=""
-_HESABIX_BRANDING_APPLIED=0
-_HESABIX_BRANDING_EFFECTIVE_MODE="default"
-HESABIX_BRANDING_NAME_FA=""
-HESABIX_BRANDING_NAME_EN=""
+_ABAN_BRANDING_BACKUP_DIR=""
+_ABAN_BRANDING_APPLIED=0
+_ABAN_BRANDING_EFFECTIVE_MODE="default"
+ABAN_BRANDING_NAME_FA=""
+ABAN_BRANDING_NAME_EN=""
 
-hesabix_branding_default_dir() {
-  printf '%s' "${APP_ROOT:-/opt/hesabix}/branding"
+aban_branding_default_dir() {
+  printf '%s' "${APP_ROOT:-/opt/aban}/branding"
 }
 
-hesabix_branding_normalize_mode() {
+aban_branding_normalize_mode() {
   local m="${1:-}"
   m="$(printf '%s' "$m" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
   case "$m" in
-    ""|default|hesabix|off|none|0) printf '%s' "default" ;;
+    ""|default|aban|off|none|0) printf '%s' "default" ;;
     custom|yes|on|1) printf '%s' "custom" ;;
     *) printf '%s' "$m" ;;
   esac
 }
 
 # Find a file in branding pack: nested or flat.
-hesabix_branding_find_file() {
+aban_branding_find_file() {
   local root="$1"
   local name="$2"
   shift 2
@@ -64,7 +64,7 @@ hesabix_branding_find_file() {
 }
 
 # Prints two lines: FA then EN. Returns 0 on success.
-hesabix_branding_read_names_json() {
+aban_branding_read_names_json() {
   local json_file="$1"
   [[ -f "$json_file" ]] || return 1
   python3 - "$json_file" <<'PY'
@@ -85,37 +85,37 @@ PY
 
 # Resolve effective mode/dir/names into globals + exports.
 # Optional overrides: BRANDING_MODE_OVERRIDE, BRANDING_DIR_OVERRIDE, APP_NAME_FA_OVERRIDE, APP_NAME_EN_OVERRIDE
-hesabix_branding_resolve() {
+aban_branding_resolve() {
   local mode dir fa en json_path pair
 
-  mode="$(hesabix_branding_normalize_mode "${BRANDING_MODE_OVERRIDE:-${BRANDING_MODE:-}}")"
+  mode="$(aban_branding_normalize_mode "${BRANDING_MODE_OVERRIDE:-${BRANDING_MODE:-}}")"
   dir="${BRANDING_DIR_OVERRIDE:-${BRANDING_DIR:-}}"
-  [[ -n "$dir" ]] || dir="$(hesabix_branding_default_dir)"
+  [[ -n "$dir" ]] || dir="$(aban_branding_default_dir)"
   fa="${APP_NAME_FA_OVERRIDE:-${APP_NAME_FA:-}}"
   en="${APP_NAME_EN_OVERRIDE:-${APP_NAME_EN:-}}"
 
   if [[ "$mode" != "custom" ]]; then
-    _HESABIX_BRANDING_EFFECTIVE_MODE="default"
-    HESABIX_BRANDING_NAME_FA=""
-    HESABIX_BRANDING_NAME_EN=""
+    _ABAN_BRANDING_EFFECTIVE_MODE="default"
+    ABAN_BRANDING_NAME_FA=""
+    ABAN_BRANDING_NAME_EN=""
     export BRANDING_MODE="default"
     return 0
   fi
 
   if [[ ! -d "$dir" ]]; then
     echo "[branding] warn: BRANDING_MODE=custom but directory missing: $dir — using default" >&2
-    _HESABIX_BRANDING_EFFECTIVE_MODE="default"
-    HESABIX_BRANDING_NAME_FA=""
-    HESABIX_BRANDING_NAME_EN=""
+    _ABAN_BRANDING_EFFECTIVE_MODE="default"
+    ABAN_BRANDING_NAME_FA=""
+    ABAN_BRANDING_NAME_EN=""
     export BRANDING_MODE="default"
     return 0
   fi
 
   if [[ -z "$fa" || -z "$en" ]]; then
     json_path=""
-    if json_path="$(hesabix_branding_find_file "$dir" "names.json" "." "meta" 2>/dev/null)"; then
+    if json_path="$(aban_branding_find_file "$dir" "names.json" "." "meta" 2>/dev/null)"; then
       local names_out="" json_fa="" json_en=""
-      if names_out="$(hesabix_branding_read_names_json "$json_path" 2>/dev/null)"; then
+      if names_out="$(aban_branding_read_names_json "$json_path" 2>/dev/null)"; then
         json_fa="$(printf '%s\n' "$names_out" | sed -n '1p')"
         json_en="$(printf '%s\n' "$names_out" | sed -n '2p')"
         [[ -z "$fa" && -n "$json_fa" ]] && fa="$json_fa"
@@ -126,32 +126,32 @@ hesabix_branding_resolve() {
 
   # Must have at least one asset or a custom name; otherwise fall back.
   local has_asset=0
-  hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" "." >/dev/null 2>&1 && has_asset=1
-  hesabix_branding_find_file "$dir" "logo-blue.png" "logos" "images" "." >/dev/null 2>&1 && has_asset=1
-  hesabix_branding_find_file "$dir" "Icon-192.png" "icons" "." >/dev/null 2>&1 && has_asset=1
-  hesabix_branding_find_file "$dir" "Icon-512.png" "icons" "." >/dev/null 2>&1 && has_asset=1
-  hesabix_branding_find_file "$dir" "favicon.ico" "icons" "." >/dev/null 2>&1 && has_asset=1
-  hesabix_branding_find_file "$dir" "favicon.png" "icons" "." >/dev/null 2>&1 && has_asset=1
+  aban_branding_find_file "$dir" "logo-light.png" "logos" "images" "." >/dev/null 2>&1 && has_asset=1
+  aban_branding_find_file "$dir" "logo-blue.png" "logos" "images" "." >/dev/null 2>&1 && has_asset=1
+  aban_branding_find_file "$dir" "Icon-192.png" "icons" "." >/dev/null 2>&1 && has_asset=1
+  aban_branding_find_file "$dir" "Icon-512.png" "icons" "." >/dev/null 2>&1 && has_asset=1
+  aban_branding_find_file "$dir" "favicon.ico" "icons" "." >/dev/null 2>&1 && has_asset=1
+  aban_branding_find_file "$dir" "favicon.png" "icons" "." >/dev/null 2>&1 && has_asset=1
 
   if [[ "$has_asset" -eq 0 && -z "$fa" && -z "$en" ]]; then
     echo "[branding] warn: custom pack has no logos/icons/names — using default" >&2
-    _HESABIX_BRANDING_EFFECTIVE_MODE="default"
-    HESABIX_BRANDING_NAME_FA=""
-    HESABIX_BRANDING_NAME_EN=""
+    _ABAN_BRANDING_EFFECTIVE_MODE="default"
+    ABAN_BRANDING_NAME_FA=""
+    ABAN_BRANDING_NAME_EN=""
     export BRANDING_MODE="default"
     return 0
   fi
 
-  _HESABIX_BRANDING_EFFECTIVE_MODE="custom"
-  HESABIX_BRANDING_NAME_FA="$fa"
-  HESABIX_BRANDING_NAME_EN="$en"
+  _ABAN_BRANDING_EFFECTIVE_MODE="custom"
+  ABAN_BRANDING_NAME_FA="$fa"
+  ABAN_BRANDING_NAME_EN="$en"
   export BRANDING_MODE="custom"
   export BRANDING_DIR="$dir"
   export APP_NAME_FA="$fa"
   export APP_NAME_EN="$en"
 }
 
-hesabix_branding_backup_file() {
+aban_branding_backup_file() {
   local src="$1"
   local backup_root="$2"
   local app_dir="$3"
@@ -162,20 +162,20 @@ hesabix_branding_backup_file() {
   cp -a "$src" "$dest"
 }
 
-hesabix_branding_install_file() {
+aban_branding_install_file() {
   local src="$1"
   local dest="$2"
   local backup_root="$3"
   local app_dir="$4"
   [[ -f "$src" ]] || return 1
   mkdir -p "$(dirname "$dest")"
-  hesabix_branding_backup_file "$dest" "$backup_root" "$app_dir"
+  aban_branding_backup_file "$dest" "$backup_root" "$app_dir"
   cp -f "$src" "$dest"
   touch "$dest" 2>/dev/null || true
   echo "[branding] overlay: ${dest#"$app_dir"/}"
 }
 
-hesabix_branding_patch_web_names() {
+aban_branding_patch_web_names() {
   local app_dir="$1"
   local fa="$2"
   local en="$3"
@@ -210,9 +210,9 @@ if index.is_file():
         t,
         count=1,
     )
-    t = re.sub(r'(alt=")Hesabix(")', rf'\1{en}\2', t)
+    t = re.sub(r'(alt=")Aban(")', rf'\1{en}\2', t)
     t = re.sub(
-        r'(id="loader-title">)حسابیکس(</h1>)',
+        r'(id="loader-title">)آبان(</h1>)',
         rf"\1{fa}\2",
         t,
         count=1,
@@ -251,7 +251,7 @@ if manifest.is_file():
     print("[branding] patched web/manifest.json names")
 
 # --- loader JS ---
-loader = app_dir / "web" / "hesabix_web_loader.js"
+loader = app_dir / "web" / "aban_web_loader.js"
 if loader.is_file():
     t = loader.read_text(encoding="utf-8")
     t = re.sub(
@@ -266,8 +266,8 @@ if loader.is_file():
         t,
         count=1,
     )
-    t = re.sub(r"(logo\.alt\s*=\s*')Hesabix(')", rf"\1{en}\2", t, count=1)
-    # تم روشن: logo-blue (رنگی) / تم تیره: logo-light (سفید) — بدون mask حسابیکس
+    t = re.sub(r"(logo\.alt\s*=\s*')Aban(')", rf"\1{en}\2", t, count=1)
+    # تم روشن: logo-blue (رنگی) / تم تیره: logo-light (سفید) — بدون mask آبان
     old_logo_block = """    if (logo) {
       logo.src = 'images/logo-light.png';
       logo.alt = '%s';
@@ -287,8 +287,8 @@ if loader.is_file():
         }
       }
     }""" % en
-    # alt may still be Hesabix if the replace above did not run on a custom already-patched file
-    old_logo_block_hesabix = old_logo_block.replace("logo.alt = '%s';" % en, "logo.alt = 'Hesabix';")
+    # alt may still be Aban if the replace above did not run on a custom already-patched file
+    old_logo_block_aban = old_logo_block.replace("logo.alt = '%s';" % en, "logo.alt = 'Aban';")
     new_logo_block = """    if (logo) {
       logo.src = dark ? 'images/logo-light.png' : 'images/logo-blue.png';
       logo.alt = '%s';
@@ -301,8 +301,8 @@ if loader.is_file():
     }""" % en
     if old_logo_block in t:
         t = t.replace(old_logo_block, new_logo_block, 1)
-    elif old_logo_block_hesabix in t:
-        t = t.replace(old_logo_block_hesabix, new_logo_block, 1)
+    elif old_logo_block_aban in t:
+        t = t.replace(old_logo_block_aban, new_logo_block, 1)
     else:
         # fallback: just switch the asset by theme
         t = t.replace(
@@ -329,11 +329,11 @@ if loader.is_file():
         if old_light in t:
             t = t.replace(old_light, new_light, 1)
     loader.write_text(t, encoding="utf-8")
-    print("[branding] patched web/hesabix_web_loader.js names")
+    print("[branding] patched web/aban_web_loader.js names")
 PY
 }
 
-hesabix_branding_patch_android_names() {
+aban_branding_patch_android_names() {
   local app_dir="$1"
   local fa="$2"
   local en="$3"
@@ -377,14 +377,14 @@ PY
 }
 
 # Resize src onto dest in-place (dest must already exist). mode=fit|silhouette
-hesabix_branding_overlay_resized() {
+aban_branding_overlay_resized() {
   local src="$1"
   local dest="$2"
   local backup_root="$3"
   local app_dir="$4"
   local mode="${5:-fit}"
   [[ -f "$src" && -f "$dest" ]] || return 0
-  hesabix_branding_backup_file "$dest" "$backup_root" "$app_dir"
+  aban_branding_backup_file "$dest" "$backup_root" "$app_dir"
   local dest_mode=""
   dest_mode="$(stat -c '%a' "$dest" 2>/dev/null || true)"
   if python3 - "$src" "$dest" "$mode" <<'PY'
@@ -431,7 +431,7 @@ PY
   fi
 }
 
-hesabix_branding_overlay_android_named() {
+aban_branding_overlay_android_named() {
   local app_dir="$1"
   local src="$2"
   local basename="$3"
@@ -441,11 +441,11 @@ hesabix_branding_overlay_android_named() {
   [[ -f "$src" && -d "$res_root" ]] || return 0
   local dest
   while IFS= read -r -d '' dest; do
-    hesabix_branding_overlay_resized "$src" "$dest" "$backup_root" "$app_dir" "$mode"
+    aban_branding_overlay_resized "$src" "$dest" "$backup_root" "$app_dir" "$mode"
   done < <(find "$res_root" -type f -name "$basename" -print0 2>/dev/null)
 }
 
-hesabix_branding_apply_android_icons() {
+aban_branding_apply_android_icons() {
   local app_dir="$1"
   local pack_dir="$2"
   local backup_root="$3"
@@ -453,30 +453,30 @@ hesabix_branding_apply_android_icons() {
   [[ -d "$res_root" ]] || return 0
 
   local launcher="" logo_light="" logo_blue="" stat=""
-  launcher="$(hesabix_branding_find_file "$pack_dir" "Icon-512.png" "icons" "." 2>/dev/null || true)"
-  [[ -n "$launcher" ]] || launcher="$(hesabix_branding_find_file "$pack_dir" "Icon-192.png" "icons" "." 2>/dev/null || true)"
-  [[ -n "$launcher" ]] || launcher="$(hesabix_branding_find_file "$pack_dir" "logo-light.png" "logos" "images" "." 2>/dev/null || true)"
-  [[ -n "$launcher" ]] || launcher="$(hesabix_branding_find_file "$pack_dir" "logo-blue.png" "logos" "images" "." 2>/dev/null || true)"
+  launcher="$(aban_branding_find_file "$pack_dir" "Icon-512.png" "icons" "." 2>/dev/null || true)"
+  [[ -n "$launcher" ]] || launcher="$(aban_branding_find_file "$pack_dir" "Icon-192.png" "icons" "." 2>/dev/null || true)"
+  [[ -n "$launcher" ]] || launcher="$(aban_branding_find_file "$pack_dir" "logo-light.png" "logos" "images" "." 2>/dev/null || true)"
+  [[ -n "$launcher" ]] || launcher="$(aban_branding_find_file "$pack_dir" "logo-blue.png" "logos" "images" "." 2>/dev/null || true)"
 
-  logo_light="$(hesabix_branding_find_file "$pack_dir" "logo-light.png" "logos" "images" "." 2>/dev/null || true)"
-  logo_blue="$(hesabix_branding_find_file "$pack_dir" "logo-blue.png" "logos" "images" "." 2>/dev/null || true)"
-  stat="$(hesabix_branding_find_file "$pack_dir" "ic_stat.png" "icons" "logos" "images" "." 2>/dev/null || true)"
+  logo_light="$(aban_branding_find_file "$pack_dir" "logo-light.png" "logos" "images" "." 2>/dev/null || true)"
+  logo_blue="$(aban_branding_find_file "$pack_dir" "logo-blue.png" "logos" "images" "." 2>/dev/null || true)"
+  stat="$(aban_branding_find_file "$pack_dir" "ic_stat.png" "icons" "logos" "images" "." 2>/dev/null || true)"
 
   if [[ -n "$launcher" ]]; then
     echo "[branding] android launcher icons from $(basename "$launcher")"
-    hesabix_branding_overlay_android_named "$app_dir" "$launcher" "ic_launcher.png" "$backup_root" "fit"
-    hesabix_branding_overlay_android_named "$app_dir" "$launcher" "ic_launcher_foreground.png" "$backup_root" "fit"
+    aban_branding_overlay_android_named "$app_dir" "$launcher" "ic_launcher.png" "$backup_root" "fit"
+    aban_branding_overlay_android_named "$app_dir" "$launcher" "ic_launcher_foreground.png" "$backup_root" "fit"
   fi
 
   local large_dark="${logo_blue:-$logo_light}"
   local large_light="${logo_light:-$logo_blue}"
   if [[ -n "$large_dark" ]]; then
-    hesabix_branding_overlay_android_named "$app_dir" "$large_dark" "ic_hesabix_logo.png" "$backup_root" "fit"
+    aban_branding_overlay_android_named "$app_dir" "$large_dark" "ic_aban_logo.png" "$backup_root" "fit"
   fi
   if [[ -n "$large_light" ]]; then
-    hesabix_branding_overlay_android_named "$app_dir" "$large_light" "ic_hesabix_logo_light.png" "$backup_root" "fit"
+    aban_branding_overlay_android_named "$app_dir" "$large_light" "ic_aban_logo_light.png" "$backup_root" "fit"
   fi
-  # Native splash (launch_background.xml) uses ic_hesabix_logo / ic_hesabix_logo_light.
+  # Native splash (launch_background.xml) uses ic_aban_logo / ic_aban_logo_light.
 
   local stat_src="${stat:-$logo_light}"
   [[ -n "$stat_src" ]] || stat_src="$logo_blue"
@@ -484,69 +484,69 @@ hesabix_branding_apply_android_icons() {
     local stat_mode="silhouette"
     [[ -n "$stat" ]] && stat_mode="fit"
     echo "[branding] android status-bar icon from $(basename "$stat_src") ($stat_mode)"
-    hesabix_branding_overlay_android_named "$app_dir" "$stat_src" "ic_stat_hesabix.png" "$backup_root" "$stat_mode"
+    aban_branding_overlay_android_named "$app_dir" "$stat_src" "ic_stat_aban.png" "$backup_root" "$stat_mode"
   fi
 }
 
 # Apply overlays to Flutter project sources (must restore after build).
-hesabix_branding_apply() {
+aban_branding_apply() {
   local app_dir="$1"
-  hesabix_branding_resolve
+  aban_branding_resolve
 
-  if [[ "$_HESABIX_BRANDING_EFFECTIVE_MODE" != "custom" ]]; then
-    echo "[branding] mode=default — keeping Hesabix logos and names"
-    _HESABIX_BRANDING_APPLIED=0
+  if [[ "$_ABAN_BRANDING_EFFECTIVE_MODE" != "custom" ]]; then
+    echo "[branding] mode=default — keeping Aban logos and names"
+    _ABAN_BRANDING_APPLIED=0
     return 0
   fi
 
   local dir="${BRANDING_DIR}"
   local backup
-  backup="$(mktemp -d /tmp/hesabix-branding.XXXXXX)"
-  _HESABIX_BRANDING_BACKUP_DIR="$backup"
+  backup="$(mktemp -d /tmp/aban-branding.XXXXXX)"
+  _ABAN_BRANDING_BACKUP_DIR="$backup"
 
   echo "[branding] mode=custom dir=$dir"
-  [[ -n "${HESABIX_BRANDING_NAME_FA}" ]] && echo "[branding] name FA: ${HESABIX_BRANDING_NAME_FA}"
-  [[ -n "${HESABIX_BRANDING_NAME_EN}" ]] && echo "[branding] name EN: ${HESABIX_BRANDING_NAME_EN}"
+  [[ -n "${ABAN_BRANDING_NAME_FA}" ]] && echo "[branding] name FA: ${ABAN_BRANDING_NAME_FA}"
+  [[ -n "${ABAN_BRANDING_NAME_EN}" ]] && echo "[branding] name EN: ${ABAN_BRANDING_NAME_EN}"
 
   local src
 
   # Logos → Flutter assets + web splash images
-  if src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo-light.png" "$backup" "$app_dir"
-    hesabix_branding_install_file "$src" "$app_dir/web/images/logo-light.png" "$backup" "$app_dir"
+  if src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo-light.png" "$backup" "$app_dir"
+    aban_branding_install_file "$src" "$app_dir/web/images/logo-light.png" "$backup" "$app_dir"
     # Also used as web favicon.png fallback in some installs
     if [[ -f "$app_dir/web/favicon.png" ]] && \
-       ! hesabix_branding_find_file "$dir" "favicon.png" "icons" "." >/dev/null 2>&1; then
+       ! aban_branding_find_file "$dir" "favicon.png" "icons" "." >/dev/null 2>&1; then
       : # leave favicon.png unless pack provides one; don't force logo as favicon
     fi
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo-blue.png" "logos" "images" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo-blue.png" "$backup" "$app_dir"
-    hesabix_branding_install_file "$src" "$app_dir/web/images/logo-blue.png" "$backup" "$app_dir"
+  if src="$(aban_branding_find_file "$dir" "logo-blue.png" "logos" "images" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo-blue.png" "$backup" "$app_dir"
+    aban_branding_install_file "$src" "$app_dir/web/images/logo-blue.png" "$backup" "$app_dir"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo-light.svg" "logos" "images" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo-light.svg" "$backup" "$app_dir"
+  if src="$(aban_branding_find_file "$dir" "logo-light.svg" "logos" "images" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo-light.svg" "$backup" "$app_dir"
     if [[ -f "$app_dir/web/assets/images/logo-light.svg" ]]; then
-      hesabix_branding_install_file "$src" "$app_dir/web/assets/images/logo-light.svg" "$backup" "$app_dir"
+      aban_branding_install_file "$src" "$app_dir/web/assets/images/logo-light.svg" "$backup" "$app_dir"
     fi
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo32.png" "logos" "images" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo32.png" "$backup" "$app_dir"
-  elif src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+  if src="$(aban_branding_find_file "$dir" "logo32.png" "logos" "images" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo32.png" "$backup" "$app_dir"
+  elif src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
     # لانچر موبایل از logo32 استفاده می‌کند
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo32.png" "$backup" "$app_dir"
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo32.png" "$backup" "$app_dir"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo.png" "logos" "images" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo.png" "$backup" "$app_dir"
-  elif src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/assets/images/logo.png" "$backup" "$app_dir"
+  if src="$(aban_branding_find_file "$dir" "logo.png" "logos" "images" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo.png" "$backup" "$app_dir"
+  elif src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/assets/images/logo.png" "$backup" "$app_dir"
   fi
 
   # PWA icons
   local icon_name pack_has_192=0 pack_has_512=0 pack_has_m192=0 pack_has_m512=0
   for icon_name in Icon-192.png Icon-512.png Icon-maskable-192.png Icon-maskable-512.png; do
-    if src="$(hesabix_branding_find_file "$dir" "$icon_name" "icons" ".")"; then
-      hesabix_branding_install_file "$src" "$app_dir/web/icons/$icon_name" "$backup" "$app_dir"
+    if src="$(aban_branding_find_file "$dir" "$icon_name" "icons" ".")"; then
+      aban_branding_install_file "$src" "$app_dir/web/icons/$icon_name" "$backup" "$app_dir"
       case "$icon_name" in
         Icon-192.png) pack_has_192=1 ;;
         Icon-512.png) pack_has_512=1 ;;
@@ -557,54 +557,54 @@ hesabix_branding_apply() {
   done
   # Fill missing maskable from base icons when pack only shipped Icon-192/512
   if [[ "$pack_has_192" -eq 1 && "$pack_has_m192" -eq 0 ]]; then
-    if src="$(hesabix_branding_find_file "$dir" "Icon-192.png" "icons" ".")"; then
-      hesabix_branding_install_file "$src" "$app_dir/web/icons/Icon-maskable-192.png" "$backup" "$app_dir"
+    if src="$(aban_branding_find_file "$dir" "Icon-192.png" "icons" ".")"; then
+      aban_branding_install_file "$src" "$app_dir/web/icons/Icon-maskable-192.png" "$backup" "$app_dir"
     fi
   fi
   if [[ "$pack_has_512" -eq 1 && "$pack_has_m512" -eq 0 ]]; then
-    if src="$(hesabix_branding_find_file "$dir" "Icon-512.png" "icons" ".")"; then
-      hesabix_branding_install_file "$src" "$app_dir/web/icons/Icon-maskable-512.png" "$backup" "$app_dir"
+    if src="$(aban_branding_find_file "$dir" "Icon-512.png" "icons" ".")"; then
+      aban_branding_install_file "$src" "$app_dir/web/icons/Icon-maskable-512.png" "$backup" "$app_dir"
     fi
   fi
 
-  if src="$(hesabix_branding_find_file "$dir" "favicon.ico" "icons" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/web/favicon.ico" "$backup" "$app_dir"
+  if src="$(aban_branding_find_file "$dir" "favicon.ico" "icons" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/web/favicon.ico" "$backup" "$app_dir"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "favicon.png" "icons" ".")"; then
-    hesabix_branding_install_file "$src" "$app_dir/web/favicon.png" "$backup" "$app_dir"
+  if src="$(aban_branding_find_file "$dir" "favicon.png" "icons" ".")"; then
+    aban_branding_install_file "$src" "$app_dir/web/favicon.png" "$backup" "$app_dir"
   fi
 
   # Backup then patch name-bearing web sources
-  for f in web/index.html web/manifest.json web/hesabix_web_loader.js; do
-    [[ -f "$app_dir/$f" ]] && hesabix_branding_backup_file "$app_dir/$f" "$backup" "$app_dir"
+  for f in web/index.html web/manifest.json web/aban_web_loader.js; do
+    [[ -f "$app_dir/$f" ]] && aban_branding_backup_file "$app_dir/$f" "$backup" "$app_dir"
   done
-  hesabix_branding_patch_web_names "$app_dir" "${HESABIX_BRANDING_NAME_FA}" "${HESABIX_BRANDING_NAME_EN}"
+  aban_branding_patch_web_names "$app_dir" "${ABAN_BRANDING_NAME_FA}" "${ABAN_BRANDING_NAME_EN}"
 
   # Android launcher name + native icons (only existing drawables; restore copies them back)
   for f in android/app/src/main/res/values/strings.xml android/app/src/main/res/values-fa/strings.xml; do
-    [[ -f "$app_dir/$f" ]] && hesabix_branding_backup_file "$app_dir/$f" "$backup" "$app_dir"
+    [[ -f "$app_dir/$f" ]] && aban_branding_backup_file "$app_dir/$f" "$backup" "$app_dir"
   done
-  hesabix_branding_patch_android_names "$app_dir" "${HESABIX_BRANDING_NAME_FA}" "${HESABIX_BRANDING_NAME_EN}"
-  hesabix_branding_apply_android_icons "$app_dir" "$dir" "$backup"
+  aban_branding_patch_android_names "$app_dir" "${ABAN_BRANDING_NAME_FA}" "${ABAN_BRANDING_NAME_EN}"
+  aban_branding_apply_android_icons "$app_dir" "$dir" "$backup"
 
-  _HESABIX_BRANDING_APPLIED=1
+  _ABAN_BRANDING_APPLIED=1
 }
 
-hesabix_branding_restore() {
-  if [[ "$_HESABIX_BRANDING_APPLIED" != "1" ]]; then
+aban_branding_restore() {
+  if [[ "$_ABAN_BRANDING_APPLIED" != "1" ]]; then
     return 0
   fi
-  local backup="${_HESABIX_BRANDING_BACKUP_DIR:-}"
+  local backup="${_ABAN_BRANDING_BACKUP_DIR:-}"
   local app_dir="${1:-}"
   if [[ -z "$backup" || ! -d "$backup" ]]; then
-    _HESABIX_BRANDING_APPLIED=0
+    _ABAN_BRANDING_APPLIED=0
     return 0
   fi
   if [[ -z "$app_dir" ]]; then
     echo "[branding] warn: restore skipped (no app_dir)" >&2
     rm -rf "$backup" 2>/dev/null || true
-    _HESABIX_BRANDING_APPLIED=0
-    _HESABIX_BRANDING_BACKUP_DIR=""
+    _ABAN_BRANDING_APPLIED=0
+    _ABAN_BRANDING_BACKUP_DIR=""
     return 0
   fi
   echo "[branding] restoring original project assets from backup..."
@@ -615,18 +615,18 @@ hesabix_branding_restore() {
     cp -a "$backup/$rel" "$app_dir/$rel"
   done < <(cd "$backup" && find . -type f -print0)
   rm -rf "$backup" 2>/dev/null || true
-  _HESABIX_BRANDING_BACKUP_DIR=""
-  _HESABIX_BRANDING_APPLIED=0
+  _ABAN_BRANDING_BACKUP_DIR=""
+  _ABAN_BRANDING_APPLIED=0
   echo "[branding] restore complete"
 }
 
 # Copy branding files into the Flutter web output so cached assets cannot
-# keep the default Hesabix logos after a custom build.
-hesabix_branding_stamp_build_output() {
+# keep the default Aban logos after a custom build.
+aban_branding_stamp_build_output() {
   local build_dir="$1"
   [[ -n "$build_dir" && -d "$build_dir" ]] || return 0
-  hesabix_branding_resolve
-  if [[ "$_HESABIX_BRANDING_EFFECTIVE_MODE" != "custom" ]]; then
+  aban_branding_resolve
+  if [[ "$_ABAN_BRANDING_EFFECTIVE_MODE" != "custom" ]]; then
     return 0
   fi
   local dir="${BRANDING_DIR}"
@@ -634,7 +634,7 @@ hesabix_branding_stamp_build_output() {
   echo "[branding] stamping custom logos/icons into $build_dir"
 
   local src dest
-  _hesabix_branding_stamp_one() {
+  _aban_branding_stamp_one() {
     local from="$1"
     local to="$2"
     [[ -f "$from" ]] || return 0
@@ -644,83 +644,83 @@ hesabix_branding_stamp_build_output() {
     echo "[branding] stamped: ${to#"$build_dir"/}"
   }
 
-  if src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/images/logo-light.png"
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo-light.png"
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/images/logo-light.png"
+  if src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/images/logo-light.png"
+    _aban_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo-light.png"
+    _aban_branding_stamp_one "$src" "$build_dir/assets/images/logo-light.png"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo-blue.png" "logos" "images" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/images/logo-blue.png"
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo-blue.png"
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/images/logo-blue.png"
-  elif src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/images/logo-blue.png"
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo-blue.png"
+  if src="$(aban_branding_find_file "$dir" "logo-blue.png" "logos" "images" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/images/logo-blue.png"
+    _aban_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo-blue.png"
+    _aban_branding_stamp_one "$src" "$build_dir/assets/images/logo-blue.png"
+  elif src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/images/logo-blue.png"
+    _aban_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo-blue.png"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo.png" "logos" "images" ".")" \
-     || src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo.png"
+  if src="$(aban_branding_find_file "$dir" "logo.png" "logos" "images" ".")" \
+     || src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo.png"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "logo32.png" "logos" "images" ".")" \
-     || src="$(hesabix_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo32.png"
+  if src="$(aban_branding_find_file "$dir" "logo32.png" "logos" "images" ".")" \
+     || src="$(aban_branding_find_file "$dir" "logo-light.png" "logos" "images" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/assets/assets/images/logo32.png"
   fi
 
   local icon_name
   for icon_name in Icon-192.png Icon-512.png Icon-maskable-192.png Icon-maskable-512.png; do
-    if src="$(hesabix_branding_find_file "$dir" "$icon_name" "icons" ".")"; then
-      _hesabix_branding_stamp_one "$src" "$build_dir/icons/$icon_name"
+    if src="$(aban_branding_find_file "$dir" "$icon_name" "icons" ".")"; then
+      _aban_branding_stamp_one "$src" "$build_dir/icons/$icon_name"
     fi
   done
-  if src="$(hesabix_branding_find_file "$dir" "favicon.ico" "icons" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/favicon.ico"
+  if src="$(aban_branding_find_file "$dir" "favicon.ico" "icons" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/favicon.ico"
   fi
-  if src="$(hesabix_branding_find_file "$dir" "favicon.png" "icons" ".")"; then
-    _hesabix_branding_stamp_one "$src" "$build_dir/favicon.png"
+  if src="$(aban_branding_find_file "$dir" "favicon.png" "icons" ".")"; then
+    _aban_branding_stamp_one "$src" "$build_dir/favicon.png"
   fi
 }
 
 # Append branding name dart-defines onto global array DART_DEFINE_ARGS.
-hesabix_branding_append_dart_defines() {
+aban_branding_append_dart_defines() {
   # Accept optional array name for compatibility; always mutate DART_DEFINE_ARGS.
-  hesabix_branding_resolve
-  if [[ "$_HESABIX_BRANDING_EFFECTIVE_MODE" != "custom" ]]; then
+  aban_branding_resolve
+  if [[ "$_ABAN_BRANDING_EFFECTIVE_MODE" != "custom" ]]; then
     return 0
   fi
-  if [[ -n "${HESABIX_BRANDING_NAME_EN}" ]]; then
-    DART_DEFINE_ARGS+=(--dart-define "APP_NAME_EN=${HESABIX_BRANDING_NAME_EN}")
+  if [[ -n "${ABAN_BRANDING_NAME_EN}" ]]; then
+    DART_DEFINE_ARGS+=(--dart-define "APP_NAME_EN=${ABAN_BRANDING_NAME_EN}")
   fi
-  if [[ -n "${HESABIX_BRANDING_NAME_FA}" ]]; then
-    DART_DEFINE_ARGS+=(--dart-define "APP_NAME_FA=${HESABIX_BRANDING_NAME_FA}")
+  if [[ -n "${ABAN_BRANDING_NAME_FA}" ]]; then
+    DART_DEFINE_ARGS+=(--dart-define "APP_NAME_FA=${ABAN_BRANDING_NAME_FA}")
   fi
-  # لوگوی رنگی کاستوم را با ColorFilter تم حسابیکس بازنویسی نکن
+  # لوگوی رنگی کاستوم را با ColorFilter تم آبان بازنویسی نکن
   DART_DEFINE_ARGS+=(--dart-define "BRAND_LOGO_TINT=0")
 }
 
-hesabix_branding_persist() {
+aban_branding_persist() {
   local mode="${1:-default}"
   local dir="${2:-}"
   local fa="${3:-}"
   local en="${4:-}"
-  mode="$(hesabix_branding_normalize_mode "$mode")"
-  local env_file="${HESABIX_DEPLOY_ENV:-${APP_ROOT:-/opt/hesabix}/.deploy_env}"
+  mode="$(aban_branding_normalize_mode "$mode")"
+  local env_file="${ABAN_DEPLOY_ENV:-${APP_ROOT:-/opt/aban}/.deploy_env}"
   if [[ ! -f "$env_file" ]]; then
     echo "Deploy env not found: $env_file" >&2
     return 1
   fi
-  if ! declare -F hesabix_patch_env_file >/dev/null 2>&1; then
-    echo "hesabix_patch_env_file unavailable" >&2
+  if ! declare -F aban_patch_env_file >/dev/null 2>&1; then
+    echo "aban_patch_env_file unavailable" >&2
     return 1
   fi
   if [[ "$mode" == "default" ]]; then
-    hesabix_patch_env_file "$env_file" \
+    aban_patch_env_file "$env_file" \
       "BRANDING_MODE=default" \
       "BRANDING_DIR=" \
       "APP_NAME_FA=" \
       "APP_NAME_EN="
   else
-    [[ -n "$dir" ]] || dir="$(hesabix_branding_default_dir)"
-    hesabix_patch_env_file "$env_file" \
+    [[ -n "$dir" ]] || dir="$(aban_branding_default_dir)"
+    aban_patch_env_file "$env_file" \
       "BRANDING_MODE=custom" \
       "BRANDING_DIR=${dir}" \
       "APP_NAME_FA=${fa}" \
@@ -729,19 +729,19 @@ hesabix_branding_persist() {
   echo "[branding] saved to $env_file (mode=$mode)"
 }
 
-hesabix_branding_show() {
-  hesabix_load_deploy_env 2>/dev/null || true
-  hesabix_branding_resolve
+aban_branding_show() {
+  aban_load_deploy_env 2>/dev/null || true
+  aban_branding_resolve
   echo "UI branding:"
-  echo "  mode: ${_HESABIX_BRANDING_EFFECTIVE_MODE}"
-  echo "  dir:  ${BRANDING_DIR:-$(hesabix_branding_default_dir)}"
-  echo "  name FA: ${HESABIX_BRANDING_NAME_FA:-«default حسابیکس»}"
-  echo "  name EN: ${HESABIX_BRANDING_NAME_EN:-«default Hesabix»}"
-  if [[ "$_HESABIX_BRANDING_EFFECTIVE_MODE" == "custom" && -d "${BRANDING_DIR:-}" ]]; then
+  echo "  mode: ${_ABAN_BRANDING_EFFECTIVE_MODE}"
+  echo "  dir:  ${BRANDING_DIR:-$(aban_branding_default_dir)}"
+  echo "  name FA: ${ABAN_BRANDING_NAME_FA:-«default آبان»}"
+  echo "  name EN: ${ABAN_BRANDING_NAME_EN:-«default Aban»}"
+  if [[ "$_ABAN_BRANDING_EFFECTIVE_MODE" == "custom" && -d "${BRANDING_DIR:-}" ]]; then
     echo "  pack files:"
     local f
     for f in logo-light.png logo-blue.png Icon-192.png Icon-512.png favicon.ico names.json ic_stat.png; do
-      if hesabix_branding_find_file "${BRANDING_DIR}" "$f" "logos" "images" "icons" "meta" "." >/dev/null 2>&1; then
+      if aban_branding_find_file "${BRANDING_DIR}" "$f" "logos" "images" "icons" "meta" "." >/dev/null 2>&1; then
         echo "    ✓ $f"
       else
         echo "    · $f (missing)"
@@ -750,13 +750,13 @@ hesabix_branding_show() {
   fi
 }
 
-hesabix_branding_command() {
+aban_branding_command() {
   local action="${1:-show}"
   shift || true
   local dir="" fa="" en="" rebuild=0
   case "$action" in
     show|status)
-      hesabix_branding_show
+      aban_branding_show
       return 0
       ;;
     default|reset)
@@ -766,15 +766,15 @@ hesabix_branding_command() {
           *) echo "Unknown arg: $1" >&2; return 1 ;;
         esac
       done
-      hesabix_branding_persist "default"
+      aban_branding_persist "default"
       if [[ "$rebuild" -eq 1 ]]; then
-        # shellcheck source=hesabix_domains.sh
-        source "${HESABIX_BRANDING_LIB_DIR}/hesabix_domains.sh"
-        hesabix_rebuild_frontend
+        # shellcheck source=aban_domains.sh
+        source "${ABAN_BRANDING_LIB_DIR}/aban_domains.sh"
+        aban_rebuild_frontend
       else
-        echo "Saved. Next web build / hesabix -update will use Hesabix defaults."
+        echo "Saved. Next web build / aban -update will use Aban defaults."
         echo "Android APK uses the same .deploy_env on the next ./build_android.sh."
-        echo "Rebuild web now: sudo hesabix -branding apply"
+        echo "Rebuild web now: sudo aban -branding apply"
       fi
       return 0
       ;;
@@ -794,7 +794,7 @@ hesabix_branding_command() {
           *) echo "Unknown arg: $1" >&2; return 1 ;;
         esac
       done
-      [[ -n "$dir" ]] || dir="$(hesabix_branding_default_dir)"
+      [[ -n "$dir" ]] || dir="$(aban_branding_default_dir)"
       if [[ ! -d "$dir" ]]; then
         echo "Branding directory does not exist: $dir" >&2
         echo "Create it and add logo-light.png / icons / names.json first." >&2
@@ -806,35 +806,35 @@ hesabix_branding_command() {
         BRANDING_DIR_OVERRIDE="$dir"
         APP_NAME_FA_OVERRIDE="$fa"
         APP_NAME_EN_OVERRIDE="$en"
-        hesabix_branding_resolve
-        fa="${HESABIX_BRANDING_NAME_FA}"
-        en="${HESABIX_BRANDING_NAME_EN}"
+        aban_branding_resolve
+        fa="${ABAN_BRANDING_NAME_FA}"
+        en="${ABAN_BRANDING_NAME_EN}"
         unset BRANDING_MODE_OVERRIDE BRANDING_DIR_OVERRIDE APP_NAME_FA_OVERRIDE APP_NAME_EN_OVERRIDE
       fi
-      hesabix_branding_persist "custom" "$dir" "$fa" "$en"
+      aban_branding_persist "custom" "$dir" "$fa" "$en"
       if [[ "$rebuild" -eq 1 ]]; then
-        source "${HESABIX_BRANDING_LIB_DIR}/hesabix_domains.sh"
-        hesabix_rebuild_frontend
+        source "${ABAN_BRANDING_LIB_DIR}/aban_domains.sh"
+        aban_rebuild_frontend
       else
-        echo "Saved. Apply web on next build: sudo hesabix -branding apply"
-        echo "Or: sudo hesabix -update"
+        echo "Saved. Apply web on next build: sudo aban -branding apply"
+        echo "Or: sudo aban -update"
         echo "Android APK: ./build_android.sh (reads the same .deploy_env branding)"
       fi
       return 0
       ;;
     apply|rebuild)
-      hesabix_load_deploy_env || return 1
-      # shellcheck source=hesabix_domains.sh
-      source "${HESABIX_BRANDING_LIB_DIR}/hesabix_domains.sh"
-      hesabix_rebuild_frontend
+      aban_load_deploy_env || return 1
+      # shellcheck source=aban_domains.sh
+      source "${ABAN_BRANDING_LIB_DIR}/aban_domains.sh"
+      aban_rebuild_frontend
       return $?
       ;;
     *)
       echo "Usage:" >&2
-      echo "  hesabix -branding show" >&2
-      echo "  hesabix -branding set --dir /opt/hesabix/branding [--name-fa …] [--name-en …] [--rebuild]" >&2
-      echo "  hesabix -branding default [--rebuild]" >&2
-      echo "  hesabix -branding apply          # rebuild Flutter web only" >&2
+      echo "  aban -branding show" >&2
+      echo "  aban -branding set --dir /opt/aban/branding [--name-fa …] [--name-en …] [--rebuild]" >&2
+      echo "  aban -branding default [--rebuild]" >&2
+      echo "  aban -branding apply          # rebuild Flutter web only" >&2
       echo "  Android APK uses the same pack: ./build_android.sh" >&2
       return 1
       ;;

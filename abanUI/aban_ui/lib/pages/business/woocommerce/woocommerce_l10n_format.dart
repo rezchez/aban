@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 String formatWooInteger(BuildContext context, Object? value) {
   if (value == null) return '';
@@ -25,7 +25,7 @@ String formatWooDecimal(BuildContext context, Object? value, {int maxFractionDig
 /// سلول وضعیت سینک با Tooltip برای خطای همگام‌سازی (گزارش‌ها و مرکز عملیات).
 Widget wooReportSyncStatusCell(AppLocalizations t, dynamic item) {
   if (item is! Map<String, dynamic>) return const SizedBox.shrink();
-  final err = '${item['hesabix_error_message'] ?? ''}'.trim();
+  final err = '${item['aban_error_message'] ?? ''}'.trim();
   final label = wooSyncStatusLabel(t, item['sync_status'] as String?);
   final textWidget = Text(label, maxLines: 2, overflow: TextOverflow.ellipsis);
   if (err.isEmpty) return textWidget;

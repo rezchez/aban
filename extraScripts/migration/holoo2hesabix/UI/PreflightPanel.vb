@@ -6,7 +6,7 @@ Friend Class PreflightPanel
     Public Event SelectionChanged As EventHandler
 
     Private ReadOnly _session As MigrationSession
-    Private ReadOnly _api As HesabixApiClient
+    Private ReadOnly _api As AbanApiClient
     Private ReadOnly _preflight As New PreflightService()
 
     Private ReadOnly _txtReport As TextBox
@@ -20,7 +20,7 @@ Friend Class PreflightPanel
     Private _cts As CancellationTokenSource
     Private _busy As Boolean
 
-    Public Sub New(session As MigrationSession, api As HesabixApiClient)
+    Public Sub New(session As MigrationSession, api As AbanApiClient)
         _session = session
         _api = api
 
@@ -291,9 +291,9 @@ Friend Class PreflightPanel
         Dim sb As New Text.StringBuilder()
         sb.AppendLine("=== خلاصه تطبیق ===")
         sb.AppendLine("شرکت هلو: " & report.HolooCompanyName)
-        sb.AppendLine("کسب‌وکار حسابیکس: " & report.HesabixBusinessName)
+        sb.AppendLine("کسب‌وکار آبان: " & report.AbanBusinessName)
         sb.AppendLine("ارز پایه هلو: " & report.HolooBaseCurrency)
-        sb.AppendLine("ارز حسابیکس: " & report.HesabixCurrencyTitle & " (" & report.HesabixCurrencyCode & ") #" & report.HesabixCurrencyId.ToString())
+        sb.AppendLine("ارز آبان: " & report.AbanCurrencyTitle & " (" & report.AbanCurrencyCode & ") #" & report.AbanCurrencyId.ToString())
         sb.AppendLine("تطبیق ارز: " & If(report.CurrencyMatched, "بله", "خیر"))
         sb.AppendLine()
         sb.AppendLine("=== تعداد رکورد منابع ===")

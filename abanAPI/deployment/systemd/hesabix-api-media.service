@@ -1,32 +1,32 @@
 [Unit]
-Description=Hesabix Softphone Media Edge (single-worker)
-Documentation=https://hesabix.com/docs/api
-After=network.target postgresql.service hesabix-api.service
+Description=Aban Softphone Media Edge (single-worker)
+Documentation=https://aban.com/docs/api
+After=network.target postgresql.service aban-api.service
 Wants=postgresql.service
 
 [Service]
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/opt/hesabix/app/abanAPI
-Environment=PATH=/usr/bin:/usr/local/bin:/opt/hesabix/app/abanAPI/.venv/bin
+WorkingDirectory=/opt/aban/app/abanAPI
+Environment=PATH=/usr/bin:/usr/local/bin:/opt/aban/app/abanAPI/.venv/bin
 Environment=PYTHONUNBUFFERED=1
 Environment=TZ=UTC
-Environment=HESABIX_PROCESS_ROLE=media_edge
-Environment=HESABIX_MEDIA_EDGE_URL=http://127.0.0.1:8001
+Environment=ABAN_PROCESS_ROLE=media_edge
+Environment=ABAN_MEDIA_EDGE_URL=http://127.0.0.1:8001
 # توکن داخلی برای snapshot از API workers (اختیاری؛ بدون آن فقط localhost مجاز است)
-Environment=HESABIX_MEDIA_EDGE_TOKEN=hsx-media-edge-internal-2026
+Environment=ABAN_MEDIA_EDGE_TOKEN=hsx-media-edge-internal-2026
 # جلوگیری از اجرای background jobs روی Media Edge (فقط API عمومی leader باشد)
-Environment=HESABIX_BACKGROUND_JOBS_ENABLED=false
+Environment=ABAN_BACKGROUND_JOBS_ENABLED=false
 LimitNOFILE=65535
 TimeoutStartSec=120
 # یک worker اجباری: media_hub در حافظه است و کلاینت WS + تونل Connector + REST تماس باید هم‌نود باشند
-ExecStart=/opt/hesabix/app/abanAPI/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1 --limit-concurrency 2000 --backlog 2048
+ExecStart=/opt/aban/app/abanAPI/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1 --limit-concurrency 2000 --backlog 2048
 Restart=always
 RestartSec=5
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=hesabix-api-media
+SyslogIdentifier=aban-api-media
 
 [Install]
 WantedBy=multi-user.target

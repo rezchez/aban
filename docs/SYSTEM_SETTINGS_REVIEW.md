@@ -9,9 +9,9 @@
 ## 🔍 وضعیت فعلی
 
 ### ساختار کد
-- **فایل اصلی**: `hesabixUI/hesabix_ui/lib/pages/system_settings_page.dart`
-- **سرویس**: `hesabixUI/hesabix_ui/lib/services/admin_system_settings_service.dart`
-- **صفحات تنظیمات**: در پوشه `hesabixUI/hesabix_ui/lib/pages/admin/` قرار دارند
+- **فایل اصلی**: `abanUI/aban_ui/lib/pages/system_settings_page.dart`
+- **سرویس**: `abanUI/aban_ui/lib/services/admin_system_settings_service.dart`
+- **صفحات تنظیمات**: در پوشه `abanUI/aban_ui/lib/pages/admin/` قرار دارند
 
 ### تنظیمات موجود (22 آیتم)
 

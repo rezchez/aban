@@ -2,15 +2,15 @@ Imports System.Threading
 Imports Newtonsoft.Json.Linq
 
 ''' <summary>
-''' اطمینان از وجود حساب مقصد در حسابیکس: کد عمومی یا ساخت حساب اختصاصی کسب‌وکار.
+''' اطمینان از وجود حساب مقصد در آبان: کد عمومی یا ساخت حساب اختصاصی کسب‌وکار.
 ''' </summary>
 Friend Class SarfaslCatalog
     Private ReadOnly _codeToId As Dictionary(Of String, Integer)
     Private ReadOnly _created As New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase)
-    Private ReadOnly _api As HesabixApiClient
+    Private ReadOnly _api As AbanApiClient
     Private ReadOnly _businessId As Integer
 
-    Public Sub New(api As HesabixApiClient, businessId As Integer, accountCodeMap As Dictionary(Of String, Integer))
+    Public Sub New(api As AbanApiClient, businessId As Integer, accountCodeMap As Dictionary(Of String, Integer))
         _api = api
         _businessId = businessId
         _codeToId = If(accountCodeMap, New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase))

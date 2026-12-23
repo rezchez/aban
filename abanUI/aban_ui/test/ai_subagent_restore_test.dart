@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/widgets/ai/ai_subagent_restore.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/widgets/ai/ai_subagent_restore.dart';
 
 void main() {
   test('merges persisted subagent into last assistant trace', () {

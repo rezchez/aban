@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/date_formatters.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/date_formatters.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 /// گزارش تعداد عضویت در بازهٔ تاریخی با تجمیع روز/هفته/ماه.
 class SignupsTimelineReportPage extends StatefulWidget {

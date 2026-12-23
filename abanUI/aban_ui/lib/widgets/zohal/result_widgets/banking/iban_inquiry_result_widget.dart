@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
+import 'package:aban_ui/widgets/zohal/zohal_result_widget.dart';
 
 /// ویجت نمایش نتیجه برای استعلام شبا
 class IbanInquiryResultWidget extends ZohalResultWidget {

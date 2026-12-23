@@ -11,7 +11,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/person/file_picker_bridge.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class TaxProductCodesPage extends StatefulWidget {
   const TaxProductCodesPage({super.key});

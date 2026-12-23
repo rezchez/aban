@@ -1,5 +1,5 @@
 // نمونه برای ~/.gradle/init.gradle.kts — رونوشت به مسیر فوق یا ادغام
-// آینهٔ چندمسیره: https://gradle.mirror.hesabix.ir؛ فقط Maven Central با mvn: maven.mirror + config/maven/settings-hesabix-mirror.xml
+// آینهٔ چندمسیره: https://gradle.mirror.hesabix.ir؛ فقط Maven Central با mvn: maven.mirror + config/maven/settings-aban-mirror.xml
 
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.artifacts.dsl.RepositoryHandler

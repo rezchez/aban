@@ -180,7 +180,7 @@ class _SetupPlanSheetState extends State<_SetupPlanSheet> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event),
               title: Text(t.distributionAssignmentFrom),
-              subtitle: Text(Hd.HesabixDateUtils.formatForDisplay(_from, jalali)),
+              subtitle: Text(Hd.AbanDateUtils.formatForDisplay(_from, jalali)),
               onTap: () async {
                 final d = await showAdaptiveDatePicker(
                   context: context,

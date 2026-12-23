@@ -1,4 +1,4 @@
-# ممیزی سیستم چت و ایجنت هوش مصنوعی حسابیکس
+# ممیزی سیستم چت و ایجنت هوش مصنوعی آبان
 
 **نسخه سند:** 2.8  
 **تاریخ ممیزی:** ۱۴۰۵/۰۵/۲۸ (۱۸ اوت ۲۰۲۶) — بازبینی runtime: subagent، ابزار موازی، تکرار context  
@@ -122,9 +122,9 @@
 | `abanAPI/app/services/ai/ai_model_router.py` | ~370 | mixin مسیریابی مدل |
 | `abanAPI/app/services/ai/ai_usage_meter.py` | ~370 | mixin سهمیه و لاگ مصرف |
 | `abanAPI/adapters/api/v1/ai/chat.py` | ~2500 | API چت |
-| `hesabixUI/.../ai_chat_dialog.dart` | ~2586 | UI و state |
+| `abanUI/.../ai_chat_dialog.dart` | ~2586 | UI و state |
 | `abanAPI/app/services/ai/function_registry.py` | ~1900 | ثبت ابزار |
-| `hesabixUI/.../ai_service.dart` | ~1700 | کلاینت API |
+| `abanUI/.../ai_service.dart` | ~1700 | کلاینت API |
 | بستهٔ `app/services/ai/` | ۱۰۷ فایل | زیرسیستم‌ها |
 
 ---
@@ -672,7 +672,7 @@
 
 # K. کانال‌های جانبی (تلگرام، CRM، تیکت، چت وب)
 
-> چت وب وردپرس (`HesabixChatPlugin` + `CrmWebChatPage`) **چت انسان با بازدیدکننده** است نه ایجنت حسابیکس. در این سند جدا می‌ماند تا با AI chat قاطی نشود.
+> چت وب وردپرس (`AbanChatPlugin` + `CrmWebChatPage`) **چت انسان با بازدیدکننده** است نه ایجنت آبان. در این سند جدا می‌ماند تا با AI chat قاطی نشود.
 
 ### CHN-01 — تلگرام همان ایجنت را با UX پیام‌رسان ضعیف اجرا می‌کند
 - وضعیت: انجام‌شده
@@ -859,7 +859,7 @@
 
 | شناسه | قابلیت | رقیب مرجع | وضعیت |
 |--------|---------|------------|--------|
-| GAP-01 | Computer use / مرور UI حسابیکس | Claude Computer Use, OpenAI Operator | باز |
+| GAP-01 | Computer use / مرور UI آبان | Claude Computer Use, OpenAI Operator | باز |
 | GAP-02 | تصویر فاکتور → سند | ChatGPT vision | باز (RAG-03) |
 | GAP-03 | همکاری چندکاربره روی یک جلسه | ChatGPT shared | باز |
 | GAP-04 | ایجنت پس‌زمینهٔ سفارشی | ChatGPT scheduled, Cursor background | باز (BIL-02) |

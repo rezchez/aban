@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';

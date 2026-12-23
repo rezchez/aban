@@ -1,8 +1,8 @@
 <?php
 /**
- * صفحه ۴۰۴ AnsPress — طرح hesabix2
+ * صفحه ۴۰۴ AnsPress — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="ap-not-found hesabix2-ap-404 text-center py-16 px-6">
+<div class="ap-not-found aban2-ap-404 text-center py-16 px-6">
 	<div class="max-w-md mx-auto">
 		<div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mb-6">
 			<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

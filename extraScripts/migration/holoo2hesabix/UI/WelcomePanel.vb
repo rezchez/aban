@@ -18,7 +18,7 @@ Friend Class WelcomePanel
 
         Dim brand As New Label() With {
             .AutoSize = True,
-            .Text = "Holoo2Hesabix",
+            .Text = "Holoo2Aban",
             .Font = AppTheme.FontHero,
             .ForeColor = AppTheme.AccentDark,
             .RightToLeft = RightToLeft.Yes,
@@ -28,7 +28,7 @@ Friend Class WelcomePanel
 
         Dim title As New Label() With {
             .AutoSize = True,
-            .Text = "انتقال اطلاعات از هلو به حسابیکس",
+            .Text = "انتقال اطلاعات از هلو به آبان",
             .Font = AppTheme.FontTitle,
             .ForeColor = AppTheme.TextPrimary,
             .RightToLeft = RightToLeft.Yes,
@@ -38,7 +38,7 @@ Friend Class WelcomePanel
 
         Dim subtitle As New Label() With {
             .AutoSize = False,
-            .Text = "داده‌های کسب‌وکار را از SQL Server هلو می‌خوانیم و از طریق API به حسابیکس منتقل می‌کنیم — مرحله‌به‌مرحله، قابل ازسرگیری و قابل کنترل.",
+            .Text = "داده‌های کسب‌وکار را از SQL Server هلو می‌خوانیم و از طریق API به آبان منتقل می‌کنیم — مرحله‌به‌مرحله، قابل ازسرگیری و قابل کنترل.",
             .Font = AppTheme.FontSubtitle,
             .ForeColor = AppTheme.TextSecondary,
             .Size = New Size(620, 52),
@@ -90,7 +90,7 @@ Friend Class WelcomePanel
         Dim host As New Panel() With {.BackColor = Color.Transparent, .RightToLeft = RightToLeft.Yes, .Size = New Size(620, 180)}
         Dim numbers = {"۱", "۲", "۳", "۴"}
         Dim texts = {
-            "اتصال امن به حسابیکس و انتخاب یا ایجاد کسب‌وکار مقصد",
+            "اتصال امن به آبان و انتخاب یا ایجاد کسب‌وکار مقصد",
             "اتصال به SQL Server هلو و مشاهده خلاصه داده‌ها",
             "انتخاب بخش‌ها: اشخاص، کالا، خدمات، فاکتور، انبار و ...",
             "انتقال مرحله‌ای با گزارش پیشرفت و ادامه بعد از خطا"

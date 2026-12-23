@@ -80,7 +80,7 @@ def test_five_percent_assignment_is_stable_and_hides_ids():
 
 
 def test_kill_switch_forces_control_without_adaptive_change(monkeypatch):
-    monkeypatch.setenv("HESABIX_INDEXED_CANDIDATE_KILL", "1")
+    monkeypatch.setenv("ABAN_INDEXED_CANDIDATE_KILL", "1")
     assert indexed_kill_switch_on() is True
     assigned = resolve_indexed_assignment(business_id=1, user_id=1)
     assert assigned.enabled is False
@@ -88,8 +88,8 @@ def test_kill_switch_forces_control_without_adaptive_change(monkeypatch):
     assert assigned.percent == 0
     adaptive = resolve_adaptive_assignment(business_id=1, user_id=1)
     assert adaptive.enabled is False
-    monkeypatch.delenv("HESABIX_INDEXED_CANDIDATE_KILL")
-    monkeypatch.setenv("HESABIX_INDEXED_CANDIDATE_RETRIEVAL", "0")
+    monkeypatch.delenv("ABAN_INDEXED_CANDIDATE_KILL")
+    monkeypatch.setenv("ABAN_INDEXED_CANDIDATE_RETRIEVAL", "0")
     assigned = resolve_indexed_assignment(business_id=1, user_id=1)
     assert assigned.enabled is False
     assert assigned.killed is True

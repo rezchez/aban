@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Ensure production API secrets exist in abanAPI/.env (idempotent).
-# Called from deploy.sh and update.sh (hesabix -update).
+# Called from deploy.sh and update.sh (aban -update).
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/hesabix}"
+APP_ROOT="${APP_ROOT:-/opt/aban}"
 API_DIR="${API_DIR:-${APP_ROOT}/app/abanAPI}"
 ENV_FILE="${ENV_FILE:-${API_DIR}/.env}"
 

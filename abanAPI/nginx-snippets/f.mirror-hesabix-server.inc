@@ -1,7 +1,7 @@
 # include داخل server { } — توسط f.mirror.hesabix.ir.conf
 # upstream: https://pub-azs.ir (همان سرویسی که با PUB_HOSTED_URL و FLUTTER_STORAGE_BASE_URL مستقیم استفاده می‌شود)
 # مسیر کلاینت: /pub/... → pub-azs.ir/...  و  /gcs/... → pub-azs.ir/... (مثلاً flutter_infra_release/...)
-# X-Forwarded-For/X-Real-IP به upstream نفرستیم (هم‌راستا با سایر آینه‌های hesabix).
+# X-Forwarded-For/X-Real-IP به upstream نفرستیم (هم‌راستا با سایر آینه‌های aban).
 #
 # JSON پاب ممکن است لینک مطلق pub-azs.ir یا pub.dev بدهد؛ در location /pub به $host/pub بازنویسی می‌شود.
 

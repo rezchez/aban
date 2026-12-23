@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/business_nav.dart';
@@ -1574,7 +1574,7 @@ class _ReportsPageState extends State<ReportsPage> {
       );
     }
     if (_marketplacePluginsResolved &&
-        _activeMarketplacePluginCodes.contains('woocommerce_hesabix')) {
+        _activeMarketplacePluginCodes.contains('woocommerce_aban')) {
       sections.add(
         _ReportSection(
           id: kReportsSectionWooCommerce,
@@ -1590,7 +1590,7 @@ class _ReportsPageState extends State<ReportsPage> {
               keywords: _reportKeywordsFromPipe(t.reportsWooKeywordsOverview),
               permissionSection: 'reports',
               permissionSection2: 'woocommerce',
-              marketplacePluginCode: 'woocommerce_hesabix',
+              marketplacePluginCode: 'woocommerce_aban',
             ),
             _ReportLink(
               key: 'woo_reports_orders',
@@ -1601,7 +1601,7 @@ class _ReportsPageState extends State<ReportsPage> {
               keywords: _reportKeywordsFromPipe(t.reportsWooKeywordsOrders),
               permissionSection: 'reports',
               permissionSection2: 'woocommerce',
-              marketplacePluginCode: 'woocommerce_hesabix',
+              marketplacePluginCode: 'woocommerce_aban',
             ),
             _ReportLink(
               key: 'woo_reports_catalog',
@@ -1612,7 +1612,7 @@ class _ReportsPageState extends State<ReportsPage> {
               keywords: _reportKeywordsFromPipe(t.reportsWooKeywordsCatalog),
               permissionSection: 'reports',
               permissionSection2: 'woocommerce',
-              marketplacePluginCode: 'woocommerce_hesabix',
+              marketplacePluginCode: 'woocommerce_aban',
             ),
             _ReportLink(
               key: 'woo_reports_bridge',
@@ -1623,7 +1623,7 @@ class _ReportsPageState extends State<ReportsPage> {
               keywords: _reportKeywordsFromPipe(t.reportsWooKeywordsBridge),
               permissionSection: 'reports',
               permissionSection2: 'woocommerce',
-              marketplacePluginCode: 'woocommerce_hesabix',
+              marketplacePluginCode: 'woocommerce_aban',
             ),
           ],
         ),

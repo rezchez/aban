@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/auth_store.dart';
 import 'android_update_settings_page.dart';
 import 'windows_update_settings_page.dart';
 import 'biometric_lock_settings_page.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class AccountSettingsPage extends StatelessWidget {
   final CalendarController calendarController;

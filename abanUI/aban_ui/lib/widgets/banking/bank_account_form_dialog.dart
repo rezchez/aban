@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../models/bank_account_model.dart';
 import '../../services/bank_account_service.dart';
 import '../../utils/number_normalizer.dart';
 import '../../utils/snackbar_helper.dart';
 import 'currency_picker_widget.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 class BankAccountFormDialog extends StatefulWidget {
   final int businessId;

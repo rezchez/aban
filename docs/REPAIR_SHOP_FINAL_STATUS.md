@@ -233,7 +233,7 @@ class RepairShopService {
 
 ### مرحله 1: بررسی منو
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter run -d chrome
 ```
 
@@ -266,20 +266,20 @@ curl -X POST "http://localhost:8000/api/v1/marketplace/business/51/plugins/3/sta
 ## 📦 فایل‌های ایجاد/تغییر یافته
 
 ### فایل‌های جدید:
-1. ✅ `/hesabixUI/hesabix_ui/lib/pages/business/repair_shop/repair_orders_list_page.dart`
+1. ✅ `/abanUI/aban_ui/lib/pages/business/repair_shop/repair_orders_list_page.dart`
 
 ### فایل‌های تغییر یافته:
-1. ✅ `/hesabixUI/hesabix_ui/lib/pages/business/business_shell.dart`
+1. ✅ `/abanUI/aban_ui/lib/pages/business/business_shell.dart`
    - افزودن منوی تعمیرگاه
    - افزودن متد `_isRepairShopPluginActive()`
    - افزودن بررسی section در فیلتر
 
-2. ✅ `/hesabixUI/hesabix_ui/lib/main.dart`
+2. ✅ `/abanUI/aban_ui/lib/main.dart`
    - import صفحه جدید
    - افزودن route
 
 ### فایل‌های حذف شده:
-1. ✅ `/hesabixUI/hesabix_ui/lib/pages/business/repair_shop_page.dart` (صفحه قدیمی)
+1. ✅ `/abanUI/aban_ui/lib/pages/business/repair_shop_page.dart` (صفحه قدیمی)
 
 ---
 

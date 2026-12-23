@@ -2,7 +2,7 @@
 /**
  * فعال‌سازی افزونه و ساخت جداول.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  */
 
 defined( 'ABSPATH' ) || exit;

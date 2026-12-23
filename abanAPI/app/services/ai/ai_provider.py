@@ -97,7 +97,7 @@ class OpenAIProvider(AIProviderBase):
             if api_base_url and "openrouter.ai" in api_base_url:
                 extra_headers = {
                     "HTTP-Referer": "https://hesabix.ir",
-                    "X-Title": "Hesabix Accounting",
+                    "X-Title": "Aban Accounting",
                 }
 
             # استفاده از sync client برای non-streaming

@@ -209,7 +209,7 @@ class QuickSalesParkedSale {
           json['cash_follows_total'] != false && (payments.length <= 1),
       cashRegisterId: json['cash_register_id']?.toString(),
       warehouseId: _asInt(json['warehouse_id']),
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
             json['document_date'],
             rawValue: json['document_date_raw'],
           ) ??

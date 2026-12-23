@@ -1,34 +1,34 @@
 <?php
 /**
- * وضعیت استثناء سفارش از همگام‌سازی خودکار با حسابیکس (مثلاً پس از ویرایش دستی فاکتور).
+ * وضعیت استثناء سفارش از همگام‌سازی خودکار با آبان (مثلاً پس از ویرایش دستی فاکتور).
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Order_Sync_Meta
+class Aban_V2_Order_Sync_Meta
 {
 	/** @var string meta روی WC_Order — مقدار '1' یعنی توقف همگام‌سازی خودکار */
-	const META_PAUSE_AUTO = '_hesabix_v2_pause_auto_sync';
+	const META_PAUSE_AUTO = '_aban_v2_pause_auto_sync';
 
 	/**
 	 * اثر انگشت همگام‌سازی «دریافت همراه فاکتور» برای پرهیز از حذف/ایجاد مکرر سند در API با هر بار به‌روزرسانی.
 	 *
 	 * @var string
 	 */
-	const META_RP_SYNC_FP = '_hesabix_v2_invoice_rp_sync_fp';
+	const META_RP_SYNC_FP = '_aban_v2_invoice_rp_sync_fp';
 
 	/**
-	 * متا برای شناسهٔ نظر واحد «وضعیت همگام‌سازی حسابیکس»: ارز، سال مالی، خطای فاکتور؛ با هر رویداد همان نظر به‌روز می‌شود.
+	 * متا برای شناسهٔ نظر واحد «وضعیت همگام‌سازی آبان»: ارز، سال مالی، خطای فاکتور؛ با هر رویداد همان نظر به‌روز می‌شود.
 	 */
-	const META_ORDER_SYSTEM_NOTE = '_hesabix_v2_order_system_note_id';
+	const META_ORDER_SYSTEM_NOTE = '_aban_v2_order_system_note_id';
 
 	/** @var string نسخهٔ قدیمی متای خطای فاکتور؛ فقط خوانده می‌شود و هنگام ثبت نظر جدید حذف می‌گردد */
-	const LEGACY_META_INVOICE_SYNC_ERROR_NOTE = '_hesabix_v2_invoice_sync_error_note_id';
+	const LEGACY_META_INVOICE_SYNC_ERROR_NOTE = '_aban_v2_invoice_sync_error_note_id';
 
 	/**
 	 * آیا همگام‌سازی خودکار (هوک‌ها و صف) برای این سفارش رد شود؟
@@ -100,8 +100,8 @@ class Hesabix_V2_Order_Sync_Meta
 			self::remove_order_system_note($order);
 		}
 
-		if (class_exists('Hesabix_V2_Invoice_Profit_Service')) {
-			Hesabix_V2_Invoice_Profit_Service::clear_for_order((int) $order_id);
+		if (class_exists('Aban_V2_Invoice_Profit_Service')) {
+			Aban_V2_Invoice_Profit_Service::clear_for_order((int) $order_id);
 		}
 	}
 
@@ -109,26 +109,26 @@ class Hesabix_V2_Order_Sync_Meta
 	 * اثر انگشت پارامترهایی که رفتار ثبت دریافت ووکامرس را تعیین می‌کنند (بدون هَش کردن کل خطوط فاکتور).
 	 *
 	 * @param WC_Order $order
-	 * @param int      $hesabix_invoice_id
-	 * @param array    $invoice_data خروجی mapper بعد از فیلتر hesabix_v2_invoice_data
+	 * @param int      $aban_invoice_id
+	 * @param array    $invoice_data خروجی mapper بعد از فیلتر aban_v2_invoice_data
 	 * @return string sha256 hex
 	 */
-	public static function compute_invoice_rp_sync_fingerprint($order, $hesabix_invoice_id, array $invoice_data)
+	public static function compute_invoice_rp_sync_fingerprint($order, $aban_invoice_id, array $invoice_data)
 	{
-		$hid = absint((string) $hesabix_invoice_id);
+		$hid = absint((string) $aban_invoice_id);
 		$ei = isset($invoice_data['extra_info']) && is_array($invoice_data['extra_info']) ? $invoice_data['extra_info'] : array();
 		$totals = isset($ei['totals']) && is_array($ei['totals']) ? $ei['totals'] : array();
 		$net = isset($totals['net']) ? (int) $totals['net'] : 0;
 		$currency_id = isset($invoice_data['currency_id']) ? (int) $invoice_data['currency_id'] : 0;
 		$is_pf = !empty($invoice_data['is_proforma']);
 
-		$dest = get_option('hesabix_v2_invoice_payment_destination', 'bank');
+		$dest = get_option('aban_v2_invoice_payment_destination', 'bank');
 		$dest = ($dest === 'cash_register') ? 'cash_register' : 'bank';
 		$account_ref = '';
 		if ($dest === 'cash_register') {
-			$account_ref = (string) absint((string) get_option('hesabix_v2_default_cash_register_id', ''));
+			$account_ref = (string) absint((string) get_option('aban_v2_default_cash_register_id', ''));
 		} else {
-			$account_ref = trim((string) get_option('hesabix_v2_default_bank_id', ''));
+			$account_ref = trim((string) get_option('aban_v2_default_bank_id', ''));
 		}
 
 		$parts = array(
@@ -150,11 +150,11 @@ class Hesabix_V2_Order_Sync_Meta
 	 * API دیگر اسناد پیوندخوردهٔ قبلی را حذف/جدید نکند (اسناد دستی که در لیست پیوند فاکتور نیستند دست‌نخورده می‌مانند).
 	 *
 	 * @param WC_Order   $order
-	 * @param int|null   $hesabix_invoice_id برای ایجاد فاکتور تازه null یا ۰
+	 * @param int|null   $aban_invoice_id برای ایجاد فاکتور تازه null یا ۰
 	 * @param array      $invoice_data
 	 * @return array{had_positive_rp:bool,omitted_payments:bool}
 	 */
-	public static function maybe_omit_repeat_invoice_payments($order, $hesabix_invoice_id, array &$invoice_data)
+	public static function maybe_omit_repeat_invoice_payments($order, $aban_invoice_id, array &$invoice_data)
 	{
 		$had_positive_rp = false;
 		if (isset($invoice_data['payments']) && is_array($invoice_data['payments'])) {
@@ -170,7 +170,7 @@ class Hesabix_V2_Order_Sync_Meta
 		}
 
 		$omitted = false;
-		$hid = absint((string) ($hesabix_invoice_id ?? 0));
+		$hid = absint((string) ($aban_invoice_id ?? 0));
 		if ($hid > 0 && $had_positive_rp && is_object($order) && ($order instanceof WC_Order)) {
 			$fp = self::compute_invoice_rp_sync_fingerprint($order, $hid, $invoice_data);
 			$stored = (string) $order->get_meta(self::META_RP_SYNC_FP, true);
@@ -192,9 +192,9 @@ class Hesabix_V2_Order_Sync_Meta
 	 * @param WC_Order $order
 	 * @param array    $rp_gate خروجی {@see maybe_omit_repeat_invoice_payments}
 	 * @param array    $invoice_data همان آرایهٔ نهایی ارسالی (بعد از حذف اختیاری payments)
-	 * @param int      $hesabix_invoice_id
+	 * @param int      $aban_invoice_id
 	 */
-	public static function persist_rp_sync_state_after_invoice_success($order, array $rp_gate, array $invoice_data, $hesabix_invoice_id)
+	public static function persist_rp_sync_state_after_invoice_success($order, array $rp_gate, array $invoice_data, $aban_invoice_id)
 	{
 		if (!is_object($order) || !($order instanceof WC_Order)) {
 			return;
@@ -210,7 +210,7 @@ class Hesabix_V2_Order_Sync_Meta
 			return;
 		}
 
-		$hid = absint((string) $hesabix_invoice_id);
+		$hid = absint((string) $aban_invoice_id);
 		if ($hid < 1) {
 			return;
 		}
@@ -360,7 +360,7 @@ class Hesabix_V2_Order_Sync_Meta
 		}
 
 		$content = sprintf(
-			__('خطا در ایجاد فاکتور حسابیکس: %s', 'hesabix-v2'),
+			__('خطا در ایجاد فاکتور آبان: %s', 'aban-v2'),
 			$body
 		);
 

@@ -5,11 +5,11 @@ import '../../widgets/invoice/warehouse_combobox_widget.dart';
 import '../../widgets/warehouse/warehouse_location_dropdown.dart';
 import '../../widgets/document/document_details_dialog.dart';
 import '../../core/calendar_controller.dart';
-import '../../core/date_utils.dart' show HesabixDateUtils;
+import '../../core/date_utils.dart' show AbanDateUtils;
 import '../../utils/error_extractor.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WarehouseDocumentDetailsPage extends StatefulWidget {
   final int businessId;
@@ -162,7 +162,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     if (dt == null) return iso;
     final cal = _calendarController;
     if (cal != null) {
-      return HesabixDateUtils.formatForDisplay(dt, cal.isJalali);
+      return AbanDateUtils.formatForDisplay(dt, cal.isJalali);
     }
     final mm = dt.minute.toString().padLeft(2, '0');
     final hh = dt.hour.toString().padLeft(2, '0');
@@ -386,7 +386,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       return Scaffold(
         appBar: AppBar(
           title: const Text('جزئیات حواله'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -395,7 +395,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       return Scaffold(
         appBar: AppBar(
           title: const Text('جزئیات حواله'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(child: Text('خطا: $_error')),
       );
@@ -404,7 +404,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       return Scaffold(
         appBar: AppBar(
           title: const Text('جزئیات حواله'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: Text('حواله یافت نشد')),
       );
@@ -420,7 +420,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     return Scaffold(
       appBar: AppBar(
         title: const Text('جزئیات حواله'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.print),
@@ -507,7 +507,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                         _buildInfoRow(
                           theme,
                           'تاریخ حواله',
-                          HesabixDateUtils.formatForDisplay(
+                          AbanDateUtils.formatForDisplay(
                             DateTime.tryParse(doc['document_date'] as String),
                             _calendarController!.isJalali,
                           ),

@@ -231,6 +231,6 @@ flutter analyze lib/services/receipt_payment_list_service.dart
 
 ## 📚 منابع
 
-- [DataTableWidget Documentation](../hesabixUI/hesabix_ui/lib/widgets/data_table/README.md)
+- [DataTableWidget Documentation](../abanUI/aban_ui/lib/widgets/data_table/README.md)
 - [API Documentation](../abanAPI/adapters/api/v1/receipts_payments.py)
 - [Service Implementation](../abanAPI/app/services/receipt_payment_service.py)

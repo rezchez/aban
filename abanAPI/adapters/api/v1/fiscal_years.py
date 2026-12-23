@@ -603,7 +603,7 @@ def migration_set_current_fiscal_year(
     db: Session = Depends(get_db),
     _: None = Depends(require_business_permission_dep("fiscal_years", "edit")),
 ) -> Dict[str, Any]:
-    """تعویض نرم سال جاری برای مهاجرت (سازگار با کلاینت Holoo2Hesabix)."""
+    """تعویض نرم سال جاری برای مهاجرت (سازگار با کلاینت Holoo2Aban)."""
     repo = FiscalYearRepository(db)
     fiscal_year = repo.set_current_for_business(business_id, int(payload.fiscal_year_id))
     cache = get_cache()

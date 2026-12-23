@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'web_utils.dart';
 
 /// کلیدهای ساده localStorage برای لودر HTML (بدون JSON) — قبل از بالا آمدن Flutter.
-const String kLoaderLocaleKey = 'hesabix_locale';
-const String kLoaderThemeModeKey = 'hesabix_theme_mode';
-const String kLoaderBrandKey = 'hesabix_theme_brand';
+const String kLoaderLocaleKey = 'aban_locale';
+const String kLoaderThemeModeKey = 'aban_theme_mode';
+const String kLoaderBrandKey = 'aban_theme_brand';
 
 void syncLoaderLocale(Locale locale) {
   if (!kIsWeb) return;

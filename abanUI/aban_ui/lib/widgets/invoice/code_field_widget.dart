@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 
 import 'invoice_form_layout.dart';
 

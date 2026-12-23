@@ -3,7 +3,7 @@ import 'package:intl/intl.dart' as intl;
 import '../core/date_utils.dart';
 
 DateTime _parseOrderDate(Map<String, dynamic> json, String key) {
-  return HesabixDateUtils.parseApiDate(
+  return AbanDateUtils.parseApiDate(
         json[key],
         rawValue: json['${key}_raw'],
       ) ??
@@ -12,7 +12,7 @@ DateTime _parseOrderDate(Map<String, dynamic> json, String key) {
 }
 
 DateTime? _parseOptionalOrderDate(Map<String, dynamic> json, String key) {
-  return HesabixDateUtils.parseApiDate(
+  return AbanDateUtils.parseApiDate(
         json[key],
         rawValue: json['${key}_raw'],
       ) ??

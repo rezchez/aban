@@ -2,27 +2,27 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/models/response_template.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/services/response_templates_service.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/widgets/support/message_bubble.dart';
-import 'package:hesabix_ui/widgets/support/ai_ticket_assistant.dart';
-import 'package:hesabix_ui/widgets/support/ticket_action_bar.dart';
-import 'package:hesabix_ui/widgets/support/ticket_attachment_picker.dart';
-import 'package:hesabix_ui/widgets/support/ticket_event_timeline.dart';
-import 'package:hesabix_ui/services/support_realtime_service.dart';
-import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
-import 'package:hesabix_ui/widgets/support/ticket_composer.dart';
-import 'package:hesabix_ui/widgets/support/ticket_pinned_request.dart';
-import 'package:hesabix_ui/widgets/support/ticket_meta_sidebar.dart';
-import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
-import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/models/response_template.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/services/response_templates_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/widgets/support/message_bubble.dart';
+import 'package:aban_ui/widgets/support/ai_ticket_assistant.dart';
+import 'package:aban_ui/widgets/support/ticket_action_bar.dart';
+import 'package:aban_ui/widgets/support/ticket_attachment_picker.dart';
+import 'package:aban_ui/widgets/support/ticket_event_timeline.dart';
+import 'package:aban_ui/services/support_realtime_service.dart';
+import 'package:aban_ui/widgets/support/sla_indicator.dart';
+import 'package:aban_ui/widgets/support/ticket_composer.dart';
+import 'package:aban_ui/widgets/support/ticket_pinned_request.dart';
+import 'package:aban_ui/widgets/support/ticket_meta_sidebar.dart';
+import 'package:aban_ui/widgets/support/ticket_status_chip.dart';
+import 'package:aban_ui/utils/support_ticket_clipboard.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 enum TicketDetailDisplayMode { dialog, page, embedded }
 
@@ -768,13 +768,13 @@ class _TicketDetailViewState extends State<TicketDetailView> {
   String _formatTicketDate(DateTime dateTime) {
     final localDateTime = dateTime.isUtc ? dateTime.toLocal() : dateTime;
     final isJalali = widget.calendarController?.isJalali ?? true;
-    return date_utils.HesabixDateUtils.formatDateTime(localDateTime, isJalali);
+    return date_utils.AbanDateUtils.formatDateTime(localDateTime, isJalali);
   }
 
   String _formatClipboardDateTime(DateTime dateTime) {
     final localDateTime = dateTime.isUtc ? dateTime.toLocal() : dateTime;
     final isJalali = widget.calendarController?.isJalali ?? true;
-    return date_utils.HesabixDateUtils.formatDateTime(localDateTime, isJalali);
+    return date_utils.AbanDateUtils.formatDateTime(localDateTime, isJalali);
   }
 
   Future<void> _copyFullTicketText(BuildContext context) async {

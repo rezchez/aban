@@ -15,7 +15,7 @@ buildscript {
             if (gf.exists()) {
                 gf.withReader('UTF-8') { Reader r -> p.load(r) }
             }
-            def base = (p.getProperty('hesabix.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
+            def base = (p.getProperty('aban.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
             repo.url = base + '/android/maven2/'
         }
         maven { MavenArtifactRepository repo ->
@@ -24,7 +24,7 @@ buildscript {
             if (gf.exists()) {
                 gf.withReader('UTF-8') { Reader r -> p.load(r) }
             }
-            def base = (p.getProperty('hesabix.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
+            def base = (p.getProperty('aban.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
             repo.url = base + '/maven2/'
         }
         maven { MavenArtifactRepository repo ->
@@ -33,7 +33,7 @@ buildscript {
             if (gf.exists()) {
                 gf.withReader('UTF-8') { Reader r -> p.load(r) }
             }
-            def base = (p.getProperty('hesabix.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
+            def base = (p.getProperty('aban.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
             repo.url = base + '/gradle-plugins/'
         }
         mavenCentral()
@@ -54,7 +54,7 @@ rootProject.allprojects { proj ->
             if (gf.exists()) {
                 gf.withReader('UTF-8') { Reader r -> p.load(r) }
             }
-            def base = (p.getProperty('hesabix.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
+            def base = (p.getProperty('aban.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
             repo.url = base + '/android/maven2/'
         }
         maven { MavenArtifactRepository repo ->
@@ -63,7 +63,7 @@ rootProject.allprojects { proj ->
             if (gf.exists()) {
                 gf.withReader('UTF-8') { Reader r -> p.load(r) }
             }
-            def base = (p.getProperty('hesabix.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
+            def base = (p.getProperty('aban.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
             repo.url = base + '/maven2/'
         }
         maven { MavenArtifactRepository repo ->
@@ -72,7 +72,7 @@ rootProject.allprojects { proj ->
             if (gf.exists()) {
                 gf.withReader('UTF-8') { Reader r -> p.load(r) }
             }
-            def base = (p.getProperty('hesabix.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
+            def base = (p.getProperty('aban.gradle.mirror') ?: 'https://gradle.mirror.hesabix.ir').toString().trim().replaceAll(/\/+$/, '')
             repo.url = base + '/gradle-plugins/'
         }
         mavenCentral()

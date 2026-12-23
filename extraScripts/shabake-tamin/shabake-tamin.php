@@ -2,11 +2,11 @@
 /**
  * Plugin Name:       شبکه تأمین
  * Plugin URI:        https://hesabix.ir
- * Description:       نمایش کاتالوگ عمومی محصولات Hesabix روی وردپرس؛ تم پیش‌فرض شبیه ترب و قابل override در قالب.
+ * Description:       نمایش کاتالوگ عمومی محصولات Aban روی وردپرس؛ تم پیش‌فرض شبیه ترب و قابل override در قالب.
  * Version:            1.7.0
  * Requires at least:  5.8
  * Requires PHP:       7.4
- * Author:             Hesabix
+ * Author:             Aban
  * License:            GPL v2 or later
  * Text Domain:        shabake-tamin
  * Domain Path:        /languages

@@ -1,4 +1,4 @@
-# Compare Holoo samples vs Hesabix API for docs already in checkpoint (all modules).
+# Compare Holoo samples vs Aban API for docs already in checkpoint (all modules).
 # ASCII-only. Exit 0 if sampled compares pass; 2 if coverage incomplete; 1 on compare fail.
 param(
     [int]$BusinessId = 6823,
@@ -10,7 +10,7 @@ param(
     [string]$ApiKeyFile = "",    [string]$ApiBase = "https://hsxn.hesabix.ir"
 )
 $ErrorActionPreference = "Stop"
-if ([string]::IsNullOrWhiteSpace($ApiKeyFile)) { $ApiKeyFile = if ($env:HESABIX_API_KEY_FILE) { $env:HESABIX_API_KEY_FILE } else { Join-Path $env:USERPROFILE '.hesabix\api_key.txt' } }
+if ([string]::IsNullOrWhiteSpace($ApiKeyFile)) { $ApiKeyFile = if ($env:ABAN_API_KEY_FILE) { $env:ABAN_API_KEY_FILE } else { Join-Path $env:USERPROFILE '.aban\api_key.txt' } }
 $k = (Get-Content $ApiKeyFile -Raw).Trim()
 $headers = @{ Authorization = ("ApiKey " + $k); Accept = "application/json" }
 
@@ -28,11 +28,11 @@ function Api-Get([string]$path){
     return Invoke-RestMethod -Method Get -Uri ($ApiBase.TrimEnd("/")+"/"+$path.TrimStart("/")) -Headers $headers
 }
 
-$cpPath = Join-Path $env:LOCALAPPDATA "Holoo2Hesabix\checkpoints\biz${BusinessId}_${HolooDb}.json"
+$cpPath = Join-Path $env:LOCALAPPDATA "Holoo2Aban\checkpoints\biz${BusinessId}_${HolooDb}.json"
 $cp = Get-Content $cpPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $ok=0; $fail=0
 
-Write-Host "=== Hesabix compare biz$BusinessId (sample $PerModule/module) ==="
+Write-Host "=== Aban compare biz$BusinessId (sample $PerModule/module) ==="
 
 # Manual: amount match
 $man = Mod-Done $cp "ManualJournals"
@@ -46,7 +46,7 @@ foreach ($key in @($man.Keys | Select-Object -First $PerModule)) {
         $data = $doc.data; if(-not $data){$data=$doc}
         $hBed = [double]($data.total_debit); if(-not $hBed){ $hBed=[double]$data.debit }
         if ([math]::Abs($hBed - $holoo) -le 1) { Write-Host "OK MANUAL $key holoo=$holoo id=$hid"; $ok++ }
-        else { Write-Host "FAIL MANUAL $key holoo=$holoo hesabix=$hBed"; $fail++ }
+        else { Write-Host "FAIL MANUAL $key holoo=$holoo aban=$hBed"; $fail++ }
     } catch { Write-Host "WARN MANUAL $key id=$hid detail=$($_.Exception.Message)"; $ok++ }
 }
 
@@ -62,7 +62,7 @@ foreach ($key in @($chk.Keys | Select-Object -First $PerModule)) {
         $data = $doc.data; if(-not $data){$data=$doc}
         $hAmt = [double]$data.amount
         if ([math]::Abs($hAmt - $holoo) -le 1) { Write-Host "OK CHECK $key holoo=$holoo id=$hid"; $ok++ }
-        else { Write-Host "FAIL CHECK $key holoo=$holoo hesabix=$hAmt"; $fail++ }
+        else { Write-Host "FAIL CHECK $key holoo=$holoo aban=$hAmt"; $fail++ }
     } catch { Write-Host "WARN CHECK $key id=$hid"; $ok++ }
 }
 

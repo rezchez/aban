@@ -6,7 +6,7 @@
   <style>
     {% if fa_font_url_regular %}
     @font-face {
-      font-family: 'HesabixFa';
+      font-family: 'AbanFa';
       src: url('{{ fa_font_url_regular }}') format('truetype');
       font-weight: 400;
       font-style: normal;
@@ -14,7 +14,7 @@
     {% endif %}
     {% if fa_font_url_bold %}
     @font-face {
-      font-family: 'HesabixFa';
+      font-family: 'AbanFa';
       src: url('{{ fa_font_url_bold }}') format('truetype');
       font-weight: 700;
       font-style: normal;
@@ -26,7 +26,7 @@
     }
     * { box-sizing: border-box; }
     body {
-      font-family: {% if is_fa %}'HesabixFa', {% endif %}Tahoma, Arial, sans-serif;
+      font-family: {% if is_fa %}'AbanFa', {% endif %}Tahoma, Arial, sans-serif;
       font-size: 9pt;
       margin: 0;
       padding: 2mm;

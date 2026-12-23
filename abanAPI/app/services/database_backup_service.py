@@ -106,7 +106,7 @@ class DatabaseBackupService:
     def get_backup_filename(self, compress: bool = True) -> str:
         ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         ext = "sql.gz" if compress else "sql"
-        return f"hesabix_db_backup_{ts}.{ext}"
+        return f"aban_db_backup_{ts}.{ext}"
 
     def deliver_download(self, compress: bool = True) -> tuple[bytes, str]:
         """بکاپ برای دانلود مستقیم. برمی‌گرداند (content, filename)."""
@@ -128,7 +128,7 @@ class DatabaseBackupService:
         email_service = EmailService(self.db)
         return email_service.send_email_with_attachment(
             to=to_email,
-            subject=f"بکاپ دیتابیس Hesabix - {datetime.utcnow().strftime('%Y-%m-%d %H:%M')}",
+            subject=f"بکاپ دیتابیس Aban - {datetime.utcnow().strftime('%Y-%m-%d %H:%M')}",
             body="فایل بکاپ دیتابیس در پیوست این ایمیل قرار دارد.",
             attachment_filename=filename,
             attachment_content=content,

@@ -84,7 +84,7 @@ def split_full_name(full_name: Optional[str]) -> tuple[Optional[str], Optional[s
 
 
 class RemainingBusinessMigration:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy",
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -141,8 +141,8 @@ class RemainingBusinessMigration:
 			SELECT 
 				old.id as old_user_id,
 				new.id as new_user_id
-			FROM hesabixOld.user old
-			INNER JOIN hesabixpy.users new ON (
+			FROM abanOld.user old
+			INNER JOIN abanpy.users new ON (
 				(old.email IS NOT NULL AND new.email IS NOT NULL AND LOWER(TRIM(old.email)) = LOWER(TRIM(new.email))) OR
 				(old.mobile IS NOT NULL AND new.mobile IS NOT NULL AND REPLACE(REPLACE(REPLACE(old.mobile, '+', ''), ' ', ''), '-', '') = REPLACE(REPLACE(REPLACE(new.mobile, '+', ''), ' ', ''), '-', ''))
 			)
@@ -165,9 +165,9 @@ class RemainingBusinessMigration:
 				old_u.id, old_u.email, old_u.password, old_u.full_name, 
 				old_u.mobile, old_u.active, old_u.date_register, 
 				old_u.invited_by_id, old_u.invate_code
-			FROM hesabixOld.user old_u
-			INNER JOIN hesabixOld.business old_b ON old_u.id = old_b.owner_id
-			LEFT JOIN hesabixpy.users new_u ON (
+			FROM abanOld.user old_u
+			INNER JOIN abanOld.business old_b ON old_u.id = old_b.owner_id
+			LEFT JOIN abanpy.users new_u ON (
 				(old_u.email IS NOT NULL AND new_u.email IS NOT NULL AND LOWER(TRIM(old_u.email)) = LOWER(TRIM(new_u.email))) OR
 				(old_u.mobile IS NOT NULL AND new_u.mobile IS NOT NULL AND REPLACE(REPLACE(REPLACE(old_u.mobile, '+', ''), ' ', ''), '-', '') = REPLACE(REPLACE(REPLACE(new_u.mobile, '+', ''), ' ', ''), '-', ''))
 			)
@@ -175,7 +175,7 @@ class RemainingBusinessMigration:
 				AND new_u.id IS NULL
 				AND (old_u.email IS NOT NULL OR old_u.mobile IS NOT NULL)
 				AND old_b.id IN (
-					SELECT DISTINCT bid_id FROM hesabixOld.hesabdari_doc 
+					SELECT DISTINCT bid_id FROM abanOld.hesabdari_doc 
 					WHERE type IN ('sell', 'buy', 'rfsell', 'rfbuy') AND is_approved = 1
 				)
 		""")
@@ -348,20 +348,20 @@ class RemainingBusinessMigration:
 				old_business.shomaresabt, old_business.country, old_business.ostan,
 				old_business.shahrestan, old_business.postalcode, old_business.tel,
 				old_business.mobile, old_business.address, old_business.email
-			FROM hesabixOld.business old_business
-			INNER JOIN hesabixOld.user old_user ON old_business.owner_id = old_user.id
-			INNER JOIN hesabixpy.users new_user ON (
+			FROM abanOld.business old_business
+			INNER JOIN abanOld.user old_user ON old_business.owner_id = old_user.id
+			INNER JOIN abanpy.users new_user ON (
 				(old_user.email IS NOT NULL AND new_user.email IS NOT NULL AND LOWER(TRIM(old_user.email)) = LOWER(TRIM(new_user.email))) OR
 				(old_user.mobile IS NOT NULL AND new_user.mobile IS NOT NULL AND REPLACE(REPLACE(REPLACE(old_user.mobile, '+', ''), ' ', ''), '-', '') = REPLACE(REPLACE(REPLACE(new_user.mobile, '+', ''), ' ', ''), '-', ''))
 			)
-			LEFT JOIN hesabixpy.businesses new_business ON (
+			LEFT JOIN abanpy.businesses new_business ON (
 				new_business.owner_id = new_user.id 
 				AND new_business.name = old_business.name
 			)
 			WHERE old_user.active = 1
 				AND new_business.id IS NULL
 				AND old_business.id IN (
-					SELECT DISTINCT bid_id FROM hesabixOld.hesabdari_doc 
+					SELECT DISTINCT bid_id FROM abanOld.hesabdari_doc 
 					WHERE type IN ('sell', 'buy', 'rfsell', 'rfbuy') AND is_approved = 1
 				)
 		""")
@@ -487,7 +487,7 @@ class RemainingBusinessMigration:
 		"""انتقال سال مالی یک کسب و کار"""
 		query = text("""
 			SELECT id, bid_id, label, head, start, end
-			FROM hesabixOld.year
+			FROM abanOld.year
 			WHERE bid_id = :bid_id
 			LIMIT 1
 		""")
@@ -541,7 +541,7 @@ class RemainingBusinessMigration:
 	
 	def create_person_type_mapping(self) -> Dict[int, str]:
 		"""ایجاد mapping برای person_type"""
-		query = text("SELECT id, label FROM hesabixOld.person_type")
+		query = text("SELECT id, label FROM abanOld.person_type")
 		results = self.old_db.execute(query).fetchall()
 		mapping = {}
 		for row in results:
@@ -558,7 +558,7 @@ class RemainingBusinessMigration:
 				company, shenasemeli, codeeghtesadi, sabt,
 				keshvar, ostan, shahr, postalcode,
 				email, website, fax, birthday, payment_id
-			FROM hesabixOld.person
+			FROM abanOld.person
 			WHERE bid_id = :bid_id
 		""")
 		
@@ -652,7 +652,7 @@ class RemainingBusinessMigration:
 			SELECT 
 				id, bid_id, name, card_num, shaba, account_num,
 				owner, shobe, pos_num, des, mobile_internet_bank, code, money_id
-			FROM hesabixOld.bank_account
+			FROM abanOld.bank_account
 			WHERE bid_id = :bid_id
 		""")
 		
@@ -729,7 +729,7 @@ class RemainingBusinessMigration:
 		query = text("""
 			SELECT 
 				id, bid_id, name, des, code, money_id
-			FROM hesabixOld.cashdesk
+			FROM abanOld.cashdesk
 			WHERE bid_id = :bid_id
 		""")
 		
@@ -800,7 +800,7 @@ class RemainingBusinessMigration:
 		query = text("""
 			SELECT 
 				id, bid_id, name, des, code, money_id
-			FROM hesabixOld.salary
+			FROM abanOld.salary
 			WHERE bid_id = :bid_id
 		""")
 		
@@ -862,7 +862,7 @@ class RemainingBusinessMigration:
 	
 	def create_unit_mapping(self) -> Dict[int, str]:
 		"""ایجاد mapping برای واحدها"""
-		query = text("SELECT id, name FROM hesabixOld.commodity_unit")
+		query = text("SELECT id, name FROM abanOld.commodity_unit")
 		results = self.old_db.execute(query).fetchall()
 		mapping = {}
 		for row in results:
@@ -873,7 +873,7 @@ class RemainingBusinessMigration:
 		"""ایجاد mapping برای دسته‌بندی‌ها"""
 		query = text("""
 			SELECT DISTINCT cat_id
-			FROM hesabixOld.commodity
+			FROM abanOld.commodity
 			WHERE bid_id = :bid_id AND cat_id IS NOT NULL
 		""")
 		results = self.old_db.execute(query, {"bid_id": old_business_id}).fetchall()
@@ -886,7 +886,7 @@ class RemainingBusinessMigration:
 			
 			# دریافت نام دسته‌بندی
 			cat_query = text("""
-				SELECT name FROM hesabixOld.commodity_cat
+				SELECT name FROM abanOld.commodity_cat
 				WHERE id = :cat_id
 			""")
 			cat_result = self.old_db.execute(cat_query, {"cat_id": old_cat_id}).fetchone()
@@ -949,7 +949,7 @@ class RemainingBusinessMigration:
 				id, bid_id, name, khadamat, price_buy, price_sell,
 				cat_id, unit_id, order_point, commodity_count_check,
 				without_tax, min_order_count, day_loading, des, code
-			FROM hesabixOld.commodity
+			FROM abanOld.commodity
 			WHERE bid_id = :bid_id
 		""")
 		
@@ -1037,7 +1037,7 @@ class RemainingBusinessMigration:
 		"""ایجاد mapping برای person_id"""
 		# دریافت اشخاص قدیمی
 		old_query = text("""
-			SELECT id, code FROM hesabixOld.person
+			SELECT id, code FROM abanOld.person
 			WHERE bid_id = :bid_id
 		""")
 		old_results = self.old_db.execute(old_query, {"bid_id": old_business_id}).fetchall()
@@ -1070,7 +1070,7 @@ class RemainingBusinessMigration:
 		"""ایجاد mapping برای bank_account_id"""
 		# دریافت حساب‌های بانکی قدیمی
 		old_query = text("""
-			SELECT id, code FROM hesabixOld.bank_account
+			SELECT id, code FROM abanOld.bank_account
 			WHERE bid_id = :bid_id
 		""")
 		old_results = self.old_db.execute(old_query, {"bid_id": old_business_id}).fetchall()
@@ -1108,7 +1108,7 @@ class RemainingBusinessMigration:
 				id, bid_id, type, status, date_stamp, pay_date,
 				number, sayad_num, bank_oncheque, amount, money_id,
 				person_id, bank_id, transfered, des
-			FROM hesabixOld.cheque
+			FROM abanOld.cheque
 			WHERE bid_id = :bid_id
 		""")
 		
@@ -1202,7 +1202,7 @@ class RemainingBusinessMigration:
 				accounting, report, log, permission, salary, cashdesk,
 				store, wallet, archive_upload, archive_mod, archive_delete,
 				archive_view, cheque, inquiry, ai, plug_warranty_manager
-			FROM hesabixOld.permission
+			FROM abanOld.permission
 			WHERE bid_id = :bid_id AND owner = 0
 		""")
 		
@@ -1401,8 +1401,8 @@ class RemainingBusinessMigration:
 def main():
 	parser = argparse.ArgumentParser(description="انتقال کسب و کارهای منتقل نشده و موارد مرتبط")
 	parser.add_argument("--dry-run", action="store_true", help="اجرای تست بدون تغییر در دیتابیس")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--db-user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--db-password", default="136431", help="رمز عبور دیتابیس")
 	parser.add_argument("--db-host", default="localhost", help="آدرس دیتابیس")

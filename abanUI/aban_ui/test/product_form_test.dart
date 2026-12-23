@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/product_form_data.dart';
-import 'package:hesabix_ui/models/product_supplier_item.dart';
-import 'package:hesabix_ui/utils/product_form_validator.dart';
+import 'package:aban_ui/models/product_form_data.dart';
+import 'package:aban_ui/models/product_supplier_item.dart';
+import 'package:aban_ui/utils/product_form_validator.dart';
 
 void main() {
   group('ProductFormData Tests', () {

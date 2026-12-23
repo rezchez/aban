@@ -1,4 +1,4 @@
-Friend Class HesabixUser
+Friend Class AbanUser
     Public Property Id As Integer
     Public Property Email As String
     Public Property Mobile As String
@@ -17,7 +17,7 @@ Friend Class HesabixUser
     End Property
 End Class
 
-Friend Class HesabixBusiness
+Friend Class AbanBusiness
     Public Property Id As Integer
     Public Property Name As String
     Public Property BusinessType As String
@@ -85,7 +85,7 @@ End Class
 
 Friend Class LoginResult
     Public Property ApiKey As String
-    Public Property User As HesabixUser
+    Public Property User As AbanUser
 End Class
 
 ''' <summary>یک ردیف نتیجه bulk-upsert اشخاص/کالا.</summary>
@@ -114,7 +114,7 @@ Friend Class BulkUpsertResult
     Public Property Total As Integer
 End Class
 
-Friend Class HesabixFiscalYear
+Friend Class AbanFiscalYear
     Public Property Id As Integer
     Public Property Title As String
     Public Property StartDate As String
@@ -129,8 +129,8 @@ Friend Class HolooFiscalYearSlice
 End Class
 
 Friend Class EnsureFiscalYearsResult
-    Public Property Items As New List(Of HesabixFiscalYear)
+    Public Property Items As New List(Of AbanFiscalYear)
     Public Property CreatedCount As Integer
     Public Property ReusedCount As Integer
-    Public Property Current As HesabixFiscalYear
+    Public Property Current As AbanFiscalYear
 End Class

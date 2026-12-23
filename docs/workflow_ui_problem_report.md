@@ -198,7 +198,7 @@ void _showFieldSelector(
 ---
 
 **تاریخ گزارش:** 2025-12-04
-**فایل مشکل‌دار:** `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
+**فایل مشکل‌دار:** `abanUI/aban_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
 **خطوط مشکل‌دار:** 857-859
 
 

@@ -3,7 +3,7 @@
  * فارسی‌سازی رابطٔ WooCommerce — برای localeهای fa؛ در gettext وقتی ترجمهٔ رسمی نباشد یا همان انگلیسی باشد،
  * و برای اسکریپت‌های بلوک (React) با تزریق/ادغام JSON مخصوص wp.i18n.
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * آیا فارسی‌ساز ووکامرس فعال شود؟ (فقط وقتی locale سایت با fa شروع شود.)
  */
-function hesabix2_wc_fa_should_apply() {
+function aban2_wc_fa_should_apply() {
 	$loc = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
 	return is_string( $loc ) && str_starts_with( strtolower( $loc ), 'fa' );
 }
@@ -23,7 +23,7 @@ function hesabix2_wc_fa_should_apply() {
  *
  * @return array<string, string>
  */
-function hesabix2_wc_fa_get_string_map() {
+function aban2_wc_fa_get_string_map() {
 	$map = array(
 		// مینی‌سبد و سبد
 		'No products in the cart.'                    => 'سبد خرید شما خالی است.',
@@ -391,7 +391,7 @@ function hesabix2_wc_fa_get_string_map() {
 		'There are no payment methods available. Please contact us for help placing your order.' => 'هیچ روش پرداختی فعال نیست. برای ثبت سفارش با ما تماس بگیرید.',
 	);
 
-	return apply_filters( 'hesabix2_wc_fa_string_map', $map );
+	return apply_filters( 'aban2_wc_fa_string_map', $map );
 }
 
 /**
@@ -400,7 +400,7 @@ function hesabix2_wc_fa_get_string_map() {
  * @param array<string, string> $map .
  * @return string
  */
-function hesabix2_wc_fa_build_jed_json( array $map ) {
+function aban2_wc_fa_build_jed_json( array $map ) {
 	$domain = 'woocommerce';
 	$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
 	$jed    = array(
@@ -434,14 +434,14 @@ function hesabix2_wc_fa_build_jed_json( array $map ) {
  * @param string $translations JSON خام.
  * @return string
  */
-function hesabix2_wc_fa_merge_jed_string_map( $translations ) {
-	$map = hesabix2_wc_fa_get_string_map();
+function aban2_wc_fa_merge_jed_string_map( $translations ) {
+	$map = aban2_wc_fa_get_string_map();
 	if ( '' === trim( (string) $translations ) ) {
-		return hesabix2_wc_fa_build_jed_json( $map );
+		return aban2_wc_fa_build_jed_json( $map );
 	}
 	$data = json_decode( (string) $translations, true );
 	if ( ! is_array( $data ) || ! isset( $data['locale_data']['woocommerce'] ) || ! is_array( $data['locale_data']['woocommerce'] ) ) {
-		return hesabix2_wc_fa_build_jed_json( $map );
+		return aban2_wc_fa_build_jed_json( $map );
 	}
 	$bucket =& $data['locale_data']['woocommerce'];
 	foreach ( $map as $msgid => $msgstr ) {
@@ -461,17 +461,17 @@ function hesabix2_wc_fa_merge_jed_string_map( $translations ) {
  * @param string            $domain .
  * @return string|null|false
  */
-function hesabix2_wc_fa_pre_load_script_translations( $loaded, $file, $handle, $domain ) {
+function aban2_wc_fa_pre_load_script_translations( $loaded, $file, $handle, $domain ) {
 	if ( null !== $loaded ) {
 		return $loaded;
 	}
-	if ( 'woocommerce' !== $domain || ! hesabix2_wc_fa_should_apply() ) {
+	if ( 'woocommerce' !== $domain || ! aban2_wc_fa_should_apply() ) {
 		return null;
 	}
 	if ( $file && is_readable( $file ) ) {
 		return null;
 	}
-	return hesabix2_wc_fa_build_jed_json( hesabix2_wc_fa_get_string_map() );
+	return aban2_wc_fa_build_jed_json( aban2_wc_fa_get_string_map() );
 }
 
 /**
@@ -483,11 +483,11 @@ function hesabix2_wc_fa_pre_load_script_translations( $loaded, $file, $handle, $
  * @param string $domain       .
  * @return string
  */
-function hesabix2_wc_fa_load_script_translations( $translations, $file, $handle, $domain ) {
-	if ( 'woocommerce' !== $domain || ! hesabix2_wc_fa_should_apply() ) {
+function aban2_wc_fa_load_script_translations( $translations, $file, $handle, $domain ) {
+	if ( 'woocommerce' !== $domain || ! aban2_wc_fa_should_apply() ) {
 		return $translations;
 	}
-	return hesabix2_wc_fa_merge_jed_string_map( $translations );
+	return aban2_wc_fa_merge_jed_string_map( $translations );
 }
 
 /**
@@ -497,7 +497,7 @@ function hesabix2_wc_fa_load_script_translations( $translations, $file, $handle,
  *
  * @return array<string, array<string, string>>
  */
-function hesabix2_wc_fa_get_string_map_context() {
+function aban2_wc_fa_get_string_map_context() {
 	$m = array(
 		'breadcrumb' => array(
 			'Home' => 'خانه',
@@ -506,7 +506,7 @@ function hesabix2_wc_fa_get_string_map_context() {
 			'From:' => 'از:',
 		),
 	);
-	return apply_filters( 'hesabix2_wc_fa_string_map_context', $m );
+	return apply_filters( 'aban2_wc_fa_string_map_context', $m );
 }
 
 /**
@@ -516,7 +516,7 @@ function hesabix2_wc_fa_get_string_map_context() {
  *
  * @return array<int, array{single:string,plural:string,fa_single:string,fa_plural:string}>
  */
-function hesabix2_wc_fa_get_ngettext_rules() {
+function aban2_wc_fa_get_ngettext_rules() {
 	$rules = array(
 		array(
 			'single'    => '%1$s review for %2$s',
@@ -562,7 +562,7 @@ function hesabix2_wc_fa_get_ngettext_rules() {
 		),
 	);
 
-	return apply_filters( 'hesabix2_wc_fa_ngettext_rules', $rules );
+	return apply_filters( 'aban2_wc_fa_ngettext_rules', $rules );
 }
 
 /**
@@ -571,7 +571,7 @@ function hesabix2_wc_fa_get_ngettext_rules() {
  * @param string $translation نتیجهٔ ترجمه فعلی.
  * @param string $original متن انگلیسی.
  */
-function hesabix2_wc_fa_is_fallback( $translation, $original ) {
+function aban2_wc_fa_is_fallback( $translation, $original ) {
 	return '' === trim( $translation ) || $translation === $original;
 }
 
@@ -581,18 +581,18 @@ function hesabix2_wc_fa_is_fallback( $translation, $original ) {
  * @param string|false $domain      .
  * @return string|false
  */
-function hesabix2_wc_fa_translate_gettext( $translation, $text, $domain ) {
-	if ( 'woocommerce' !== $domain || ! hesabix2_wc_fa_should_apply() ) {
+function aban2_wc_fa_translate_gettext( $translation, $text, $domain ) {
+	if ( 'woocommerce' !== $domain || ! aban2_wc_fa_should_apply() ) {
 		return $translation;
 	}
-	if ( ! hesabix2_wc_fa_is_fallback( (string) $translation, $text ) ) {
+	if ( ! aban2_wc_fa_is_fallback( (string) $translation, $text ) ) {
 		return $translation;
 	}
 	static $cache = array();
 	if ( isset( $cache[ $text ] ) ) {
 		return $cache[ $text ];
 	}
-	$map = hesabix2_wc_fa_get_string_map();
+	$map = aban2_wc_fa_get_string_map();
 	if ( isset( $map[ $text ] ) ) {
 		$cache[ $text ] = $map[ $text ];
 		return $cache[ $text ];
@@ -607,11 +607,11 @@ function hesabix2_wc_fa_translate_gettext( $translation, $text, $domain ) {
  * @param string|false $domain      .
  * @return string|false
  */
-function hesabix2_wc_fa_translate_gettext_context( $translation, $text, $context, $domain ) {
-	if ( 'woocommerce' !== $domain || ! hesabix2_wc_fa_should_apply() ) {
+function aban2_wc_fa_translate_gettext_context( $translation, $text, $context, $domain ) {
+	if ( 'woocommerce' !== $domain || ! aban2_wc_fa_should_apply() ) {
 		return $translation;
 	}
-	if ( ! hesabix2_wc_fa_is_fallback( (string) $translation, $text ) ) {
+	if ( ! aban2_wc_fa_is_fallback( (string) $translation, $text ) ) {
 		return $translation;
 	}
 	static $memo = array();
@@ -619,7 +619,7 @@ function hesabix2_wc_fa_translate_gettext_context( $translation, $text, $context
 	if ( isset( $memo[ $key ] ) ) {
 		return $memo[ $key ];
 	}
-	$ctx = hesabix2_wc_fa_get_string_map_context();
+	$ctx = aban2_wc_fa_get_string_map_context();
 	if ( isset( $ctx[ $context ][ $text ] ) ) {
 		$memo[ $key ] = $ctx[ $context ][ $text ];
 		return $memo[ $key ];
@@ -635,14 +635,14 @@ function hesabix2_wc_fa_translate_gettext_context( $translation, $text, $context
  * @param string|false $domain      .
  * @return string|false
  */
-function hesabix2_wc_fa_translate_ngettext( $translation, $single, $plural, $number, $domain ) {
-	if ( 'woocommerce' !== $domain || ! hesabix2_wc_fa_should_apply() ) {
+function aban2_wc_fa_translate_ngettext( $translation, $single, $plural, $number, $domain ) {
+	if ( 'woocommerce' !== $domain || ! aban2_wc_fa_should_apply() ) {
 		return $translation;
 	}
 	if ( $translation !== $single && $translation !== $plural ) {
 		return $translation;
 	}
-	foreach ( hesabix2_wc_fa_get_ngettext_rules() as $entry ) {
+	foreach ( aban2_wc_fa_get_ngettext_rules() as $entry ) {
 		if ( $entry['single'] !== $single || $entry['plural'] !== $plural ) {
 			continue;
 		}
@@ -662,8 +662,8 @@ function hesabix2_wc_fa_translate_ngettext( $translation, $single, $plural, $num
  * @param string|false $domain       .
  * @return string|false
  */
-function hesabix2_wc_fa_translate_ngettext_context( $translation, $single, $plural, $number, $context, $domain ) {
-	if ( 'woocommerce' !== $domain || ! hesabix2_wc_fa_should_apply() ) {
+function aban2_wc_fa_translate_ngettext_context( $translation, $single, $plural, $number, $context, $domain ) {
+	if ( 'woocommerce' !== $domain || ! aban2_wc_fa_should_apply() ) {
 		return $translation;
 	}
 	if ( $translation !== $single && $translation !== $plural ) {
@@ -679,7 +679,7 @@ function hesabix2_wc_fa_translate_ngettext_context( $translation, $single, $plur
 	}
 
 	return apply_filters(
-		'hesabix2_wc_fa_ngettext_context',
+		'aban2_wc_fa_ngettext_context',
 		$translation,
 		$single,
 		$plural,
@@ -692,19 +692,19 @@ function hesabix2_wc_fa_translate_ngettext_context( $translation, $single, $plur
 /**
  * ثبت فیلترها بعد از هوکٔ init تا با جهتٔ ترجمهٔ وردپرس ۶.۷+ همسو باشد؛ ووکامرس تا قبل از init بارگذاری شده است.
  */
-function hesabix2_wc_fa_bootstrap() {
+function aban2_wc_fa_bootstrap() {
 	if ( ! class_exists( 'WooCommerce', false ) ) {
 		return;
 	}
-	if ( ! apply_filters( 'hesabix2_wc_fa_enable', true ) ) {
+	if ( ! apply_filters( 'aban2_wc_fa_enable', true ) ) {
 		return;
 	}
-	add_filter( 'gettext', 'hesabix2_wc_fa_translate_gettext', 110, 3 );
-	add_filter( 'gettext_with_context', 'hesabix2_wc_fa_translate_gettext_context', 110, 4 );
-	add_filter( 'ngettext', 'hesabix2_wc_fa_translate_ngettext', 110, 5 );
-	add_filter( 'ngettext_with_context', 'hesabix2_wc_fa_translate_ngettext_context', 110, 6 );
+	add_filter( 'gettext', 'aban2_wc_fa_translate_gettext', 110, 3 );
+	add_filter( 'gettext_with_context', 'aban2_wc_fa_translate_gettext_context', 110, 4 );
+	add_filter( 'ngettext', 'aban2_wc_fa_translate_ngettext', 110, 5 );
+	add_filter( 'ngettext_with_context', 'aban2_wc_fa_translate_ngettext_context', 110, 6 );
 
-	add_filter( 'pre_load_script_translations', 'hesabix2_wc_fa_pre_load_script_translations', 10, 4 );
-	add_filter( 'load_script_translations', 'hesabix2_wc_fa_load_script_translations', 10, 4 );
+	add_filter( 'pre_load_script_translations', 'aban2_wc_fa_pre_load_script_translations', 10, 4 );
+	add_filter( 'load_script_translations', 'aban2_wc_fa_load_script_translations', 10, 4 );
 }
-add_action( 'init', 'hesabix2_wc_fa_bootstrap', 1 );
+add_action( 'init', 'aban2_wc_fa_bootstrap', 1 );

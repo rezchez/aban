@@ -5719,7 +5719,7 @@
     },
     {
       "id": "exp-048",
-      "query": "اسکریپت حسابیکس را اعتبارسنجی کن",
+      "query": "اسکریپت آبان را اعتبارسنجی کن",
       "primary_expected_tools": [
         "hscript_validate_script"
       ],

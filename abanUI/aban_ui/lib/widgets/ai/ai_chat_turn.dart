@@ -1,6 +1,6 @@
 // منطق نوبت چت جدا از God Widget (UX-01).
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/services/voice/voice_phase.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/services/voice/voice_phase.dart';
 
 /// اگر ارسال الان مجاز نیست، کلید دلیل را برمی‌گرداند.
 ///

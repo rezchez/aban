@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/utils/currency_display_utils.dart';
+import 'package:aban_ui/utils/currency_display_utils.dart';
 
 void main() {
   test('personBalanceStatusLabel maps بالانس to تسویه', () {

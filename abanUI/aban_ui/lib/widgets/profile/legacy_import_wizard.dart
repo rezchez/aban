@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/services/business_api_service.dart';
-import 'package:hesabix_ui/services/job_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/services/business_api_service.dart';
+import 'package:aban_ui/services/job_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
 
 enum _LegacyImportStep {
   intro,
@@ -17,7 +17,7 @@ enum _LegacyImportStep {
   result,
 }
 
-/// ویزارد انتقال کسب‌وکار از نسخه قدیم حسابیکس.
+/// ویزارد انتقال کسب‌وکار از نسخه قدیم آبان.
 class LegacyImportWizard extends StatefulWidget {
   const LegacyImportWizard({super.key});
 
@@ -212,7 +212,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      BrandConfig.rebrand('انتقال از حسابیکس قبلی'),
+                      BrandConfig.rebrand('انتقال از آبان قبلی'),
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
@@ -279,7 +279,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             Text(
               BrandConfig.rebrand(
-                'با کلید API از نسخه قدیم حسابیکس، کسب‌وکار جدیدی در این حساب کاربری ساخته می‌شود.',
+                'با کلید API از نسخه قدیم آبان، کسب‌وکار جدیدی در این حساب کاربری ساخته می‌شود.',
               ),
               style: theme.textTheme.bodyMedium,
             ),

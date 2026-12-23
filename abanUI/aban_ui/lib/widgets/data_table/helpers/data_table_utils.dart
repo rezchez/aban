@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:data_table_2/data_table_2.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
+import 'package:aban_ui/core/date_utils.dart';
 import '../data_table_config.dart';
 
 /// Utility functions for data table
@@ -53,15 +53,15 @@ class DataTableUtils {
   }) {
     if (value == null && rawValue == null) return '';
 
-    final parsed = HesabixDateUtils.parseApiDate(value, rawValue: rawValue);
+    final parsed = AbanDateUtils.parseApiDate(value, rawValue: rawValue);
     if (parsed != null) {
       if (showTime) {
-        return HesabixDateUtils.formatDateTime(parsed, isJalali);
+        return AbanDateUtils.formatDateTime(parsed, isJalali);
       }
       if (!isJalali && format != null && format.isNotEmpty) {
         return DateFormat(format).format(parsed.toLocal());
       }
-      return HesabixDateUtils.formatForDisplay(parsed, isJalali);
+      return AbanDateUtils.formatForDisplay(parsed, isJalali);
     }
 
     if (value is Map<String, dynamic>) {
@@ -74,7 +74,7 @@ class DataTableUtils {
       return value.toString();
     }
 
-    return HesabixDateUtils.formatApiDateForDisplay(
+    return AbanDateUtils.formatApiDateForDisplay(
       value,
       isJalali,
       rawValue: rawValue,

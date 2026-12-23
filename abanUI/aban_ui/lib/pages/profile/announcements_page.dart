@@ -4,7 +4,7 @@ import '../../services/announcements_service.dart';
 import '../../utils/announcement_navigation.dart';
 import '../../utils/date_formatters.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class AnnouncementsPage extends StatefulWidget {
   const AnnouncementsPage({super.key});

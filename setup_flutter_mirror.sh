@@ -1,5 +1,5 @@
 #!/bin/bash
-# فقط آینهٔ داخلی Hesabix (همان build_web.sh / deploy.sh)
+# فقط آینهٔ داخلی Aban (همان build_web.sh / deploy.sh)
 
 echo "تنظیم آینه Flutter روی f.mirror.hesabix.ir..."
 
@@ -20,7 +20,7 @@ fi
 
 if [ -n "$SHELL_RC" ]; then
     echo "" >> "$SHELL_RC"
-    echo "# Flutter mirror (Hesabix f.mirror)" >> "$SHELL_RC"
+    echo "# Flutter mirror (Aban f.mirror)" >> "$SHELL_RC"
     echo "export PUB_HOSTED_URL=\"https://f.mirror.hesabix.ir/pub\"" >> "$SHELL_RC"
     echo "export FLUTTER_STORAGE_BASE_URL=\"https://f.mirror.hesabix.ir/gcs\"" >> "$SHELL_RC"
     echo "ثبت در $SHELL_RC"

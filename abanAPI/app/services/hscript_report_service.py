@@ -647,7 +647,7 @@ def build_assist_context(query: str, *, source_code: Optional[str] = None, limit
 	docs = retrieve_docs_for_rag(query, limit=max(1, min(int(limit), 8)))
 
 	guide = (
-		"تو دستیار گزارش‌نویسی HScript حسابیکس هستی. "
+		"تو دستیار گزارش‌نویسی HScript آبان هستی. "
 		"فقط اسکریپت HScript امن تولید کن (بدون import/SQL/فایل/شبکه). "
 		"از ماژول‌های invoices/customers/persons/products/payments/banks/warehouses/debtors/creditors "
 		"و جدول‌های HTable (where/join/pivot/distinct) و report.* استفاده کن. "

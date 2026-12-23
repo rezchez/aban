@@ -14,11 +14,11 @@ import '../telephony/softphone_ws_client.dart';
 
 /// Background isolate entry for [FlutterForegroundTask].
 @pragma('vm:entry-point')
-void hesabixNotificationKeepAliveCallback() {
-  FlutterForegroundTask.setTaskHandler(HesabixNotificationKeepAliveTaskHandler());
+void abanNotificationKeepAliveCallback() {
+  FlutterForegroundTask.setTaskHandler(AbanNotificationKeepAliveTaskHandler());
 }
 
-class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
+class AbanNotificationKeepAliveTaskHandler extends TaskHandler {
   NotificationsWsClient? _ws;
   SoftphoneWsClient? _softphoneWs;
   final SystemNotificationsService _sys = createSystemNotificationsService();
@@ -37,7 +37,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   String? _softphoneApiBaseUrl;
 
   static const NotificationIcon _notificationIcon = NotificationIcon(
-    metaDataName: 'com.hesabix.notificationIcon',
+    metaDataName: 'com.aban.notificationIcon',
   );
 
   @override

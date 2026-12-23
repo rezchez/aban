@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
-import 'package:hesabix_ui/services/telephony/telephony_session_controller.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/services/telephony/telephony_session_controller.dart';
 import 'package:intl/intl.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 /// نمای ۳۶۰ درجه مشتری: خلاصه، ارتباطات، معاملات، برچسب‌ها و تایم‌لاین
 class CrmCustomer360Page extends StatefulWidget {
@@ -100,7 +100,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('نمای ۳۶۰ مشتری'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (_personId != null)
             IconButton(

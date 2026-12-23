@@ -6,7 +6,7 @@ import copy
 from typing import Dict, Any
 from enum import Enum
 
-from .hesabix_data_actions_i18n import (
+from .aban_data_actions_i18n import (
     WORKFLOW_ACTION_TRANSLATIONS,
     get_workflow_action_keys,
 )

@@ -115,10 +115,10 @@
 
 ### Frontend
 
-4. **`hesabixUI/hesabix_ui/lib/pages/business/kardex_page.dart`**:
+4. **`abanUI/aban_ui/lib/pages/business/kardex_page.dart`**:
    - تغییر `FilterOption(value: 'inventory_transfer', ...)` به `FilterOption(value: 'warehouse_transfer', ...)`
 
-5. **`hesabixUI/hesabix_ui/lib/models/document_model.dart`**:
+5. **`abanUI/aban_ui/lib/models/document_model.dart`**:
    - تغییر `case 'inventory_transfer':` به `case 'warehouse_transfer':`
 
 ### Migration

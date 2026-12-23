@@ -1,17 +1,17 @@
 # Sign Windows release artifacts (EXE/DLL/MSI) with an Authenticode certificate.
 #
 # Certificate sources (first match wins):
-#   -PfxPath / $env:WIN_CODESIGN_PFX / $env:HESABIX_WIN_CODESIGN_PFX
+#   -PfxPath / $env:WIN_CODESIGN_PFX / $env:ABAN_WIN_CODESIGN_PFX
 #   -Thumbprint / $env:WIN_CODESIGN_THUMBPRINT
 #   -SubjectContains / $env:WIN_CODESIGN_SUBJECT (certificate store lookup)
 #
 # Password:
-#   -PfxPassword / $env:WIN_CODESIGN_PASSWORD / $env:HESABIX_WIN_CODESIGN_PASSWORD
+#   -PfxPassword / $env:WIN_CODESIGN_PASSWORD / $env:ABAN_WIN_CODESIGN_PASSWORD
 #
 # Examples:
-#   .\scripts\sign_windows_artifact.ps1 -Path installer\windows\dist\hesabix-windows.1.2.3.msi
-#   $env:WIN_CODESIGN_PFX='C:\secrets\hesabix.pfx'; $env:WIN_CODESIGN_PASSWORD='...'
-#   .\scripts\sign_windows_artifact.ps1 -Path build\...\hesabix_ui.exe -Verify
+#   .\scripts\sign_windows_artifact.ps1 -Path installer\windows\dist\aban-windows.1.2.3.msi
+#   $env:WIN_CODESIGN_PFX='C:\secrets\aban.pfx'; $env:WIN_CODESIGN_PASSWORD='...'
+#   .\scripts\sign_windows_artifact.ps1 -Path build\...\aban_ui.exe -Verify
 
 param(
     [Parameter(Mandatory = $true)]
@@ -21,7 +21,7 @@ param(
     [string]$Thumbprint = "",
     [string]$SubjectContains = "",
     [string]$TimestampUrl = "",
-    [string]$Description = "Hesabix",
+    [string]$Description = "Aban",
     [string]$HashAlgorithm = "SHA256",
     [switch]$Verify,
     [switch]$DryRun,
@@ -40,15 +40,15 @@ Options:
   -Thumbprint HEX         Certificate thumbprint from Windows store
   -SubjectContains TEXT   Find code-signing cert in store by subject substring
   -TimestampUrl URL       RFC3161 timestamp server (default: DigiCert)
-  -Description TEXT       Signature description (default: Hesabix)
+  -Description TEXT       Signature description (default: Aban)
   -HashAlgorithm ALG      SHA256 (default) or SHA1
   -Verify                 Fail if signature is missing or not Valid
   -DryRun                 Print actions only
   -Help                   Show help
 
 Environment:
-  WIN_CODESIGN_PFX / HESABIX_WIN_CODESIGN_PFX
-  WIN_CODESIGN_PASSWORD / HESABIX_WIN_CODESIGN_PASSWORD
+  WIN_CODESIGN_PFX / ABAN_WIN_CODESIGN_PFX
+  WIN_CODESIGN_PASSWORD / ABAN_WIN_CODESIGN_PASSWORD
   WIN_CODESIGN_THUMBPRINT
   WIN_CODESIGN_SUBJECT
   WIN_CODESIGN_TIMESTAMP_URL
@@ -228,12 +228,12 @@ function Test-SignatureHealthy {
 $PfxPath = Resolve-FirstNonEmpty @(
     $PfxPath,
     $env:WIN_CODESIGN_PFX,
-    $env:HESABIX_WIN_CODESIGN_PFX
+    $env:ABAN_WIN_CODESIGN_PFX
 )
 $PfxPassword = Resolve-FirstNonEmpty @(
     $PfxPassword,
     $env:WIN_CODESIGN_PASSWORD,
-    $env:HESABIX_WIN_CODESIGN_PASSWORD
+    $env:ABAN_WIN_CODESIGN_PASSWORD
 )
 $Thumbprint = Resolve-FirstNonEmpty @(
     $Thumbprint,

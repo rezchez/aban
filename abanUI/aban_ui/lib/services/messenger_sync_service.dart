@@ -106,8 +106,8 @@ class MessengerSyncService {
 
       final result = await Share.shareXFiles(
         [XFile(tempFile.path, name: filename, mimeType: 'application/octet-stream')],
-        subject: title ?? 'فایل پشتیبان حسابیکس',
-        text: 'فایل پشتیبان / به‌روزرسانی سیستم حسابداری حسابیکس (آبان)',
+        subject: title ?? 'فایل پشتیبان آبان',
+        text: 'فایل پشتیبان / به‌روزرسانی سیستم حسابداری آبان (آبان)',
       );
       return result.status != ShareResultStatus.dismissed;
     } catch (e) {

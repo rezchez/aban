@@ -33,7 +33,7 @@ abanAPI/
 
 ### Frontend (Flutter/Dart) ✅
 ```
-hesabixUI/hesabix_ui/lib/
+abanUI/aban_ui/lib/
 ├── models/
 │   └── project_model.dart ....................... مدل Dart پروژه
 ├── services/
@@ -203,7 +203,7 @@ curl -X GET "http://localhost:8000/api/v1/businesses/1/projects/active" \
 
 #### افزودن فیلتر پروژه
 ```dart
-import 'package:hesabix_ui/widgets/project/project_filter_helper.dart';
+import 'package:aban_ui/widgets/project/project_filter_helper.dart';
 
 class _MyPageState extends State<MyPage> {
   int? _selectedProjectId;
@@ -229,7 +229,7 @@ class _MyPageState extends State<MyPage> {
 
 #### افزودن به فرم ثبت
 ```dart
-import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
+import 'package:aban_ui/widgets/project/project_selector_widget.dart';
 
 ProjectSelectorWidget(
   businessId: widget.businessId,

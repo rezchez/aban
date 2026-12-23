@@ -65,7 +65,7 @@ LIMIT 10;
 
 1. لاگ‌های سرویس را بررسی کنید:
 ```bash
-journalctl -u hesabix-api -f
+journalctl -u aban-api -f
 ```
 
 2. بررسی کنید که اپراتور `support_operator` permission دارد:

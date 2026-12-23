@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/auth_store.dart';
-import '../../core/hesabix_back.dart';
+import '../../core/aban_back.dart';
 import '../../core/business_named_route_locations.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/workflow_editor_models.dart';
@@ -35,7 +35,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../widgets/workflow/workflow_publish_to_marketplace_dialog.dart';
 import '../../widgets/ai/ai_workflow_chat_actions.dart';
 import 'business_shell_side_nav_scope.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 
 class WorkflowVisualEditorPage extends StatefulWidget {
@@ -270,7 +270,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         ? screenSize.width * 0.85
         : (ResponsiveHelper.isTablet(context) ? 350.0 : 300.0);
 
-    return HesabixBackInterceptor(
+    return AbanBackInterceptor(
       onWillPop: () async {
         _goBackToWorkflowsList();
         return false;
@@ -298,7 +298,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                   ),
                 )
               : null,
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
           actions: [
             IconButton(
               icon: _refreshBasalamBusy

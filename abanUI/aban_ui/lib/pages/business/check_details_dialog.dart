@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart';
-import 'package:hesabix_ui/services/check_service.dart';
-import 'package:hesabix_ui/services/business_storage_service.dart';
-import 'package:hesabix_ui/widgets/attached_files/attached_files_widget.dart';
-import 'package:hesabix_ui/widgets/document/document_details_dialog.dart';
-import 'package:hesabix_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
+import 'package:aban_ui/services/check_service.dart';
+import 'package:aban_ui/services/business_storage_service.dart';
+import 'package:aban_ui/widgets/attached_files/attached_files_widget.dart';
+import 'package:aban_ui/widgets/document/document_details_dialog.dart';
+import 'package:aban_ui/core/api_client.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class CheckDetailsDialog extends StatefulWidget {
   final int checkId;
@@ -820,7 +820,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
   }
 
   String _formatDate(dynamic value, {dynamic rawValue}) {
-    return HesabixDateUtils.formatApiDateForDisplay(value, widget.calendarController.isJalali, rawValue: rawValue);
+    return AbanDateUtils.formatApiDateForDisplay(value, widget.calendarController.isJalali, rawValue: rawValue);
   }
 
   String _formatStatus(String status) {

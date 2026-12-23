@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
+import 'package:aban_ui/utils/number_formatters.dart' show formatWithThousands;
 
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';

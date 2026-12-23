@@ -107,7 +107,7 @@ def _cron_should_fire(schedule: str, timezone_name: str, now_utc: datetime) -> T
 
 
 def _scheduler_auth_context(db: Session) -> Optional[AuthContext]:
-    user_id = os.getenv("HESABIX_AI_EVAL_USER_ID")
+    user_id = os.getenv("ABAN_AI_EVAL_USER_ID")
     user: Optional[User] = None
     if user_id:
         try:

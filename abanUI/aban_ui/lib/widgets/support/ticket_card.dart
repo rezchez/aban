@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/l10n/app_localizations.dart';
 import 'ticket_status_chip.dart';
 import 'priority_indicator.dart';
 import 'sla_indicator.dart';
@@ -300,6 +300,6 @@ class TicketCard extends StatelessWidget {
 
     // For older tickets, show full date
     final isJalali = calendarController?.isJalali ?? true;
-    return date_utils.HesabixDateUtils.formatForDisplay(localDateTime, isJalali);
+    return date_utils.AbanDateUtils.formatForDisplay(localDateTime, isJalali);
   }
 }

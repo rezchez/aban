@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Build Release Package for Hesabix V2 WooCommerce Plugin
+# Build Release Package for Aban V2 WooCommerce Plugin
 # Usage: ./BUILD_RELEASE.sh
 
 VERSION="4.10.0"
@@ -8,7 +8,7 @@ PLUGIN_NAME="arcwoc"
 RELEASE_DIR="releases"
 RELEASE_FILE="${PLUGIN_NAME}-${VERSION}.zip"
 
-echo "🚀 Building ArcWOC (Hesabix V2) Release Package..."
+echo "🚀 Building ArcWOC (Aban V2) Release Package..."
 echo "Version: ${VERSION}"
 echo ""
 

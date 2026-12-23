@@ -9,7 +9,7 @@ enum VoiceWebCaptureMode {
   webmOpus,
 }
 
-extension type _HesabixVoiceCapture._(JSObject _) implements JSObject {
+extension type _AbanVoiceCapture._(JSObject _) implements JSObject {
   external bool supportsWebmOpus();
   external JSPromise<JSAny?> start(
     web.AudioContext ctx,
@@ -21,10 +21,10 @@ extension type _HesabixVoiceCapture._(JSObject _) implements JSObject {
   external JSString getMode();
 }
 
-@JS('HesabixVoiceCapture')
-external _HesabixVoiceCapture get _hesabixVoiceCapture;
+@JS('AbanVoiceCapture')
+external _AbanVoiceCapture get _abanVoiceCapture;
 
-/// ضبط صوت وب از طریق `hesabix_voice_capture.js` (محلی، بدون API ابری).
+/// ضبط صوت وب از طریق `aban_voice_capture.js` (محلی، بدون API ابری).
 class VoiceWebCapture {
   VoiceWebCapture({
     required this.onPcmFrame,
@@ -38,10 +38,10 @@ class VoiceWebCapture {
 
   VoiceWebCaptureMode get mode => _mode;
 
-  static bool get supportsWebmOpus => _hesabixVoiceCapture.supportsWebmOpus();
+  static bool get supportsWebmOpus => _abanVoiceCapture.supportsWebmOpus();
 
   Future<VoiceWebCaptureMode> start(web.AudioContext ctx, int targetSampleRate) async {
-    await _hesabixVoiceCapture
+    await _abanVoiceCapture
         .start(
           ctx,
           targetSampleRate,
@@ -62,7 +62,7 @@ class VoiceWebCapture {
         )
         .toDart;
 
-    final modeStr = _hesabixVoiceCapture.getMode().toDart;
+    final modeStr = _abanVoiceCapture.getMode().toDart;
     _mode = modeStr == 'webm'
         ? VoiceWebCaptureMode.webmOpus
         : VoiceWebCaptureMode.pcmWorklet;
@@ -70,6 +70,6 @@ class VoiceWebCapture {
   }
 
   Future<void> stop() async {
-    await _hesabixVoiceCapture.stop().toDart;
+    await _abanVoiceCapture.stop().toDart;
   }
 }

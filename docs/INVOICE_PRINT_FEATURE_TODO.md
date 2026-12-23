@@ -171,10 +171,10 @@ html.window.print();
 - `PUT /businesses/{business_id}/print-settings` - به‌روزرسانی تنظیمات چاپ
 
 ### فایل‌های مرتبط:
-- `hesabixUI/hesabix_ui/lib/pages/business/new_invoice_page.dart` - صفحه فاکتور جدید
-- `hesabixUI/hesabix_ui/lib/services/invoice_service.dart` - سرویس فاکتور
-- `hesabixUI/hesabix_ui/lib/services/business_api_service.dart` - سرویس کسب‌وکار
-- `hesabixUI/hesabix_ui/lib/core/api_client.dart` - کلاینت API
+- `abanUI/aban_ui/lib/pages/business/new_invoice_page.dart` - صفحه فاکتور جدید
+- `abanUI/aban_ui/lib/services/invoice_service.dart` - سرویس فاکتور
+- `abanUI/aban_ui/lib/services/business_api_service.dart` - سرویس کسب‌وکار
+- `abanUI/aban_ui/lib/core/api_client.dart` - کلاینت API
 - `abanAPI/adapters/api/v1/invoices.py` - API endpoint فاکتورها
 - `abanAPI/app/services/business_service.py` - سرویس کسب‌وکار (backend)
 

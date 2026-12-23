@@ -38,12 +38,12 @@ class TransferDocument {
     return TransferDocument(
       id: json['id'] as int,
       code: (json['code'] ?? '').toString(),
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
             json['document_date'],
             rawValue: json['document_date_raw'],
           ) ??
           DateTime.now(),
-      registeredAt: HesabixDateUtils.parseApiDate(
+      registeredAt: AbanDateUtils.parseApiDate(
             json['registered_at'],
             rawValue: json['registered_at_raw'],
           ) ??

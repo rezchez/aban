@@ -23,7 +23,7 @@ CalendarSwitcher حالا کاملاً چندزبانه است و از ترجم�
 
 #### 1. **Import ترجمه‌ها**
 ```dart
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 ```
 
 #### 2. **استفاده از ترجمه‌ها**

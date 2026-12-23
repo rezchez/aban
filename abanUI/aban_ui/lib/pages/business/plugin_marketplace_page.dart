@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/auth_store.dart';
 import '../../core/api_client.dart';
@@ -388,7 +388,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
       return Scaffold(
         appBar: AppBar(
           title: Text(t.pluginMarketplace),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
           child: Padding(
@@ -402,7 +402,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     return Scaffold(
       appBar: AppBar(
         title: Text(t.pluginMarketplace),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [

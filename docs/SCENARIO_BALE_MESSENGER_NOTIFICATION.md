@@ -1,6 +1,6 @@
 # سناریو جامع: افزودن پیام‌رسان بله به کانال‌های اطلاع‌رسانی
 
-این سند یک سناریوی کامل و گام‌به‌گام برای افزودن **پیام‌رسان بله** به عنوان یک کانال نوتیفیکیشن در سیستم Hesabix است؛ از بخش مدیریت و تنظیمات تا استفاده در نوتیفیکیشن‌ها و کوچک‌ترین نقاط تماس.
+این سند یک سناریوی کامل و گام‌به‌گام برای افزودن **پیام‌رسان بله** به عنوان یک کانال نوتیفیکیشن در سیستم Aban است؛ از بخش مدیریت و تنظیمات تا استفاده در نوتیفیکیشن‌ها و کوچک‌ترین نقاط تماس.
 
 ---
 
@@ -167,23 +167,23 @@
 ### ۲.۹ UI – مدیریت (ادمین)
 
 #### ۲.۹.۱ تنظیمات نوتیفیکیشن سیستم
-- **فایل:** `hesabixUI/hesabix_ui/lib/pages/profile/notifications_settings_page.dart` (همان صفحه‌ای که برای ادمین بخش تلگرام و SMS وجود دارد).
+- **فایل:** `abanUI/aban_ui/lib/pages/profile/notifications_settings_page.dart` (همان صفحه‌ای که برای ادمین بخش تلگرام و SMS وجود دارد).
 - **تغییرات:**
   - در حالت ادمین، یک کارت/بخش «بله» اضافه شود (مشابه کارت تلگرام).
   - فیلدهای: توکن ربات بله، نام کاربری ربات (برای لینک)، رمز وب‌هوک (در صورت نیاز)، و در صورت پشتیبانی، پروکسی بله.
   - در `_collectAdvancedPayload` (یا معادل) این مقادیر به payload درخواست PUT تنظیمات اضافه شوند.
   - در بارگذاری اولیه از `getNotificationsConfig`، فیلدهای مربوط به بله از پاسخ خوانده و در کنترلرها قرار گیرند.
-- **سرویس:** `hesabixUI/hesabix_ui/lib/services/admin_system_settings_service.dart` (یا مشابه): در متد مربوط به دریافت/ارسال تنظیمات نوتیفیکیشن، فیلدهای بله در map درخواست/پاسخ در نظر گرفته شوند.
+- **سرویس:** `abanUI/aban_ui/lib/services/admin_system_settings_service.dart` (یا مشابه): در متد مربوط به دریافت/ارسال تنظیمات نوتیفیکیشن، فیلدهای بله در map درخواست/پاسخ در نظر گرفته شوند.
 
 ---
 
 ### ۲.۱۰ UI – تنظیمات نوتیفیکیشن کاربر (فعال/غیرفعال کانال)
 
-- **فایل:** `hesabixUI/hesabix_ui/lib/pages/profile/notifications_settings_page.dart`
+- **فایل:** `abanUI/aban_ui/lib/pages/profile/notifications_settings_page.dart`
 - **تغییرات:**
   - یک سوئیچ/کارت «بله» برای فعال/غیرفعال کردن دریافت نوتیفیکیشن از طریق بله (مشابه تلگرام، ایمیل، SMS، InApp).
   - متغیرهای state مثل `_bale` و در `_load` مقدار `bale_enabled` از API خوانده شود؛ در `_save` مقدار `baleEnabled` به `updateSettings` پاس داده شود.
-- **سرویس:** `hesabixUI/hesabix_ui/lib/services/notifications_service.dart`: در `getSettings` و `updateSettings` فیلدهای `bale_enabled` در request/response لحاظ شوند.
+- **سرویس:** `abanUI/aban_ui/lib/services/notifications_service.dart`: در `getSettings` و `updateSettings` فیلدهای `bale_enabled` در request/response لحاظ شوند.
 - **دکمه «ارسال تست»:** برای کانال بله اضافه شود (فراخوانی همان endpoint تست با `channel=bale`).
 
 ---

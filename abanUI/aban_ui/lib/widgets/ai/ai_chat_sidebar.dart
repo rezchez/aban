@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
+import 'package:aban_ui/models/ai_models.dart';
 import 'ai_chat_design.dart';
 import 'ai_session_pins_store.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../../core/date_utils.dart';
 import '../../../widgets/data_table/data_table_config.dart';
@@ -19,7 +19,7 @@ class PayrollTableConfigs {
     String key,
     bool isJalali,
   ) {
-    return HesabixDateUtils.formatApiDateForDisplay(
+    return AbanDateUtils.formatApiDateForDisplay(
       row[key],
       isJalali,
       rawValue: row['${key}_raw'],

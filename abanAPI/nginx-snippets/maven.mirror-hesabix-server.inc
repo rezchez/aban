@@ -1,11 +1,11 @@
 # include داخل server { } — maven.mirror.hesabix.ir
 # upstream: https://maven.myket.ir — مسیر Central روی مایکت بدون پیشوند /maven2 است؛
 # درخواست کلاینت /maven2/com/... به com/... روی مایکت نگاشت می‌شود.
-# X-Forwarded-For/X-Real-IP عمداً خالی (هم‌راستا با سایر آینه‌های hesabix).
+# X-Forwarded-For/X-Real-IP عمداً خالی (هم‌راستا با سایر آینه‌های aban).
 
     location = / {
         default_type text/plain; charset utf-8;
-        return 200 "Maven proxy (Hesabix → Myket). settings.xml: https://maven.mirror.hesabix.ir/maven2 — Gradle: gradle.mirror.hesabix.ir + hesabix.gradle.mirror\n";
+        return 200 "Maven proxy (Aban → Myket). settings.xml: https://maven.mirror.hesabix.ir/maven2 — Gradle: gradle.mirror.hesabix.ir + aban.gradle.mirror\n";
     }
 
     location = /maven2 {

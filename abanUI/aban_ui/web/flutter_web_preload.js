@@ -13,7 +13,7 @@
   }
 
   function ui() {
-    return window.__hesabixLoaderUI;
+    return window.__abanLoaderUI;
   }
 
   function setStatusKey(key) {
@@ -141,7 +141,7 @@
     setBarEnd(rangeEnd, step, totalSteps, statusKey);
   }
 
-  window.__hesabixFlutterWebPreload = async function () {
+  window.__abanFlutterWebPreload = async function () {
     var cfg = window._flutter && window._flutter.buildConfig;
     if (!cfg || !cfg.builds) {
       setLoadingPhase(2);

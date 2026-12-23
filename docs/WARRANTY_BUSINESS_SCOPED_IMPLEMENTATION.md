@@ -254,11 +254,11 @@ URL فعال‌سازی: /public/warranty/activate/2
 5. `abanAPI/migrations/versions/20250203_000001_...py` - migration جدید
 
 ### فرانت‌اند (4 فایل):
-1. `hesabixUI/hesabix_ui/lib/main.dart` - routes جدید
-2. `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart` - نمایش اطلاعات کسب‌وکار
-3. `hesabixUI/hesabix_ui/lib/services/warranty_service.dart` - پارامتر business_id
-4. `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart` - لینک با business_id
-5. `hesabixUI/hesabix_ui/lib/widgets/warranty/warranty_code_details_dialog.dart` - لینک با business_id
+1. `abanUI/aban_ui/lib/main.dart` - routes جدید
+2. `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart` - نمایش اطلاعات کسب‌وکار
+3. `abanUI/aban_ui/lib/services/warranty_service.dart` - پارامتر business_id
+4. `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart` - لینک با business_id
+5. `abanUI/aban_ui/lib/widgets/warranty/warranty_code_details_dialog.dart` - لینک با business_id
 
 ## مراحل استقرار
 
@@ -272,7 +272,7 @@ alembic upgrade head
 ### 2. فرانت‌اند
 ```bash
 # Build جدید
-cd hesabixUI/hesabix_ui
+cd abanUI/aban_ui
 flutter build web
 ```
 

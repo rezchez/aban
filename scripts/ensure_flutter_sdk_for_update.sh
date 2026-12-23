@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Ensure Flutter Dart SDK + web engine artifacts before web build (update.sh / deploy).
-# - Optional git update to origin/stable only when HESABIX_UPDATE_FLUTTER_SDK=1
+# - Optional git update to origin/stable only when ABAN_UPDATE_FLUTTER_SDK=1
 # - Resolve FLUTTER_STORAGE_BASE_URL to a mirror that has engine artifacts (sky_engine.zip)
 # - Download Dart SDK / precache web with storage mirror fallbacks
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/hesabix}"
+APP_ROOT="${APP_ROOT:-/opt/aban}"
 FLUTTER_ROOT="${FLUTTER_ROOT:-/opt/flutter}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -40,7 +40,7 @@ _ensure_dart_sdk_with_mirror() {
     fi
     rm -f "${FLUTTER_ROOT}/bin/cache/dart-sdk-linux-x64.zip" 2>/dev/null || true
     rm -f "${FLUTTER_ROOT}/bin/cache/dart-sdk-linux-arm64.zip" 2>/dev/null || true
-  done < <(hesabix_flutter_storage_fallback_bases)
+  done < <(aban_flutter_storage_fallback_bases)
   return 1
 }
 
@@ -58,9 +58,9 @@ _restore_dart_sdk_backup() {
 }
 
 maybe_update_flutter_git() {
-  local flag="${HESABIX_UPDATE_FLUTTER_SDK:-0}"
+  local flag="${ABAN_UPDATE_FLUTTER_SDK:-0}"
   if [[ ! "$flag" =~ ^(1|[Yy]|[Yy][Ee][Ss]|true)$ ]]; then
-    log "Skipping Flutter SDK git update (set HESABIX_UPDATE_FLUTTER_SDK=1 to upgrade stable)"
+    log "Skipping Flutter SDK git update (set ABAN_UPDATE_FLUTTER_SDK=1 to upgrade stable)"
     return 0
   fi
   [[ -d "${FLUTTER_ROOT}/.git" ]] || {
@@ -136,8 +136,8 @@ ensure_flutter_web_artifacts() {
   fi
 
   local storage_resolved=0
-  if declare -F hesabix_resolve_flutter_storage_base_url >/dev/null 2>&1; then
-    if hesabix_resolve_flutter_storage_base_url; then
+  if declare -F aban_resolve_flutter_storage_base_url >/dev/null 2>&1; then
+    if aban_resolve_flutter_storage_base_url; then
       storage_resolved=1
     fi
   fi
@@ -165,8 +165,8 @@ ensure_flutter_web_artifacts() {
 }
 
 main() {
-  if declare -F hesabix_apply_flutter_mirror_env >/dev/null 2>&1; then
-    hesabix_apply_flutter_mirror_env
+  if declare -F aban_apply_flutter_mirror_env >/dev/null 2>&1; then
+    aban_apply_flutter_mirror_env
   else
     export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://f.mirror.hesabix.ir/pub}"
     export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://f.mirror.hesabix.ir/gcs}"

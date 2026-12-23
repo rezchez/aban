@@ -17,7 +17,7 @@ import '../../utils/error_extractor.dart';
 import '../../core/date_utils.dart';
 import '../../widgets/jalali_date_picker.dart';
 import '../../utils/responsive_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 String _rowKey(int? productId, int? warehouseId) => '${productId ?? 0}:${warehouseId ?? 0}';
 
@@ -873,7 +873,7 @@ class _StockCountPageState extends State<StockCountPage> {
             readOnly: true,
             controller: TextEditingController(
               text: _asOfDate != null
-                  ? HesabixDateUtils.formatForDisplay(
+                  ? AbanDateUtils.formatForDisplay(
                       _asOfDate,
                       widget.calendarController?.isJalali ??
                           ApiClient.getCalendarController()?.isJalali ??

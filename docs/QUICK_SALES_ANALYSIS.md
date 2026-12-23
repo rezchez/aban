@@ -15,14 +15,14 @@
 ### 1. مشکلات کد ناقص و خطاها
 
 #### 1.1. Import غیرضروری
-```352:352:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```352:352:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
 void _increaseQuantity(int index) {
 ```
 - **مشکل**: `import 'dart:math' as math;` در خط 20 import شده اما استفاده نشده است.
 - **تأثیر**: کد تمیز نیست و ممکن است باعث سردرگمی شود.
 
 #### 1.2. قابلیت چاپ پیاده‌سازی نشده
-```313:316:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```313:316:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
       // چاپ در صورت نیاز
       if (print || _autoPrint) {
         // TODO: چاپ فاکتور
@@ -32,7 +32,7 @@ void _increaseQuantity(int index) {
 - **تأثیر**: دکمه "ثبت و چاپ" کاربردی ندارد و کاربر انتظار دارد که چاپ انجام شود.
 
 #### 1.3. عدم استخراج شناسه فاکتور از پاسخ
-```306:309:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```306:309:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
       final result = await _invoiceService.createInvoice(
         businessId: widget.businessId,
         payload: payload,
@@ -44,7 +44,7 @@ void _increaseQuantity(int index) {
 ### 2. مشکلات اعتبارسنجی
 
 #### 2.1. عدم اعتبارسنجی موجودی قبل از افزودن به سبد
-```174:214:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```174:214:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
   void _addToCart(Map<String, dynamic> product, {int? instanceId}) {
     // ... کد افزودن به سبد بدون بررسی موجودی
   }
@@ -53,7 +53,7 @@ void _increaseQuantity(int index) {
 - **تأثیر**: ممکن است محصولی بدون موجودی به سبد اضافه شود و در زمان ثبت فاکتور خطا رخ دهد.
 
 #### 2.2. عدم اعتبارسنجی مبلغ پرداخت
-```719:728:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```719:728:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
                             if (option != null && _totalAmount > 0) {
                               _payment = InvoiceTransaction(
                                 id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -69,7 +69,7 @@ void _increaseQuantity(int index) {
 - **تأثیر**: ممکن است مبلغ پرداخت بیشتر یا کمتر از مبلغ فاکتور باشد.
 
 #### 2.3. عدم بررسی وجود صندوق قبل از ثبت
-```244:248:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```244:248:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
   Future<void> _saveInvoice({bool print = false}) async {
     if (_cartItems.isEmpty) {
       SnackBarHelper.show(context, message: 'سبد خرید خالی است', isError: true);
@@ -80,7 +80,7 @@ void _increaseQuantity(int index) {
 - **تأثیر**: ممکن است فاکتور بدون انتخاب صندوق ثبت شود یا خطا رخ دهد.
 
 #### 2.4. عدم اعتبارسنجی currency_id
-```286:286:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```286:286:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
         'currency_id': _defaultCurrencyId,
 ```
 - **مشکل**: اگر `_defaultCurrencyId` null باشد، فاکتور بدون ارز ثبت می‌شود.
@@ -89,7 +89,7 @@ void _increaseQuantity(int index) {
 ### 3. مشکلات مدیریت خطا
 
 #### 3.1. مدیریت ناکافی خطا برای مشتری ناشناس
-```89:119:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```89:119:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
   Future<void> _loadSettings() async {
     // ... در صورت خطا فقط یک SnackBar نمایش داده می‌شود
   }
@@ -98,7 +98,7 @@ void _increaseQuantity(int index) {
 - **تأثیر**: تجربه کاربری ضعیف در صورت بروز خطا.
 
 #### 3.2. عدم مدیریت خطای شبکه
-```121:172:hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart
+```121:172:abanUI/aban_ui/lib/pages/business/quick_sales_page.dart
   Future<void> _searchByBarcode(String code) async {
     // ... مدیریت خطای عمومی
   }

@@ -21,15 +21,15 @@
 	}
 
 	function appendFeedback(html) {
-		$('#hesabix-v2-customers-ajax-feedback').append(html);
+		$('#aban-v2-customers-ajax-feedback').append(html);
 	}
 
 	function clearFeedback() {
-		$('#hesabix-v2-customers-ajax-feedback').empty();
+		$('#aban-v2-customers-ajax-feedback').empty();
 	}
 
 	function runBatches(ids, done) {
-		var batches = chunk(ids, window.hesabix_v2_customers.chunk_size || 8);
+		var batches = chunk(ids, window.aban_v2_customers.chunk_size || 8);
 		var i = 0;
 
 		function next() {
@@ -41,9 +41,9 @@
 			}
 			var part = batches[i];
 			i += 1;
-			$.post(window.hesabix_v2_customers.ajax_url, {
-				action: 'hesabix_v2_customers_sync_batch',
-				nonce: window.hesabix_v2_customers.nonce,
+			$.post(window.aban_v2_customers.ajax_url, {
+				action: 'aban_v2_customers_sync_batch',
+				nonce: window.aban_v2_customers.nonce,
 				customer_ids: part,
 			})
 				.done(function (res) {
@@ -51,7 +51,7 @@
 						var msg =
 							res && res.data && res.data.message
 								? res.data.message
-								: window.hesabix_v2_customers.strings.genericError || '';
+								: window.aban_v2_customers.strings.genericError || '';
 						appendFeedback('<div class="notice notice-error inline"><p>' + msg + '</p></div>');
 					} else if (res.data && res.data.results) {
 						res.data.results.forEach(function (row) {
@@ -73,7 +73,7 @@
 				.fail(function () {
 					appendFeedback(
 						'<div class="notice notice-error inline"><p>' +
-							(window.hesabix_v2_customers.strings.requestFailed || '') +
+							(window.aban_v2_customers.strings.requestFailed || '') +
 							'</p></div>'
 					);
 					next();
@@ -84,12 +84,12 @@
 	}
 
 	$(function () {
-		$(document).on('click', '.hesabix-v2-customer-sync', function () {
+		$(document).on('click', '.aban-v2-customer-sync', function () {
 			var id = parseInt($(this).data('customer-id'), 10);
 			if (!id) {
 				return;
 			}
-			if (!window.confirm(window.hesabix_v2_customers.strings.confirmSync || '')) {
+			if (!window.confirm(window.aban_v2_customers.strings.confirmSync || '')) {
 				return;
 			}
 			clearFeedback();
@@ -98,12 +98,12 @@
 			});
 		});
 
-		$('#hesabix-v2-customers-bulk-sync').on('click', function () {
+		$('#aban-v2-customers-bulk-sync').on('click', function () {
 			var ids = getSelectedCustomerIds();
 			if (!ids.length) {
 				return;
 			}
-			if (!window.confirm(window.hesabix_v2_customers.strings.confirmBulkSync || '')) {
+			if (!window.confirm(window.aban_v2_customers.strings.confirmBulkSync || '')) {
 				return;
 			}
 			clearFeedback();

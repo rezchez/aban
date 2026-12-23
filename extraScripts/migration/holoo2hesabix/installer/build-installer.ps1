@@ -1,7 +1,7 @@
 #Requires -Version 5.0
 <#
 .SYNOPSIS
-  Builds Holoo2Hesabix (Release) and creates the Advanced Installer setup package
+  Builds Holoo2Aban (Release) and creates the Advanced Installer setup package
   with a Desktop shortcut and Start Menu shortcut.
 #>
 [CmdletBinding()]
@@ -14,11 +14,11 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 $InstallerDir = $PSScriptRoot
-$AipPath = Join-Path $InstallerDir "Holoo2Hesabix.aip"
+$AipPath = Join-Path $InstallerDir "Holoo2Aban.aip"
 $OutputDir = Join-Path $InstallerDir "output"
 $ReleaseDir = Join-Path $Root "bin\Release"
 $IconPath = Join-Path $Root "icon.ico"
-$ShortcutDesc = "Holoo to Hesabix data migration"
+$ShortcutDesc = "Holoo to Aban data migration"
 
 $AiCandidates = @(
     "${env:ProgramFiles(x86)}\Caphyon\Advanced Installer 23.1\bin\x86\AdvancedInstaller.com",
@@ -58,13 +58,13 @@ if (-not $SkipAppBuild) {
     }
 
     Write-Host "Building Release with: $MsBuild"
-    & $MsBuild (Join-Path $Root "Holoo2Hesabix.vbproj") /p:Configuration=Release /p:Platform=AnyCPU /v:minimal
+    & $MsBuild (Join-Path $Root "Holoo2Aban.vbproj") /p:Configuration=Release /p:Platform=AnyCPU /v:minimal
     if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }
 }
 
 $RequiredFiles = @(
-    "Holoo2Hesabix.exe",
-    "Holoo2Hesabix.exe.config",
+    "Holoo2Aban.exe",
+    "Holoo2Aban.exe.config",
     "Newtonsoft.Json.dll",
     "icon.ico"
 )
@@ -81,35 +81,35 @@ if (-not $SkipProjectCreate -or -not (Test-Path $AipPath)) {
     if ($LASTEXITCODE -ne 0) { throw "Failed to create AIP project (exit $LASTEXITCODE)" }
 
     Write-Host "Configuring product..."
-    Invoke-AiEdit /SetProperty, "ProductName=Holoo2Hesabix"
-    Invoke-AiEdit /SetProperty, "Manufacturer=Hesabix"
+    Invoke-AiEdit /SetProperty, "ProductName=Holoo2Aban"
+    Invoke-AiEdit /SetProperty, "Manufacturer=Aban"
     Invoke-AiEdit /SetVersion, "1.1.0"
     Invoke-AiEdit /SetIcon, "-icon", $IconPath
     Invoke-AiEdit /SetAppdir, "-buildname", "DefaultBuild", "-path", "[ProgramFilesFolder][Manufacturer]\[ProductName]"
     Invoke-AiEdit /SetShortcutdir, "-buildname", "DefaultBuild", "-path", "[ProgramMenuFolder][ProductName]"
     Invoke-AiEdit /SetOutputLocation, "-buildname", "DefaultBuild", "-path", $OutputDir
-    Invoke-AiEdit /SetPackageName, "Holoo2Hesabix-Setup.msi", "-buildname", "DefaultBuild"
+    Invoke-AiEdit /SetPackageName, "Holoo2Aban-Setup.msi", "-buildname", "DefaultBuild"
     Invoke-AiEdit /SetDotNetFrameworkLc, "-buildname", "DefaultBuild", "-version", "4.6.1"
 
     Write-Host "Adding application files..."
-    Invoke-AiEdit /AddFile, "APPDIR", (Join-Path $ReleaseDir "Holoo2Hesabix.exe")
-    Invoke-AiEdit /AddFile, "APPDIR", (Join-Path $ReleaseDir "Holoo2Hesabix.exe.config")
+    Invoke-AiEdit /AddFile, "APPDIR", (Join-Path $ReleaseDir "Holoo2Aban.exe")
+    Invoke-AiEdit /AddFile, "APPDIR", (Join-Path $ReleaseDir "Holoo2Aban.exe.config")
     Invoke-AiEdit /AddFile, "APPDIR", (Join-Path $ReleaseDir "Newtonsoft.Json.dll")
     Invoke-AiEdit /AddFile, "APPDIR", (Join-Path $ReleaseDir "icon.ico")
 
     Write-Host "Creating Desktop and Start Menu shortcuts..."
-    Invoke-AiEdit /NewShortcut, "-name", "Holoo2Hesabix", "-dir", "DesktopFolder", `
-        "-target", "APPDIR\Holoo2Hesabix.exe", "-wkdir", "APPDIR", `
+    Invoke-AiEdit /NewShortcut, "-name", "Holoo2Aban", "-dir", "DesktopFolder", `
+        "-target", "APPDIR\Holoo2Aban.exe", "-wkdir", "APPDIR", `
         "-desc", $ShortcutDesc, "-icon", $IconPath
-    Invoke-AiEdit /NewShortcut, "-name", "Holoo2Hesabix", "-dir", "SHORTCUTDIR", `
-        "-target", "APPDIR\Holoo2Hesabix.exe", "-wkdir", "APPDIR", `
+    Invoke-AiEdit /NewShortcut, "-name", "Holoo2Aban", "-dir", "SHORTCUTDIR", `
+        "-target", "APPDIR\Holoo2Aban.exe", "-wkdir", "APPDIR", `
         "-desc", $ShortcutDesc, "-icon", $IconPath
 }
 else {
     Write-Host "Refreshing file sources from Release build..."
     Invoke-AiEdit /SetVersion, "1.1.0"
-    Invoke-AiEdit /UpdateFile, "APPDIR\Holoo2Hesabix.exe", (Join-Path $ReleaseDir "Holoo2Hesabix.exe")
-    Invoke-AiEdit /UpdateFile, "APPDIR\Holoo2Hesabix.exe.config", (Join-Path $ReleaseDir "Holoo2Hesabix.exe.config")
+    Invoke-AiEdit /UpdateFile, "APPDIR\Holoo2Aban.exe", (Join-Path $ReleaseDir "Holoo2Aban.exe")
+    Invoke-AiEdit /UpdateFile, "APPDIR\Holoo2Aban.exe.config", (Join-Path $ReleaseDir "Holoo2Aban.exe.config")
     Invoke-AiEdit /UpdateFile, "APPDIR\Newtonsoft.Json.dll", (Join-Path $ReleaseDir "Newtonsoft.Json.dll")
     Invoke-AiEdit /UpdateFile, "APPDIR\icon.ico", (Join-Path $ReleaseDir "icon.ico")
 }

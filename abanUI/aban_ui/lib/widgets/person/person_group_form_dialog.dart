@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../models/person_group_model.dart';
 import '../../models/person_model.dart';
 import '../../services/person_group_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 /// ایجاد یا ویرایش گروه اشخاص + مقادیر پیش‌فرض (فقط فیلدهای غیرخالی ذخیره می‌شوند)
 class PersonGroupFormDialog extends StatefulWidget {

@@ -23,7 +23,7 @@ from datetime import datetime
 
 
 class InitialMessageCreator:
-	def __init__(self, db_name: str = "hesabixpy",
+	def __init__(self, db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به دیتابیس"""
@@ -198,7 +198,7 @@ class InitialMessageCreator:
 
 def main():
 	parser = argparse.ArgumentParser(description="ایجاد پیام اولیه برای تیکت‌هایی که پیام اولیه ندارند")
-	parser.add_argument("--db", default="hesabixpy", help="نام دیتابیس")
+	parser.add_argument("--db", default="abanpy", help="نام دیتابیس")
 	parser.add_argument("--user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--password", default="136431", help="رمز دیتابیس")
 	parser.add_argument("--host", default="localhost", help="هاست دیتابیس")

@@ -53,8 +53,8 @@
           localStorage.setItem('flutter.is_superadmin', false);
           localStorage.setItem('flutter.app_permissions', JSON.stringify('{}'));
 
-          localStorage.setItem('hesabix_is_impersonating', 'true');
-          localStorage.setItem('hesabix_imp_label', (uname || '') + (umobile ? ' (' + umobile + ')' : (uid ? ' (شناسه ' + uid + ')' : '')));
+          localStorage.setItem('aban_is_impersonating', 'true');
+          localStorage.setItem('aban_imp_label', (uname || '') + (umobile ? ' (' + umobile + ')' : (uid ? ' (شناسه ' + uid + ')' : '')));
 
           // تغییر آدرس به داشبورد بدون پارامترهای کوئری
           if (window.history && window.history.replaceState) {
@@ -74,7 +74,7 @@
         try { return JSON.parse(raw); } catch (e) { return raw; }
       }
       function langFromStorage() {
-        var keys = ['hesabix_locale', 'flutter.app_locale_code'];
+        var keys = ['aban_locale', 'flutter.app_locale_code'];
         for (var i = 0; i < keys.length; i++) {
           var raw = null;
           try { raw = localStorage.getItem(keys[i]); } catch (e) {}
@@ -97,7 +97,7 @@
   <script>
     (function () {
       if (!('serviceWorker' in navigator)) return;
-      var purgeKey = 'hesabix_sw_purged_for';
+      var purgeKey = 'aban_sw_purged_for';
       var currentDeploy = 'build_aban_20261021_v99';
       if (localStorage.getItem(purgeKey) === currentDeploy) return;
       navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -134,7 +134,7 @@
 
   <title>آبان</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0F4C81" id="hesabix-theme-color">
+  <meta name="theme-color" content="#0F4C81" id="aban-theme-color">
   <script>
     /* اعمال فوری رنگ برند ذخیره‌شده (قبل از لودر) برای theme-color و CSS vars */
     (function () {
@@ -144,7 +144,7 @@
       }
       function readBrand() {
         try {
-          var raw = localStorage.getItem('hesabix_theme_brand');
+          var raw = localStorage.getItem('aban_theme_brand');
           var v = parseStored(raw);
           var s = String(v != null ? v : (raw || '')).trim();
           if (/^#[0-9A-Fa-f]{6}$/.test(s)) return s.toUpperCase();
@@ -153,7 +153,7 @@
       }
       var brand = readBrand();
       if (!brand) return;
-      var meta = document.getElementById('hesabix-theme-color');
+      var meta = document.getElementById('aban-theme-color');
       if (meta) meta.setAttribute('content', brand);
       var root = document.documentElement;
       root.style.setProperty('--brand', brand);
@@ -255,7 +255,7 @@
           document.documentElement.style.setProperty('--app-height', height + 'px');
         } catch (e) {
           // در صورت بروز خطا، تغییری اعمال نکنیم تا رفتار پیش‌فرض حفظ شود
-          console.warn('[Hesabix] Failed to update app height', e);
+          console.warn('[Aban] Failed to update app height', e);
         }
       }
 
@@ -269,7 +269,7 @@
       }
     })();
 
-    // Loader hide: توسط Flutter با __hesabixSignalAppReady() — نه flutter-first-frame
+    // Loader hide: توسط Flutter با __abanSignalAppReady() — نه flutter-first-frame
 
     // پیکربندی Flutter — intercept loader قبل از اجرای flutter_bootstrap
     if (!window._flutter) {
@@ -337,9 +337,9 @@
   <!-- به‌روزرسانی: نسخهٔ سرور (version.json) + Service Worker (آفلاین حفظ می‌شود) -->
   <script>
     (function() {
-      var STORAGE_BUILD = 'hesabix_web_build';
-      var SESSION_PENDING = 'hesabix_pending_build';
-      var SESSION_NO_SW_RELOAD = 'hesabix_no_sw_build_reload';
+      var STORAGE_BUILD = 'aban_web_build';
+      var SESSION_PENDING = 'aban_pending_build';
+      var SESSION_NO_SW_RELOAD = 'aban_no_sw_build_reload';
       var UPDATE_BANNER_ID = 'flutter-update-banner';
       var hasReloadedForUpdate = false;
       var VERSION_POLL_MS = 5 * 60 * 1000;
@@ -603,7 +603,7 @@
   </script>
 
   <!-- Impersonation Active Banner -->
-  <div id="hesabix-imp-banner" style="
+  <div id="aban-imp-banner" style="
     display: none;
     position: fixed;
     top: 0;
@@ -643,26 +643,26 @@
 
   <script>
     (function () {
-      if (localStorage.getItem('hesabix_is_impersonating') === 'true') {
-        var banner = document.getElementById('hesabix-imp-banner');
+      if (localStorage.getItem('aban_is_impersonating') === 'true') {
+        var banner = document.getElementById('aban-imp-banner');
         var userSpan = document.getElementById('imp-banner-user');
         if (banner) {
           banner.style.display = 'flex';
           if (userSpan) {
-            userSpan.innerText = localStorage.getItem('hesabix_imp_label') || 'کاربر سیستم';
+            userSpan.innerText = localStorage.getItem('aban_imp_label') || 'کاربر سیستم';
           }
         }
       }
     })();
 
     function restoreGM() {
-      var gmToken = localStorage.getItem('hesabix_gm_token');
+      var gmToken = localStorage.getItem('aban_gm_token');
       if (gmToken) {
         localStorage.setItem('flutter.auth_api_key', JSON.stringify(gmToken));
         localStorage.setItem('auth_api_key', gmToken);
         localStorage.setItem('flutter.is_superadmin', true);
-        localStorage.removeItem('hesabix_is_impersonating');
-        localStorage.removeItem('hesabix_imp_label');
+        localStorage.removeItem('aban_is_impersonating');
+        localStorage.removeItem('aban_imp_label');
         localStorage.removeItem('flutter.current_business');
         localStorage.removeItem('flutter.last_url');
         window.location.href = '/general-manager';
@@ -681,7 +681,7 @@
     checkGMHash();
   </script>
 
-  <script src="hesabix_voice_capture.js"></script>
+  <script src="aban_voice_capture.js"></script>
   <script src="flutter_web_preload.js?v=20261016_v3" defer></script>
   <script src="flutter_bootstrap.js?v=20261016_v3" defer></script>
 </body>

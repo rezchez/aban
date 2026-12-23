@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/widgets/data_table/data_table.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class NotificationHistoryPage extends StatefulWidget {
   final CalendarController calendarController;
@@ -218,7 +218,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                 final date = DateTime.tryParse(createdAt);
                 if (date == null) return createdAt;
                 // استفاده از formatDateTime برای نمایش تاریخ و زمان
-                return HesabixDateUtils.formatDateTime(date, widget.calendarController.isJalali);
+                return AbanDateUtils.formatDateTime(date, widget.calendarController.isJalali);
               },
             ),
             CustomColumn(
@@ -358,7 +358,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
                     if (createdAt != null)
                       _buildDetailRow(
                         'تاریخ و زمان',
-                        HesabixDateUtils.formatDateTime(
+                        AbanDateUtils.formatDateTime(
                           DateTime.tryParse(createdAt),
                           calendarController.isJalali,
                         ),

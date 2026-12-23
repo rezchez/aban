@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/config/app_config.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/config/app_config.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 /// دیالوگ سه‌حالته: توکن بازیابی، رمز انتخابی مدیر، رمز تصادفی.
 Future<void> showAdminUserPasswordDialog(

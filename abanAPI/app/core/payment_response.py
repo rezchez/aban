@@ -62,7 +62,7 @@ def detect_source(request: Request, source_param: Optional[str] = None) -> str:
     user_agent = request.headers.get('user-agent', '').lower()
     
     # تشخیص اپلیکیشن موبایل (معمولاً اپ‌ها User-Agent خاصی دارند)
-    if 'hesabix' in user_agent or 'flutter' in user_agent or 'dart' in user_agent:
+    if 'aban' in user_agent or 'flutter' in user_agent or 'dart' in user_agent:
         return 'app'
     
     # تشخیص موبایل
@@ -117,8 +117,8 @@ def resolve_payment_display_name(db: Session) -> str:
     name = (get_app_name(db) or "").strip()
     if name.lower().endswith(" api"):
         name = name[:-4].strip()
-    if not name or name.lower() == "hesabix":
-        return "حسابیکس"
+    if not name or name.lower() == "aban":
+        return "آبان"
     return name
 
 
@@ -162,8 +162,8 @@ def _payment_template_context(
     ctx = {
         "timestamp": datetime.now().strftime("%Y/%m/%d - %H:%M"),
         "source": source,
-        "app_name": app_name or "حسابیکس",
-        "deep_link_scheme": deep_link_scheme or "hesabix",
+        "app_name": app_name or "آبان",
+        "deep_link_scheme": deep_link_scheme or "aban",
     }
     ctx.update(extra)
     return ctx
@@ -178,7 +178,7 @@ def render_payment_success(
     source: Optional[str] = None,
     dashboard_url: str = "/",
     app_name: Optional[str] = None,
-    deep_link_scheme: str = "hesabix",
+    deep_link_scheme: str = "aban",
 ) -> HTMLResponse:
     """
     رندر صفحه موفقیت پرداخت
@@ -192,7 +192,7 @@ def render_payment_success(
         source: منبع درخواست (app/mobile_web/desktop)
         dashboard_url: URL داشبورد
         app_name: نام برند برای نمایش در صفحه
-        deep_link_scheme: اسکیمای deep link اپ (پیش‌فرض hesabix)
+        deep_link_scheme: اسکیمای deep link اپ (پیش‌فرض aban)
     """
     if source is None:
         source = detect_source(request)
@@ -201,7 +201,7 @@ def render_payment_success(
     
     # تنظیم URL داشبورد بر اساس منبع
     if source == 'app':
-        scheme = deep_link_scheme or "hesabix"
+        scheme = deep_link_scheme or "aban"
         dashboard_url = f"{scheme}://dashboard"
     
     context = _payment_template_context(
@@ -232,7 +232,7 @@ def render_payment_failed(
     dashboard_url: str = "/",
     support_url: str = "/support",
     app_name: Optional[str] = None,
-    deep_link_scheme: str = "hesabix",
+    deep_link_scheme: str = "aban",
 ) -> HTMLResponse:
     """
     رندر صفحه شکست پرداخت
@@ -257,7 +257,7 @@ def render_payment_failed(
     
     # تنظیم URL‌ها بر اساس منبع
     if source == 'app':
-        scheme = deep_link_scheme or "hesabix"
+        scheme = deep_link_scheme or "aban"
         dashboard_url = f"{scheme}://dashboard"
         retry_url = f"{scheme}://wallet/topup"
         support_url = f"{scheme}://support"

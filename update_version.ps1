@@ -17,7 +17,7 @@ $ErrorActionPreference = "Stop"
 
 $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $REPO_ROOT = $SCRIPT_DIR
-$DEFAULT_PROJECT = "hesabixUI\hesabix_ui"
+$DEFAULT_PROJECT = "abanUI\aban_ui"
 
 function Print-Usage {
     Write-Host "Usage: .\update_version.ps1 [options]"

@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Domain management: show, set, frontend rebuild for Hesabix.
+# Domain management: show, set, frontend rebuild for Aban.
 
-HESABIX_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=hesabix_deploy_env.sh
-source "${HESABIX_LIB_DIR}/hesabix_deploy_env.sh"
-# shellcheck source=hesabix_letsencrypt.sh
-source "${HESABIX_LIB_DIR}/hesabix_letsencrypt.sh"
-# shellcheck source=hesabix_nginx_domains.sh
-source "${HESABIX_LIB_DIR}/hesabix_nginx_domains.sh"
-# shellcheck source=hesabix_ssl.sh
-source "${HESABIX_LIB_DIR}/hesabix_ssl.sh"
+ABAN_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=aban_deploy_env.sh
+source "${ABAN_LIB_DIR}/aban_deploy_env.sh"
+# shellcheck source=aban_letsencrypt.sh
+source "${ABAN_LIB_DIR}/aban_letsencrypt.sh"
+# shellcheck source=aban_nginx_domains.sh
+source "${ABAN_LIB_DIR}/aban_nginx_domains.sh"
+# shellcheck source=aban_ssl.sh
+source "${ABAN_LIB_DIR}/aban_ssl.sh"
 
-hesabix_update_share_link_base_url() {
+aban_update_share_link_base_url() {
   local ui_scheme
-  ui_scheme="$(hesabix_resolve_ui_public_scheme)"
+  ui_scheme="$(aban_resolve_ui_public_scheme)"
   local share_url="${ui_scheme}://${UI_DOMAIN}/p"
   local env_file="${APP_ROOT}/app/abanAPI/.env"
   [[ -f "${env_file}" ]] || return 0
-  hesabix_patch_env_file "${env_file}" "SHARE_LINK_PUBLIC_BASE_URL=${share_url}"
+  aban_patch_env_file "${env_file}" "SHARE_LINK_PUBLIC_BASE_URL=${share_url}"
   echo ">> Updated SHARE_LINK_PUBLIC_BASE_URL=${share_url}"
 }
 
-hesabix_rebuild_frontend() {
-  hesabix_load_deploy_env || return 1
+aban_rebuild_frontend() {
+  aban_load_deploy_env || return 1
 
   local app_dir="${APP_ROOT}/app"
   local build_script="${app_dir}/build_web.sh"
@@ -36,9 +36,9 @@ hesabix_rebuild_frontend() {
   if [[ -r "${app_dir}/scripts/api_public_scheme.sh" ]]; then
     source "${app_dir}/scripts/api_public_scheme.sh"
   fi
-  if ! declare -F hesabix_resolve_api_public_scheme >/dev/null 2>&1; then
-    hesabix_resolve_api_public_scheme() {
-      if hesabix_pick_letsencrypt_live_for_domain "${API_DOMAIN:-}" >/dev/null 2>&1; then
+  if ! declare -F aban_resolve_api_public_scheme >/dev/null 2>&1; then
+    aban_resolve_api_public_scheme() {
+      if aban_pick_letsencrypt_live_for_domain "${API_DOMAIN:-}" >/dev/null 2>&1; then
         printf '%s' "https"; return 0
       fi
       local s="${API_PUBLIC_SCHEME:-}"
@@ -49,7 +49,7 @@ hesabix_rebuild_frontend() {
   fi
 
   local api_scheme api_url
-  api_scheme="$(hesabix_resolve_api_public_scheme)"
+  api_scheme="$(aban_resolve_api_public_scheme)"
   api_url="${api_scheme}://${API_DOMAIN}"
 
   echo ">> Rebuilding Flutter web (API_BASE_URL=${api_url}, branding=${BRANDING_MODE:-default})..."
@@ -67,7 +67,7 @@ hesabix_rebuild_frontend() {
     return 1
   fi
 
-  local build_output="${app_dir}/hesabixUI/hesabix_ui/build/web"
+  local build_output="${app_dir}/abanUI/aban_ui/build/web"
   if [[ ! -f "${build_output}/index.html" ]]; then
     echo "Build output missing index.html." >&2
     return 1
@@ -86,21 +86,21 @@ hesabix_rebuild_frontend() {
   echo "✓ Frontend deployed to /var/www/${UI_DOMAIN}"
 }
 
-hesabix_domains_show() {
-  hesabix_load_deploy_env || return 1
+aban_domains_show() {
+  aban_load_deploy_env || return 1
 
   local api_s ui_s pg_s=""
   # shellcheck source=/dev/null
   [[ -r "${APP_ROOT}/app/scripts/api_public_scheme.sh" ]] && source "${APP_ROOT}/app/scripts/api_public_scheme.sh"
-  api_s="$(hesabix_resolve_api_public_scheme 2>/dev/null || echo http)"
-  ui_s="$(hesabix_resolve_ui_public_scheme)"
+  api_s="$(aban_resolve_api_public_scheme 2>/dev/null || echo http)"
+  ui_s="$(aban_resolve_ui_public_scheme)"
 
   echo "Configured domains"
   echo "=================="
   echo "  API_DOMAIN:      ${API_DOMAIN}"
   echo "  UI_DOMAIN:       ${UI_DOMAIN}"
   if [[ -n "${PGADMIN4_DOMAIN:-}" ]]; then
-    if hesabix_domain_has_ssl "${PGADMIN4_DOMAIN}"; then pg_s="https"; else pg_s="http"; fi
+    if aban_domain_has_ssl "${PGADMIN4_DOMAIN}"; then pg_s="https"; else pg_s="http"; fi
     echo "  PGADMIN4_DOMAIN:  ${PGADMIN4_DOMAIN}"
   fi
   echo
@@ -111,10 +111,10 @@ hesabix_domains_show() {
   fi
   echo
   echo "  Frontend root: /var/www/${UI_DOMAIN}"
-  echo "  Config:        ${HESABIX_DEPLOY_ENV}"
+  echo "  Config:        ${ABAN_DEPLOY_ENV}"
 }
 
-hesabix_domains_set() {
+aban_domains_set() {
   local new_api="" new_ui="" new_pgadmin="" do_ssl=0 do_rebuild=1
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -148,39 +148,39 @@ hesabix_domains_set() {
     return 1
   fi
 
-  hesabix_load_deploy_env || return 1
+  aban_load_deploy_env || return 1
 
   local old_api="${API_DOMAIN}" old_ui="${UI_DOMAIN}" old_pg="${PGADMIN4_DOMAIN:-}"
   local -a patch_deploy=() patch_saved=()
 
   if [[ -n "${new_api}" ]]; then
-    hesabix_validate_domain "${new_api}" || return 1
+    aban_validate_domain "${new_api}" || return 1
     patch_deploy+=("API_DOMAIN=${new_api}")
     patch_saved+=("API_DOMAIN=${new_api}")
     API_DOMAIN="${new_api}"
   fi
   if [[ -n "${new_ui}" ]]; then
-    hesabix_validate_domain "${new_ui}" || return 1
+    aban_validate_domain "${new_ui}" || return 1
     patch_deploy+=("UI_DOMAIN=${new_ui}")
     patch_saved+=("UI_DOMAIN=${new_ui}")
     UI_DOMAIN="${new_ui}"
   fi
   if [[ -n "${new_pgadmin}" ]]; then
-    hesabix_validate_domain "${new_pgadmin}" || return 1
+    aban_validate_domain "${new_pgadmin}" || return 1
     patch_saved+=("PGADMIN4_DOMAIN=${new_pgadmin}")
     PGADMIN4_DOMAIN="${new_pgadmin}"
   fi
 
   echo ">> Updating deployment config..."
   if [[ ${#patch_deploy[@]} -gt 0 ]]; then
-    hesabix_patch_env_file "${HESABIX_DEPLOY_ENV}" "${patch_deploy[@]}"
+    aban_patch_env_file "${ABAN_DEPLOY_ENV}" "${patch_deploy[@]}"
   fi
   if [[ ${#patch_saved[@]} -gt 0 ]]; then
-    hesabix_patch_env_file "${HESABIX_DEPLOY_SAVED_VARS}" "${patch_saved[@]}"
+    aban_patch_env_file "${ABAN_DEPLOY_SAVED_VARS}" "${patch_saved[@]}"
   fi
 
   echo ">> Applying Nginx configuration..."
-  hesabix_apply_nginx_domain_configs || return 1
+  aban_apply_nginx_domain_configs || return 1
 
   if [[ "${do_ssl}" -eq 1 ]]; then
     echo ">> Enabling SSL for updated domain(s)..."
@@ -188,16 +188,16 @@ hesabix_domains_set() {
     if [[ -n "${new_api}" ]]; then ssl_targets+=(--api); fi
     if [[ -n "${new_ui}" ]]; then ssl_targets+=(--ui); fi
     if [[ -n "${new_pgadmin}" ]]; then ssl_targets+=(--pgadmin); fi
-    hesabix_ssl_enable_targets "${ssl_targets[@]}" --no-sync-nginx || true
-    hesabix_apply_nginx_domain_configs || return 1
+    aban_ssl_enable_targets "${ssl_targets[@]}" --no-sync-nginx || true
+    aban_apply_nginx_domain_configs || return 1
   fi
 
   if [[ "${do_rebuild}" -eq 1 ]] && [[ -n "${new_api}" || -n "${new_ui}" ]]; then
-    hesabix_rebuild_frontend || return 1
+    aban_rebuild_frontend || return 1
   fi
 
   if [[ -n "${new_ui}" ]]; then
-    hesabix_update_share_link_base_url || true
+    aban_update_share_link_base_url || true
   fi
 
   echo
@@ -212,5 +212,5 @@ hesabix_domains_set() {
   if [[ -n "${new_pgadmin}" && "${old_pg}" != "${PGADMIN4_DOMAIN}" ]]; then
     echo "  pgAdmin4: ${old_pg:-<unset>} → ${PGADMIN4_DOMAIN}"
   fi
-  hesabix_domains_show
+  aban_domains_show
 }

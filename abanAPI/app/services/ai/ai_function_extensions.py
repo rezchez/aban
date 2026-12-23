@@ -427,7 +427,7 @@ def register_extended_business_functions(registry: "AIFunctionRegistry") -> None
 
 
 def _wh_doc_search(db, business_id, user_id, **kwargs):
-    from app.services.workflow.actions.hesabix_query_actions import (
+    from app.services.workflow.actions.aban_query_actions import (
         _search_warehouse_documents_internal,
     )
     from app.services.ai.ai_query_service import _build_list_query

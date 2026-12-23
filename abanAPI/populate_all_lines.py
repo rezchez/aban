@@ -41,7 +41,7 @@ def run():
                 if not doc_id:
                     continue
                 
-                acct_id = int(r["hesabix_account_id"]) if r.get("hesabix_account_id") and r["hesabix_account_id"].strip() else None
+                acct_id = int(r["aban_account_id"]) if r.get("aban_account_id") and r["aban_account_id"].strip() else None
                 person_id = int(r["person_id"]) if r.get("person_id") and r["person_id"].strip() else None
                 bank_id = int(r["bank_account_id"]) if r.get("bank_account_id") and r["bank_account_id"].strip() else None
                 debit = float(r.get("debit") or 0)

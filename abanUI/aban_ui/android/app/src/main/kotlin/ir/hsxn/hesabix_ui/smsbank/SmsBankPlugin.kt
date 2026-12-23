@@ -1,4 +1,4 @@
-package ir.hsxn.hesabix_ui.smsbank
+package ir.hsxn.aban_ui.smsbank
 
 import android.content.Intent
 import io.flutter.embedding.engine.FlutterEngine
@@ -10,7 +10,7 @@ import org.json.JSONObject
  * MethodChannel bridge: Flutter syncs config; native pushes SMS events when engine is warm.
  */
 object SmsBankPlugin {
-    const val CHANNEL = "ir.hsxn.hesabix_ui/sms_bank"
+    const val CHANNEL = "ir.hsxn.aban_ui/sms_bank"
 
     @Volatile
     private var channel: MethodChannel? = null
@@ -90,7 +90,7 @@ object SmsBankPlugin {
         if (intent == null) return
         val eventId = intent.getStringExtra(SmsBankNotifier.EXTRA_EVENT_ID)
             ?: intent.data?.takeIf {
-                it.scheme == "hesabix" && it.host == "sms-bank"
+                it.scheme == "aban" && it.host == "sms-bank"
             }?.getQueryParameter("id")
         if (eventId.isNullOrEmpty()) return
         SmsBankStore.setLaunchEventId(context, eventId)

@@ -57,8 +57,8 @@
 ### خودکار (deploy / update)
 
 - **deploy.sh**: در پرسش‌ها «Install AI voice chat dependencies?» — با `y` نصب می‌شود.
-- **update.sh** (`hesabix -update`): اگر وابستگی‌ها نصب نباشند، همان سؤال پرسیده می‌شود.
-- اسکریپت مشترک: `scripts/ensure_voice_chat.sh` (apt libav، `pip install -e ".[voice]"`، `/var/lib/hesabix/voice-data`، تنظیمات نمونه در `.env`)
+- **update.sh** (`aban -update`): اگر وابستگی‌ها نصب نباشند، همان سؤال پرسیده می‌شود.
+- اسکریپت مشترک: `scripts/ensure_voice_chat.sh` (apt libav، `pip install -e ".[voice]"`، `/var/lib/aban/voice-data`، تنظیمات نمونه در `.env`)
 
 | متغیر | معنی |
 |--------|------|
@@ -100,7 +100,7 @@ pip install -e ".[voice]"
 
 ## فایل‌های وب
 
-- `web/hesabix_voice_capture.js` — پل ضبط (Worklet یا MediaRecorder)
+- `web/aban_voice_capture.js` — پل ضبط (Worklet یا MediaRecorder)
 - `web/voice_capture_processor.js` — AudioWorklet PCM16 @ 16kHz
 
 ## TTS فارسی (محلی — Piper)
@@ -109,13 +109,13 @@ pip install -e ".[voice]"
 # env نمونه
 VOICE_TTS_ENGINE=piper
 VOICE_TTS_PIPER_VOICE_FA=fa_IR-ganji-medium
-VOICE_TTS_PIPER_MODELS_DIR=/var/lib/hesabix/voice-data/piper
+VOICE_TTS_PIPER_MODELS_DIR=/var/lib/aban/voice-data/piper
 ```
 
 مدل‌های فارسی Piper: `fa_IR-ganji-medium`, `fa_IR-amir-medium`, `fa_IR-gyro-medium`, …
 
 ```bash
-python3 -m piper.download_voices fa_IR-ganji-medium --download-dir /var/lib/hesabix/voice-data/piper
+python3 -m piper.download_voices fa_IR-ganji-medium --download-dir /var/lib/aban/voice-data/piper
 ```
 
 یا در نصب voice: `INSTALL_VOICE=Y bash scripts/ensure_voice_chat.sh` (دانلود خودکار).

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/widgets/data_table/helpers/data_table_utils.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// ویجت نمایش صورت ترازنامه
 class BalanceSheetStatementView extends StatelessWidget {

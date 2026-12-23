@@ -1,8 +1,8 @@
 <?php
 /**
- * نمایش آرشیو سوالات AnsPress — طرح hesabix2
+ * نمایش آرشیو سوالات AnsPress — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 

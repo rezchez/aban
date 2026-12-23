@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../models/business_dashboard_models.dart';
 import '../../utils/responsive_helper.dart';
 import 'business_hub_actions.dart';
 import 'businesses_hub_utils.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// آواتار ساده برای سوییچر فضای کاری.
 class BusinessSwitcherAvatar extends StatelessWidget {

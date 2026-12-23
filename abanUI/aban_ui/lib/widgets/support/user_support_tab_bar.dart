@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/support/user_support_types.dart';
+import 'package:aban_ui/widgets/support/user_support_types.dart';
 
 /// Material 3 pill-style tab selector for user support inbox views.
 class UserSupportTabBar extends StatelessWidget {

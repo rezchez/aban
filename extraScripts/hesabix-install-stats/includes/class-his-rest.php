@@ -2,7 +2,7 @@
 /**
  * REST API برای دریافت رویدادهای نصب/به‌روزرسانی.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class HIS_REST {
 
-	const NS = 'hesabix-stats/v1';
+	const NS = 'aban-stats/v1';
 
 	/**
 	 * @var self|null
@@ -67,7 +67,7 @@ final class HIS_REST {
 		return new WP_REST_Response(
 			array(
 				'ok'      => true,
-				'service' => 'hesabix-install-stats',
+				'service' => 'aban-install-stats',
 				'version' => HIS_VERSION,
 			),
 			200
@@ -99,7 +99,7 @@ final class HIS_REST {
 		if ( ! is_array( $raw ) || ! $raw ) {
 			return new WP_Error(
 				'his_empty_body',
-				__( 'بدنهٔ JSON خالی یا نامعتبر است.', 'hesabix-install-stats' ),
+				__( 'بدنهٔ JSON خالی یا نامعتبر است.', 'aban-install-stats' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -109,7 +109,7 @@ final class HIS_REST {
 		if ( is_string( $body ) && strlen( $body ) > 32768 ) {
 			return new WP_Error(
 				'his_body_too_large',
-				__( 'بدنهٔ درخواست بیش از حد بزرگ است.', 'hesabix-install-stats' ),
+				__( 'بدنهٔ درخواست بیش از حد بزرگ است.', 'aban-install-stats' ),
 				array( 'status' => 413 )
 			);
 		}
@@ -141,7 +141,7 @@ final class HIS_REST {
 			return true;
 		}
 
-		$got = $request->get_header( 'x-hesabix-stats-token' );
+		$got = $request->get_header( 'x-aban-stats-token' );
 		if ( ! is_string( $got ) || $got === '' ) {
 			$got = $request->get_param( 'token' );
 		}
@@ -150,7 +150,7 @@ final class HIS_REST {
 		if ( $got === '' || ! hash_equals( $expected, $got ) ) {
 			return new WP_Error(
 				'his_forbidden',
-				__( 'توکن ingest نامعتبر است.', 'hesabix-install-stats' ),
+				__( 'توکن ingest نامعتبر است.', 'aban-install-stats' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -174,7 +174,7 @@ final class HIS_REST {
 		if ( $n >= $max ) {
 			return new WP_Error(
 				'his_rate_limit',
-				__( 'تعداد درخواست بیش از حد؛ کمی بعد دوباره تلاش کنید.', 'hesabix-install-stats' ),
+				__( 'تعداد درخواست بیش از حد؛ کمی بعد دوباره تلاش کنید.', 'aban-install-stats' ),
 				array( 'status' => 429 )
 			);
 		}

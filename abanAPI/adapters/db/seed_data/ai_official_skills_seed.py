@@ -1,5 +1,5 @@
 """
-مهارت‌های رسمی Hesabix ERP — seed برای مارکت‌پلیس.
+مهارت‌های رسمی Aban ERP — seed برای مارکت‌پلیس.
 """
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ OFFICIAL_ERP_SKILLS = [
         "skill_slug": "fiscal-year-close",
         "title": "بستن سال مالی",
         "description": (
-            "راهنمای گام‌به‌گام بستن سال مالی در حسابیکس. "
+            "راهنمای گام‌به‌گام بستن سال مالی در آبان. "
             "وقتی کاربر از بستن سال، افتتاحیه، انتقال مانده یا پایان دوره مالی صحبت کرد استفاده کن."
         ),
         "skill_body": """# بستن سال مالی
@@ -38,7 +38,7 @@ OFFICIAL_ERP_SKILLS = [
             "get_report",
             "list_available_reports",
         ],
-        "tags": ["مالی", "سال مالی", "حسابیکس"],
+        "tags": ["مالی", "سال مالی", "آبان"],
     },
     {
         "skill_slug": "sales-return",

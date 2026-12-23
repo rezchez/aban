@@ -1,4 +1,4 @@
-# Compare Holoo FACTURE counts vs Hesabix invoice checkpoint for a business.
+# Compare Holoo FACTURE counts vs Aban invoice checkpoint for a business.
 # ASCII-only for PS encoding safety.
 param(
     [int]$BusinessId = 6823,
@@ -14,7 +14,7 @@ function Sql-Scalar([string]$q) {
     return [int](($raw | Where-Object { $_ -match '^\d+$' } | Select-Object -First 1))
 }
 
-$cpPath = Join-Path $env:LOCALAPPDATA "Holoo2Hesabix\checkpoints\biz${BusinessId}_${HolooDb}.json"
+$cpPath = Join-Path $env:LOCALAPPDATA "Holoo2Aban\checkpoints\biz${BusinessId}_${HolooDb}.json"
 if (-not (Test-Path $cpPath)) { throw "checkpoint missing: $cpPath" }
 $cp = Get-Content $cpPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $m = $cp.Modules.Invoices; if (-not $m) { $m = $cp.modules.Invoices }

@@ -1,12 +1,12 @@
-# تحلیل انتقال سال‌های مالی از hesabixOld به hesabixpy
+# تحلیل انتقال سال‌های مالی از abanOld به abanpy
 
 ## خلاصه اجرایی
 
-این سند تحلیل نحوه انتقال سال‌های مالی (fiscal years) از دیتابیس قدیمی (`hesabixOld`) به دیتابیس جدید (`hesabixpy`) را ارائه می‌دهد.
+این سند تحلیل نحوه انتقال سال‌های مالی (fiscal years) از دیتابیس قدیمی (`abanOld`) به دیتابیس جدید (`abanpy`) را ارائه می‌دهد.
 
 ## وضعیت فعلی
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 
 #### جدول `year`
 - **تعداد سال‌های مالی**: 4,473 سال مالی
@@ -32,7 +32,7 @@ id | bid_id | label                        | head | start      | end        | no
 2  | 4      | سال مالی منتهی به 1403/2/27 | 1    | 1684322286 | 1715858286 | NULL
 ```
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 
 #### جدول `fiscal_years`
 - **تعداد سال‌های مالی فعلی**: 64 سال مالی
@@ -136,13 +136,13 @@ def convert_head_to_is_last(head: int | None) -> bool:
 SELECT 
     old_business.id as old_business_id,
     new_business.id as new_business_id
-FROM hesabixOld.business old_business
-INNER JOIN hesabixOld.user old_user ON old_business.owner_id = old_user.id
-INNER JOIN hesabixpy.users new_user ON (
+FROM abanOld.business old_business
+INNER JOIN abanOld.user old_user ON old_business.owner_id = old_user.id
+INNER JOIN abanpy.users new_user ON (
     (old_user.email IS NOT NULL AND new_user.email IS NOT NULL AND old_user.email = new_user.email) OR
     (old_user.mobile IS NOT NULL AND new_user.mobile IS NOT NULL AND old_user.mobile = new_user.mobile)
 )
-INNER JOIN hesabixpy.businesses new_business ON (
+INNER JOIN abanpy.businesses new_business ON (
     new_business.owner_id = new_user.id 
     AND new_business.name = old_business.name
 );
@@ -161,14 +161,14 @@ INNER JOIN hesabixpy.businesses new_business ON (
 **SQL برای انتخاب سال‌های مالی**:
 ```sql
 SELECT y.*
-FROM hesabixOld.year y
+FROM abanOld.year y
 INNER JOIN business_id_mapping m ON y.bid_id = m.old_business_id
 WHERE y.start IS NOT NULL 
   AND y.end IS NOT NULL
   AND y.start != ''
   AND y.end != ''
   AND NOT EXISTS (
-    SELECT 1 FROM hesabixpy.fiscal_years new
+    SELECT 1 FROM abanpy.fiscal_years new
     WHERE new.business_id = m.new_business_id
       AND new.title = y.label
   )
@@ -350,14 +350,14 @@ for old_year in old_years:
 ### مرحله 4: اعتبارسنجی
 ```sql
 -- بررسی تعداد سال‌های مالی
-SELECT COUNT(*) FROM hesabixpy.fiscal_years;
+SELECT COUNT(*) FROM abanpy.fiscal_years;
 
 -- بررسی سال‌های مالی با is_last = true
-SELECT COUNT(*) FROM hesabixpy.fiscal_years WHERE is_last = 1;
+SELECT COUNT(*) FROM abanpy.fiscal_years WHERE is_last = 1;
 
 -- بررسی کسب و کارها با سال مالی
 SELECT business_id, COUNT(*) as year_count
-FROM hesabixpy.fiscal_years
+FROM abanpy.fiscal_years
 GROUP BY business_id
 HAVING year_count > 1;
 ```

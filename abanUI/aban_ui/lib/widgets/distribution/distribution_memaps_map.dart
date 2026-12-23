@@ -174,7 +174,7 @@ class _DistributionMemapsMapState extends State<DistributionMemapsMap> {
                   additionalOptions: tiles.additionalOptions,
                   retinaMode: tiles.isMemaps && !dark && RetinaMode.isHighDensity(context),
                   maxZoom: tiles.maxZoom.toDouble(),
-                  userAgentPackageName: 'ir.hesabix.ui',
+                  userAgentPackageName: 'ir.aban.ui',
                 ),
                 if (widget.polyline.length >= 2)
                   PolylineLayer(

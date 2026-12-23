@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-اسکریپت انتقال انبارها از hesabixOld به hesabixpy
+اسکریپت انتقال انبارها از abanOld به abanpy
 
 این اسکریپت:
 - انبارها را از storeroom منتقل می‌کند
@@ -178,7 +178,7 @@ def generate_document_code(old_code: str, existing_codes: set) -> str:
 
 
 class WarehouseMigration:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy",
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -236,13 +236,13 @@ class WarehouseMigration:
 			SELECT 
 				old_business.id as old_business_id,
 				new_business.id as new_business_id
-			FROM hesabixOld.business old_business
-			INNER JOIN hesabixOld.user old_user ON old_business.owner_id = old_user.id
-			INNER JOIN hesabixpy.users new_user ON (
+			FROM abanOld.business old_business
+			INNER JOIN abanOld.user old_user ON old_business.owner_id = old_user.id
+			INNER JOIN abanpy.users new_user ON (
 				(old_user.email IS NOT NULL AND new_user.email IS NOT NULL AND LOWER(old_user.email) = LOWER(new_user.email)) OR
 				(old_user.mobile IS NOT NULL AND new_user.mobile IS NOT NULL AND REPLACE(REPLACE(old_user.mobile, '+', ''), ' ', '') = REPLACE(REPLACE(new_user.mobile, '+', ''), ' ', ''))
 			)
-			INNER JOIN hesabixpy.businesses new_business ON (
+			INNER JOIN abanpy.businesses new_business ON (
 				new_business.owner_id = new_user.id 
 				AND new_business.name = old_business.name
 			)
@@ -263,8 +263,8 @@ class WarehouseMigration:
 			SELECT 
 				old.id as old_user_id,
 				new.id as new_user_id
-			FROM hesabixOld.user old
-			INNER JOIN hesabixpy.users new ON (
+			FROM abanOld.user old
+			INNER JOIN abanpy.users new ON (
 				(old.email IS NOT NULL AND new.email IS NOT NULL AND LOWER(old.email) = LOWER(new.email)) OR
 				(old.mobile IS NOT NULL AND new.mobile IS NOT NULL AND REPLACE(REPLACE(old.mobile, '+', ''), ' ', '') = REPLACE(REPLACE(new.mobile, '+', ''), ' ', ''))
 			)
@@ -292,9 +292,9 @@ class WarehouseMigration:
 				old_year.bid_id as old_business_id,
 				old_year.id as old_year_id,
 				new_fy.id as new_fiscal_year_id
-			FROM hesabixOld.year old_year
-			INNER JOIN hesabixpy.businesses new_business ON old_year.bid_id = new_business.id
-			INNER JOIN hesabixpy.fiscal_years new_fy ON (
+			FROM abanOld.year old_year
+			INNER JOIN abanpy.businesses new_business ON old_year.bid_id = new_business.id
+			INNER JOIN abanpy.fiscal_years new_fy ON (
 				new_fy.business_id = new_business.id
 				AND new_fy.title = old_year.label
 			)
@@ -323,9 +323,9 @@ class WarehouseMigration:
 				old_comm.bid_id as old_business_id,
 				old_comm.id as old_commodity_id,
 				new_product.id as new_product_id
-			FROM hesabixOld.commodity old_comm
-			INNER JOIN hesabixpy.businesses new_business ON old_comm.bid_id = new_business.id
-			INNER JOIN hesabixpy.products new_product ON (
+			FROM abanOld.commodity old_comm
+			INNER JOIN abanpy.businesses new_business ON old_comm.bid_id = new_business.id
+			INNER JOIN abanpy.products new_product ON (
 				new_product.business_id = new_business.id
 				AND BINARY new_product.code = BINARY old_comm.code
 			)
@@ -431,7 +431,7 @@ class WarehouseMigration:
 		query = text("""
 			SELECT 
 				id, bid_id, name, manager, adr, tel, active
-			FROM hesabixOld.storeroom
+			FROM abanOld.storeroom
 			WHERE active = 1
 			ORDER BY id ASC
 		""")
@@ -440,7 +440,7 @@ class WarehouseMigration:
 			query = text(f"""
 				SELECT 
 					id, bid_id, name, manager, adr, tel, active
-				FROM hesabixOld.storeroom
+				FROM abanOld.storeroom
 				WHERE active = 1
 				ORDER BY id ASC
 				LIMIT {limit}
@@ -698,7 +698,7 @@ class WarehouseMigration:
 				des, sender_tel, can_share, import_workflow_code,
 				activation_code, is_preview, is_approved, completed,
 				completed_at, approved_by_id, completed_by_id
-			FROM hesabixOld.storeroom_ticket
+			FROM abanOld.storeroom_ticket
 			ORDER BY id ASC
 		""")
 		
@@ -711,7 +711,7 @@ class WarehouseMigration:
 					des, sender_tel, can_share, import_workflow_code,
 					activation_code, is_preview, is_approved, completed,
 					completed_at, approved_by_id, completed_by_id
-				FROM hesabixOld.storeroom_ticket
+				FROM abanOld.storeroom_ticket
 				ORDER BY id ASC
 				LIMIT {limit}
 			""")
@@ -873,7 +873,7 @@ class WarehouseMigration:
 			SELECT 
 				id, ticket_id, commodity_id, bid_id, storeroom_id,
 				type, count, des, referal
-			FROM hesabixOld.storeroom_item
+			FROM abanOld.storeroom_item
 			ORDER BY id ASC
 		""")
 		
@@ -882,7 +882,7 @@ class WarehouseMigration:
 				SELECT 
 					id, ticket_id, commodity_id, bid_id, storeroom_id,
 					type, count, des, referal
-				FROM hesabixOld.storeroom_item
+				FROM abanOld.storeroom_item
 				ORDER BY id ASC
 				LIMIT {limit}
 			""")
@@ -979,11 +979,11 @@ class WarehouseMigration:
 
 
 def main():
-	parser = argparse.ArgumentParser(description="انتقال انبارها از hesabixOld به hesabixpy")
+	parser = argparse.ArgumentParser(description="انتقال انبارها از abanOld به abanpy")
 	parser.add_argument("--dry-run", action="store_true", help="اجرای تست بدون تغییر در دیتابیس")
 	parser.add_argument("--limit", type=int, help="محدود کردن تعداد موارد برای تست")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--db-user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--db-password", default="136431", help="رمز عبور دیتابیس")
 	parser.add_argument("--db-host", default="localhost", help="آدرس دیتابیس")

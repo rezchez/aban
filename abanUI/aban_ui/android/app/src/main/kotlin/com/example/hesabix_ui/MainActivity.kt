@@ -1,4 +1,4 @@
-package ir.hsxn.hesabix_ui
+package ir.hsxn.aban_ui
 
 import android.content.Intent
 import android.net.Uri
@@ -8,13 +8,13 @@ import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import ir.hsxn.hesabix_ui.smsbank.SmsBankPlugin
+import ir.hsxn.aban_ui.smsbank.SmsBankPlugin
 import java.io.File
 
 /// local_auth requires FragmentActivity (BiometricPrompt).
 /// Also hosts APK install MethodChannel for sideloaded updates.
 class MainActivity : FlutterFragmentActivity() {
-    private val apkInstallerChannel = "ir.hsxn.hesabix_ui/apk_installer"
+    private val apkInstallerChannel = "ir.hsxn.aban_ui/apk_installer"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

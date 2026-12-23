@@ -93,7 +93,7 @@ class EmailService:
         """
         # For now, just use basic template substitution
         # This can be extended with a proper template engine later
-        subject = context.get('subject', 'Email from Hesabix')
+        subject = context.get('subject', 'Email from Aban')
         body = context.get('body', '')
         html_body = context.get('html_body')
         

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// دیالوگ گرامیداشت توسعه‌دهندگان فقید پروژهٔ آبان (میانبر مخفی Q+J+A+M).
-class HesabixDevelopersMemorialDialog extends StatelessWidget {
-  const HesabixDevelopersMemorialDialog({super.key});
+class AbanDevelopersMemorialDialog extends StatelessWidget {
+  const AbanDevelopersMemorialDialog({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -4,7 +4,7 @@ import '../../models/warehouse_model.dart';
 import '../../services/warehouse_service.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WarehouseFormDialog extends StatefulWidget {
   final int businessId;

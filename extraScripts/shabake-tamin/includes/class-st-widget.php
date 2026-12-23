@@ -52,7 +52,7 @@ class Shabake_Tamin_Catalog_Widget extends WP_Widget {
 			'shabake_tamin_catalog',
 			__( 'کاتالوگ شبکه تأمین', 'shabake-tamin' ),
 			array(
-				'description'                 => __( 'نمایش کاتالوگ عمومی Hesabix (همهٔ تأمین‌کنندگان یا فیلترشده).', 'shabake-tamin' ),
+				'description'                 => __( 'نمایش کاتالوگ عمومی Aban (همهٔ تأمین‌کنندگان یا فیلترشده).', 'shabake-tamin' ),
 				'classname'                   => 'shabake-tamin-catalog-widget',
 				'customize_selective_refresh' => true,
 			)

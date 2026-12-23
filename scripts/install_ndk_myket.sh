@@ -12,7 +12,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ANDROID_DIR="${ANDROID_PROJECT_DIR:-${REPO_ROOT}/hesabixUI/hesabix_ui/android}"
+ANDROID_DIR="${ANDROID_PROJECT_DIR:-${REPO_ROOT}/abanUI/aban_ui/android}"
 GRADLE_PROPS="${ANDROID_DIR}/gradle.properties"
 LOCAL_PROPS="${ANDROID_DIR}/local.properties"
 

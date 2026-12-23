@@ -40,7 +40,7 @@ Friend Module Program
 
     Private Sub OnUiThreadException(sender As Object, e As ThreadExceptionEventArgs)
         Try
-            IO.File.AppendAllText(IO.Path.Combine(IO.Path.GetTempPath(), "holoo2hesabix-crash.txt"),
+            IO.File.AppendAllText(IO.Path.Combine(IO.Path.GetTempPath(), "holoo2aban-crash.txt"),
                                   DateTime.Now.ToString("s") & Environment.NewLine & e.Exception.ToString() & Environment.NewLine & Environment.NewLine)
         Catch
         End Try

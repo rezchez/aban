@@ -22,7 +22,7 @@ Friend Class StepSidebar
     Public Sub New()
         _steps = {
             New StepInfo(WizardStep.Welcome, "خوش‌آمد", "معرفی ابزار"),
-            New StepInfo(WizardStep.HesabixConnect, "حسابیکس", "API و کسب‌وکار"),
+            New StepInfo(WizardStep.AbanConnect, "آبان", "API و کسب‌وکار"),
             New StepInfo(WizardStep.HolooSql, "هلو", "اتصال SQL Server"),
             New StepInfo(WizardStep.SelectModules, "انتخاب بخش‌ها", "اشخاص، کالا، فاکتور..."),
             New StepInfo(WizardStep.Review, "بازبینی", "تأیید نهایی"),
@@ -61,7 +61,7 @@ Friend Class StepSidebar
         End Using
 
         Using brandFont As New Font("Tahoma", 12.0F, FontStyle.Bold)
-            Dim brand = "حسابیکس"
+            Dim brand = "آبان"
             Dim brandSize = g.MeasureString(brand, brandFont)
             Using brush As New SolidBrush(Color.White)
                 g.DrawString(brand, brandFont, brush, Width - 20 - brandSize.Width, 22)
@@ -130,7 +130,7 @@ Friend Class StepSidebar
             y += 62
         Next
 
-        Dim foot = "Holoo2Hesabix"
+        Dim foot = "Holoo2Aban"
         Dim fs = g.MeasureString(foot, AppTheme.FontStep)
         Using brush As New SolidBrush(Color.FromArgb(100, 148, 163, 184))
             g.DrawString(foot, AppTheme.FontStep, brush, Width - 20 - fs.Width, Height - 36)

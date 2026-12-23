@@ -1,21 +1,21 @@
 # راهنمای یکپارچه‌سازی Deep Link
 
-این فایل راهنمای کامل برای یکپارچه‌سازی Deep Link در اپلیکیشن حسابیکس است.
+این فایل راهنمای کامل برای یکپارچه‌سازی Deep Link در اپلیکیشن آبان است.
 
 ## 📱 تنظیمات انجام شده
 
 ### Android
 ✅ فایل `AndroidManifest.xml` اصلاح شد
-✅ Deep Link Scheme: `hesabix://`
+✅ Deep Link Scheme: `aban://`
 ✅ Hosts پشتیبانی شده:
-- `hesabix://payment/callback` - بازگشت از درگاه پرداخت
-- `hesabix://dashboard` - داشبورد
-- `hesabix://wallet` - کیف پول
-- `hesabix://support` - پشتیبانی
+- `aban://payment/callback` - بازگشت از درگاه پرداخت
+- `aban://dashboard` - داشبورد
+- `aban://wallet` - کیف پول
+- `aban://support` - پشتیبانی
 
 ### iOS
 ✅ فایل `Info.plist` اصلاح شد
-✅ URL Scheme: `hesabix` اضافه شد
+✅ URL Scheme: `aban` اضافه شد
 
 ## 🔧 نحوه استفاده در کد Flutter
 
@@ -29,7 +29,7 @@ dependencies:
 ### 2. استفاده از کد آماده
 
 ```dart
-import 'package:hesabix_ui/services/deep_link_handler.dart';
+import 'package:aban_ui/services/deep_link_handler.dart';
 
 // در main.dart یا صفحه اصلی
 void initState() {
@@ -99,22 +99,22 @@ Future<Map<String, dynamic>> topUp({
 ### Android (ADB)
 ```bash
 # تست payment callback موفق
-adb shell am start -W -a android.intent.action.VIEW -d "hesabix://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
+adb shell am start -W -a android.intent.action.VIEW -d "aban://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
 
 # تست payment callback ناموفق
-adb shell am start -W -a android.intent.action.VIEW -d "hesabix://payment/callback?tx_id=29&status=failed&ref=123457"
+adb shell am start -W -a android.intent.action.VIEW -d "aban://payment/callback?tx_id=29&status=failed&ref=123457"
 
 # تست داشبورد
-adb shell am start -W -a android.intent.action.VIEW -d "hesabix://dashboard"
+adb shell am start -W -a android.intent.action.VIEW -d "aban://dashboard"
 ```
 
 ### iOS (Simulator)
 ```bash
 # تست payment callback موفق
-xcrun simctl openurl booted "hesabix://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
+xcrun simctl openurl booted "aban://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
 
 # تست payment callback ناموفق
-xcrun simctl openurl booted "hesabix://payment/callback?tx_id=29&status=failed&ref=123457"
+xcrun simctl openurl booted "aban://payment/callback?tx_id=29&status=failed&ref=123457"
 ```
 
 ## 📋 جریان کامل
@@ -130,7 +130,7 @@ xcrun simctl openurl booted "hesabix://payment/callback?tx_id=29&status=failed&r
    - پیام موفقیت نمایش می‌دهد
    - پس از 2 ثانیه تلاش می‌کند اپ را با Deep Link باز کند:
      ```
-     hesabix://payment/callback?tx_id=28&status=success&amount=100000&ref=123456
+     aban://payment/callback?tx_id=28&status=success&amount=100000&ref=123456
      ```
 7. اپ باز می‌شود و صفحه `PaymentResultPage` نمایش داده می‌شود
 8. کاربر جزئیات تراکنش و موجودی جدید را می‌بیند
@@ -152,7 +152,7 @@ support_url="https://hsxn.hesabix.ir/support",      # ⬅️ تغییر دهید
 
 ### تغییر Deep Link Scheme
 
-اگر می‌خواهید به جای `hesabix://` از scheme دیگری استفاده کنید:
+اگر می‌خواهید به جای `aban://` از scheme دیگری استفاده کنید:
 
 1. در `AndroidManifest.xml`: `android:scheme="your_scheme"`
 2. در `Info.plist`: `<string>your_scheme</string>`

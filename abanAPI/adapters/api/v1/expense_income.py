@@ -569,7 +569,7 @@ async def get_expense_income_pdf_endpoint(
     try:
         from pathlib import Path
         project_root = Path(__file__).resolve().parents[4]
-        fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
+        fonts_dir = project_root / "abanUI" / "aban_ui" / "assets" / "fonts"
         # Preferred: YekanBakhFaNum
         regular_path = fonts_dir / "YekanBakhFaNum-Regular.ttf"
         bold_path = fonts_dir / "YekanBakhFaNum-Bold.ttf"

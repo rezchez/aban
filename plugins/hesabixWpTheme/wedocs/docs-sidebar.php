@@ -1,6 +1,6 @@
 <?php
 /**
- * سایدبار ناوبری داکیومنت — تم Hesabix2
+ * سایدبار ناوبری داکیومنت — تم Aban2
  */
 $ancestors = [];
 $root      = $parent = false;

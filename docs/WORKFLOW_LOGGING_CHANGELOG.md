@@ -224,14 +224,14 @@ const analytics = await fetch(
 
 برای گزارش مشکلات یا سوالات:
 - 📧 ایمیل: dev@hesabix.ir
-- 📱 تلگرام: @hesabix_support
+- 📱 تلگرام: @aban_support
 - 🐛 Issue Tracker: [GitHub Issues]
 
 ---
 
 ### 👥 مشارکت‌کنندگان
 
-- **Hesabix Development Team**
+- **Aban Development Team**
 - طراحی و پیاده‌سازی: AI Assistant
 - بررسی کد: Team Lead
 - تست: QA Team
@@ -240,7 +240,7 @@ const analytics = await fetch(
 
 ### 📄 لایسنس
 
-این تغییرات بخشی از پروژه Hesabix هستند و تحت همان لایسنس قرار دارند.
+این تغییرات بخشی از پروژه Aban هستند و تحت همان لایسنس قرار دارند.
 
 ---
 

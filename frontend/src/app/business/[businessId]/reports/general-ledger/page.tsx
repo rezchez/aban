@@ -12,12 +12,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Columns3,
-  FileSpreadsheet,
-  FileText,
   Laptop,
   LayoutList,
   Loader2,
-  Printer,
   RefreshCw,
   X,
 } from "lucide-react";
@@ -246,8 +243,8 @@ export default function GeneralLedgerPage() {
         ),
         accountingApi.getAccountsTree(bid),
         apiRequest<{ items?: Array<{ id: number; code?: number | string; alias_name?: string; name?: string }> }>(
-          `/api/v1/persons/businesses/${bid}/persons?take=200`,
-          { method: "GET", cacheTtlMs: 30_000 }
+          `/api/v1/persons/businesses/${bid}/persons`,
+          { method: "POST", body: JSON.stringify({ page: 1, limit: 200 }), skipCacheInvalidation: true }
         ),
         apiRequest<
           | { items?: Array<{ id: number; code?: string; name?: string; title?: string }> }
@@ -895,62 +892,10 @@ export default function GeneralLedgerPage() {
             </Link>
             <div>
               <h1 className="text-xl font-bold text-foreground">دفتر کل و مرور حساب‌ها</h1>
-              <p className="text-xs text-muted-foreground">
-                الگوبرداری‌شده از استاندارد راهکاران، سپیدار، هلو و سامانه دفاتر تجاری الکترونیکی
-              </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              disabled={!hasReportData}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
-              title="چاپ مستقیم A4"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span>چاپ</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleExportStandard("excel")}
-              disabled={exportingExcel || !hasReportData}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
-            >
-              {exportingExcel ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              )}
-              <span>Excel</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleExportStandard("csv")}
-              disabled={exportingCsv || !hasReportData}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
-            >
-              {exportingCsv ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <FileText className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
-              )}
-              <span>CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleExportStandard("pdf")}
-              disabled={exportingPdf || !hasReportData}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
-            >
-              {exportingPdf ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <FileText className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
-              )}
-              <span>PDF چاپی</span>
-            </button>
             <button
               type="button"
               onClick={() => void loadData()}
@@ -1082,6 +1027,12 @@ export default function GeneralLedgerPage() {
           hasGenerated={hasGenerated}
           onGenerate={handleGenerateReport}
           onResetFilters={handleResetFilters}
+          hasReportData={hasReportData}
+          exportingExcel={exportingExcel}
+          exportingCsv={exportingCsv}
+          exportingPdf={exportingPdf}
+          onPrint={() => window.print()}
+          onExport={(kind) => void handleExportStandard(kind)}
         />
 
         {/* نوار تب‌های نما و ابزار نمایش هلو/راهکاران */}

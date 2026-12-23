@@ -98,7 +98,7 @@ def test_invoice_amount_for_aggregate_contract_in_source():
     """قرارداد: با currency_id بدون تبدیل؛ بدون آن فراخوانی to_base."""
     from pathlib import Path
 
-    src = Path("/opt/hesabix/app/abanAPI/app/services/invoice_service.py").read_text(
+    src = Path("/opt/aban/app/abanAPI/app/services/invoice_service.py").read_text(
         encoding="utf-8"
     )
     assert "def _invoice_amount_for_aggregate(" in src

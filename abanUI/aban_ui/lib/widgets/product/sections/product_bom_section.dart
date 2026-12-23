@@ -5,7 +5,7 @@ import '../../product/bom_editor_dialog.dart';
 import '../production_settings_dialog.dart';
 import '../../../../utils/error_extractor.dart';
 import '../../../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ProductBomSection extends StatefulWidget {
   final int businessId;

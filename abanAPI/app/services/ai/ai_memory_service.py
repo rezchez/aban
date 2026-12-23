@@ -239,7 +239,7 @@ def seed_profile_identity(
             user_id,
             item_key="identity.preferred_name",
             category="identity",
-            content=f"نام کاربر در حسابیکس «{name}» است. اگر نام خطاب دیگری نگفته، با همین نام خطاب کن.",
+            content=f"نام کاربر در آبان «{name}» است. اگر نام خطاب دیگری نگفته، با همین نام خطاب کن.",
             source="profile",
             confidence="medium",
         )

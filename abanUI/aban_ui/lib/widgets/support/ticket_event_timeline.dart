@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/models/support_models.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/models/support_models.dart';
 
 class TicketEventTimeline extends StatelessWidget {
   final List<SupportTicketEvent> events;
@@ -67,7 +67,7 @@ class TicketEventTimeline extends StatelessWidget {
               leading: Icon(_iconFor(event.eventType), size: 18),
               title: Text(_labelFor(event)),
               subtitle: Text(
-                date_utils.HesabixDateUtils.formatDateTime(
+                date_utils.AbanDateUtils.formatDateTime(
                   event.createdAt.isUtc ? event.createdAt.toLocal() : event.createdAt,
                   isJalali,
                 ),

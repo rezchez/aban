@@ -1,11 +1,11 @@
 [project]
-name = "hesabix-api"
+name = "aban-api"
 version = "0.1.0"
-description = "Hesabix Accounting API - FastAPI + SQLAlchemy + PostgreSQL"
+description = "Aban Accounting API - FastAPI + SQLAlchemy + PostgreSQL"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
-  { name = "Hesabix Team" }
+  { name = "Aban Team" }
 ]
 
 dependencies = [

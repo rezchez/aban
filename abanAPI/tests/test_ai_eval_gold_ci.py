@@ -8,7 +8,7 @@ from app.services.ai.ai_eval_service import DEFAULT_EVAL_CASES, _score_response,
 
 GOLD_TRANSCRIPTS = {
     "سلام و معرفی": {
-        "content": "سلام! من دستیار حسابیکس هستم و می‌توانم در حسابداری کمک کنم.",
+        "content": "سلام! من دستیار آبان هستم و می‌توانم در حسابداری کمک کنم.",
         "function_calls": [],
         "function_results": {},
     },

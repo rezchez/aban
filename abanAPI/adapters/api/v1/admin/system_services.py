@@ -3,7 +3,7 @@
 پیش‌نیاز میزبان: لینوکس با systemd؛ دستورهای ``journalctl`` و ``systemctl`` در ``PATH``.
 
 **Docker:** پروسس API باید به ژورنال همان میزبانی دسترسی داشته باشد که واحدهای
-``hesabix-*`` را اجرا می‌کند. معمولاً سوکت systemd-journal را mount می‌کنند، برای مثال
+``aban-*`` را اجرا می‌کند. معمولاً سوکت systemd-journal را mount می‌کنند، برای مثال
 ``/run/systemd/journal/socket`` (گزینه‌های جایگزین بسته به توزیع در سند docs ذکر شده‌اند).
 
 **دسترسی:** خواندن ژورنال ممکن است نیازمند عضویت کاربر اجرای API در گروه
@@ -42,10 +42,10 @@ logger = logging.getLogger(__name__)
 
 # لیست پیش‌فرض سرویس‌های مجاز
 DEFAULT_ALLOWED_SERVICES = [
-	"hesabix-api",
-	"hesabix-rq-worker",
-	"hesabix-notification-moderation",  # Worker بررسی قالب‌های نوتیفیکیشن
-	"hesabix-api-media",  # Softphone Media Edge (workers=1)
+	"aban-api",
+	"aban-rq-worker",
+	"aban-notification-moderation",  # Worker بررسی قالب‌های نوتیفیکیشن
+	"aban-api-media",  # Softphone Media Edge (workers=1)
 ]
 
 
@@ -60,7 +60,7 @@ def _normalize_service_name(service_name: str) -> str:
 def _extract_unit_from_cgroup_line(line: str) -> str | None:
 	"""
 	استخراج نام یونیت از خط cgroup.
-	نمونه: /system.slice/hesabix-api.service -> hesabix-api
+	نمونه: /system.slice/aban-api.service -> aban-api
 	"""
 	if ".service" not in line:
 		return None
@@ -74,13 +74,13 @@ def _detect_current_systemd_unit_candidates() -> List[str]:
 	"""
 	تشخیص سرویس systemd مربوط به پروسس فعلی API.
 	اولویت:
-	1) ENV: HESABIX_CURRENT_SYSTEMD_SERVICE
+	1) ENV: ABAN_CURRENT_SYSTEMD_SERVICE
 	2) /proc/self/cgroup
 	3) systemctl show --pid <pid>
 	"""
 	candidates: List[str] = []
 
-	env_service = _normalize_service_name(os.getenv("HESABIX_CURRENT_SYSTEMD_SERVICE", ""))
+	env_service = _normalize_service_name(os.getenv("ABAN_CURRENT_SYSTEMD_SERVICE", ""))
 	if env_service:
 		candidates.append(env_service)
 
@@ -123,7 +123,7 @@ def _detect_current_systemd_unit_candidates() -> List[str]:
 def _allowed_services() -> List[str]:
 	"""ساخت لیست سرویس‌های مجاز با پشتیبانی از ENV و کشف خودکار سرویس فعلی."""
 	raw = list(DEFAULT_ALLOWED_SERVICES)
-	extra = os.getenv("HESABIX_ALLOWED_SYSTEMD_SERVICES", "").strip()
+	extra = os.getenv("ABAN_ALLOWED_SYSTEMD_SERVICES", "").strip()
 	if extra:
 		for part in extra.split(","):
 			name = _normalize_service_name(part)
@@ -207,7 +207,7 @@ def _run_journalctl_with_optional_sudo(cmd: List[str]) -> subprocess.CompletedPr
 	"""
 	اجرای journalctl با fallback اختیاری به sudo -n در خطای permission.
 	برای فعال‌سازی صریح fallback می‌توان ENV زیر را 1/true/yes کرد:
-	HESABIX_ALLOW_SUDO_JOURNALCTL=1
+	ABAN_ALLOW_SUDO_JOURNALCTL=1
 	"""
 	result = subprocess.run(
 		cmd,
@@ -225,7 +225,7 @@ def _run_journalctl_with_optional_sudo(cmd: List[str]) -> subprocess.CompletedPr
 		or "permission denied" in combined
 		or "access denied" in combined
 	)
-	allow_sudo_env = os.getenv("HESABIX_ALLOW_SUDO_JOURNALCTL", "").strip().lower() in {
+	allow_sudo_env = os.getenv("ABAN_ALLOW_SUDO_JOURNALCTL", "").strip().lower() in {
 		"1",
 		"true",
 		"yes",
@@ -462,7 +462,7 @@ def list_allowed_services(
 @require_app_permission("system_settings")
 def get_service_logs(
 	request: Request,
-	service_name: str = Query(..., description="نام واحد systemd (مثلاً hesabix-api)"),
+	service_name: str = Query(..., description="نام واحد systemd (مثلاً aban-api)"),
 	lines: int = Query(100, ge=1, le=1000, description="تعداد خطوط لاگ"),
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),

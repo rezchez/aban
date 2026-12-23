@@ -755,7 +755,7 @@ async def _test_local_storage(config: StorageConfig) -> dict:
     from datetime import datetime
     
     try:
-        base_path = config.config_data.get("base_path", "/tmp/hesabix_files")
+        base_path = config.config_data.get("base_path", "/tmp/aban_files")
         
         # بررسی وجود مسیر
         if not os.path.exists(base_path):

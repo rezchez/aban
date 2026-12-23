@@ -3,27 +3,27 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/permission_guard.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/opening_balance_service.dart';
-import 'package:hesabix_ui/widgets/invoice/bank_account_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/cash_register_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/petty_cash_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/product_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/warehouse_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/account_tree_combobox_widget.dart';
-import 'package:hesabix_ui/models/account_model.dart';
-import 'package:hesabix_ui/services/account_service.dart';
-import 'package:hesabix_ui/services/bank_account_service.dart';
-import 'package:hesabix_ui/services/cash_register_service.dart';
-import 'package:hesabix_ui/services/petty_cash_service.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/services/product_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/permission_guard.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/opening_balance_service.dart';
+import 'package:aban_ui/widgets/invoice/bank_account_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/cash_register_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/petty_cash_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/product_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/warehouse_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/account_tree_combobox_widget.dart';
+import 'package:aban_ui/models/account_model.dart';
+import 'package:aban_ui/services/account_service.dart';
+import 'package:aban_ui/services/bank_account_service.dart';
+import 'package:aban_ui/services/cash_register_service.dart';
+import 'package:aban_ui/services/petty_cash_service.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/services/product_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
@@ -737,7 +737,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.openingBalance),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: isCompactAppBar
             ? [
                 PopupMenuButton<String>(

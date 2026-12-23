@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/date_utils.dart';
 import '../../utils/number_formatters.dart' show formatWithThousands;
@@ -11,7 +11,7 @@ const Map<String, String> pluginSetupRouteByCode = {
   'repair_shop_management': 'business_repair_shop',
   'product_warranty': 'business_warranty',
   'distribution': 'business_distribution',
-  'woocommerce_hesabix': 'business_woocommerce',
+  'woocommerce_aban': 'business_woocommerce',
   'customer_club': 'business_customer_club',
   'payroll': 'business_payroll',
   'hscript_custom_reports': 'business_hscript_reports',
@@ -189,7 +189,7 @@ String formatPluginEndsAt(dynamic endsAt, {bool isJalali = true}) {
     dt = DateTime.tryParse(endsAt.toString());
   }
   if (dt == null) return endsAt.toString();
-  return HesabixDateUtils.formatDateTime(dt.toLocal(), isJalali);
+  return AbanDateUtils.formatDateTime(dt.toLocal(), isJalali);
 }
 
 List<String> pluginDescriptionHighlights(String description, {int maxLines = 3}) {

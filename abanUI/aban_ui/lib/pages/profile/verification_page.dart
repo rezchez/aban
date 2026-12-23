@@ -12,7 +12,7 @@ import '../../utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsF
 import '../../services/errors/api_error.dart';
 import 'package:dio/dio.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class VerificationPage extends StatefulWidget {
   const VerificationPage({super.key});

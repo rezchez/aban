@@ -1,27 +1,27 @@
 <?php
 /**
- * کنترل کاهش موجودی ووکامرس هنگام ثبت سفارش (در حالت مرجع‌بودن حسابیکس برای موجودی).
+ * کنترل کاهش موجودی ووکامرس هنگام ثبت سفارش (در حالت مرجع‌بودن آبان برای موجودی).
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Order_Stock_Control
+class Aban_V2_Order_Stock_Control
 {
 	/**
 	 * پس از بارگذاری WooCommerce.
 	 */
 	public static function boot()
 	{
-		if (!function_exists('WC') || !get_option('hesabix_v2_enabled')) {
+		if (!function_exists('WC') || !get_option('aban_v2_enabled')) {
 			return;
 		}
 
-		$opts = Hesabix_V2_Stock_Pull_Service::get_options();
+		$opts = Aban_V2_Stock_Pull_Service::get_options();
 		if (empty($opts['disable_wc_stock_reduction'])) {
 			return;
 		}
@@ -38,11 +38,11 @@ class Hesabix_V2_Order_Stock_Control
 	{
 		list($allowed, $ord) = self::unpack_reduce_filter_args(func_get_args());
 
-		if (!apply_filters('hesabix_v2_disable_wc_stock_reduction_active', Hesabix_V2_Stock_Pull_Service::get_options()['disable_wc_stock_reduction'] ?? false)) {
+		if (!apply_filters('aban_v2_disable_wc_stock_reduction_active', Aban_V2_Stock_Pull_Service::get_options()['disable_wc_stock_reduction'] ?? false)) {
 			return $allowed;
 		}
 
-		if ($ord instanceof WC_Order && apply_filters('hesabix_v2_force_allow_wc_reduce_stock', false, $ord)) {
+		if ($ord instanceof WC_Order && apply_filters('aban_v2_force_allow_wc_reduce_stock', false, $ord)) {
 			return $allowed;
 		}
 

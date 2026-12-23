@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/admin_access_control_service.dart';
-import 'package:hesabix_ui/utils/date_formatters.dart' as date_formatters;
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/admin_access_control_service.dart';
+import 'package:aban_ui/utils/date_formatters.dart' as date_formatters;
+import 'package:aban_ui/utils/error_extractor.dart';
 
 /// تب لاگ ممیزی امنیت، تغییرات کاربران، رمز عبور و دسترسی‌ها.
 class AccessAuditLogTab extends StatefulWidget {

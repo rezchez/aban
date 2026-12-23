@@ -3,18 +3,18 @@
  * Sync Service - Main synchronization logic
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
-class Hesabix_V2_Sync_Service
+class Aban_V2_Sync_Service
 {
 	/**
 	 * API instance
 	 *
 	 * @since    2.0.0
 	 * @access   private
-	 * @var      Hesabix_V2_Api    $api
+	 * @var      Aban_V2_Api    $api
 	 */
 	private $api;
 
@@ -23,7 +23,7 @@ class Hesabix_V2_Sync_Service
 	 *
 	 * @since    2.0.0
 	 * @access   private
-	 * @var      Hesabix_V2_DB_Service    $db
+	 * @var      Aban_V2_DB_Service    $db
 	 */
 	private $db;
 
@@ -33,14 +33,14 @@ class Hesabix_V2_Sync_Service
 	const ERR_INVOICE_WAREHOUSE_PREFLIGHT = 94001;
 
 	/**
-	 * سقف اندازهٔ دسته AJAX ووکامرس در فرم همگام‌سازی دسته‌ای — با اندپوینت‌های bulk حسابیکس هم‌سو است.
+	 * سقف اندازهٔ دسته AJAX ووکامرس در فرم همگام‌سازی دسته‌ای — با اندپوینت‌های bulk آبان هم‌سو است.
 	 *
 	 * @since 3.5.0
 	 */
 	public const BULK_WC_CHUNK_MAX_ITEMS = 1000;
 
 	/**
-	 * حداکثر آیتم در هر بدنهٔ bulk API حسابیکس (اشخاص / فاکتور / کالا).
+	 * حداکثر آیتم در هر بدنهٔ bulk API آبان (اشخاص / فاکتور / کالا).
 	 *
 	 * @since 3.5.0
 	 */
@@ -68,8 +68,8 @@ class Hesabix_V2_Sync_Service
 			'api_bulk_persons_per_request' => 35,
 			'api_bulk_invoices_per_request' => 8,
 			'api_bulk_products_per_request' => 20,
-			'hesabix_person_take' => 80,
-			'hesabix_import_pages_per_ajax' => 3,
+			'aban_person_take' => 80,
+			'aban_import_pages_per_ajax' => 3,
 			'errors_preview_cap' => 60,
 		);
 	}
@@ -83,7 +83,7 @@ class Hesabix_V2_Sync_Service
 	public static function get_bulk_sync_options()
 	{
 		$d = self::get_bulk_sync_defaults();
-		$raw = get_option('hesabix_v2_bulk_sync', array());
+		$raw = get_option('aban_v2_bulk_sync', array());
 		if (!is_array($raw)) {
 			$raw = array();
 		}
@@ -99,9 +99,9 @@ class Hesabix_V2_Sync_Service
 		$o['api_bulk_invoices_per_request'] = max(1, min(self::BULK_API_ITEMS_MAX_INVOICE, absint($o['api_bulk_invoices_per_request'] ?? 8)));
 		$o['api_bulk_products_per_request'] = max(3, min(self::BULK_API_ITEMS_MAX_PRODUCT, absint($o['api_bulk_products_per_request'] ?? 20)));
 
-		$o['hesabix_person_take'] = max(10, min(200, absint($o['hesabix_person_take'])));
+		$o['aban_person_take'] = max(10, min(200, absint($o['aban_person_take'])));
 
-		$o['hesabix_import_pages_per_ajax'] = max(1, min(50, absint($o['hesabix_import_pages_per_ajax'])));
+		$o['aban_import_pages_per_ajax'] = max(1, min(50, absint($o['aban_import_pages_per_ajax'])));
 
 		$o['errors_preview_cap'] = max(10, min(300, absint($o['errors_preview_cap'])));
 
@@ -110,7 +110,7 @@ class Hesabix_V2_Sync_Service
 		 *
 		 * @param array<string,int> $o
 		 */
-		return apply_filters('hesabix_v2_bulk_sync_options', $o);
+		return apply_filters('aban_v2_bulk_sync_options', $o);
 	}
 
 	/**
@@ -120,8 +120,8 @@ class Hesabix_V2_Sync_Service
 	 */
 	public function __construct()
 	{
-		$this->api = new Hesabix_V2_Api();
-		$this->db = new Hesabix_V2_DB_Service();
+		$this->api = new Aban_V2_Api();
+		$this->db = new Aban_V2_DB_Service();
 	}
 
 	/**
@@ -133,7 +133,7 @@ class Hesabix_V2_Sync_Service
 	private static $variation_sync_guard = array();
 
 	/**
-	 * Sync product to Hesabix
+	 * Sync product to Aban
 	 *
 	 * برای محصول متغیر (بدون variation_id): همهٔ واریانت‌ها همگام می‌شوند؛ خود والد به‌عنوان کالای ساده ارسال نمی‌شود.
 	 * برای واریانت: اگر فقط شناسهٔ واریانت پاس شود، والد به‌صورت خودکار تشخیص داده می‌شود.
@@ -184,9 +184,9 @@ class Hesabix_V2_Sync_Service
 		$api_last_result = null;
 
 		try {
-			$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, $wc_currency_override);
+			$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, $wc_currency_override);
 			if (!$gate['ok']) {
-				Hesabix_V2_Log_Service::warning('Product sync blocked — currency mismatch', array(
+				Aban_V2_Log_Service::warning('Product sync blocked — currency mismatch', array(
 					'entity_type' => 'product',
 					'entity_id' => $variation_id ? (int) $variation_id : (int) $product_id,
 					'message' => $gate['message'],
@@ -206,11 +206,11 @@ class Hesabix_V2_Sync_Service
 				$parent_product = wc_get_product($product_id);
 				
 				if (!$product || !$parent_product) {
-					throw new Exception(__('محصول یافت نشد', 'hesabix-v2'));
+					throw new Exception(__('محصول یافت نشد', 'aban-v2'));
 				}
 
 				if (!$product->is_type('variation')) {
-					throw new Exception(__('شناسهٔ واریانت نامعتبر است', 'hesabix-v2'));
+					throw new Exception(__('شناسهٔ واریانت نامعتبر است', 'aban-v2'));
 				}
 
 				$wc_id = $variation_id;
@@ -219,7 +219,7 @@ class Hesabix_V2_Sync_Service
 				$product = wc_get_product($product_id);
 				
 				if (!$product) {
-					throw new Exception(__('محصول یافت نشد', 'hesabix-v2'));
+					throw new Exception(__('محصول یافت نشد', 'aban-v2'));
 				}
 
 				// محصول متغیر هرگز نباید به‌عنوان یک کالای ساده ارسال شود
@@ -231,8 +231,8 @@ class Hesabix_V2_Sync_Service
 				$wc_parent_id = null;
 			}
 
-			// پیش‌نویس / pending / کپی هنوز منتشرنشده → ایجاد یا به‌روزرسانی در حسابیکس انجام نشود.
-			$status_ok = Hesabix_V2_Product_Service::is_syncable_product($product, $parent_product);
+			// پیش‌نویس / pending / کپی هنوز منتشرنشده → ایجاد یا به‌روزرسانی در آبان انجام نشود.
+			$status_ok = Aban_V2_Product_Service::is_syncable_product($product, $parent_product);
 
 			/**
 			 * آیا این محصول باید همگام شود؟
@@ -241,14 +241,14 @@ class Hesabix_V2_Sync_Service
 			 * @param bool       $should_sync
 			 * @param WC_Product $product
 			 */
-			$should_sync = (bool) apply_filters('hesabix_v2_should_sync_product', $status_ok, $product);
+			$should_sync = (bool) apply_filters('aban_v2_should_sync_product', $status_ok, $product);
 
 			if (!$should_sync) {
 				$execution_time = microtime(true) - $start_time;
 				$wc_status = method_exists($product, 'get_status') ? (string) $product->get_status() : '';
 				$skip_reason = $status_ok ? 'filter' : 'status';
 
-				Hesabix_V2_Log_Service::info('Product sync skipped', array(
+				Aban_V2_Log_Service::info('Product sync skipped', array(
 					'entity_type' => 'product',
 					'entity_id' => (int) $wc_id,
 					'wc_status' => $wc_status,
@@ -257,8 +257,8 @@ class Hesabix_V2_Sync_Service
 				));
 
 				$message = $status_ok
-					? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2')
-					: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
+					? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'aban-v2')
+					: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به آبان ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'aban-v2');
 
 				return $this->remember_variation_sync_result($product_id, $variation_id, array(
 					'success' => true,
@@ -270,20 +270,20 @@ class Hesabix_V2_Sync_Service
 			}
 
 			if ($variation_id) {
-				$product_data = Hesabix_V2_Mapper::wc_variation_to_api($parent_product, $product, $product_id, $gate['factor']);
+				$product_data = Aban_V2_Mapper::wc_variation_to_api($parent_product, $product, $product_id, $gate['factor']);
 			} else {
-				$product_data = Hesabix_V2_Mapper::wc_product_to_api($product, $product_id, $gate['factor']);
+				$product_data = Aban_V2_Mapper::wc_product_to_api($product, $product_id, $gate['factor']);
 			}
 
 			$wc_payload_for_log = $product_data;
 
-			$sync_settings = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+			$sync_settings = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 
 			// Check if already synced
 			$existing_mapping = $this->db->get_mapping('product', $wc_id, $wc_parent_id);
 			$is_update = !empty($existing_mapping);
 
-			$product_data = Hesabix_V2_Product_Sync_Payload::prepare(
+			$product_data = Aban_V2_Product_Sync_Payload::prepare(
 				$product_data,
 				$is_update,
 				$sync_settings,
@@ -292,20 +292,20 @@ class Hesabix_V2_Sync_Service
 				$wc_parent_id !== null ? (int) $wc_parent_id : null
 			);
 
-			if ($is_update && Hesabix_V2_Product_Sync_Payload::is_noop_update($product_data)) {
+			if ($is_update && Aban_V2_Product_Sync_Payload::is_noop_update($product_data)) {
 				$execution_time = microtime(true) - $start_time;
 
-				Hesabix_V2_Log_Service::debug('Product sync noop update', array(
+				Aban_V2_Log_Service::debug('Product sync noop update', array(
 					'entity_type' => 'product',
 					'entity_id' => (int) $wc_id,
-					'hesabix_id' => (int) $existing_mapping['hesabix_id'],
+					'aban_id' => (int) $existing_mapping['aban_id'],
 					'preset' => isset($sync_settings['product_sync_preset']) ? (string) $sync_settings['product_sync_preset'] : '',
 				));
 
 				$result = array(
 					'success' => true,
-					'message' => __('به‌روزرسانی لازم نبود؛ داده‌های حسابیکس حفظ شد.', 'hesabix-v2'),
-					'hesabix_id' => (int) $existing_mapping['hesabix_id'],
+					'message' => __('به‌روزرسانی لازم نبود؛ داده‌های آبان حفظ شد.', 'aban-v2'),
+					'aban_id' => (int) $existing_mapping['aban_id'],
 					'skipped_noop' => true,
 					'execution_time' => $execution_time,
 				);
@@ -315,31 +315,31 @@ class Hesabix_V2_Sync_Service
 
 			if ($existing_mapping) {
 				// Update existing product
-				$api_last_result = $this->api->update_product($existing_mapping['hesabix_id'], $product_data);
+				$api_last_result = $this->api->update_product($existing_mapping['aban_id'], $product_data);
 			} else {
 				// Create new product
 				$api_last_result = $this->api->create_product($product_data);
 			}
 
 			if (isset($api_last_result['success']) && $api_last_result['success']) {
-				$hesabix_id = $api_last_result['data']['id'];
+				$aban_id = $api_last_result['data']['id'];
 
 				// Save mapping
 				$this->db->save_mapping(
 					'product',
 					$wc_id,
 					$wc_parent_id,
-					$hesabix_id,
+					$aban_id,
 					'product',
 					array('synced_at' => current_time('mysql'))
 				);
 
 				$execution_time = microtime(true) - $start_time;
 
-				Hesabix_V2_Log_Service::info('Product synced successfully', array(
+				Aban_V2_Log_Service::info('Product synced successfully', array(
 					'entity_type' => 'product',
 					'entity_id' => $wc_id,
-					'hesabix_id' => $hesabix_id,
+					'aban_id' => $aban_id,
 					'is_update' => $is_update,
 					'fields_sent' => array_keys($product_data),
 					'name_sent' => array_key_exists('name', $product_data),
@@ -348,13 +348,13 @@ class Hesabix_V2_Sync_Service
 
 				$result = array(
 					'success' => true,
-					'hesabix_id' => $hesabix_id,
-					'message' => __('محصول با موفقیت همگام‌سازی شد', 'hesabix-v2'),
+					'aban_id' => $aban_id,
+					'message' => __('محصول با موفقیت همگام‌سازی شد', 'aban-v2'),
 				);
 
 				return $this->remember_variation_sync_result($product_id, $variation_id, $result);
 			} else {
-				throw new Exception($api_last_result['message'] ?? __('خطا در همگام‌سازی', 'hesabix-v2'));
+				throw new Exception($api_last_result['message'] ?? __('خطا در همگام‌سازی', 'aban-v2'));
 			}
 
 		} catch (Exception $e) {
@@ -375,17 +375,17 @@ class Hesabix_V2_Sync_Service
 			}
 			if (is_array($api_last_result)) {
 				$elog['response'] = array(
-					'direction' => 'hesabix_api',
+					'direction' => 'aban_api',
 					'decoded' => $api_last_result,
 				);
 			}
-			Hesabix_V2_Log_Service::error('Product sync failed', $elog);
+			Aban_V2_Log_Service::error('Product sync failed', $elog);
 
 			$msg = $e->getMessage();
-			if (strpos($msg, __('محصول یافت نشد', 'hesabix-v2')) === false) {
+			if (strpos($msg, __('محصول یافت نشد', 'aban-v2')) === false) {
 				$qid = $variation_id ? (int) $variation_id : (int) $product_id;
 				$qpayload = $variation_id ? array('parent_id' => (int) $product_id) : null;
-				Hesabix_V2_Queue_Service::enqueue('product', $qid, 'sync_product', $qpayload);
+				Aban_V2_Queue_Service::enqueue('product', $qid, 'sync_product', $qpayload);
 			}
 
 			return array(
@@ -430,19 +430,19 @@ class Hesabix_V2_Sync_Service
 		if (!$parent || !$parent->is_type('variable')) {
 			return array(
 				'success' => false,
-				'message' => __('محصول متغیر یافت نشد', 'hesabix-v2'),
+				'message' => __('محصول متغیر یافت نشد', 'aban-v2'),
 			);
 		}
 
-		$status_ok = Hesabix_V2_Product_Service::is_syncable_product($parent, null);
-		$should_sync = (bool) apply_filters('hesabix_v2_should_sync_product', $status_ok, $parent);
+		$status_ok = Aban_V2_Product_Service::is_syncable_product($parent, null);
+		$should_sync = (bool) apply_filters('aban_v2_should_sync_product', $status_ok, $parent);
 
 		if (!$should_sync) {
 			$execution_time = microtime(true) - $start_time;
 			$wc_status = method_exists($parent, 'get_status') ? (string) $parent->get_status() : '';
 			$skip_reason = $status_ok ? 'filter' : 'status';
 
-			Hesabix_V2_Log_Service::info('Variable product sync skipped', array(
+			Aban_V2_Log_Service::info('Variable product sync skipped', array(
 				'entity_type' => 'product',
 				'entity_id' => $parent_id,
 				'wc_status' => $wc_status,
@@ -451,8 +451,8 @@ class Hesabix_V2_Sync_Service
 			));
 
 			$message = $status_ok
-				? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2')
-				: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
+				? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'aban-v2')
+				: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به آبان ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'aban-v2');
 
 			return array(
 				'success' => true,
@@ -466,7 +466,7 @@ class Hesabix_V2_Sync_Service
 
 		$children = $parent->get_children();
 		if (empty($children)) {
-			Hesabix_V2_Log_Service::info('Variable product has no variations — skip parent-as-simple sync', array(
+			Aban_V2_Log_Service::info('Variable product has no variations — skip parent-as-simple sync', array(
 				'entity_type' => 'product',
 				'entity_id' => $parent_id,
 			));
@@ -474,7 +474,7 @@ class Hesabix_V2_Sync_Service
 			return array(
 				'success' => true,
 				'skipped_empty_variable' => true,
-				'message' => __('محصول متغیر بدون واریانت — همگام‌سازی انجام نشد.', 'hesabix-v2'),
+				'message' => __('محصول متغیر بدون واریانت — همگام‌سازی انجام نشد.', 'aban-v2'),
 				'variable_parent_id' => $parent_id,
 				'execution_time' => microtime(true) - $start_time,
 			);
@@ -483,15 +483,15 @@ class Hesabix_V2_Sync_Service
 		// نگاشت اشتباه قبلی «والد متغیر به‌عنوان محصول ساده» را فقط از جدول محلی پاک می‌کنیم
 		$orphan = $this->db->get_mapping('product', $parent_id, null);
 		if ($orphan) {
-			$orphan_hid = isset($orphan['hesabix_id']) ? absint($orphan['hesabix_id']) : 0;
-			if ($orphan_hid > 0 && class_exists('Hesabix_V2_Orphan_Product_Service')) {
-				Hesabix_V2_Orphan_Product_Service::register(
+			$orphan_hid = isset($orphan['aban_id']) ? absint($orphan['aban_id']) : 0;
+			if ($orphan_hid > 0 && class_exists('Aban_V2_Orphan_Product_Service')) {
+				Aban_V2_Orphan_Product_Service::register(
 					array(
-						'hesabix_id' => $orphan_hid,
+						'aban_id' => $orphan_hid,
 						'wc_parent_id' => $parent_id,
 						'parent_name' => $parent->get_title(),
 						'source' => 'auto_sync',
-						'tier' => Hesabix_V2_Orphan_Product_Service::TIER_HIGH,
+						'tier' => Aban_V2_Orphan_Product_Service::TIER_HIGH,
 						'status' => 'pending',
 						'force_reopen' => true,
 					)
@@ -499,10 +499,10 @@ class Hesabix_V2_Sync_Service
 			}
 
 			$this->db->delete_parent_only_product_mapping($parent_id);
-			Hesabix_V2_Log_Service::info('Removed orphan parent-as-simple product mapping', array(
+			Aban_V2_Log_Service::info('Removed orphan parent-as-simple product mapping', array(
 				'entity_type' => 'product',
 				'entity_id' => $parent_id,
-				'hesabix_id' => $orphan_hid > 0 ? $orphan_hid : null,
+				'aban_id' => $orphan_hid > 0 ? $orphan_hid : null,
 			));
 		}
 
@@ -510,7 +510,7 @@ class Hesabix_V2_Sync_Service
 		$failed = 0;
 		$skipped = 0;
 		$errors = array();
-		$last_hesabix_id = null;
+		$last_aban_id = null;
 
 		foreach ($children as $vid) {
 			$vid = absint($vid);
@@ -535,8 +535,8 @@ class Hesabix_V2_Sync_Service
 			}
 
 			$ok++;
-			if (!empty($res['hesabix_id'])) {
-				$last_hesabix_id = (int) $res['hesabix_id'];
+			if (!empty($res['aban_id'])) {
+				$last_aban_id = (int) $res['aban_id'];
 			}
 		}
 
@@ -546,20 +546,20 @@ class Hesabix_V2_Sync_Service
 		if ($success) {
 			$message = sprintf(
 				/* translators: 1: synced count 2: skipped count */
-				__('محصول متغیر: %1$d واریانت همگام شد (%2$d رد شد).', 'hesabix-v2'),
+				__('محصول متغیر: %1$d واریانت همگام شد (%2$d رد شد).', 'aban-v2'),
 				$ok,
 				$skipped
 			);
 		} else {
 			$message = sprintf(
 				/* translators: 1: failed count 2: synced count */
-				__('محصول متغیر: %1$d واریانت ناموفق، %2$d موفق.', 'hesabix-v2'),
+				__('محصول متغیر: %1$d واریانت ناموفق، %2$d موفق.', 'aban-v2'),
 				$failed,
 				$ok
 			);
 		}
 
-		Hesabix_V2_Log_Service::info('Variable product children sync finished', array(
+		Aban_V2_Log_Service::info('Variable product children sync finished', array(
 			'entity_type' => 'product',
 			'entity_id' => $parent_id,
 			'variations_synced' => $ok,
@@ -571,7 +571,7 @@ class Hesabix_V2_Sync_Service
 		return array(
 			'success' => $success,
 			'message' => $message,
-			'hesabix_id' => $last_hesabix_id,
+			'aban_id' => $last_aban_id,
 			'variable_parent_id' => $parent_id,
 			'variations_synced' => $ok,
 			'variations_failed' => $failed,
@@ -582,7 +582,7 @@ class Hesabix_V2_Sync_Service
 	}
 
 	/**
-	 * Sync customer to Hesabix
+	 * Sync customer to Aban
 	 *
 	 * @since    2.0.0
 	 * @param    int       $customer_id
@@ -596,9 +596,9 @@ class Hesabix_V2_Sync_Service
 		$api_last_result = null;
 
 		try {
-			$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, null);
+			$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, null);
 			if (!$gate['ok']) {
-				Hesabix_V2_Log_Service::warning('Customer sync blocked — currency mismatch', array(
+				Aban_V2_Log_Service::warning('Customer sync blocked — currency mismatch', array(
 					'entity_type' => 'customer',
 					'entity_id' => $customer_id,
 					'message' => $gate['message'],
@@ -615,12 +615,12 @@ class Hesabix_V2_Sync_Service
 			$order = $order_id ? wc_get_order($order_id) : null;
 
 			if (!$customer->get_id()) {
-				throw new Exception(__('مشتری یافت نشد', 'hesabix-v2'));
+				throw new Exception(__('مشتری یافت نشد', 'aban-v2'));
 			}
 
 			$customer_data = apply_filters(
-				'hesabix_v2_customer_data',
-				Hesabix_V2_Mapper::wc_customer_to_api($customer, $order),
+				'aban_v2_customer_data',
+				Aban_V2_Mapper::wc_customer_to_api($customer, $order),
 				$customer,
 				$order
 			);
@@ -631,8 +631,8 @@ class Hesabix_V2_Sync_Service
 			$existing_mapping = $this->db->get_mapping('customer', $customer_id);
 
 			if ($existing_mapping) {
-				$api_last_result = $this->api->update_person($existing_mapping['hesabix_id'], $customer_data);
-				// اگر شخص در حسابیکس حذف شده یا وجود ندارد، mapping را پاک کرده و دوباره ایجاد کن
+				$api_last_result = $this->api->update_person($existing_mapping['aban_id'], $customer_data);
+				// اگر شخص در آبان حذف شده یا وجود ندارد، mapping را پاک کرده و دوباره ایجاد کن
 				$msg = isset($api_last_result['message']) ? (string) $api_last_result['message'] : '';
 				$is_not_found = $msg !== ''
 					&& (stripos($msg, 'not found') !== false
@@ -647,9 +647,9 @@ class Hesabix_V2_Sync_Service
 			}
 
 			if (isset($api_last_result['success']) && $api_last_result['success']) {
-				$hesabix_id = self::api_result_entity_id($api_last_result);
-				if ($hesabix_id < 1) {
-					throw new Exception(__('شناسه شخص در پاسخ API یافت نشد', 'hesabix-v2'));
+				$aban_id = self::api_result_entity_id($api_last_result);
+				if ($aban_id < 1) {
+					throw new Exception(__('شناسه شخص در پاسخ API یافت نشد', 'aban-v2'));
 				}
 
 				// Save mapping
@@ -657,26 +657,26 @@ class Hesabix_V2_Sync_Service
 					'customer',
 					$customer_id,
 					null,
-					$hesabix_id,
+					$aban_id,
 					'person'
 				);
 
 				$execution_time = microtime(true) - $start_time;
 
-				Hesabix_V2_Log_Service::info('Customer synced successfully', array(
+				Aban_V2_Log_Service::info('Customer synced successfully', array(
 					'entity_type' => 'customer',
 					'entity_id' => $customer_id,
-					'hesabix_id' => $hesabix_id,
+					'aban_id' => $aban_id,
 					'execution_time' => $execution_time,
 				));
 
 				return array(
 					'success' => true,
-					'hesabix_id' => $hesabix_id,
-					'message' => __('مشتری با موفقیت همگام‌سازی شد', 'hesabix-v2'),
+					'aban_id' => $aban_id,
+					'message' => __('مشتری با موفقیت همگام‌سازی شد', 'aban-v2'),
 				);
 			} else {
-				throw new Exception($api_last_result['message'] ?? __('خطا در همگام‌سازی', 'hesabix-v2'));
+				throw new Exception($api_last_result['message'] ?? __('خطا در همگام‌سازی', 'aban-v2'));
 			}
 
 		} catch (Exception $e) {
@@ -697,14 +697,14 @@ class Hesabix_V2_Sync_Service
 			}
 			if (is_array($api_last_result)) {
 				$elog['response'] = array(
-					'direction' => 'hesabix_api',
+					'direction' => 'aban_api',
 					'decoded' => $api_last_result,
 				);
 			}
-			Hesabix_V2_Log_Service::error('Customer sync failed', $elog);
+			Aban_V2_Log_Service::error('Customer sync failed', $elog);
 
-			if ($customer_id > 0 && strpos($e->getMessage(), __('مشتری یافت نشد', 'hesabix-v2')) === false) {
-				Hesabix_V2_Queue_Service::enqueue('customer', $customer_id, 'sync_customer');
+			if ($customer_id > 0 && strpos($e->getMessage(), __('مشتری یافت نشد', 'aban-v2')) === false) {
+				Aban_V2_Queue_Service::enqueue('customer', $customer_id, 'sync_customer');
 			}
 
 			return array(
@@ -731,12 +731,12 @@ class Hesabix_V2_Sync_Service
 			$order = wc_get_order($order_id);
 
 			if (!$order) {
-				throw new Exception(__('سفارش یافت نشد', 'hesabix-v2'));
+				throw new Exception(__('سفارش یافت نشد', 'aban-v2'));
 			}
 
-			$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, $order->get_currency());
+			$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, $order->get_currency());
 			if (!$gate['ok']) {
-				Hesabix_V2_Log_Service::warning('Guest customer sync blocked — currency mismatch', array(
+				Aban_V2_Log_Service::warning('Guest customer sync blocked — currency mismatch', array(
 					'order_id' => $order_id,
 					'message' => $gate['message'],
 				));
@@ -748,7 +748,7 @@ class Hesabix_V2_Sync_Service
 				);
 			}
 
-			$guest_data = apply_filters('hesabix_v2_guest_customer_data', Hesabix_V2_Mapper::wc_guest_to_api($order), $order);
+			$guest_data = apply_filters('aban_v2_guest_customer_data', Aban_V2_Mapper::wc_guest_to_api($order), $order);
 			$wc_payload_for_log = $guest_data;
 			$cache_key = self::guest_contact_transient_key($order);
 			$cached_id = get_transient($cache_key);
@@ -757,8 +757,8 @@ class Hesabix_V2_Sync_Service
 				if ($hid > 0) {
 					return array(
 						'success' => true,
-						'hesabix_id' => $hid,
-						'message' => __('مشتری مهمان (از کش)', 'hesabix-v2'),
+						'aban_id' => $hid,
+						'message' => __('مشتری مهمان (از کش)', 'aban-v2'),
 					);
 				}
 			}
@@ -771,39 +771,39 @@ class Hesabix_V2_Sync_Service
 				set_transient($cache_key, $existing_pid, 90 * DAY_IN_SECONDS);
 				return array(
 					'success' => true,
-					'hesabix_id' => $existing_pid,
-					'message' => __('مشتری مهمان (موجود در حسابیکس)', 'hesabix-v2'),
+					'aban_id' => $existing_pid,
+					'message' => __('مشتری مهمان (موجود در آبان)', 'aban-v2'),
 				);
 			}
 
 			$api_last_result = $this->api->create_person($guest_data);
 
 			if (isset($api_last_result['success']) && $api_last_result['success']) {
-				$hesabix_id = self::api_result_entity_id($api_last_result);
-				if ($hesabix_id < 1) {
-					throw new Exception(__('شناسه شخص در پاسخ API یافت نشد', 'hesabix-v2'));
+				$aban_id = self::api_result_entity_id($api_last_result);
+				if ($aban_id < 1) {
+					throw new Exception(__('شناسه شخص در پاسخ API یافت نشد', 'aban-v2'));
 				}
 
-				set_transient($cache_key, $hesabix_id, 90 * DAY_IN_SECONDS);
+				set_transient($cache_key, $aban_id, 90 * DAY_IN_SECONDS);
 
 				$execution_time = microtime(true) - $start_time;
 
-				Hesabix_V2_Log_Service::info('Guest customer created', array(
+				Aban_V2_Log_Service::info('Guest customer created', array(
 					'entity_type' => 'customer',
 					'entity_id' => 0,
 					'order_id' => $order_id,
-					'hesabix_id' => $hesabix_id,
+					'aban_id' => $aban_id,
 					'execution_time' => $execution_time,
 				));
 
 				return array(
 					'success' => true,
-					'hesabix_id' => $hesabix_id,
-					'message' => __('مشتری مهمان ایجاد شد', 'hesabix-v2'),
+					'aban_id' => $aban_id,
+					'message' => __('مشتری مهمان ایجاد شد', 'aban-v2'),
 				);
 			}
 
-			throw new Exception($api_last_result['message'] ?? __('خطا در ایجاد مشتری', 'hesabix-v2'));
+			throw new Exception($api_last_result['message'] ?? __('خطا در ایجاد مشتری', 'aban-v2'));
 
 		} catch (Exception $e) {
 			$execution_time = microtime(true) - $start_time;
@@ -825,14 +825,14 @@ class Hesabix_V2_Sync_Service
 			}
 			if (is_array($api_last_result)) {
 				$elog['response'] = array(
-					'direction' => 'hesabix_api',
+					'direction' => 'aban_api',
 					'decoded' => $api_last_result,
 				);
 			}
-			Hesabix_V2_Log_Service::error('Guest customer creation failed', $elog);
+			Aban_V2_Log_Service::error('Guest customer creation failed', $elog);
 
-			if ($order_id > 0 && strpos($e->getMessage(), __('سفارش یافت نشد', 'hesabix-v2')) === false) {
-				Hesabix_V2_Queue_Service::enqueue('order', $order_id, 'sync_order');
+			if ($order_id > 0 && strpos($e->getMessage(), __('سفارش یافت نشد', 'aban-v2')) === false) {
+				Aban_V2_Queue_Service::enqueue('order', $order_id, 'sync_order');
 			}
 
 			return array(
@@ -851,15 +851,15 @@ class Hesabix_V2_Sync_Service
 	private static function guest_contact_transient_key($order)
 	{
 		$email = mb_strtolower(trim((string) $order->get_billing_email()));
-		$mobile = Hesabix_V2_Validation::sanitize_mobile($order->get_billing_phone());
+		$mobile = Aban_V2_Validation::sanitize_mobile($order->get_billing_phone());
 		if ($email !== '') {
-			return 'hesabix_v2_gc_' . md5('e:' . $email);
+			return 'aban_v2_gc_' . md5('e:' . $email);
 		}
 		if ($mobile !== '') {
-			return 'hesabix_v2_gc_' . md5('m:' . $mobile);
+			return 'aban_v2_gc_' . md5('m:' . $mobile);
 		}
 
-		return 'hesabix_v2_gc_' . md5('o:' . $order->get_id());
+		return 'aban_v2_gc_' . md5('o:' . $order->get_id());
 	}
 
 	/**
@@ -867,7 +867,7 @@ class Hesabix_V2_Sync_Service
 	 *
 	 * @since 3.4.0
 	 * @param int $order_id
-	 * @return array{success?:bool,message?:string,order_id?:int,order?:WC_Order,person_id?:mixed,invoice_data?:array,is_new_invoice?:bool,hesabix_invoice_id?:int|null,fiscal_note?:string}
+	 * @return array{success?:bool,message?:string,order_id?:int,order?:WC_Order,person_id?:mixed,invoice_data?:array,is_new_invoice?:bool,aban_invoice_id?:int|null,fiscal_note?:string}
 	 */
 	private function prepare_order_bulk_invoice_without_api($order_id)
 	{
@@ -875,11 +875,11 @@ class Hesabix_V2_Sync_Service
 		if (!$order) {
 			return array(
 				'success' => false,
-				'message' => __('سفارش یافت نشد', 'hesabix-v2'),
+				'message' => __('سفارش یافت نشد', 'aban-v2'),
 			);
 		}
 
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, $order->get_currency());
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, $order->get_currency());
 		if (!$gate['ok']) {
 			return array(
 				'success' => false,
@@ -887,16 +887,16 @@ class Hesabix_V2_Sync_Service
 			);
 		}
 
-		$sync_settings = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service')) {
+		$sync_settings = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
+		if (class_exists('Aban_V2_Order_Fiscal_Service')) {
 			$fy_policy = isset($sync_settings['order_fiscal_year_date_policy'])
 				? (string) $sync_settings['order_fiscal_year_date_policy']
 				: 'keep';
-			$fiscal = Hesabix_V2_Order_Fiscal_Service::resolve_for_sync($order, $fy_policy, $this->api);
+			$fiscal = Aban_V2_Order_Fiscal_Service::resolve_for_sync($order, $fy_policy, $this->api);
 			if (!empty($fiscal['skip'])) {
 				$skip_msg = isset($fiscal['skip_message'])
 					? (string) $fiscal['skip_message']
-					: __('همگام‌سازی به‌دلیل سال مالی انجام نشد.', 'hesabix-v2');
+					: __('همگام‌سازی به‌دلیل سال مالی انجام نشد.', 'aban-v2');
 
 				return array(
 					'success' => false,
@@ -917,29 +917,29 @@ class Hesabix_V2_Sync_Service
 			$person_id = null;
 
 			if ($customer_id) {
-				$person_id = $this->db->get_hesabix_id('customer', $customer_id);
+				$person_id = $this->db->get_aban_id('customer', $customer_id);
 
 				if (!$person_id) {
 					if (!$create_customer_on_order) {
-						throw new Exception(__('مشتری در حسابیکس وجود ندارد. گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'hesabix-v2'));
+						throw new Exception(__('مشتری در آبان وجود ندارد. گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'aban-v2'));
 					}
 					$customer_result = $this->sync_customer($customer_id, $order_id);
 					if ($customer_result['success']) {
-						$person_id = $customer_result['hesabix_id'];
+						$person_id = $customer_result['aban_id'];
 					} else {
-						$msg = isset($customer_result['message']) ? (string) $customer_result['message'] : __('خطا در همگام‌سازی مشتری', 'hesabix-v2');
+						$msg = isset($customer_result['message']) ? (string) $customer_result['message'] : __('خطا در همگام‌سازی مشتری', 'aban-v2');
 						throw new Exception($msg);
 					}
 				}
 			} else {
 				if (!$create_customer_on_order) {
-					throw new Exception(__('برای ثبت سفارش مهمان، گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'hesabix-v2'));
+					throw new Exception(__('برای ثبت سفارش مهمان، گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'aban-v2'));
 				}
 				$guest_result = $this->sync_guest_customer($order_id);
 				if ($guest_result['success']) {
-					$person_id = $guest_result['hesabix_id'];
+					$person_id = $guest_result['aban_id'];
 				} else {
-					$msg = isset($guest_result['message']) ? (string) $guest_result['message'] : __('خطا در ایجاد مشتری مهمان', 'hesabix-v2');
+					$msg = isset($guest_result['message']) ? (string) $guest_result['message'] : __('خطا در ایجاد مشتری مهمان', 'aban-v2');
 					throw new Exception($msg);
 				}
 			}
@@ -953,8 +953,8 @@ class Hesabix_V2_Sync_Service
 			}
 
 			$invoice_data = apply_filters(
-				'hesabix_v2_invoice_data',
-				Hesabix_V2_Mapper::wc_order_to_invoice(
+				'aban_v2_invoice_data',
+				Aban_V2_Mapper::wc_order_to_invoice(
 					$order,
 					$person_id,
 					$gate['factor'],
@@ -968,8 +968,8 @@ class Hesabix_V2_Sync_Service
 
 			$existing_mapping = $this->db->get_mapping('order', $order_id);
 			$hid = null;
-			if ($existing_mapping && !empty($existing_mapping['hesabix_id'])) {
-				$hid = absint($existing_mapping['hesabix_id']);
+			if ($existing_mapping && !empty($existing_mapping['aban_id'])) {
+				$hid = absint($existing_mapping['aban_id']);
 			}
 
 			return array(
@@ -979,7 +979,7 @@ class Hesabix_V2_Sync_Service
 				'person_id' => $person_id,
 				'invoice_data' => $invoice_data,
 				'is_new_invoice' => !$existing_mapping,
-				'hesabix_invoice_id' => $hid && $hid > 0 ? $hid : null,
+				'aban_invoice_id' => $hid && $hid > 0 ? $hid : null,
 				'fiscal_note' => isset($fiscal['note']) ? (string) $fiscal['note'] : '',
 			);
 		} catch (Exception $e) {
@@ -1035,11 +1035,11 @@ class Hesabix_V2_Sync_Service
 				continue;
 			}
 
-			if (class_exists('Hesabix_V2_Order_Sync_Meta') && Hesabix_V2_Order_Sync_Meta::is_pause_auto_sync((int) $oid)) {
+			if (class_exists('Aban_V2_Order_Sync_Meta') && Aban_V2_Order_Sync_Meta::is_pause_auto_sync((int) $oid)) {
 				$res['per_order'][ (int) $oid ] = array(
 					'success' => false,
 					'skipped_pause' => true,
-					'message' => __('رد شده — همگام‌سازی خودکار برای این سفارش متوقف است.', 'hesabix-v2'),
+					'message' => __('رد شده — همگام‌سازی خودکار برای این سفارش متوقف است.', 'aban-v2'),
 				);
 				continue;
 			}
@@ -1054,16 +1054,16 @@ class Hesabix_V2_Sync_Service
 
 			foreach ($chunk as $prep) {
 				$cref = 'wc_order:' . (int) $prep['order_id'];
-				$hid_prepare = (!empty($prep['hesabix_invoice_id']) && absint($prep['hesabix_invoice_id']) > 0)
-					? absint($prep['hesabix_invoice_id'])
+				$hid_prepare = (!empty($prep['aban_invoice_id']) && absint($prep['aban_invoice_id']) > 0)
+					? absint($prep['aban_invoice_id'])
 					: 0;
 
 				$rp_gate_b = array(
 					'had_positive_rp' => false,
 					'omitted_payments' => false,
 				);
-				if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-					$rp_gate_b = Hesabix_V2_Order_Sync_Meta::maybe_omit_repeat_invoice_payments(
+				if (class_exists('Aban_V2_Order_Sync_Meta')) {
+					$rp_gate_b = Aban_V2_Order_Sync_Meta::maybe_omit_repeat_invoice_payments(
 						$prep['order'],
 						$hid_prepare > 0 ? $hid_prepare : null,
 						$prep['invoice_data']
@@ -1072,8 +1072,8 @@ class Hesabix_V2_Sync_Service
 
 				$items[] = array(
 					'client_ref' => $cref,
-					'invoice_id' => (!empty($prep['hesabix_invoice_id']) && absint($prep['hesabix_invoice_id']) > 0)
-					? absint($prep['hesabix_invoice_id'])
+					'invoice_id' => (!empty($prep['aban_invoice_id']) && absint($prep['aban_invoice_id']) > 0)
+					? absint($prep['aban_invoice_id'])
 					: null,
 					'payload' => $prep['invoice_data'],
 				);
@@ -1095,7 +1095,7 @@ class Hesabix_V2_Sync_Service
 			$api_out = $this->api->bulk_upsert_invoices(array('items' => $items), $t_inv);
 
 			if (empty($api_out['success'])) {
-				$fatal = isset($api_out['message']) ? (string) $api_out['message'] : __('خطای bulk فاکتور در API حسابیکس', 'hesabix-v2');
+				$fatal = isset($api_out['message']) ? (string) $api_out['message'] : __('خطای bulk فاکتور در API آبان', 'aban-v2');
 				foreach ($cref_to_oid as $oid_chunk) {
 					$res['failed']++;
 					$res['errors'][] = array('order_id' => (int) $oid_chunk, 'message' => $fatal);
@@ -1105,8 +1105,8 @@ class Hesabix_V2_Sync_Service
 					);
 
 					$o_fail = wc_get_order((int) $oid_chunk);
-					if ($o_fail && class_exists('Hesabix_V2_Order_Sync_Meta')) {
-						Hesabix_V2_Order_Sync_Meta::set_or_update_invoice_sync_error_note($o_fail, $fatal);
+					if ($o_fail && class_exists('Aban_V2_Order_Sync_Meta')) {
+						Aban_V2_Order_Sync_Meta::set_or_update_invoice_sync_error_note($o_fail, $fatal);
 					}
 				}
 				continue;
@@ -1127,8 +1127,8 @@ class Hesabix_V2_Sync_Service
 					$oobj = wc_get_order($oid);
 					if ($oobj && $hid > 0) {
 						$this->db->save_mapping('order', $oid, null, $hid, 'invoice');
-						if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-							Hesabix_V2_Order_Sync_Meta::remove_order_system_note($oobj);
+						if (class_exists('Aban_V2_Order_Sync_Meta')) {
+							Aban_V2_Order_Sync_Meta::remove_order_system_note($oobj);
 
 							$mcref = isset($cref_meta[ $cref ]) ? $cref_meta[ $cref ] : array();
 							$rg_ok = (isset($mcref['rp_gate']) && is_array($mcref['rp_gate']))
@@ -1140,21 +1140,21 @@ class Hesabix_V2_Sync_Service
 							$inv_fp = (isset($mcref['invoice_payload_for_rp']) && is_array($mcref['invoice_payload_for_rp']))
 								? $mcref['invoice_payload_for_rp']
 								: array();
-							Hesabix_V2_Order_Sync_Meta::persist_rp_sync_state_after_invoice_success($oobj, $rg_ok, $inv_fp, $hid);
+							Aban_V2_Order_Sync_Meta::persist_rp_sync_state_after_invoice_success($oobj, $rg_ok, $inv_fp, $hid);
 						}
 
 						$meta_note = isset($cref_meta[ $cref ]) ? $cref_meta[ $cref ] : array();
 						if (!empty($meta_note['is_new_invoice'])) {
 							$oobj->add_order_note(
-								sprintf(__('فاکتور در حسابیکس ایجاد شد. شناسه: %d', 'hesabix-v2'), $hid)
+								sprintf(__('فاکتور در آبان ایجاد شد. شناسه: %d', 'aban-v2'), $hid)
 							);
 						}
 						if (!empty($meta_note['fiscal_note'])) {
 							$oobj->add_order_note((string) $meta_note['fiscal_note']);
 						}
 
-						if (class_exists('Hesabix_V2_Invoice_Profit_Service')) {
-							Hesabix_V2_Invoice_Profit_Service::maybe_refresh_after_sync(
+						if (class_exists('Aban_V2_Invoice_Profit_Service')) {
+							Aban_V2_Invoice_Profit_Service::maybe_refresh_after_sync(
 								(int) $oid,
 								(int) $hid,
 								$this->api
@@ -1164,12 +1164,12 @@ class Hesabix_V2_Sync_Service
 						$res['success']++;
 						$res['per_order'][ $oid ] = array(
 							'success' => true,
-							'message' => __('سفارش با موفقیت همگام‌سازی شد', 'hesabix-v2'),
-							'hesabix_id' => $hid,
+							'message' => __('سفارش با موفقیت همگام‌سازی شد', 'aban-v2'),
+							'aban_id' => $hid,
 						);
 					}
 				} else {
-					$msg = isset($row['message']) ? (string) $row['message'] : __('ناموفق', 'hesabix-v2');
+					$msg = isset($row['message']) ? (string) $row['message'] : __('ناموفق', 'aban-v2');
 					if ($oid > 0) {
 						$res['failed']++;
 						$res['errors'][] = array(
@@ -1181,8 +1181,8 @@ class Hesabix_V2_Sync_Service
 							'message' => $msg,
 						);
 						$o_fail = wc_get_order($oid);
-						if ($o_fail && class_exists('Hesabix_V2_Order_Sync_Meta')) {
-							Hesabix_V2_Order_Sync_Meta::set_or_update_invoice_sync_error_note($o_fail, $msg);
+						if ($o_fail && class_exists('Aban_V2_Order_Sync_Meta')) {
+							Aban_V2_Order_Sync_Meta::set_or_update_invoice_sync_error_note($o_fail, $msg);
 						}
 					}
 				}
@@ -1193,7 +1193,7 @@ class Hesabix_V2_Sync_Service
 	}
 
 	/**
-	 * Sync order (create invoice) to Hesabix
+	 * Sync order (create invoice) to Aban
 	 *
 	 * @since    2.0.0
 	 * @param    int    $order_id
@@ -1207,13 +1207,13 @@ class Hesabix_V2_Sync_Service
 		if (!$order) {
 			return array(
 				'success' => false,
-				'message' => __('سفارش یافت نشد', 'hesabix-v2'),
+				'message' => __('سفارش یافت نشد', 'aban-v2'),
 			);
 		}
 
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, $order->get_currency());
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, $order->get_currency());
 		if (!$gate['ok']) {
-			Hesabix_V2_Log_Service::error(
+			Aban_V2_Log_Service::error(
 				'Order sync blocked — currency mismatch',
 				array(
 					'entity_type' => 'order',
@@ -1230,10 +1230,10 @@ class Hesabix_V2_Sync_Service
 					),
 				)
 			);
-			if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-				Hesabix_V2_Order_Sync_Meta::set_or_update_order_system_note(
+			if (class_exists('Aban_V2_Order_Sync_Meta')) {
+				Aban_V2_Order_Sync_Meta::set_or_update_order_system_note(
 					$order,
-					sprintf(__('همگام‌سازی حسابیکس متوقف شد (ارز): %s', 'hesabix-v2'), $gate['message'])
+					sprintf(__('همگام‌سازی آبان متوقف شد (ارز): %s', 'aban-v2'), $gate['message'])
 				);
 			}
 
@@ -1244,17 +1244,17 @@ class Hesabix_V2_Sync_Service
 			);
 		}
 
-		$sync_settings = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service')) {
+		$sync_settings = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
+		if (class_exists('Aban_V2_Order_Fiscal_Service')) {
 			$fy_policy = isset($sync_settings['order_fiscal_year_date_policy'])
 				? (string) $sync_settings['order_fiscal_year_date_policy']
 				: 'keep';
-			$fiscal = Hesabix_V2_Order_Fiscal_Service::resolve_for_sync($order, $fy_policy, $this->api);
+			$fiscal = Aban_V2_Order_Fiscal_Service::resolve_for_sync($order, $fy_policy, $this->api);
 			if (!empty($fiscal['skip'])) {
 				$skip_msg = isset($fiscal['skip_message'])
 					? (string) $fiscal['skip_message']
-					: __('همگام‌سازی به‌دلیل سال مالی انجام نشد.', 'hesabix-v2');
-				Hesabix_V2_Log_Service::info(
+					: __('همگام‌سازی به‌دلیل سال مالی انجام نشد.', 'aban-v2');
+				Aban_V2_Log_Service::info(
 					'Order sync skipped — outside current fiscal year (plugin setting)',
 					array(
 						'entity_type' => 'order',
@@ -1262,8 +1262,8 @@ class Hesabix_V2_Sync_Service
 						'detail' => $skip_msg,
 					)
 				);
-				if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-					Hesabix_V2_Order_Sync_Meta::set_or_update_order_system_note($order, $skip_msg);
+				if (class_exists('Aban_V2_Order_Sync_Meta')) {
+					Aban_V2_Order_Sync_Meta::set_or_update_order_system_note($order, $skip_msg);
 				}
 
 				return array(
@@ -1292,31 +1292,31 @@ class Hesabix_V2_Sync_Service
 
 			if ($customer_id) {
 				// Registered customer
-				$person_id = $this->db->get_hesabix_id('customer', $customer_id);
+				$person_id = $this->db->get_aban_id('customer', $customer_id);
 
 				if (!$person_id) {
 					if (!$create_customer_on_order) {
-						throw new Exception(__('مشتری در حسابیکس وجود ندارد. گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'hesabix-v2'));
+						throw new Exception(__('مشتری در آبان وجود ندارد. گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'aban-v2'));
 					}
 					// Sync customer first
 					$customer_result = $this->sync_customer($customer_id, $order_id);
 					if ($customer_result['success']) {
-						$person_id = $customer_result['hesabix_id'];
+						$person_id = $customer_result['aban_id'];
 					} else {
-						$msg = isset($customer_result['message']) ? (string) $customer_result['message'] : __('خطا در همگام‌سازی مشتری', 'hesabix-v2');
+						$msg = isset($customer_result['message']) ? (string) $customer_result['message'] : __('خطا در همگام‌سازی مشتری', 'aban-v2');
 						throw new Exception($msg);
 					}
 				}
 			} else {
 				// Guest customer
 				if (!$create_customer_on_order) {
-					throw new Exception(__('برای ثبت سفارش مهمان، گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'hesabix-v2'));
+					throw new Exception(__('برای ثبت سفارش مهمان، گزینه «ایجاد مشتری از سفارش» را در تنظیمات فعال کنید.', 'aban-v2'));
 				}
 				$guest_result = $this->sync_guest_customer($order_id);
 				if ($guest_result['success']) {
-					$person_id = $guest_result['hesabix_id'];
+					$person_id = $guest_result['aban_id'];
 				} else {
-					$msg = isset($guest_result['message']) ? (string) $guest_result['message'] : __('خطا در ایجاد مشتری مهمان', 'hesabix-v2');
+					$msg = isset($guest_result['message']) ? (string) $guest_result['message'] : __('خطا در ایجاد مشتری مهمان', 'aban-v2');
 					throw new Exception($msg);
 				}
 			}
@@ -1331,8 +1331,8 @@ class Hesabix_V2_Sync_Service
 			}
 
 			$invoice_data = apply_filters(
-				'hesabix_v2_invoice_data',
-				Hesabix_V2_Mapper::wc_order_to_invoice(
+				'aban_v2_invoice_data',
+				Aban_V2_Mapper::wc_order_to_invoice(
 					$order,
 					$person_id,
 					$gate['factor'],
@@ -1354,11 +1354,11 @@ class Hesabix_V2_Sync_Service
 				'had_positive_rp' => false,
 				'omitted_payments' => false,
 			);
-			if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-				$hid_gate = ($existing_mapping && !empty($existing_mapping['hesabix_id']))
-					? absint((string) $existing_mapping['hesabix_id'])
+			if (class_exists('Aban_V2_Order_Sync_Meta')) {
+				$hid_gate = ($existing_mapping && !empty($existing_mapping['aban_id']))
+					? absint((string) $existing_mapping['aban_id'])
 					: 0;
-				$rp_gate = Hesabix_V2_Order_Sync_Meta::maybe_omit_repeat_invoice_payments(
+				$rp_gate = Aban_V2_Order_Sync_Meta::maybe_omit_repeat_invoice_payments(
 					$order,
 					$hid_gate > 0 ? $hid_gate : null,
 					$invoice_data
@@ -1367,17 +1367,17 @@ class Hesabix_V2_Sync_Service
 
 			if ($existing_mapping) {
 				// Update existing invoice
-				$api_last_result = $this->api->update_invoice($existing_mapping['hesabix_id'], $invoice_data);
+				$api_last_result = $this->api->update_invoice($existing_mapping['aban_id'], $invoice_data);
 			} else {
 				// Create new invoice
 				$api_last_result = $this->api->create_invoice($invoice_data);
 			}
 
 			if (isset($api_last_result['success']) && $api_last_result['success']) {
-				$hesabix_id = $api_last_result['data']['id'];
+				$aban_id = $api_last_result['data']['id'];
 
-				if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-					Hesabix_V2_Order_Sync_Meta::remove_order_system_note($order);
+				if (class_exists('Aban_V2_Order_Sync_Meta')) {
+					Aban_V2_Order_Sync_Meta::remove_order_system_note($order);
 				}
 
 				// Save mapping
@@ -1385,53 +1385,53 @@ class Hesabix_V2_Sync_Service
 					'order',
 					$order_id,
 					null,
-					$hesabix_id,
+					$aban_id,
 					'invoice'
 				);
 
 				$execution_time = microtime(true) - $start_time;
 
-				Hesabix_V2_Log_Service::info('Order synced successfully', array(
+				Aban_V2_Log_Service::info('Order synced successfully', array(
 					'entity_type' => 'order',
 					'entity_id' => $order_id,
-					'hesabix_id' => $hesabix_id,
+					'aban_id' => $aban_id,
 					'person_id' => $person_id,
 					'execution_time' => $execution_time,
 				));
 
 				if ($is_new_invoice) {
 					$order->add_order_note(
-						sprintf(__('فاکتور در حسابیکس ایجاد شد. شناسه: %d', 'hesabix-v2'), $hesabix_id)
+						sprintf(__('فاکتور در آبان ایجاد شد. شناسه: %d', 'aban-v2'), $aban_id)
 					);
 				}
 				if (!empty($fiscal['note'])) {
 					$order->add_order_note((string) $fiscal['note']);
 				}
 
-				if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
-					Hesabix_V2_Order_Sync_Meta::persist_rp_sync_state_after_invoice_success(
+				if (class_exists('Aban_V2_Order_Sync_Meta')) {
+					Aban_V2_Order_Sync_Meta::persist_rp_sync_state_after_invoice_success(
 						$order,
 						$rp_gate,
 						$invoice_data,
-						$hesabix_id
+						$aban_id
 					);
 				}
 
-				if (class_exists('Hesabix_V2_Invoice_Profit_Service')) {
-					Hesabix_V2_Invoice_Profit_Service::maybe_refresh_after_sync(
+				if (class_exists('Aban_V2_Invoice_Profit_Service')) {
+					Aban_V2_Invoice_Profit_Service::maybe_refresh_after_sync(
 						(int) $order_id,
-						(int) $hesabix_id,
+						(int) $aban_id,
 						$this->api
 					);
 				}
 
 				return array(
 					'success' => true,
-					'hesabix_id' => $hesabix_id,
-					'message' => __('سفارش با موفقیت همگام‌سازی شد', 'hesabix-v2'),
+					'aban_id' => $aban_id,
+					'message' => __('سفارش با موفقیت همگام‌سازی شد', 'aban-v2'),
 				);
 			} else {
-				throw new Exception($api_last_result['message'] ?? __('خطا در همگام‌سازی', 'hesabix-v2'));
+				throw new Exception($api_last_result['message'] ?? __('خطا در همگام‌سازی', 'aban-v2'));
 			}
 
 		} catch (Exception $e) {
@@ -1453,7 +1453,7 @@ class Hesabix_V2_Sync_Service
 			}
 			if (is_array($api_last_result)) {
 				$elog['response'] = array(
-					'direction' => 'hesabix_api',
+					'direction' => 'aban_api',
 					'decoded' => $api_last_result,
 				);
 			}
@@ -1464,26 +1464,26 @@ class Hesabix_V2_Sync_Service
 					|| preg_match('/انبار/u', $hint_msg) === 1
 				) {
 					$elog['resolution_hint_fa'] = __(
-						'این پاسخ از API معمولاً یعنی حسابیکس برای خط انبارداری به warehouse_id نیاز داشته اما مقدار را نپذیرفته است. در تنظیمات افزونه، تب فاکتور، «انبار پیش‌فرض» و «انبار در خطوط فاکتور فروش» را بررسی کنید و payload ارسالی (json_body) را در همین رکورد لاگ ببینید.',
-						'hesabix-v2'
+						'این پاسخ از API معمولاً یعنی آبان برای خط انبارداری به warehouse_id نیاز داشته اما مقدار را نپذیرفته است. در تنظیمات افزونه، تب فاکتور، «انبار پیش‌فرض» و «انبار در خطوط فاکتور فروش» را بررسی کنید و payload ارسالی (json_body) را در همین رکورد لاگ ببینید.',
+						'aban-v2'
 					);
 				}
-				Hesabix_V2_Log_Service::error('Order sync failed', $elog);
+				Aban_V2_Log_Service::error('Order sync failed', $elog);
 			}
 
 			$order_for_note = isset($order) ? $order : wc_get_order($order_id);
-			if ($order_for_note && class_exists('Hesabix_V2_Order_Sync_Meta')) {
-				Hesabix_V2_Order_Sync_Meta::set_or_update_invoice_sync_error_note($order_for_note, $e->getMessage());
+			if ($order_for_note && class_exists('Aban_V2_Order_Sync_Meta')) {
+				Aban_V2_Order_Sync_Meta::set_or_update_invoice_sync_error_note($order_for_note, $e->getMessage());
 			}
 
-			$should_queue = $order_id > 0 && strpos($e->getMessage(), __('سفارش یافت نشد', 'hesabix-v2')) === false;
-			if ($should_queue && strpos($e->getMessage(), __('هم‌خوان نیست', 'hesabix-v2')) !== false) {
+			$should_queue = $order_id > 0 && strpos($e->getMessage(), __('سفارش یافت نشد', 'aban-v2')) === false;
+			if ($should_queue && strpos($e->getMessage(), __('هم‌خوان نیست', 'aban-v2')) !== false) {
 				$should_queue = false;
 			}
-			if ($should_queue && strpos($e->getMessage(), __('لیست ارزهای کسب‌وکار', 'hesabix-v2')) !== false) {
+			if ($should_queue && strpos($e->getMessage(), __('لیست ارزهای کسب‌وکار', 'aban-v2')) !== false) {
 				$should_queue = false;
 			}
-			if ($should_queue && strpos($e->getMessage(), __('ارز فروشگاه ووکامرس مشخص نیست', 'hesabix-v2')) !== false) {
+			if ($should_queue && strpos($e->getMessage(), __('ارز فروشگاه ووکامرس مشخص نیست', 'aban-v2')) !== false) {
 				$should_queue = false;
 			}
 			if ($should_queue && (int) $e->getCode() === self::ERR_INVOICE_WAREHOUSE_PREFLIGHT) {
@@ -1491,7 +1491,7 @@ class Hesabix_V2_Sync_Service
 			}
 
 			if ($should_queue) {
-				Hesabix_V2_Queue_Service::enqueue('order', $order_id, 'sync_order');
+				Aban_V2_Queue_Service::enqueue('order', $order_id, 'sync_order');
 			}
 
 			return array(
@@ -1535,7 +1535,7 @@ class Hesabix_V2_Sync_Service
 			if ($wid < 1) {
 				$missing[] = array(
 					'line_index' => (int) $i,
-					'hesabix_product_id' => isset($line['product_id']) ? (int) $line['product_id'] : 0,
+					'aban_product_id' => isset($line['product_id']) ? (int) $line['product_id'] : 0,
 					'description' => isset($line['description']) && is_string($line['description'])
 						? mb_substr($line['description'], 0, 200)
 						: '',
@@ -1547,21 +1547,21 @@ class Hesabix_V2_Sync_Service
 			return;
 		}
 
-		$resolved = Hesabix_V2_Invoice_Warehouse_Service::resolve_warehouse_id_for_order($order);
+		$resolved = Aban_V2_Invoice_Warehouse_Service::resolve_warehouse_id_for_order($order);
 		$resolved_log = ($resolved !== null && $resolved !== '') ? (int) $resolved : null;
-		$cfg = Hesabix_V2_Invoice_Warehouse_Service::get_config();
-		$default_opt = get_option('hesabix_v2_default_warehouse_id', '');
+		$cfg = Aban_V2_Invoice_Warehouse_Service::get_config();
+		$default_opt = get_option('aban_v2_default_warehouse_id', '');
 		$default_log = ($default_opt !== '' && $default_opt !== null) ? absint($default_opt) : null;
 
-		Hesabix_V2_Log_Service::warning(
-			__('فاکتور ارسال نشد — خطوط خروج از انبار بدون شناسهٔ انبار (warehouse_id)', 'hesabix-v2'),
+		Aban_V2_Log_Service::warning(
+			__('فاکتور ارسال نشد — خطوط خروج از انبار بدون شناسهٔ انبار (warehouse_id)', 'aban-v2'),
 			array(
 				'entity_type' => 'order',
 				'entity_id' => $order->get_id(),
 				'wc_order_number' => $order->get_order_number(),
 				'detail_title_fa' => __(
-					'حسابیکس برای فاکتورهای با ثبت موجودی، برای هر خط خروج از انبار به warehouse_id نیاز دارد.',
-					'hesabix-v2'
+					'آبان برای فاکتورهای با ثبت موجودی، برای هر خط خروج از انبار به warehouse_id نیاز دارد.',
+					'aban-v2'
 				),
 				'resolution' => 'invoice_warehouse_preflight',
 				'post_inventory' => true,
@@ -1570,8 +1570,8 @@ class Hesabix_V2_Sync_Service
 				'resolved_warehouse_for_order' => $resolved_log,
 				'shipping_methods' => self::summarize_order_shipping_method_keys_for_log($order),
 				'hint_configure_fa' => __(
-					'مسیر پیشنهادی: حسابیکس ووکامرس ← تنظیمات ← تب فاکتور — «انبار پیش‌فرض» را انتخاب کنید، یا در بخش «انبار در خطوط فاکتور فروش» قانون منطبق با روش حمل یا منطقهٔ ارسال همین سفارش تعریف کنید.',
-					'hesabix-v2'
+					'مسیر پیشنهادی: آبان ووکامرس ← تنظیمات ← تب فاکتور — «انبار پیش‌فرض» را انتخاب کنید، یا در بخش «انبار در خطوط فاکتور فروش» قانون منطبق با روش حمل یا منطقهٔ ارسال همین سفارش تعریف کنید.',
+					'aban-v2'
 				),
 				'lines_missing_warehouse_id' => $missing,
 				'direction' => 'woocommerce_payload',
@@ -1582,8 +1582,8 @@ class Hesabix_V2_Sync_Service
 		);
 
 		$msg = __(
-			'ثبت موجودی برای فاکتور فعال است اما حسابیکس برای یک یا چند خط خروج از انبار warehouse_id دریافت نکرده است. در تنظیمات افزونه، تب فاکتور، انبار پیش‌فرض یا قوانین انبار را تکمیل کنید.',
-			'hesabix-v2'
+			'ثبت موجودی برای فاکتور فعال است اما آبان برای یک یا چند خط خروج از انبار warehouse_id دریافت نکرده است. در تنظیمات افزونه، تب فاکتور، انبار پیش‌فرض یا قوانین انبار را تکمیل کنید.',
+			'aban-v2'
 		);
 
 		throw new Exception($msg, self::ERR_INVOICE_WAREHOUSE_PREFLIGHT);
@@ -1641,7 +1641,7 @@ class Hesabix_V2_Sync_Service
 	private static function enqueue_product_retry_from_bulk_failure($wc_id, $wc_parent_id, $error_message)
 	{
 		$m = (string) $error_message;
-		if (strpos($m, __('محصول یافت نشد', 'hesabix-v2')) !== false) {
+		if (strpos($m, __('محصول یافت نشد', 'aban-v2')) !== false) {
 			return;
 		}
 
@@ -1649,7 +1649,7 @@ class Hesabix_V2_Sync_Service
 			? array('parent_id' => (int) $wc_parent_id)
 			: null;
 
-		Hesabix_V2_Queue_Service::enqueue('product', (int) $wc_id, 'sync_product', $qpayload);
+		Aban_V2_Queue_Service::enqueue('product', (int) $wc_id, 'sync_product', $qpayload);
 	}
 
 	/**
@@ -1717,7 +1717,7 @@ class Hesabix_V2_Sync_Service
 	 * @since 3.4.0
 	 * @param int                       $parent_product_id شناسهٔ محصول والد برای واریانت؛ برای محصول ساده همان wc_id محصول است.
 	 * @param int|null                  $variation_id برای محصول ساده null.
-	 * @param array<string, mixed>      $gate خروجی {@see Hesabix_V2_Currency_Service::evaluate_currency_sync()} با ok=true
+	 * @param array<string, mixed>      $gate خروجی {@see Aban_V2_Currency_Service::evaluate_currency_sync()} با ok=true
 	 * @return array{ok:bool,message?:string,item?:array,wc_id?:int,wc_parent_id:?int}
 	 */
 	private function collect_product_bulk_item($parent_product_id, $variation_id, array $gate)
@@ -1732,13 +1732,13 @@ class Hesabix_V2_Sync_Service
 			if (!$product || !$parent_product) {
 				return array(
 					'ok' => false,
-					'message' => __('محصول یافت نشد', 'hesabix-v2'),
+					'message' => __('محصول یافت نشد', 'aban-v2'),
 					'wc_id' => $vid > 0 ? $vid : $pid,
 					'wc_parent_id' => $pid,
 				);
 			}
 
-			$product_data = Hesabix_V2_Mapper::wc_variation_to_api($parent_product, $product, $pid, $gate['factor']);
+			$product_data = Aban_V2_Mapper::wc_variation_to_api($parent_product, $product, $pid, $gate['factor']);
 			$wc_id = $vid;
 			$wc_parent_id = $pid;
 			$cref_zone = $pid;
@@ -1748,7 +1748,7 @@ class Hesabix_V2_Sync_Service
 			if (!$product) {
 				return array(
 					'ok' => false,
-					'message' => __('محصول یافت نشد', 'hesabix-v2'),
+					'message' => __('محصول یافت نشد', 'aban-v2'),
 					'wc_id' => $pid,
 					'wc_parent_id' => null,
 				);
@@ -1758,7 +1758,7 @@ class Hesabix_V2_Sync_Service
 			if ($product->is_type('variable')) {
 				return array(
 					'ok' => false,
-					'message' => __('محصول متغیر باید از طریق واریانت‌ها همگام شود', 'hesabix-v2'),
+					'message' => __('محصول متغیر باید از طریق واریانت‌ها همگام شود', 'aban-v2'),
 					'wc_id' => $pid,
 					'wc_parent_id' => null,
 				);
@@ -1769,7 +1769,7 @@ class Hesabix_V2_Sync_Service
 				if ($parent_id < 1) {
 					return array(
 						'ok' => false,
-						'message' => __('واریانت بدون محصول والد', 'hesabix-v2'),
+						'message' => __('واریانت بدون محصول والد', 'aban-v2'),
 						'wc_id' => $pid,
 						'wc_parent_id' => null,
 					);
@@ -1778,17 +1778,17 @@ class Hesabix_V2_Sync_Service
 				return $this->collect_product_bulk_item($parent_id, $pid, $gate);
 			}
 
-			$product_data = Hesabix_V2_Mapper::wc_product_to_api($product, $pid, $gate['factor']);
+			$product_data = Aban_V2_Mapper::wc_product_to_api($product, $pid, $gate['factor']);
 			$wc_id = $pid;
 			$wc_parent_id = null;
 			$cref_zone = 0;
 		}
 
-		$sync_settings = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync_settings = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		$existing_mapping = $this->db->get_mapping('product', $wc_id, $wc_parent_id);
 		$is_update = !empty($existing_mapping);
 
-		$product_data = Hesabix_V2_Product_Sync_Payload::prepare(
+		$product_data = Aban_V2_Product_Sync_Payload::prepare(
 			$product_data,
 			$is_update,
 			$sync_settings,
@@ -1797,19 +1797,19 @@ class Hesabix_V2_Sync_Service
 			$wc_parent_id !== null ? (int) $wc_parent_id : null
 		);
 
-		if ($is_update && Hesabix_V2_Product_Sync_Payload::is_noop_update($product_data)) {
+		if ($is_update && Aban_V2_Product_Sync_Payload::is_noop_update($product_data)) {
 			return array(
 				'ok' => true,
 				'skipped_noop' => true,
 				'wc_id' => $wc_id,
 				'wc_parent_id' => $wc_parent_id,
-				'hesabix_id' => !empty($existing_mapping['hesabix_id']) ? (int) $existing_mapping['hesabix_id'] : null,
+				'aban_id' => !empty($existing_mapping['aban_id']) ? (int) $existing_mapping['aban_id'] : null,
 			);
 		}
 
 		$hx_pid = null;
-		if (!empty($existing_mapping['hesabix_id'])) {
-			$h = absint($existing_mapping['hesabix_id']);
+		if (!empty($existing_mapping['aban_id'])) {
+			$h = absint($existing_mapping['aban_id']);
 			if ($h > 0) {
 				$hx_pid = $h;
 			}
@@ -1833,7 +1833,7 @@ class Hesabix_V2_Sync_Service
 	}
 
 	/**
-	 * Bulk sync products via یک یا چند تماس bulk-upsert به API حسابیکس (ساده‌ها و واریانت‌ها).
+	 * Bulk sync products via یک یا چند تماس bulk-upsert به API آبان (ساده‌ها و واریانت‌ها).
 	 *
 	 * @since    2.0.0
 	 * @param    array<int|string>    $product_ids شناسهٔ پست‌های والد منتشرشده در ووکامرس
@@ -1855,7 +1855,7 @@ class Hesabix_V2_Sync_Service
 			return $results;
 		}
 
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, null);
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, null);
 
 		if (!$gate['ok']) {
 			$gmsg = isset($gate['message']) ? (string) $gate['message'] : '';
@@ -1865,7 +1865,7 @@ class Hesabix_V2_Sync_Service
 					$results['failed']++;
 					$results['errors'][] = array(
 						'product_id' => (int) ($pl['product_id'] ?? 0),
-						'message' => __('محصول یافت نشد', 'hesabix-v2'),
+						'message' => __('محصول یافت نشد', 'aban-v2'),
 					);
 					continue;
 				}
@@ -1874,7 +1874,7 @@ class Hesabix_V2_Sync_Service
 					$results['failed']++;
 					$results['errors'][] = array(
 						'product_id' => (int) ($pl['product_id'] ?? 0),
-						'message' => __('محصول متغیر بدون واریانت', 'hesabix-v2'),
+						'message' => __('محصول متغیر بدون واریانت', 'aban-v2'),
 					);
 					continue;
 				}
@@ -1904,7 +1904,7 @@ class Hesabix_V2_Sync_Service
 				$results['failed']++;
 				$results['errors'][] = array(
 					'product_id' => (int) ($pl['product_id'] ?? 0),
-					'message' => __('محصول یافت نشد', 'hesabix-v2'),
+					'message' => __('محصول یافت نشد', 'aban-v2'),
 				);
 				continue;
 			}
@@ -1913,7 +1913,7 @@ class Hesabix_V2_Sync_Service
 				$results['failed']++;
 				$results['errors'][] = array(
 					'product_id' => (int) ($pl['product_id'] ?? 0),
-					'message' => __('محصول متغیر بدون واریانت', 'hesabix-v2'),
+					'message' => __('محصول متغیر بدون واریانت', 'aban-v2'),
 				);
 				continue;
 			}
@@ -1993,7 +1993,7 @@ class Hesabix_V2_Sync_Service
 				continue;
 			}
 
-			$items = apply_filters('hesabix_v2_bulk_upsert_products_items_before_api', $items, $chunk_plans, $this->api);
+			$items = apply_filters('aban_v2_bulk_upsert_products_items_before_api', $items, $chunk_plans, $this->api);
 
 			$t_out = max(90, min(900, ($cap * 5)));
 
@@ -2008,15 +2008,15 @@ class Hesabix_V2_Sync_Service
 			if (empty($api_res['success'])) {
 				$fatal = isset($api_res['message'])
 					? (string) $api_res['message']
-					: __('خطای bulk کالا در API حسابیکس', 'hesabix-v2');
+					: __('خطای bulk کالا در API آبان', 'aban-v2');
 
-				Hesabix_V2_Log_Service::error(
+				Aban_V2_Log_Service::error(
 					'Product bulk-sync API chunk failed',
 					array(
 						'entity_type' => 'product',
 						'bulk_products' => true,
 						'items_in_chunk' => count($cref_meta),
-						'direction' => 'hesabix_api',
+						'direction' => 'aban_api',
 						'error' => $fatal,
 					)
 				);
@@ -2109,19 +2109,19 @@ class Hesabix_V2_Sync_Service
 
 					$results['success']++;
 
-					Hesabix_V2_Log_Service::info(
+					Aban_V2_Log_Service::info(
 						'Product synced successfully (bulk)',
 						array(
 							'entity_type' => 'product',
 							'entity_id' => $wid2,
-							'hesabix_id' => $h_id,
+							'aban_id' => $h_id,
 						)
 					);
 
 					continue;
 				}
 
-				$mf = isset($row['message']) ? (string) $row['message'] : __('ناموفق', 'hesabix-v2');
+				$mf = isset($row['message']) ? (string) $row['message'] : __('ناموفق', 'aban-v2');
 
 				if ($wp2 !== null && (int) $wp2 > 0) {
 					$results['errors'][] = array(
@@ -2139,13 +2139,13 @@ class Hesabix_V2_Sync_Service
 				$results['failed']++;
 				self::enqueue_product_retry_from_bulk_failure($wid2, $wp2, $mf);
 
-				Hesabix_V2_Log_Service::error(
+				Aban_V2_Log_Service::error(
 					'Product bulk-sync row failed',
 					array(
 						'entity_type' => 'product',
 						'entity_id' => $wid2,
 						'error' => $mf,
-						'direction' => 'hesabix_api',
+						'direction' => 'aban_api',
 						'bulk_products' => true,
 					)
 				);
@@ -2165,14 +2165,14 @@ class Hesabix_V2_Sync_Service
 	 */
 	public function bulk_sync_wc_categories_chunk($offset, $batch_size)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			return array(
 				'success' => false,
-				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'aban-v2'),
 			);
 		}
 
-		return Hesabix_V2_Mapper::bulk_sync_wc_product_categories_chunk($offset, $batch_size);
+		return Aban_V2_Mapper::bulk_sync_wc_product_categories_chunk($offset, $batch_size);
 	}
 
 	/**
@@ -2243,7 +2243,7 @@ class Hesabix_V2_Sync_Service
 				continue;
 			}
 
-			$items = apply_filters('hesabix_v2_bulk_upsert_persons_items_before_api', $items, $chunk, $this->api);
+			$items = apply_filters('aban_v2_bulk_upsert_persons_items_before_api', $items, $chunk, $this->api);
 
 			$t_per = (int) max(90, min(900, ($cap * 3)));
 
@@ -2256,7 +2256,7 @@ class Hesabix_V2_Sync_Service
 			);
 
 			if (empty($api_res['success'])) {
-				$m = isset($api_res['message']) ? (string) $api_res['message'] : __('خطای bulk شخص در API', 'hesabix-v2');
+				$m = isset($api_res['message']) ? (string) $api_res['message'] : __('خطای bulk شخص در API', 'aban-v2');
 
 				foreach ($cid_by_ref as $wc_id_mapped) {
 					$wid = absint($wc_id_mapped);
@@ -2292,16 +2292,16 @@ class Hesabix_V2_Sync_Service
 						if ($hid > 0) {
 							$this->db->save_mapping('customer', $wc_id, null, $hid, 'person');
 
-							Hesabix_V2_Log_Service::info('Customer synced (bulk)', array(
+							Aban_V2_Log_Service::info('Customer synced (bulk)', array(
 								'entity_type' => 'customer',
 								'entity_id' => $wc_id,
-								'hesabix_id' => $hid,
+								'aban_id' => $hid,
 							));
 
 							$results['success']++;
 							$results['per_customer'][ $wc_id ] = array(
 								'success' => true,
-								'message' => __('مشتری با موفقیت همگام‌سازی شد', 'hesabix-v2'),
+								'message' => __('مشتری با موفقیت همگام‌سازی شد', 'aban-v2'),
 							);
 
 							continue;
@@ -2313,7 +2313,7 @@ class Hesabix_V2_Sync_Service
 					continue;
 				}
 
-				$mf = isset($row['message']) ? (string) $row['message'] : __('ناموفق', 'hesabix-v2');
+				$mf = isset($row['message']) ? (string) $row['message'] : __('ناموفق', 'aban-v2');
 
 				$results['failed']++;
 				$results['errors'][] = array('customer_id' => $wc_id, 'message' => $mf);
@@ -2336,9 +2336,9 @@ class Hesabix_V2_Sync_Service
 	 */
 	private function collect_customer_bulk_item($customer_id, $context_order = null)
 	{
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, null);
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, null);
 		if (!$gate['ok']) {
-			Hesabix_V2_Log_Service::warning('Customer bulk blocked — currency mismatch', array(
+			Aban_V2_Log_Service::warning('Customer bulk blocked — currency mismatch', array(
 				'entity_type' => 'customer',
 				'entity_id' => $customer_id,
 				'message' => $gate['message'],
@@ -2354,13 +2354,13 @@ class Hesabix_V2_Sync_Service
 		if (!$customer->get_id()) {
 			return array(
 				'ok' => false,
-				'message' => __('مشتری یافت نشد', 'hesabix-v2'),
+				'message' => __('مشتری یافت نشد', 'aban-v2'),
 			);
 		}
 
 		$customer_data = apply_filters(
-			'hesabix_v2_customer_data',
-			Hesabix_V2_Mapper::wc_customer_to_api($customer, $context_order),
+			'aban_v2_customer_data',
+			Aban_V2_Mapper::wc_customer_to_api($customer, $context_order),
 			$customer,
 			$context_order
 		);
@@ -2368,8 +2368,8 @@ class Hesabix_V2_Sync_Service
 		$mapping = $this->db->get_mapping('customer', $customer_id);
 		$hid = null;
 
-		if ($mapping && !empty($mapping['hesabix_id'])) {
-			$hid = absint($mapping['hesabix_id']);
+		if ($mapping && !empty($mapping['aban_id'])) {
+			$hid = absint($mapping['aban_id']);
 		}
 
 		return array(
@@ -2384,7 +2384,7 @@ class Hesabix_V2_Sync_Service
 	}
 
 	/**
-	 * یک مرحله از واردات اشخاص حسابیکس → ووکامرس (چند صفحهٔ API در هر درخواست AJAX).
+	 * یک مرحله از واردات اشخاص آبان → ووکامرس (چند صفحهٔ API در هر درخواست AJAX).
 	 *
 	 * @since 2.0.7
 	 * @param int  $skip ابتدای skip برای search_persons در این مرحله.
@@ -2393,7 +2393,7 @@ class Hesabix_V2_Sync_Service
 	 * @param int  $pages_to_process حداکثر تعداد صفحهٔ پشت‌سرهم در همین درخواست.
 	 * @return array{success:bool, message?:string, chunk_stats?:array, next_skip?:int, done?:bool, pages_fetched?:int}
 	 */
-	public function import_customers_from_hesabix_chunk($skip, $create_missing, $take, $pages_to_process)
+	public function import_customers_from_aban_chunk($skip, $create_missing, $take, $pages_to_process)
 	{
 		$stats = array(
 			'matched_updated' => 0,
@@ -2403,7 +2403,7 @@ class Hesabix_V2_Sync_Service
 			'total_processed' => 0,
 		);
 
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($this->api, null);
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync($this->api, null);
 		if (!$gate['ok']) {
 			return array(
 				'success' => false,
@@ -2433,7 +2433,7 @@ class Hesabix_V2_Sync_Service
 			if (empty($res['success'])) {
 				return array(
 					'success' => false,
-					'message' => isset($res['message']) ? $res['message'] : __('خطا در دریافت لیست اشخاص', 'hesabix-v2'),
+					'message' => isset($res['message']) ? $res['message'] : __('خطا در دریافت لیست اشخاص', 'aban-v2'),
 					'chunk_stats' => $stats,
 					'next_skip' => $new_skip,
 					'done' => false,
@@ -2465,7 +2465,7 @@ class Hesabix_V2_Sync_Service
 
 		return array(
 			'success' => true,
-			'message' => __('مرحله واردات انجام شد.', 'hesabix-v2'),
+			'message' => __('مرحله واردات انجام شد.', 'aban-v2'),
 			'chunk_stats' => $stats,
 			'next_skip' => $new_skip,
 			'done' => $done,
@@ -2479,7 +2479,7 @@ class Hesabix_V2_Sync_Service
 	 */
 	private function import_single_person_row(array $p, $create_missing)
 	{
-		if (!apply_filters('hesabix_v2_should_import_person_row', true, $p)) {
+		if (!apply_filters('aban_v2_should_import_person_row', true, $p)) {
 			return array('status' => 'skipped');
 		}
 
@@ -2492,21 +2492,21 @@ class Hesabix_V2_Sync_Service
 			return array('status' => 'skipped');
 		}
 
-		$email_val = isset($p['email']) ? Hesabix_V2_Validation::sanitize_email((string) $p['email']) : null;
+		$email_val = isset($p['email']) ? Aban_V2_Validation::sanitize_email((string) $p['email']) : null;
 		if ($email_val && strpos($email_val, 'woocommerce-placeholder') !== false) {
 			return array('status' => 'skipped');
 		}
 
-		$mobile_val = isset($p['mobile']) ? Hesabix_V2_Validation::sanitize_mobile((string) $p['mobile']) : null;
+		$mobile_val = isset($p['mobile']) ? Aban_V2_Validation::sanitize_mobile((string) $p['mobile']) : null;
 
 		if (!$email_val && !$mobile_val) {
 			return array('status' => 'skipped');
 		}
 
-		$uid = Hesabix_V2_Customer_Service::find_user_id_by_email_or_mobile($email_val, $mobile_val);
+		$uid = Aban_V2_Customer_Service::find_user_id_by_email_or_mobile($email_val, $mobile_val);
 
 		if ($uid > 0) {
-			Hesabix_V2_Mapper::apply_hesabix_person_to_wc_customer($uid, $p);
+			Aban_V2_Mapper::apply_aban_person_to_wc_customer($uid, $p);
 			$this->db->save_mapping('customer', $uid, null, $hid, 'person');
 			return array('status' => 'matched_updated');
 		}
@@ -2521,26 +2521,26 @@ class Hesabix_V2_Sync_Service
 			$new_id = wc_create_new_customer($email_val, $username, $password);
 
 			if (is_wp_error($new_id)) {
-				Hesabix_V2_Log_Service::warning(
+				Aban_V2_Log_Service::warning(
 					'Import customer create failed',
 					array(
 						'entity_type' => 'customer_import',
-						'hesabix_id' => $hid,
+						'aban_id' => $hid,
 						'error' => $new_id->get_error_message(),
 					)
 				);
 				return array('status' => 'failed');
 			}
 
-			Hesabix_V2_Mapper::apply_hesabix_person_to_wc_customer((int) $new_id, $p);
+			Aban_V2_Mapper::apply_aban_person_to_wc_customer((int) $new_id, $p);
 			$this->db->save_mapping('customer', (int) $new_id, null, $hid, 'person');
 
-			Hesabix_V2_Log_Service::info(
-				'Customer imported from Hesabix',
+			Aban_V2_Log_Service::info(
+				'Customer imported from Aban',
 				array(
 					'entity_type' => 'customer_import',
 					'wc_user_id' => (int) $new_id,
-					'hesabix_id' => $hid,
+					'aban_id' => $hid,
 				)
 			);
 

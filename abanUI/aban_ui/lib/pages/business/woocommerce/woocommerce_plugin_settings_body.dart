@@ -11,7 +11,7 @@ import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 import 'woocommerce_arcwoc_plugin_panel.dart';
 import 'woocommerce_l10n_format.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
+import 'package:aban_ui/config/brand_config.dart';
 
 /// فرم تنظیمات پل ووکامرس + پنل تنظیمات کلی افزونهٔ ArcWOC.
 class WoocommercePluginSettingsBody extends StatefulWidget {

@@ -65,7 +65,7 @@ Phase 1: Quick Wins با موفقیت تکمیل شد. تمام تنظیمات �
 
 #### فایل‌های ایجاد شده:
 - ✅ `mysql.conf`: فایل کانفیگ بهینه‌سازی شده
-- ✅ `/etc/mysql/my.cnf`: تنظیمات Hesabix اضافه شد
+- ✅ `/etc/mysql/my.cnf`: تنظیمات Aban اضافه شد
 - ✅ Backup ایجاد شد: `/etc/mysql/my.cnf.backup.20251128_155207`
 
 ### 5. اسکریپت‌های اجرایی
@@ -114,7 +114,7 @@ Phase 1: Quick Wins با موفقیت تکمیل شد. تمام تنظیمات �
 ```
 ✅ فایل کانفیگ پیدا شد: /etc/mysql/my.cnf
 ✅ Backup ایجاد شد
-✅ تنظیمات Hesabix اضافه شد
+✅ تنظیمات Aban اضافه شد
 ```
 
 ### 3. Restart MySQL ✅

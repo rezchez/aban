@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/calendar_controller.dart';
 import '../../models/credit_models.dart';
@@ -10,7 +10,7 @@ import '../../utils/number_formatters.dart';
 import '../../utils/number_normalizer.dart';
 import '../../utils/snackbar_helper.dart';
 import '../date_input_field.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// ویرایشگر طرح اقساط (فروش / برگشت از فروش) برای صفحهٔ ویرایش فاکتور و موارد مشابه.
 class InvoiceInstallmentsEditor extends StatefulWidget {

@@ -9,7 +9,7 @@ class AndroidApkDownloadCoordinator {
   static final AndroidApkDownloadCoordinator instance =
       AndroidApkDownloadCoordinator._();
 
-  static const apkUpdateGroup = 'hesabix_apk_update';
+  static const apkUpdateGroup = 'aban_apk_update';
   static const apkUpdatesDirectory = 'apk_updates';
 
   final _states = StreamController<AndroidApkDownloadSession>.broadcast();

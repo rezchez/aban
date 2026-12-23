@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_dialog.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_dialog.dart';
 
 /// صفحهٔ دائمی دستیار هوشمند در پنل کسب‌وکار.
 class AIChatPage extends StatelessWidget {

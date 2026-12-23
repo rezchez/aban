@@ -27,7 +27,7 @@ from app.services.ai_moderation_service import AIContentModerationService
 logger = logging.getLogger(__name__)
 
 # File lock برای جلوگیری از اجرای همزمان worker در چندین process
-_lock_file_path = Path("/tmp/hesabix_notification_moderation_worker.lock")
+_lock_file_path = Path("/tmp/aban_notification_moderation_worker.lock")
 _worker_lock = None
 
 

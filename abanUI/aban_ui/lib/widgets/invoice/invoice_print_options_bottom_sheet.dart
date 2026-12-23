@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/constants/invoice_print_paper.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/constants/invoice_print_paper.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 /// نتیجهٔ تأیید در برگهٔ پایین تنظیمات چاپ فاکتور (هم‌تراز با پارامترهای query در API PDF).
 class InvoicePrintOptionsResult {

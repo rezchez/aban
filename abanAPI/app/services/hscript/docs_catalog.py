@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 
-# ریشهٔ docs در ریپو (/opt/hesabix/app/docs/hscript)
+# ریشهٔ docs در ریپو (/opt/aban/app/docs/hscript)
 _DOCS_ROOT = Path(__file__).resolve().parents[4] / "docs" / "hscript"
 
 

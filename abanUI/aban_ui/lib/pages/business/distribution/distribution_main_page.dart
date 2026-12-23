@@ -1234,7 +1234,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
                       }
                     },
                     icon: const Icon(Icons.calendar_month),
-                    label: Text(Hd.HesabixDateUtils.formatForDisplay(_planDay, _jalali)),
+                    label: Text(Hd.AbanDateUtils.formatForDisplay(_planDay, _jalali)),
                   ),
                   if (_canManage) ...[
                     const SizedBox(width: 8),
@@ -1839,7 +1839,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
               title: Text(v['person_name']?.toString() ?? '${v['person_id']}'),
               subtitle: Text(
                 '${distributionOutcomeLabel(t, v['outcome']?.toString())}\n'
-                '${Hd.HesabixDateUtils.formatDateTime(_parseDt(v['started_at']), _jalali)}',
+                '${Hd.AbanDateUtils.formatDateTime(_parseDt(v['started_at']), _jalali)}',
               ),
               isThreeLine: true,
               trailing: status == 'in_progress' && _canOperate
@@ -2540,7 +2540,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
                     onChanged: (v) => setD(() => selectedUserId = v),
                   ),
                   ListTile(
-                    title: Text(Hd.HesabixDateUtils.formatForDisplay(from, _jalali)),
+                    title: Text(Hd.AbanDateUtils.formatForDisplay(from, _jalali)),
                     subtitle: Text(t.distributionAssignmentFrom),
                     onTap: () async {
                       final d = await showAdaptiveDatePicker(
@@ -2552,7 +2552,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
                     },
                   ),
                   ListTile(
-                    title: Text(to == null ? '∞' : Hd.HesabixDateUtils.formatForDisplay(to!, _jalali)),
+                    title: Text(to == null ? '∞' : Hd.AbanDateUtils.formatForDisplay(to!, _jalali)),
                     subtitle: Text(t.distributionAssignmentTo),
                     onTap: () async {
                       final d = await showAdaptiveDatePicker(

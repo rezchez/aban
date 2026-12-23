@@ -169,8 +169,8 @@
 - نشان دادن حالت Sandbox با warning
 
 **فایل‌های تغییر یافته**:
-- `hesabixUI/hesabix_ui/lib/services/tax_settings_service.dart`
-- `hesabixUI/hesabix_ui/lib/pages/business/tax_settings_page.dart`
+- `abanUI/aban_ui/lib/services/tax_settings_service.dart`
+- `abanUI/aban_ui/lib/pages/business/tax_settings_page.dart`
 
 ---
 
@@ -207,8 +207,8 @@ abanAPI/
 │       └── v1/
 │           └── tax_settings.py           # endpoint تست اتصال
 
-hesabixUI/
-└── hesabix_ui/
+abanUI/
+└── aban_ui/
     ├── lib/
     │   ├── services/
     │   │   └── tax_settings_service.dart # متد testConnection

@@ -10,7 +10,7 @@ import '../utils/responsive_helper.dart';
 
 /// دکمهٔ داخل برنامه فقط جایی که سیستم‌عامل Back ثابت ندارد.
 /// اندروید نیتیو Back/ژست دارد؛ وب و ویندوز و iOS دکمه را نشان می‌دهند.
-bool shouldShowHesabixBackButton() {
+bool shouldShowAbanBackButton() {
   if (kIsWeb) return true;
   return defaultTargetPlatform != TargetPlatform.android;
 }
@@ -55,14 +55,14 @@ bool isBusinessDashboardRelative(String pathTail) {
 /// بازگشت واحد پنل کسب‌وکار (و در صورت نبود پشته، والد منطقی).
 ///
 /// تب را نمی‌بندد. تاریخچهٔ مرورگر را صدا نمی‌زند.
-Future<void> hesabixNavigateBack(
+Future<void> abanNavigateBack(
   BuildContext context, {
   int? businessId,
   String? fallbackRelativePath,
 }) async {
   if (!context.mounted) return;
 
-  final interceptor = HesabixBackScope.interceptorOf(context);
+  final interceptor = AbanBackScope.interceptorOf(context);
   if (interceptor != null) {
     final allowDefault = await interceptor();
     if (!allowDefault || !context.mounted) return;
@@ -133,20 +133,20 @@ void popBusinessOrLauncher(
         ? BusinessRoutePaths.stripBusinessPrefixAndTab(fallbackPath, businessId)
         : fallbackPath;
   }
-  hesabixNavigateBack(
+  abanNavigateBack(
     context,
     businessId: businessId,
     fallbackRelativePath: relative,
   );
 }
 
-Widget? hesabixBackAppBarLeading(
+Widget? abanBackAppBarLeading(
   BuildContext context, {
   int? businessId,
   String? fallbackRelativePath,
 }) {
-  if (!shouldShowHesabixBackButton()) return null;
-  return HesabixBackButton(
+  if (!shouldShowAbanBackButton()) return null;
+  return AbanBackButton(
     businessId: businessId,
     fallbackRelativePath: fallbackRelativePath,
   );
@@ -154,11 +154,11 @@ Widget? hesabixBackAppBarLeading(
 
 /// سازگاری با leadingهای قبلی؛ روی اندروید نیتیو `null` است تا جا نگیرد.
 Widget? businessSubpageBackLeading(BuildContext context, int businessId) {
-  return hesabixBackAppBarLeading(context, businessId: businessId);
+  return abanBackAppBarLeading(context, businessId: businessId);
 }
 
-class HesabixBackButton extends StatelessWidget {
-  const HesabixBackButton({
+class AbanBackButton extends StatelessWidget {
+  const AbanBackButton({
     super.key,
     this.businessId,
     this.fallbackRelativePath,
@@ -172,18 +172,18 @@ class HesabixBackButton extends StatelessWidget {
   final Color? color;
   final double? iconSize;
 
-  /// اگر ست شود به‌جای منطق پیش‌فرض؛ برای موارد خاص. سیستم‌عامل همچنان [HesabixBackScope] را می‌زند.
+  /// اگر ست شود به‌جای منطق پیش‌فرض؛ برای موارد خاص. سیستم‌عامل همچنان [AbanBackScope] را می‌زند.
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    if (!shouldShowHesabixBackButton()) return const SizedBox.shrink();
+    if (!shouldShowAbanBackButton()) return const SizedBox.shrink();
     return IconButton(
       icon: Icon(Icons.arrow_back, color: color, size: iconSize),
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onPressed: onPressed ??
           () {
-            hesabixNavigateBack(
+            abanNavigateBack(
               context,
               businessId: businessId,
               fallbackRelativePath: fallbackRelativePath,
@@ -194,8 +194,8 @@ class HesabixBackButton extends StatelessWidget {
 }
 
 /// ثبت تأیید «تغییرات ذخیره نشده» و امثال آن. خروجی `true` یعنی ادامهٔ بازگشت پیش‌فرض.
-class HesabixBackInterceptor extends StatefulWidget {
-  const HesabixBackInterceptor({
+class AbanBackInterceptor extends StatefulWidget {
+  const AbanBackInterceptor({
     super.key,
     required this.onWillPop,
     required this.child,
@@ -205,16 +205,16 @@ class HesabixBackInterceptor extends StatefulWidget {
   final Widget child;
 
   @override
-  State<HesabixBackInterceptor> createState() => _HesabixBackInterceptorState();
+  State<AbanBackInterceptor> createState() => _AbanBackInterceptorState();
 }
 
-class _HesabixBackInterceptorState extends State<HesabixBackInterceptor> {
-  HesabixBackScopeState? _scope;
+class _AbanBackInterceptorState extends State<AbanBackInterceptor> {
+  AbanBackScopeState? _scope;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final next = HesabixBackScope.maybeStateOf(context);
+    final next = AbanBackScope.maybeStateOf(context);
     if (!identical(_scope, next)) {
       _scope?.unregister(widget.onWillPop);
       _scope = next;
@@ -223,7 +223,7 @@ class _HesabixBackInterceptorState extends State<HesabixBackInterceptor> {
   }
 
   @override
-  void didUpdateWidget(covariant HesabixBackInterceptor oldWidget) {
+  void didUpdateWidget(covariant AbanBackInterceptor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.onWillPop, widget.onWillPop)) {
       _scope?.unregister(oldWidget.onWillPop);
@@ -242,8 +242,8 @@ class _HesabixBackInterceptorState extends State<HesabixBackInterceptor> {
 }
 
 /// رهگیری Back سیستم‌عامل در پنل کسب‌وکار. تب را نمی‌بندد.
-class HesabixBackScope extends StatefulWidget {
-  const HesabixBackScope({
+class AbanBackScope extends StatefulWidget {
+  const AbanBackScope({
     super.key,
     required this.businessId,
     required this.child,
@@ -252,25 +252,25 @@ class HesabixBackScope extends StatefulWidget {
   final int businessId;
   final Widget child;
 
-  static HesabixBackScopeState? maybeStateOf(BuildContext context) {
-    return context.findAncestorStateOfType<HesabixBackScopeState>();
+  static AbanBackScopeState? maybeStateOf(BuildContext context) {
+    return context.findAncestorStateOfType<AbanBackScopeState>();
   }
 
   static Future<bool> Function()? interceptorOf(BuildContext context) {
     final ancestor = maybeStateOf(context);
     if (ancestor != null) return ancestor._interceptor;
     final el = context;
-    if (el is StatefulElement && el.state is HesabixBackScopeState) {
-      return (el.state as HesabixBackScopeState)._interceptor;
+    if (el is StatefulElement && el.state is AbanBackScopeState) {
+      return (el.state as AbanBackScopeState)._interceptor;
     }
     return null;
   }
 
   @override
-  State<HesabixBackScope> createState() => HesabixBackScopeState();
+  State<AbanBackScope> createState() => AbanBackScopeState();
 }
 
-class HesabixBackScopeState extends State<HesabixBackScope> {
+class AbanBackScopeState extends State<AbanBackScope> {
   final List<Future<bool> Function()> _interceptors = [];
 
   Future<bool> Function()? get _interceptor =>
@@ -300,7 +300,7 @@ class HesabixBackScopeState extends State<HesabixBackScope> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (!context.mounted) return;
-        await hesabixNavigateBack(context, businessId: widget.businessId);
+        await abanNavigateBack(context, businessId: widget.businessId);
       },
       child: widget.child,
     );

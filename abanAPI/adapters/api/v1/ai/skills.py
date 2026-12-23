@@ -361,7 +361,7 @@ async def purchase_skill(
 
 @router.post(
     "/businesses/{business_id}/ai/skills",
-    summary="ایجاد مهارت بومی (hesabix_native)",
+    summary="ایجاد مهارت بومی (aban_native)",
 )
 @require_business_access("business_id")
 async def create_skill(

@@ -73,7 +73,7 @@ GridView.builder(
 ### 2. **بهبود HTML:**
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Hesabix - سیستم مدیریت مالی">
+<meta name="description" content="Aban - سیستم مدیریت مالی">
 ```
 
 ### 3. **تنظیمات Build:**

@@ -7,18 +7,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
 	model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-	app_name: str = "Hesabix API"
+	app_name: str = "Aban API"
 	app_version: str = "0.1.0"
 	api_v1_prefix: str = "/api/v1"
 	environment: str = "development"
 	debug: bool = True
 
 	# Database
-	db_user: str = "hesabix"
+	db_user: str = "aban"
 	db_password: str = "change_me"
 	db_host: str = "localhost"
 	db_port: int = 5432
-	db_name: str = "hesabix"
+	db_name: str = "aban"
 	sqlalchemy_echo: bool = False
 	# DB Pooling — هر worker Uvicorn pool مستقل دارد.
 	# فرمول: (postgres_max_connections - overhead) / uvicorn_workers ≈ اتصال per worker
@@ -85,9 +85,9 @@ class Settings(BaseSettings):
 	share_link_code_length: int = 9
 	share_link_default_ttl_hours: int = 168  # 7 days
 	share_link_max_ttl_hours: int = 720      # 30 days
-	share_link_public_base_url: str = "https://app.hesabix.com/p"
+	share_link_public_base_url: str = "https://app.aban.com/p"
 	share_link_secret: str = "change_me_share_link"
-	share_link_public_app_url: str = "https://app.hesabix.com/public"
+	share_link_public_app_url: str = "https://app.aban.com/public"
 	wallet_webhook_secret: str | None = None
 
 	# Tax system (Moadian) integration
@@ -96,7 +96,7 @@ class Settings(BaseSettings):
 	tax_system_timeout_seconds: int = 45
 	tax_system_sandbox_base_url: str = "https://sandboxrc.tax.gov.ir"
 	tax_system_production_base_url: str = "https://tp.tax.gov.ir"
-	tax_system_user_agent: str = "HesabixTaxClient/1.0"
+	tax_system_user_agent: str = "AbanTaxClient/1.0"
 	tax_system_rate_limit_max_requests: int = 100  # حداکثر تعداد درخواست در window
 	tax_system_rate_limit_window_seconds: int = 3600  # بازه زمانی rate limit (ثانیه)
 	tax_system_inquire_max_workers: int = 5  # حداکثر تعداد thread برای parallel inquiries
@@ -114,9 +114,9 @@ class Settings(BaseSettings):
 	# api = workerهای عمومی (بدون media_hub زنده)
 	# media_edge = نود واحد Softphone (uvicorn --workers 1)
 	# auto = dev/تست تک‌process (اجازه عملیات media)
-	hesabix_process_role: str = "auto"
-	hesabix_media_edge_url: str = "http://127.0.0.1:8001"
-	hesabix_media_edge_token: str | None = None
+	aban_process_role: str = "auto"
+	aban_media_edge_url: str = "http://127.0.0.1:8001"
+	aban_media_edge_token: str | None = None
 
 	# مانیتورینگ صف اعلان / پیامک (آستانه هشدار در پنل)
 	monitoring_outbox_due_retry_warn: int = 500
@@ -155,7 +155,7 @@ class Settings(BaseSettings):
 	voice_tts_model_path: str | None = None
 	# Piper (پیش‌فرض برای Python 3.12+)
 	voice_tts_piper_voice_fa: str = "fa_IR-ganji-medium"
-	voice_tts_piper_models_dir: str = "/var/lib/hesabix/voice-data/piper"
+	voice_tts_piper_models_dir: str = "/var/lib/aban/voice-data/piper"
 	# Coqui (legacy؛ روی Python 3.12 در PyPI موجود نیست)
 	voice_tts_coqui_model_fa: str = "tts_models/fa/cv/vits/glow-tts"
 	voice_tts_output_sample_rate_hz: int = 16000
@@ -163,7 +163,7 @@ class Settings(BaseSettings):
 
 	# Data collection (اختیاری، برای بهبود کیفیت در آینده)
 	voice_data_collection_enabled: bool = False
-	voice_data_collection_dir: str = "/var/lib/hesabix/voice-data"
+	voice_data_collection_dir: str = "/var/lib/aban/voice-data"
 	voice_max_concurrent_sessions_per_user: int = 2
 	voice_stt_max_seconds: int = 30
 

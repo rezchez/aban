@@ -3,7 +3,7 @@ import '../../core/api_client.dart';
 import '../../services/admin_notification_event_types_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class NotificationEventTypesAdminPage extends StatefulWidget {
   const NotificationEventTypesAdminPage({super.key});

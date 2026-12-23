@@ -1,6 +1,6 @@
 # مارکت‌پلیس مهارت‌های AI — فازهای اجرایی و سناریوی مو‌به‌مو
 
-این سند نقشهٔ اجرای کامل قابلیت Skills (سازگار با [agentskills.io](https://agentskills.io/specification) و Anthropic) در حسابیکس است.
+این سند نقشهٔ اجرای کامل قابلیت Skills (سازگار با [agentskills.io](https://agentskills.io/specification) و Anthropic) در آبان است.
 
 ---
 
@@ -68,7 +68,7 @@
 |-------|-----|--------|
 | 1 | `POST /businesses/{bid}/ai/skills` | body: title, skill_slug, description, skill_body, allowed_tool_names |
 | 2 | — | تولید `SKILL.md` synthetic از فیلدها |
-| 3 | — | `source_type=hesabix_native` |
+| 3 | — | `source_type=aban_native` |
 | 4 | — | `status=draft` |
 
 ### گام ۱.۳ — نصب مهارت در کسب‌وکار
@@ -178,7 +178,7 @@ kwargs["container"] = {"skills": [{"skill_id": "xlsx", "type": "anthropic"}]}
 # beta headers: code-execution-2025-08-25, skills-2025-10-02, files-api-2025-04-14
 ```
 
-### گام ۲.۵ — hesabix.compat.yaml
+### گام ۲.۵ — aban.compat.yaml
 
 هنگام import ZIP، اگر فایل وجود داشت parse شود؛ وگرنه auto-generate گزارش سازگاری.
 
@@ -237,7 +237,7 @@ kwargs["container"] = {"skills": [{"skill_id": "xlsx", "type": "anthropic"}]}
 ### گام ۴.۲ — monetization
 پلن پولی skill pack؛ `marketplace_orders`؛ سهم publisher
 
-### گام ۴.۳ — مهارت‌های رسمی Hesabix
+### گام ۴.۳ — مهارت‌های رسمی Aban
 seed: `fiscal-year-close`, `sales-return`, `inventory-reorder`
 
 ### گام ۴.۴ — به‌روزرسانی نسخه
@@ -258,10 +258,10 @@ seed: `fiscal-year-close`, `sales-return`, `inventory-reorder`
 | title | varchar(255) | نمایشی |
 | description | text | از frontmatter |
 | skill_body | text | markdown بدون frontmatter |
-| source_type | varchar(32) | portable, anthropic_prebuilt, hesabix_native |
+| source_type | varchar(32) | portable, anthropic_prebuilt, aban_native |
 | anthropic_skill_id | varchar(64) nullable | pdf, xlsx, ... |
 | bundle_files | json nullable | {path: content_base64 or text} |
-| allowed_tool_names | json nullable | لیست ابزار حسابیکس |
+| allowed_tool_names | json nullable | لیست ابزار آبان |
 | compatibility_report | json nullable | |
 | has_scripts | bool | |
 | publisher_user_id | int nullable | |
@@ -300,7 +300,7 @@ seed: `fiscal-year-close`, `sales-return`, `inventory-reorder`
 
 ### فاز ۱
 - [x] ZIP معتبر agentskills.io import می‌شود
-- [x] مهارت hesabix_native ساخته می‌شود
+- [x] مهارت aban_native ساخته می‌شود
 - [x] enable/disable بدون restart
 - [x] prompt شامل metadata مهارت‌های فعال
 - [x] tools فیلتر شده با allowed_tool_names
@@ -308,7 +308,7 @@ seed: `fiscal-year-close`, `sales-return`, `inventory-reorder`
 
 ### فاز ۲
 - [x] prebuilt pdf/xlsx با Claude — `AnthropicProvider` + `container.skills`
-- [x] گزارش سازگاری برای skills دارای scripts + `hesabix.compat.yaml`
+- [x] گزارش سازگاری برای skills دارای scripts + `aban.compat.yaml`
 - [x] نصب prebuilt از API/UI
 
 ### فاز ۳
@@ -322,7 +322,7 @@ seed: `fiscal-year-close`, `sales-return`, `inventory-reorder`
 - [x] حداقل ۵ مهارت رسمی ERP seed شده
 - [x] monetization (قیمت‌گذاری + خرید از کیف پول)
 - [x] Flutter admin page برای moderation
-- [x] تب «حسابیکس» در مارکت‌پلیس + نمایش قیمت
+- [x] تب «آبان» در مارکت‌پلیس + نمایش قیمت
 - [x] Import از GitHub در sheet مهارت‌ها
 
 ### فاز ۵ — ناشر و درآمد

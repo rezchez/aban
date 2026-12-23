@@ -73,7 +73,7 @@ class _LabelPdfPreviewEmbedState extends State<LabelPdfPreviewEmbed> {
         web.BlobPropertyBag(type: 'application/pdf'),
       );
       final url = web.URL.createObjectURL(blob);
-      final vt = 'hesabix-label-pdf-$seq-${DateTime.now().microsecondsSinceEpoch}';
+      final vt = 'aban-label-pdf-$seq-${DateTime.now().microsecondsSinceEpoch}';
 
       ui_web.platformViewRegistry.registerViewFactory(vt, (int viewId) {
         final iframe = web.document.createElement('iframe') as web.HTMLIFrameElement;

@@ -14,9 +14,9 @@ from adapters.db.models.marketplace import MarketplacePlugin, MarketplacePluginP
 
 PLUGIN_CODE = "asterisk_issabel_connector"
 DESCRIPTION = (
-	"یکپارچگی مرکز تلفن Issabel/Asterisk با حسابیکس: Screen Pop، Click-to-Call، "
+	"یکپارچگی مرکز تلفن Issabel/Asterisk با آبان: Screen Pop، Click-to-Call، "
 	"تاریخچه تماس، نگاشت داخلی کاربران، اعلان لحظه‌ای و ثبت خودکار در CRM. "
-	"نیاز به نصب Hesabix Telephony Connector روی سرور تلفن دارد."
+	"نیاز به نصب Aban Telephony Connector روی سرور تلفن دارد."
 )
 
 

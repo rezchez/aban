@@ -1,4 +1,4 @@
-"""نرمال‌سازی payload ابزارهای نوشتنی AI به قرارداد سرویس حسابیکس."""
+"""نرمال‌سازی payload ابزارهای نوشتنی AI به قرارداد سرویس آبان."""
 from __future__ import annotations
 
 from datetime import date

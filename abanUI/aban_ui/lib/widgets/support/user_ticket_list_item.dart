@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
-import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
-import 'package:hesabix_ui/widgets/support/support_unread_badge.dart';
-import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/widgets/support/sla_indicator.dart';
+import 'package:aban_ui/widgets/support/support_semantic_colors.dart';
+import 'package:aban_ui/widgets/support/support_unread_badge.dart';
+import 'package:aban_ui/widgets/support/ticket_status_chip.dart';
 
 /// Compact row for user ticket list (mobile + desktop).
 class UserTicketListItem extends StatelessWidget {
@@ -31,7 +31,7 @@ class UserTicketListItem extends StatelessWidget {
     if (diff.isNegative) return l10n.justNow;
     if (diff.inDays > 0) {
       final isJalali = calendarController?.isJalali ?? true;
-      return date_utils.HesabixDateUtils.formatForDisplay(local, isJalali);
+      return date_utils.AbanDateUtils.formatForDisplay(local, isJalali);
     }
     if (diff.inHours > 0) return l10n.hoursAgo('${diff.inHours}');
     if (diff.inMinutes > 0) return l10n.minutesAgo('${diff.inMinutes}');

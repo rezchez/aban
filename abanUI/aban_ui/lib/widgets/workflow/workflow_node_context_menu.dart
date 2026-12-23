@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/workflow_editor_models.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// Context Menu برای node ها
 class WorkflowNodeContextMenu extends StatelessWidget {

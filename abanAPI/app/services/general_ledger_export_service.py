@@ -126,7 +126,6 @@ def _resolve_columns(
         cols = [
             ("document_date", "تاریخ" if is_fa else "Date"),
             ("document_code", "شماره سند" if is_fa else "Doc #"),
-            ("document_type_name", "نوع سند" if is_fa else "Type"),
             ("general_account_code", "کد کل" if is_fa else "GL Code"),
             ("general_account_name", "حساب کل" if is_fa else "GL Account"),
             ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
@@ -142,7 +141,6 @@ def _resolve_columns(
             ("document_date", "تاریخ" if is_fa else "Date"),
             ("document_code", "شماره سند" if is_fa else "Doc #"),
             ("reference_code", "عطف" if is_fa else "Ref"),
-            ("document_type_name", "نوع سند" if is_fa else "Type"),
             ("subsidiary_account_code", "کد معین" if is_fa else "Sub Code"),
             ("subsidiary_account_name", "حساب معین" if is_fa else "Subsidiary"),
             ("floating_tafsil_name", "تفصیلی / طرف حساب" if is_fa else "Detail / Counterpart"),
@@ -594,6 +592,26 @@ def build_general_ledger_pdf_html_and_css(
         else int(summary.get("base_currency_decimal_places") or 0)
     )
     is_filtered = bool(summary.get("is_filtered_view"))
+    review_level = str(summary.get("review_level") or result.get("review_level") or "general").strip()
+    _review_level_labels_fa = {
+        "group": "گروه",
+        "general": "کل",
+        "subsidiary": "معین",
+        "detail": "تفصیلی",
+        "floating_tafsil": "تفصیلی شناور",
+    }
+    _review_level_labels_en = {
+        "group": "Group",
+        "general": "General",
+        "subsidiary": "Subsidiary",
+        "detail": "Detail",
+        "floating_tafsil": "Floating Detail",
+    }
+    review_level_label = (
+        _review_level_labels_fa.get(review_level, "کل")
+        if is_fa
+        else _review_level_labels_en.get(review_level, "General")
+    )
     html_dir = "rtl" if is_fa else "ltr"
     page_size = "A4 portrait" if paper_orientation == "portrait" else "A4 landscape"
 
@@ -611,28 +629,9 @@ def build_general_ledger_pdf_html_and_css(
 
     enriched = [_enrich_item(it, is_fa) for it in items]
 
-    rows_html: List[str] = []
-    # سطر مانده ابتدای دوره (در حالت تک‌حسابی غیرفیلترشده)
-    if not was_selected and not is_filtered and not all_accounts:
-        op_val = float(summary.get("opening_balance") or 0)
-        op_type = _nature_label(summary.get("opening_balance_type"), is_fa)
-        tds: List[str] = []
-        for k in keys:
-            if k == "description":
-                tds.append(f"<td class='desc'>{'مانده منقول از قبل (ابتدای دوره)' if is_fa else 'Opening Balance'}</td>")
-            elif k in ("balance_type_fa", "account_balance_type_fa"):
-                tds.append(f"<td class='ctr'>{esc(op_type)}</td>")
-            elif k in ("balance_abs", "account_balance_abs"):
-                tds.append(f"<td class='num' dir='ltr'>{esc(_format_num_text(abs(op_val), dp, is_fa))}</td>")
-            elif k in ("balance", "account_balance"):
-                tds.append(f"<td class='num' dir='ltr'>{esc(_format_num_text(op_val, dp, is_fa))}</td>")
-            else:
-                tds.append("<td class='ctr'>-</td>")
-        rows_html.append(f"<tr class='opening-row'>{''.join(tds)}</tr>")
-
-    for idx, item in enumerate(enriched):
+    def _render_row(item: Dict[str, Any], idx: int) -> str:
         row_cls = "zebra" if idx % 2 == 1 else ""
-        tds = []
+        tds: List[str] = []
         for k in keys:
             v = item.get(k, "")
             if k == "document_date":
@@ -650,46 +649,45 @@ def build_general_ledger_pdf_html_and_css(
                 tds.append(f"<td class='desc'>{esc(v)}</td>")
             else:
                 tds.append(f"<td class='ctr'>{esc(v)}</td>")
-        rows_html.append(f"<tr class='{row_cls}'>{''.join(tds)}</tr>")
+        return f"<tr class='{row_cls}'>{''.join(tds)}</tr>"
 
-    # سطر جمع نهایی
-    if was_selected:
-        tot_debit = float(sum((Decimal(str(it.get("debit") or 0)) for it in items), Decimal(0)))
-        tot_credit = float(sum((Decimal(str(it.get("credit") or 0)) for it in items), Decimal(0)))
-        cl_val: Optional[float] = None
-        cl_type = "-"
-        tot_label = "جمع سطرهای منتخب" if is_fa else "Total (Selected Rows)"
-    else:
-        tot_debit = float(summary.get("total_debit") or 0)
-        tot_credit = float(summary.get("total_credit") or 0)
-        cl_val = None if (is_filtered or all_accounts) else float(summary.get("closing_balance") or 0)
-        cl_type = "-" if (is_filtered or all_accounts) else _nature_label(summary.get("closing_balance_type"), is_fa)
-        tot_label = (
-            "جمع نتایج فیلترشده"
-            if (is_fa and is_filtered)
-            else ("جمع کل گردش دوره" if (is_fa and all_accounts) else ("جمع کل و مانده پایان دوره" if is_fa else "Total & Closing Balance"))
-        )
-    tot_tds: List[str] = []
-    for k in keys:
-        if k == "description":
-            tot_tds.append(f"<td class='desc'>{esc(tot_label)}</td>")
-        elif k == "debit":
-            tot_tds.append(f"<td class='num nowrap debit' dir='ltr'>{esc(_format_num_text(tot_debit, dp, is_fa))}</td>")
-        elif k == "credit":
-            tot_tds.append(f"<td class='num nowrap credit' dir='ltr'>{esc(_format_num_text(tot_credit, dp, is_fa))}</td>")
-        elif k in ("balance_type_fa", "account_balance_type_fa"):
-            tot_tds.append(f"<td class='ctr'>{esc(cl_type)}</td>")
-        elif k in ("balance_abs", "account_balance_abs"):
-            tot_tds.append(
-                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(abs(cl_val), dp, is_fa)) if cl_val is not None else '—'}</td>"
-            )
-        elif k in ("balance", "account_balance"):
-            tot_tds.append(
-                f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(cl_val, dp, is_fa)) if cl_val is not None else '—'}</td>"
-            )
-        else:
-            tot_tds.append("<td></td>")
-    foot_html = f"<tfoot><tr class='total-row'>{''.join(tot_tds)}</tr></tfoot>"
+    def _render_opening_row(op_val: float, op_type: str) -> str:
+        tds: List[str] = []
+        for k in keys:
+            if k == "description":
+                tds.append(f"<td class='desc'>{'مانده منقول از قبل (ابتدای دوره)' if is_fa else 'Opening Balance'}</td>")
+            elif k in ("balance_type_fa", "account_balance_type_fa"):
+                tds.append(f"<td class='ctr'>{esc(op_type)}</td>")
+            elif k in ("balance_abs", "account_balance_abs"):
+                tds.append(f"<td class='num' dir='ltr'>{esc(_format_num_text(abs(op_val), dp, is_fa))}</td>")
+            elif k in ("balance", "account_balance"):
+                tds.append(f"<td class='num' dir='ltr'>{esc(_format_num_text(op_val, dp, is_fa))}</td>")
+            else:
+                tds.append("<td class='ctr'>-</td>")
+        return f"<tr class='opening-row'>{''.join(tds)}</tr>"
+
+    def _render_total_row(tot_label: str, tot_debit: float, tot_credit: float, cl_val: Optional[float], cl_type: str) -> str:
+        tot_tds: List[str] = []
+        for k in keys:
+            if k == "description":
+                tot_tds.append(f"<td class='desc'>{esc(tot_label)}</td>")
+            elif k == "debit":
+                tot_tds.append(f"<td class='num nowrap debit' dir='ltr'>{esc(_format_num_text(tot_debit, dp, is_fa))}</td>")
+            elif k == "credit":
+                tot_tds.append(f"<td class='num nowrap credit' dir='ltr'>{esc(_format_num_text(tot_credit, dp, is_fa))}</td>")
+            elif k in ("balance_type_fa", "account_balance_type_fa"):
+                tot_tds.append(f"<td class='ctr'>{esc(cl_type)}</td>")
+            elif k in ("balance_abs", "account_balance_abs"):
+                tot_tds.append(
+                    f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(abs(cl_val), dp, is_fa)) if cl_val is not None else '—'}</td>"
+                )
+            elif k in ("balance", "account_balance"):
+                tot_tds.append(
+                    f"<td class='num nowrap' dir='ltr'>{esc(_format_num_text(cl_val, dp, is_fa)) if cl_val is not None else '—'}</td>"
+                )
+            else:
+                tot_tds.append("<td></td>")
+        return f"<tfoot><tr class='total-row'>{''.join(tot_tds)}</tr></tfoot>"
 
     # جدول خلاصه مرور حساب‌ها در حالت all_accounts
     summary_section_html = ""
@@ -711,7 +709,7 @@ def build_general_ledger_pdf_html_and_css(
                 f"</tr>"
             )
         summary_section_html = f"""
-        <div class="section-title">{'خلاصه مرور حساب‌ها' if is_fa else 'Accounts Summary'}</div>
+        <div class="section-title">{f'خلاصه مرور حساب‌ها (سطح {review_level_label})' if is_fa else f'Accounts Summary ({review_level_label})'}</div>
         <table class="report-table" style="margin-bottom: 12px;">
           <colgroup>
             <col style="width:9%"><col style="width:23%">
@@ -731,7 +729,155 @@ def build_general_ledger_pdf_html_and_css(
           </tr></thead>
           <tbody>{''.join(g_rows)}</tbody>
         </table>
-        <div class="section-title">{'ریز گردش حساب‌ها' if is_fa else 'Detailed Ledger Lines'}</div>
+        <div class="section-title page-break-before">{f'ریز گردش حساب‌ها (تفکیک‌شده به ازای هر حساب — سطح {review_level_label})' if is_fa else f'Detailed Ledger Lines (By Account — {review_level_label})'}</div>
+        """
+
+    if all_accounts and not was_selected:
+        # گروه‌بندی گردش‌ها دقیقاً بر اساس سطح مرور (review_level) و رسم جدول جداگانه برای هر حساب
+        def _acct_key(it: Dict[str, Any]) -> str:
+            if review_level == "group":
+                code = str(it.get("group_account_code") or it.get("general_account_code") or it.get("account_code") or "").strip()
+                name = str(it.get("group_account_name") or it.get("general_account_name") or it.get("account_name") or "").strip()
+            elif review_level == "subsidiary":
+                code = str(it.get("subsidiary_account_code") or it.get("account_code") or it.get("general_account_code") or "").strip()
+                name = str(it.get("subsidiary_account_name") or it.get("account_name") or it.get("general_account_name") or "").strip()
+            elif review_level == "detail":
+                code = str(it.get("detail_account_code") or it.get("subsidiary_account_code") or it.get("account_code") or "").strip()
+                name = str(it.get("detail_account_name") or it.get("subsidiary_account_name") or it.get("account_name") or "").strip()
+            elif review_level == "floating_tafsil":
+                code = str(it.get("floating_tafsil_code") or "").strip()
+                name = str(it.get("floating_tafsil_name") or ("بدون تفصیلی شناور" if is_fa else "No Floating Detail")).strip()
+            else:
+                # default: general
+                code = str(it.get("general_account_code") or it.get("account_code") or "").strip()
+                name = str(it.get("general_account_name") or it.get("account_name") or "").strip()
+            return f"{code}||{name}"
+
+        grouped_items: Dict[str, List[Dict[str, Any]]] = {}
+        account_meta: Dict[str, Dict[str, Any]] = {}
+        for g in groups:
+            gcode = str(g.get("account_code") or g.get("subsidiary_account_code") or g.get("general_account_code") or "").strip()
+            gname = str(g.get("account_name") or g.get("subsidiary_account_name") or g.get("general_account_name") or "").strip()
+            gk = f"{gcode}||{gname}"
+            account_meta[gk] = g
+            grouped_items.setdefault(gk, [])
+
+        for it in enriched:
+            ik = _acct_key(it)
+            if ik not in grouped_items:
+                # fallback match by code only
+                icode = ik.split("||", 1)[0]
+                matched = next((gk for gk in grouped_items if icode and gk.split("||", 1)[0] == icode), None)
+                if matched:
+                    ik = matched
+                else:
+                    grouped_items[ik] = []
+            grouped_items[ik].append(it)
+
+        account_tables_html: List[str] = []
+        for gk, g_items in grouped_items.items():
+            meta = account_meta.get(gk) or {}
+            if not g_items and not meta:
+                continue
+            code_part, name_part = (gk.split("||", 1) + [""])[:2]
+            if not code_part:
+                code_part = str(meta.get("account_code") or meta.get("general_account_code") or "")
+            if not name_part:
+                name_part = str(meta.get("account_name") or meta.get("general_account_name") or "")
+
+            op_dr = float(meta.get("opening_debit") or 0)
+            op_cr = float(meta.get("opening_credit") or 0)
+            op_val = op_dr - op_cr
+            op_type = _nature_label("debit" if op_val > 0 else ("credit" if op_val < 0 else None), is_fa)
+
+            g_tot_dr = float(sum((Decimal(str(it.get("debit") or 0)) for it in g_items), Decimal(0)))
+            g_tot_cr = float(sum((Decimal(str(it.get("credit") or 0)) for it in g_items), Decimal(0)))
+            g_cl_val = op_val + g_tot_dr - g_tot_cr
+            g_cl_type = _nature_label("debit" if g_cl_val > 0 else ("credit" if g_cl_val < 0 else None), is_fa)
+
+            acct_rows_html: List[str] = []
+            if not is_filtered and (op_dr != 0 or op_cr != 0):
+                acct_rows_html.append(_render_opening_row(op_val, op_type))
+            for idx, item in enumerate(g_items):
+                acct_rows_html.append(_render_row(item, idx))
+
+            acct_title_parts = []
+            if code_part:
+                acct_title_parts.append(f"<span class='acct-code' dir='ltr'>{esc(code_part)}</span>")
+            if name_part:
+                acct_title_parts.append(f"<span class='acct-name'>{esc(name_part)}</span>")
+            count_lbl = f"{len(g_items)} {'ردیف' if is_fa else 'rows'}"
+            acct_foot = _render_total_row(
+                "جمع گردش و مانده حساب" if is_fa else "Account Total & Balance",
+                g_tot_dr,
+                g_tot_cr,
+                g_cl_val if not is_filtered else None,
+                g_cl_type if not is_filtered else "-",
+            )
+            account_tables_html.append(f"""
+            <div class="account-section">
+              <div class="account-header">
+                <div class="account-title">{' — '.join(acct_title_parts)}</div>
+                <div class="account-count">{esc(count_lbl)}</div>
+              </div>
+              <table class="report-table account-table">
+                <colgroup>{colgroup_html}</colgroup>
+                <thead><tr>{headers_html}</tr></thead>
+                <tbody>{''.join(acct_rows_html) or f"<tr><td colspan='{len(keys)}' class='ctr'>{'گردشی ثبت نشده است' if is_fa else 'No movements'}</td></tr>"}</tbody>
+                {acct_foot}
+              </table>
+            </div>
+            """)
+
+        grand_tot_dr = float(summary.get("total_debit") or 0)
+        grand_tot_cr = float(summary.get("total_credit") or 0)
+        grand_foot = _render_total_row(
+            "جمع کل گردش دوره" if is_fa else "Grand Total (Period)",
+            grand_tot_dr,
+            grand_tot_cr,
+            None,
+            "-",
+        )
+        detail_section_html = "".join(account_tables_html) + f"""
+        <table class="report-table grand-total-table">
+          <colgroup>{colgroup_html}</colgroup>
+          {grand_foot}
+        </table>
+        """
+    else:
+        rows_html: List[str] = []
+        if not was_selected and not is_filtered and not all_accounts:
+            op_val = float(summary.get("opening_balance") or 0)
+            op_type = _nature_label(summary.get("opening_balance_type"), is_fa)
+            rows_html.append(_render_opening_row(op_val, op_type))
+
+        for idx, item in enumerate(enriched):
+            rows_html.append(_render_row(item, idx))
+
+        if was_selected:
+            tot_debit = float(sum((Decimal(str(it.get("debit") or 0)) for it in items), Decimal(0)))
+            tot_credit = float(sum((Decimal(str(it.get("credit") or 0)) for it in items), Decimal(0)))
+            cl_val: Optional[float] = None
+            cl_type = "-"
+            tot_label = "جمع سطرهای منتخب" if is_fa else "Total (Selected Rows)"
+        else:
+            tot_debit = float(summary.get("total_debit") or 0)
+            tot_credit = float(summary.get("total_credit") or 0)
+            cl_val = None if (is_filtered or all_accounts) else float(summary.get("closing_balance") or 0)
+            cl_type = "-" if (is_filtered or all_accounts) else _nature_label(summary.get("closing_balance_type"), is_fa)
+            tot_label = (
+                "جمع نتایج فیلترشده"
+                if (is_fa and is_filtered)
+                else ("جمع کل گردش دوره" if (is_fa and all_accounts) else ("جمع کل و مانده پایان دوره" if is_fa else "Total & Closing Balance"))
+            )
+        foot_html = _render_total_row(tot_label, tot_debit, tot_credit, cl_val, cl_type)
+        detail_section_html = f"""
+        <table class="report-table">
+          <colgroup>{colgroup_html}</colgroup>
+          <thead><tr>{headers_html}</tr></thead>
+          <tbody>{''.join(rows_html) or f"<tr><td colspan='{len(keys)}' class='ctr'>{'داده‌ای یافت نشد' if is_fa else 'No data found'}</td></tr>"}</tbody>
+          {foot_html}
+        </table>
         """
 
     filters_html = ""
@@ -765,7 +911,7 @@ def build_general_ledger_pdf_html_and_css(
     <html lang="{'fa' if is_fa else 'en'}" dir="{html_dir}">
       <head>
         <meta charset="utf-8">
-        <style id="hesabix-font-inject">
+        <style id="aban-font-inject">
           {font_face_css}
           html, body, body * {{ font-family: {preferred_stack} !important; }}
         </style>
@@ -784,12 +930,7 @@ def build_general_ledger_pdf_html_and_css(
         </div>
         {filters_html}
         {summary_section_html}
-        <table class="report-table">
-          <colgroup>{colgroup_html}</colgroup>
-          <thead><tr>{headers_html}</tr></thead>
-          <tbody>{''.join(rows_html) or f"<tr><td colspan='{len(keys)}' class='ctr'>{'داده‌ای یافت نشد' if is_fa else 'No data found'}</td></tr>"}</tbody>
-          {foot_html}
-        </table>
+        {detail_section_html}
         {signatures_html}
       </body>
     </html>
@@ -819,7 +960,19 @@ def build_general_ledger_pdf_html_and_css(
       .filters {{ display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; font-size: 9px; }}
       .filter-item {{ background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; }}
       .filter-item.warn {{ background: #fef3c7; border-color: #f59e0b; color: #92400e; }}
-      .section-title {{ font-size: 10.5px; font-weight: 700; color: #1e293b; margin: 6px 0 4px; }}
+      .section-title {{ font-size: 10.5px; font-weight: 700; color: #1e293b; margin: 6px 0 4px; break-after: avoid; page-break-after: avoid; }}
+      .page-break-before {{ break-before: page; page-break-before: always; }}
+      .account-section {{ margin: 8px 0 14px; }}
+      .account-header {{
+        display: flex; justify-content: space-between; align-items: center;
+        background: #eef2ff; border: 1px solid #c7d2fe; border-bottom: none;
+        padding: 4px 8px; border-radius: 4px 4px 0 0;
+        break-after: avoid; page-break-after: avoid;
+      }}
+      .account-title {{ font-size: 9.5px; font-weight: 700; color: #1e1b4b; }}
+      .acct-code {{ font-family: monospace; color: #3730a3; }}
+      .account-count {{ font-size: 8px; color: #475569; }}
+      .grand-total-table {{ margin-top: 8px; }}
       table.report-table {{ width: 100%; border-collapse: collapse; table-layout: fixed; }}
       thead {{ display: table-header-group; }}
       tfoot {{ display: table-row-group; }}
@@ -844,6 +997,7 @@ def build_general_ledger_pdf_html_and_css(
       .signatures {{
         display: flex; justify-content: space-around; margin-top: 22px; padding-top: 8px;
         font-size: 9.5px; color: #334155; font-weight: 600;
+        break-inside: avoid; page-break-inside: avoid;
       }}
       .signatures > div {{
         min-width: 120px; text-align: center; border-top: 1px dashed #64748b; padding-top: 4px;

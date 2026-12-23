@@ -1,13 +1,13 @@
 import 'dart:js_interop';
 import 'dart:typed_data';
 
-import 'package:hesabix_ui/core/app_init_progress.dart';
+import 'package:aban_ui/core/app_init_progress.dart';
 import 'package:web/web.dart' as web;
 
-@JS('window.__hesabixSignalAppReady')
-external void _hesabixSignalAppReady();
+@JS('window.__abanSignalAppReady')
+external void _abanSignalAppReady();
 
-@JS('window.__hesabixLoaderUI.setInitProgress')
+@JS('window.__abanLoaderUI.setInitProgress')
 external void _setWebInitProgress(
   JSNumber percent,
   JSNumber currentStep,
@@ -89,6 +89,6 @@ void notifyWebInitProgress({
 /// پنهان کردن لودر HTML پس از آماده‌شدن Flutter.
 void notifyWebAppReady() {
   try {
-    _hesabixSignalAppReady();
+    _abanSignalAppReady();
   } catch (_) {}
 }

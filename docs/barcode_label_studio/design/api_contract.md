@@ -18,7 +18,7 @@
 | 409 | تعارض (مثلاً set-default روی draft) |
 | 422 | validation schema / symbology / binding |
 
-بدنه خطا مطابق الگوی استاندارد حسابیکس (`detail` / کد خطا در صورت وجود).
+بدنه خطا مطابق الگوی استاندارد آبان (`detail` / کد خطا در صورت وجود).
 
 ---
 
@@ -216,7 +216,7 @@ Response: `application/pdf` (یک صفحه نمونه یا یک لیبل روی 
 }
 ```
 
-Response: PDF یا الگوی download token حسابیکس.
+Response: PDF یا الگوی download token آبان.
 
 سقف: اگر مجموع qty > `max_labels` (پیش‌فرض ۱۰۰۰۰) → `422`.
 

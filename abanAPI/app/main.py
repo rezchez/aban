@@ -159,11 +159,11 @@ def _try_acquire_background_jobs_lock() -> bool:
     global _BACKGROUND_JOBS_LOCK_FH
 
     # امکان خاموش کردن کامل background jobs از طریق env
-    enabled = os.getenv("HESABIX_BACKGROUND_JOBS_ENABLED", "true").strip().lower()
+    enabled = os.getenv("ABAN_BACKGROUND_JOBS_ENABLED", "true").strip().lower()
     if enabled in {"0", "false", "no", "off"}:
         return False
 
-    lock_path = os.getenv("HESABIX_BACKGROUND_JOBS_LOCKFILE", "/tmp/hesabix-background-jobs.lock")
+    lock_path = os.getenv("ABAN_BACKGROUND_JOBS_LOCKFILE", "/tmp/aban-background-jobs.lock")
 
     try:
         import fcntl  # Linux-only
@@ -512,7 +512,7 @@ def create_app() -> FastAPI:
             "displayOperationId": False,      # عدم نمایش Operation ID
         },
         description="""
-        # Hesabix API
+        # Aban API
 
         REST API برای اپ وب، اپ موبایل و یکپارچه‌سازی با سایر سرویس‌ها: احراز هویت، کسب‌وکار، اسناد مالی، انبار، اشخاص، گزارش و اعلان‌ها.
 
@@ -664,7 +664,7 @@ def create_app() -> FastAPI:
         - **اسکیمای باز:** `/openapi.json`
         """,
         contact={
-            "name": "Hesabix Team",
+            "name": "Aban Team",
             "email": "support@hesabix.ir",
             "url": "https://hesabix.ir",
         },
@@ -715,7 +715,7 @@ def create_app() -> FastAPI:
     # اضافه کردن CSS های سفارشی به صورت دستی
     @application.get("/docs-custom", include_in_schema=False, response_class=HTMLResponse)
     async def swagger_ui_custom():
-        """صفحه Swagger UI با استایل‌های سفارشی حسابیکس"""
+        """صفحه Swagger UI با استایل‌های سفارشی آبان"""
         return f"""
         <!DOCTYPE html>
         <html lang="fa" dir="rtl">
@@ -1292,7 +1292,7 @@ def create_app() -> FastAPI:
 
         # Notification moderation worker بهتر است جداگانه با systemd اجرا شود.
         # اگر نیاز بود داخل API هم اجرا شود، می‌توان با env فعالش کرد.
-        run_inline_moderation = os.getenv("HESABIX_RUN_NOTIFICATION_MODERATION_IN_API", "false").strip().lower()
+        run_inline_moderation = os.getenv("ABAN_RUN_NOTIFICATION_MODERATION_IN_API", "false").strip().lower()
         if run_inline_moderation in {"1", "true", "yes", "on"}:
             from app.workers.notification_moderation_worker import run_worker_loop
             asyncio.create_task(run_worker_loop(60))

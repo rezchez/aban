@@ -126,7 +126,7 @@ def build_history_summary_system_prompt(language: str = "fa") -> str:
     lang = normalize_language_code(language)
     if lang == "en":
         return (
-            "Summarize the prior conversation between the user and the Hesabix "
+            "Summarize the prior conversation between the user and the Aban "
             "accounting assistant in **English**. Keep only facts, numbers, "
             "preferences, sales/financial goals, and important decisions. "
             "At most 15 short bullets. Do not guess."

@@ -131,7 +131,7 @@ def main():
     print("=" * 80)
     
     # مسیر پروژه Flutter
-    flutter_l10n_path = Path(__file__).parent.parent.parent / "hesabixUI" / "hesabix_ui" / "lib" / "l10n"
+    flutter_l10n_path = Path(__file__).parent.parent.parent / "abanUI" / "aban_ui" / "lib" / "l10n"
     
     if not flutter_l10n_path.exists():
         print(f"⚠️  مسیر Flutter یافت نشد: {flutter_l10n_path}")

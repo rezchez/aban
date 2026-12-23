@@ -1,5 +1,5 @@
 /**
- * Order edit screen: refresh invoice profit from Hesabix.
+ * Order edit screen: refresh invoice profit from Aban.
  *
  * @since 4.9.0
  */
@@ -7,7 +7,7 @@
 	'use strict';
 
 	function ajaxCfg() {
-		return window.hesabix_v2_ajax || {};
+		return window.aban_v2_ajax || {};
 	}
 
 	function refreshProfit($btn) {
@@ -20,13 +20,13 @@
 			return;
 		}
 		var st = cfg.strings || {};
-		var $panel = $btn.closest('.hesabix-v2-profit-panel');
+		var $panel = $btn.closest('.aban-v2-profit-panel');
 		$btn.prop('disabled', true);
 		var prev = $btn.text();
 		$btn.text(st.profit_refreshing || '…');
 
 		$.post(cfg.ajax_url, {
-			action: 'hesabix_v2_refresh_order_profit',
+			action: 'aban_v2_refresh_order_profit',
 			nonce: cfg.nonce,
 			order_id: orderId,
 		})
@@ -53,7 +53,7 @@
 	}
 
 	$(function () {
-		$(document).on('click', '.hesabix-v2-refresh-profit', function (e) {
+		$(document).on('click', '.aban-v2-refresh-profit', function (e) {
 			e.preventDefault();
 			refreshProfit($(this));
 		});

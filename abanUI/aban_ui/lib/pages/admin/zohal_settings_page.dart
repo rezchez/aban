@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/zohal_service.dart';
 import '../../services/system_settings_service.dart';

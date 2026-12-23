@@ -14,9 +14,9 @@ import 'android_update_version.dart';
 /// Forgejo-backed Android APK update (check / download / install).
 class AndroidUpdateService {
   static const forgejoApiBase = 'https://source.hesabix.ir/api/v1';
-  static const owner = 'hesabix';
+  static const owner = 'aban';
   static const repo = 'arc';
-  static const _channelName = 'ir.hsxn.hesabix_ui/apk_installer';
+  static const _channelName = 'ir.hsxn.aban_ui/apk_installer';
 
   final Dio _dio;
   final MethodChannel _channel;
@@ -31,7 +31,7 @@ class AndroidUpdateService {
                 receiveTimeout: const Duration(minutes: 30),
                 headers: const {
                   'Accept': 'application/json',
-                  'User-Agent': 'HesabixAndroidUpdate/1.0',
+                  'User-Agent': 'AbanAndroidUpdate/1.0',
                 },
               ),
             ),

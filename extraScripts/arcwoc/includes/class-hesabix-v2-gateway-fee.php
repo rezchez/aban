@@ -2,15 +2,15 @@
 /**
  * کارمزد درگاه / Fee ووکامرس: تنظیمات، اضافات/کسورات فاکتور، کارمزد تسویه در سند دریافت.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Gateway_Fee_Service
+class Aban_V2_Gateway_Fee_Service
 {
 	const FEE_LINE_SERVICE = 'service';
 	const FEE_LINE_ACCOUNT_ADDITION = 'account_adjustment';
@@ -164,7 +164,7 @@ class Hesabix_V2_Gateway_Fee_Service
 	 */
 	private static function get_sync()
 	{
-		return self::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		return self::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 	}
 
 	/**
@@ -203,13 +203,13 @@ class Hesabix_V2_Gateway_Fee_Service
 			return absint($cached);
 		}
 
-		if (!class_exists('Hesabix_V2_Mapper')) {
+		if (!class_exists('Aban_V2_Mapper')) {
 			return 0;
 		}
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$res = $api->get_accounts_flat();
-		$items = Hesabix_V2_Mapper::extract_accounts_items_from_api_response_public($res);
+		$items = Aban_V2_Mapper::extract_accounts_items_from_api_response_public($res);
 		foreach ($items as $row) {
 			if (!is_array($row) || empty($row['id'])) {
 				continue;
@@ -237,7 +237,7 @@ class Hesabix_V2_Gateway_Fee_Service
 		return self::resolve_account_id(
 			'60101',
 			'درآمد حاصل از فروش خدمات',
-			'hesabix_v2_fee_adjustment_account_60101',
+			'aban_v2_fee_adjustment_account_60101',
 			isset($sync['fee_adjustment_account_id']) ? absint($sync['fee_adjustment_account_id']) : 0
 		);
 	}
@@ -251,7 +251,7 @@ class Hesabix_V2_Gateway_Fee_Service
 		return self::resolve_account_id(
 			'70902',
 			'کارمزد خدمات بانکی',
-			'hesabix_v2_fee_deduction_account_70902',
+			'aban_v2_fee_deduction_account_70902',
 			isset($sync['fee_deduction_account_id']) ? absint($sync['fee_deduction_account_id']) : 0
 		);
 	}
@@ -286,9 +286,9 @@ class Hesabix_V2_Gateway_Fee_Service
 			$f = 1.0;
 		}
 
-		$fee_total = Hesabix_V2_Validation::sanitize_price((float) $fee_item->get_total() * $f);
+		$fee_total = Aban_V2_Validation::sanitize_price((float) $fee_item->get_total() * $f);
 		$fee_tax = method_exists($fee_item, 'get_total_tax')
-			? Hesabix_V2_Validation::sanitize_price((float) $fee_item->get_total_tax() * $f)
+			? Aban_V2_Validation::sanitize_price((float) $fee_item->get_total_tax() * $f)
 			: 0.0;
 		if (abs($fee_total) < 0.00001 && abs($fee_tax) < 0.00001) {
 			return;
@@ -296,7 +296,7 @@ class Hesabix_V2_Gateway_Fee_Service
 
 		$fee_label = method_exists($fee_item, 'get_name') ? trim((string) $fee_item->get_name()) : '';
 		if ($fee_label === '') {
-			$fee_label = __('کارمزد / هزینه سفارش', 'hesabix-v2');
+			$fee_label = __('کارمزد / هزینه سفارش', 'aban-v2');
 		}
 
 		$sync = self::get_sync();
@@ -305,7 +305,7 @@ class Hesabix_V2_Gateway_Fee_Service
 		if ($fee_total < 0 && self::negative_fee_uses_deduction_adjustment()) {
 			$account_id = self::resolve_fee_deduction_account_id();
 			if ($account_id > 0) {
-				$abs_net = Hesabix_V2_Validation::sanitize_price(-(float) $fee_total);
+				$abs_net = Aban_V2_Validation::sanitize_price(-(float) $fee_total);
 				$tax_rate = 0.0;
 				if ($abs_net > 0 && $fee_tax > 0) {
 					$tax_rate = ((float) $fee_tax / (float) $abs_net) * 100;
@@ -326,7 +326,7 @@ class Hesabix_V2_Gateway_Fee_Service
 				$adjustment_tax -= (float) $fee_tax;
 				return;
 			}
-			Hesabix_V2_Log_Service::warning(
+			Aban_V2_Log_Service::warning(
 				'Fee deduction adjustment requested but no expense account resolved; falling back to line discount.',
 				array('order_id' => $order->get_id(), 'recommended_account_code' => '70902')
 			);
@@ -355,7 +355,7 @@ class Hesabix_V2_Gateway_Fee_Service
 				$adjustment_tax += (float) $fee_tax;
 				return;
 			}
-			Hesabix_V2_Log_Service::warning(
+			Aban_V2_Log_Service::warning(
 				'Fee income adjustment requested but no income account resolved; falling back to service line.',
 				array('order_id' => $order->get_id(), 'recommended_account_code' => '60101')
 			);
@@ -376,21 +376,21 @@ class Hesabix_V2_Gateway_Fee_Service
 	 */
 	private static function append_fee_service_line($order, $fee_item, $f, $fee_total, $fee_tax, $fee_label, array &$lines)
 	{
-		$fee_product_id = Hesabix_V2_Mapper::get_or_create_fee_product_public();
+		$fee_product_id = Aban_V2_Mapper::get_or_create_fee_product_public();
 		if (!$fee_product_id) {
-			Hesabix_V2_Log_Service::warning('Fee line skipped — could not resolve fee service product in Hesabix', array(
+			Aban_V2_Log_Service::warning('Fee line skipped — could not resolve fee service product in Aban', array(
 				'order_id' => $order->get_id(),
 				'fee_name' => $fee_label,
 			));
 			return;
 		}
 
-		$warehouse_id = Hesabix_V2_Invoice_Warehouse_Service::resolve_warehouse_id_for_order($order);
+		$warehouse_id = Aban_V2_Invoice_Warehouse_Service::resolve_warehouse_id_for_order($order);
 
 		if ($fee_total < 0) {
 			$line_extra = array(
 				'unit_price' => 0,
-				'line_discount' => Hesabix_V2_Validation::sanitize_price(-(float) $fee_total),
+				'line_discount' => Aban_V2_Validation::sanitize_price(-(float) $fee_total),
 				'tax_amount' => $fee_tax,
 				'line_total' => $fee_total + $fee_tax,
 				'unit' => 'عدد',
@@ -443,7 +443,7 @@ class Hesabix_V2_Gateway_Fee_Service
 		$sync = self::get_sync();
 		$mode = $sync['gateway_settlement_mode'];
 		if ($mode === self::SETTLEMENT_OFF) {
-			return (float) apply_filters('hesabix_v2_order_gateway_commission', 0.0, $order, $payment_amount, $amount_factor, $sync);
+			return (float) apply_filters('aban_v2_order_gateway_commission', 0.0, $order, $payment_amount, $amount_factor, $sync);
 		}
 
 		$f = (float) $amount_factor;
@@ -464,7 +464,7 @@ class Hesabix_V2_Gateway_Fee_Service
 			$commission = self::commission_from_rules($order, $base, $f, $sync['gateway_settlement_rules']);
 		}
 
-		$commission = Hesabix_V2_Validation::sanitize_price($commission);
+		$commission = Aban_V2_Validation::sanitize_price($commission);
 		if ($commission < 0) {
 			$commission = 0.0;
 		}
@@ -472,7 +472,7 @@ class Hesabix_V2_Gateway_Fee_Service
 			$commission = $base;
 		}
 
-		return (float) apply_filters('hesabix_v2_order_gateway_commission', $commission, $order, $payment_amount, $amount_factor, $sync);
+		return (float) apply_filters('aban_v2_order_gateway_commission', $commission, $order, $payment_amount, $amount_factor, $sync);
 	}
 
 	/**
@@ -502,7 +502,7 @@ class Hesabix_V2_Gateway_Fee_Service
 			}
 			$val = (float) $raw * $f;
 			if ($val > 0) {
-				return Hesabix_V2_Validation::sanitize_price($val);
+				return Aban_V2_Validation::sanitize_price($val);
 			}
 		}
 		return 0.0;
@@ -531,7 +531,7 @@ class Hesabix_V2_Gateway_Fee_Service
 			}
 			$percent = isset($rule['percent']) ? (float) $rule['percent'] : 0.0;
 			$fixed = isset($rule['fixed']) ? (float) $rule['fixed'] : 0.0;
-			return Hesabix_V2_Validation::sanitize_price($base * ($percent / 100.0) + $fixed * $f);
+			return Aban_V2_Validation::sanitize_price($base * ($percent / 100.0) + $fixed * $f);
 		}
 		return 0.0;
 	}

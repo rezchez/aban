@@ -6420,7 +6420,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminStorageFtpDirectoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Remote folder for stored files (e.g. /hesabix_files)'**
+  /// **'Remote folder for stored files (e.g. /aban_files)'**
   String get adminStorageFtpDirectoryHint;
 
   /// No description provided for @adminStorageLocalBasePath.
@@ -23154,7 +23154,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsServiceLogsDescription.
   ///
   /// In en, this message translates to:
-  /// **'View logs for hesabix-api, hesabix-rq-worker, and hesabix-notification-moderation and manage services'**
+  /// **'View logs for aban-api, aban-rq-worker, and aban-notification-moderation and manage services'**
   String get settingsServiceLogsDescription;
 
   /// No description provided for @settingsBusinessActivityLogs.
@@ -30317,11 +30317,11 @@ abstract class AppLocalizations {
   /// **'Order type'**
   String get woocommerceColumnOrderType;
 
-  /// No description provided for @woocommerceColumnHesabixId.
+  /// No description provided for @woocommerceColumnAbanId.
   ///
   /// In en, this message translates to:
   /// **'Aban ID'**
-  String get woocommerceColumnHesabixId;
+  String get woocommerceColumnAbanId;
 
   /// No description provided for @woocommerceColumnSyncStatus.
   ///
@@ -30656,7 +30656,7 @@ abstract class AppLocalizations {
   /// No description provided for @woocommerceControlStatsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Mapping stats (hesabix_v2 table)'**
+  /// **'Mapping stats (aban_v2 table)'**
   String get woocommerceControlStatsTitle;
 
   /// No description provided for @woocommerceControlPluginTitle.

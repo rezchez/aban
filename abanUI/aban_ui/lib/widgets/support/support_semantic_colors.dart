@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/theme/tokens/semantic_colors.dart';
+import 'package:aban_ui/theme/tokens/semantic_colors.dart';
 
 /// Theme-aware semantic colors for support / ticketing UI.
 class SupportSemanticColors {

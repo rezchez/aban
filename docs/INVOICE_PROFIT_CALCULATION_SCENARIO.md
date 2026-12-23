@@ -167,28 +167,28 @@
 
 #### صفحات موجود
 
-**Business Info Settings Page** (`hesabixUI/hesabix_ui/lib/pages/business/business_info_settings_page.dart`):
+**Business Info Settings Page** (`abanUI/aban_ui/lib/pages/business/business_info_settings_page.dart`):
 - صفحه تنظیمات اطلاعات کسب و کار
 - شامل تنظیمات اعتبار مشتریان
 - نیاز به اضافه کردن بخش تنظیمات محاسبه سود
 
-**Invoices List Page** (`hesabixUI/hesabix_ui/lib/pages/business/invoices_list_page.dart`):
+**Invoices List Page** (`abanUI/aban_ui/lib/pages/business/invoices_list_page.dart`):
 - صفحه لیست فاکتورها با `DataTableWidget`
 - نمایش فیلدهای مختلف فاکتور
 - نیاز به اضافه کردن ستون سود
 
-**Document Details Dialog** (`hesabixUI/hesabix_ui/lib/widgets/document/document_details_dialog.dart`):
+**Document Details Dialog** (`abanUI/aban_ui/lib/widgets/document/document_details_dialog.dart`):
 - دیالوگ نمایش جزئیات کامل سند
 - شامل تب‌های: اطلاعات، کالاها، حساب‌ها، تراکنش‌ها، فایل‌ها
 - نیاز به نمایش سود در تب اطلاعات یا کالاها
 
 #### مدل‌های موجود
 
-**InvoiceListItem** (`hesabixUI/hesabix_ui/lib/models/invoice_list_item.dart`):
+**InvoiceListItem** (`abanUI/aban_ui/lib/models/invoice_list_item.dart`):
 - مدل برای نمایش فاکتور در لیست
 - نیاز به اضافه کردن فیلد `profit` و `profitPercent`
 
-**InvoiceLineItem** (`hesabixUI/hesabix_ui/lib/models/invoice_line_item.dart`):
+**InvoiceLineItem** (`abanUI/aban_ui/lib/models/invoice_line_item.dart`):
 - مدل برای ردیف‌های فاکتور
 - دارای `basePurchasePriceMainUnit` و `baseSalesPriceMainUnit`
 - نیاز به محاسبه و نمایش سود هر ردیف
@@ -820,7 +820,7 @@ response["line_profits"] = profit_data.get("line_profits", [])
 
 #### اضافه کردن بخش تنظیمات محاسبه سود:
 
-**Business Info Settings Page** (`hesabixUI/hesabix_ui/lib/pages/business/business_info_settings_page.dart`):
+**Business Info Settings Page** (`abanUI/aban_ui/lib/pages/business/business_info_settings_page.dart`):
 
 ```dart
 // اضافه کردن state variables
@@ -1057,7 +1057,7 @@ Widget _buildProfitCalculationSettings() {
 
 #### اضافه کردن ستون سود:
 
-**InvoiceListItem Model** (`hesabixUI/hesabix_ui/lib/models/invoice_list_item.dart`):
+**InvoiceListItem Model** (`abanUI/aban_ui/lib/models/invoice_list_item.dart`):
 ```dart
 class InvoiceListItem {
   // ... فیلدهای موجود ...
@@ -1080,7 +1080,7 @@ class InvoiceListItem {
 }
 ```
 
-**Invoices List Page** (`hesabixUI/hesabix_ui/lib/pages/business/invoices_list_page.dart`):
+**Invoices List Page** (`abanUI/aban_ui/lib/pages/business/invoices_list_page.dart`):
 ```dart
 // در _buildTableConfig - اضافه کردن ستون سود
 CustomColumn(
@@ -1129,7 +1129,7 @@ CustomColumn(
 
 #### اضافه کردن نمایش سود:
 
-**Document Details Dialog** (`hesabixUI/hesabix_ui/lib/widgets/document/document_details_dialog.dart`):
+**Document Details Dialog** (`abanUI/aban_ui/lib/widgets/document/document_details_dialog.dart`):
 
 ```dart
 // در _buildInfoTab - اضافه کردن بخش سود
@@ -1492,9 +1492,9 @@ DataCell(
   - `abanAPI/adapters/db/models/business.py`
   - `abanAPI/adapters/api/v1/schemas.py`
   - `abanAPI/app/services/invoice_service.py`
-  - `hesabixUI/hesabix_ui/lib/pages/business/business_info_settings_page.dart`
-  - `hesabixUI/hesabix_ui/lib/pages/business/invoices_list_page.dart`
-  - `hesabixUI/hesabix_ui/lib/widgets/document/document_details_dialog.dart`
+  - `abanUI/aban_ui/lib/pages/business/business_info_settings_page.dart`
+  - `abanUI/aban_ui/lib/pages/business/invoices_list_page.dart`
+  - `abanUI/aban_ui/lib/widgets/document/document_details_dialog.dart`
 
 ---
 

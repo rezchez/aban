@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/core/api_client.dart';
+import 'package:aban_ui/core/api_client.dart';
 
 /// نرخ اسنپ‌شات مرکزی برای کسب‌وکار + ثبت سریع تسعیر.
 class BusinessFxGlobalRateService {

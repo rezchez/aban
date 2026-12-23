@@ -2,7 +2,7 @@
 # تست ایجاد تیکت از طریق API
 
 # لطفاً یک API Key معتبر وارد کنید
-API_KEY="${HESABIX_API_KEY:-your_api_key_here}"
+API_KEY="${ABAN_API_KEY:-your_api_key_here}"
 API_URL="http://localhost:8000/api/v1/support/tickets"
 
 echo "================================"
@@ -38,7 +38,7 @@ if [ "$HTTP_CODE" = "200" ]; then
     echo ""
     echo "💡 حالا بررسی کنید:"
     echo "   1. آیا نوتیفیکیشن در تلگرام دریافت شده است؟"
-    echo "   2. لاگ‌ها را بررسی کنید: journalctl -u hesabix-api -f"
+    echo "   2. لاگ‌ها را بررسی کنید: journalctl -u aban-api -f"
 else
     echo ""
     echo "❌ خطا در ایجاد تیکت!"

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/api_client.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/api_client.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/person/person_form_dialog.dart';
@@ -25,7 +25,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../utils/bulk_delete_feedback.dart';
 import '../../services/marketplace_service.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class PersonsPage extends StatefulWidget {
   final int businessId;

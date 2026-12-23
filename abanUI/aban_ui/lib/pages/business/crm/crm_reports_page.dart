@@ -2,18 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/core/aban_back.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه گزارشات CRM
 class CrmReportsPage extends StatefulWidget {
@@ -160,7 +160,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
     return Scaffold(
       appBar: AppBar(
         title: const Text('گزارشات CRM'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -389,9 +389,9 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                       }
                     },
                     child: Text(
-                      _pipelineFromDate != null && HesabixDateUtils.parseFromAPI(_pipelineFromDate) != null
-                          ? HesabixDateUtils.formatForDisplay(
-                              HesabixDateUtils.parseFromAPI(_pipelineFromDate),
+                      _pipelineFromDate != null && AbanDateUtils.parseFromAPI(_pipelineFromDate) != null
+                          ? AbanDateUtils.formatForDisplay(
+                              AbanDateUtils.parseFromAPI(_pipelineFromDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
                           : 'از',
@@ -414,9 +414,9 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                       }
                     },
                     child: Text(
-                      _pipelineToDate != null && HesabixDateUtils.parseFromAPI(_pipelineToDate) != null
-                          ? HesabixDateUtils.formatForDisplay(
-                              HesabixDateUtils.parseFromAPI(_pipelineToDate),
+                      _pipelineToDate != null && AbanDateUtils.parseFromAPI(_pipelineToDate) != null
+                          ? AbanDateUtils.formatForDisplay(
+                              AbanDateUtils.parseFromAPI(_pipelineToDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
                           : 'تا',
@@ -587,9 +587,9 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                       }
                     },
                     child: Text(
-                      _leadFunnelFromDate != null && HesabixDateUtils.parseFromAPI(_leadFunnelFromDate) != null
-                          ? HesabixDateUtils.formatForDisplay(
-                              HesabixDateUtils.parseFromAPI(_leadFunnelFromDate),
+                      _leadFunnelFromDate != null && AbanDateUtils.parseFromAPI(_leadFunnelFromDate) != null
+                          ? AbanDateUtils.formatForDisplay(
+                              AbanDateUtils.parseFromAPI(_leadFunnelFromDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
                           : 'از',
@@ -612,9 +612,9 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                       }
                     },
                     child: Text(
-                      _leadFunnelToDate != null && HesabixDateUtils.parseFromAPI(_leadFunnelToDate) != null
-                          ? HesabixDateUtils.formatForDisplay(
-                              HesabixDateUtils.parseFromAPI(_leadFunnelToDate),
+                      _leadFunnelToDate != null && AbanDateUtils.parseFromAPI(_leadFunnelToDate) != null
+                          ? AbanDateUtils.formatForDisplay(
+                              AbanDateUtils.parseFromAPI(_leadFunnelToDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
                           : 'تا',

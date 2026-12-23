@@ -404,7 +404,7 @@ class ServiceMonitoringService:
 			import shutil
 			import subprocess
 			
-			service_name = "hesabix-notification-moderation"
+			service_name = "aban-notification-moderation"
 			is_active = False
 			
 			# بررسی فعال بودن سرویس - فقط اگر systemctl در دسترس باشد

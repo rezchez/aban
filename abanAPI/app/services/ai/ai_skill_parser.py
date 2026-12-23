@@ -115,7 +115,7 @@ def parse_allowed_tools(frontmatter: Dict[str, str]) -> List[str]:
     raw = frontmatter.get("allowed-tools") or frontmatter.get("allowed_tools") or ""
     if not raw.strip():
         return []
-    # agentskills.io: space-separated; Hesabix native may use comma
+    # agentskills.io: space-separated; Aban native may use comma
     parts = re.split(r"[\s,]+", raw.strip())
     out: List[str] = []
     for p in parts:
@@ -151,7 +151,7 @@ def parse_skill_md(content: str) -> ParsedSkill:
 
 
 def parse_compat_yaml(content: str) -> Dict[str, Any]:
-    """Parse ساده hesabix.compat.yaml (زیرمجموعه YAML)."""
+    """Parse ساده aban.compat.yaml (زیرمجموعه YAML)."""
     out: Dict[str, Any] = {}
     if not content:
         return out
@@ -215,9 +215,9 @@ def merge_compat_into_report(parsed: ParsedSkill, compat: Dict[str, Any]) -> Com
     if isinstance(tool_mappings, list):
         for item in tool_mappings:
             if isinstance(item, dict):
-                hesabix = item.get("hesabix")
-                if isinstance(hesabix, list):
-                    for t in hesabix:
+                aban = item.get("aban")
+                if isinstance(aban, list):
+                    for t in aban:
                         if t and t not in parsed.allowed_tool_names:
                             parsed.allowed_tool_names.append(str(t))
     return report
@@ -282,7 +282,7 @@ def extract_skill_from_zip(data: bytes) -> ParsedSkill:
             parsed.has_references = True
         elif rel.startswith("assets/"):
             parsed.has_assets = True
-        if rel.lower() == "hesabix.compat.yaml":
+        if rel.lower() == "aban.compat.yaml":
             try:
                 compat_text = raw.decode("utf-8")
                 compat = parse_compat_yaml(compat_text)
@@ -307,7 +307,7 @@ def extract_skill_from_zip(data: bytes) -> ParsedSkill:
         count += 1
 
     parsed.bundle_files = bundle
-    compat_raw = (bundle.get("hesabix.compat.yaml") or {}).get("content")
+    compat_raw = (bundle.get("aban.compat.yaml") or {}).get("content")
     if compat_raw:
         compat = parse_compat_yaml(str(compat_raw))
         merge_compat_into_report(parsed, compat)

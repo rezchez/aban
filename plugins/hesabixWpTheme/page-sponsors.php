@@ -1,9 +1,9 @@
 <?php
 /**
  * Template Name: حامیان مالی
- * قالب صفحه حامیان مالی و اسپانسرها — به‌تقلید از قالب Hesabix، با استایل Hesabix2
+ * قالب صفحه حامیان مالی و اسپانسرها — به‌تقلید از قالب Aban، با استایل Aban2
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 get_header();
@@ -21,13 +21,13 @@ $theme_dir = get_template_directory();
     ?>
     <img src="<?php echo esc_url($theme_uri . '/assets/img/sp/donate-banner.webp'); ?>"
          class="w-full h-48 object-cover opacity-20"
-         alt="حمایت و کمک مالی به حسابیکس">
+         alt="حمایت و کمک مالی به آبان">
     <?php endif; ?>
     <div class="absolute inset-0 flex flex-col justify-center text-white px-4 sm:px-6 lg:px-8">
         <div class="<?php echo $wrap; ?>">
-            <h1 class="text-2xl sm:text-3xl font-bold mb-2">حمایت از حسابیکس</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold mb-2">حمایت از آبان</h1>
             <p class="text-sm sm:text-base text-white/90 max-w-xl">
-                حسابیکس با ❤ و به‌صورت متن‌باز توسط گروهی از علاقه‌مندان توسعه داده می‌شود.
+                آبان با ❤ و به‌صورت متن‌باز توسط گروهی از علاقه‌مندان توسعه داده می‌شود.
             </p>
         </div>
     </div>
@@ -39,10 +39,10 @@ $theme_dir = get_template_directory();
         <div class="grid lg:grid-cols-3 gap-8 items-start">
             <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
                 <p class="text-slate-600 leading-relaxed mb-4">
-                    یکی از شاخصه‌های مهم حسابیکس متن‌باز بودن آن است؛ به همین دلیل این پلتفرم را به‌صورت رایگان به همگان ارائه می‌کنیم. متن‌باز بودن به‌معنای نداشتن هزینه نیست — حسابیکس برای توسعه و نگهداری زیرساخت‌ها همواره با هزینه‌هایی روبه‌رو است که بخش اعظم آن از طریق کمک‌های مردمی تأمین می‌شود.
+                    یکی از شاخصه‌های مهم آبان متن‌باز بودن آن است؛ به همین دلیل این پلتفرم را به‌صورت رایگان به همگان ارائه می‌کنیم. متن‌باز بودن به‌معنای نداشتن هزینه نیست — آبان برای توسعه و نگهداری زیرساخت‌ها همواره با هزینه‌هایی روبه‌رو است که بخش اعظم آن از طریق کمک‌های مردمی تأمین می‌شود.
                 </p>
                 <p class="text-lg font-semibold text-brand-600 mb-4">
-                    حسابیکس با کمک‌های مالی شما به‌روز می‌شود، حتی با خرید یک چایی!
+                    آبان با کمک‌های مالی شما به‌روز می‌شود، حتی با خرید یک چایی!
                 </p>
                 <p class="text-slate-500 text-sm leading-relaxed">
                     مهم‌ترین ویژگی نرم‌افزار متن‌باز این است که کدهای برنامه به‌صورت کاملاً باز در اختیار همگان قرار می‌گیرد. شما هر تغییری بخواهید می‌توانید در کدها ایجاد کنید و حتی در نرم‌افزارهای تجاری خود از آن استفاده کنید.
@@ -63,8 +63,8 @@ $theme_dir = get_template_directory();
                     </div>
                     <?php endif; ?>
                     <div class="p-5 text-center">
-                        <h3 class="text-brand-600 font-semibold mb-2">من هم از حسابیکس حمایت مالی می‌کنم</h3>
-                        <p class="text-slate-500 text-sm mb-4">لطفاً با حمایت از حسابیکس در توسعه آن سهیم باشید.</p>
+                        <h3 class="text-brand-600 font-semibold mb-2">من هم از آبان حمایت مالی می‌کنم</h3>
+                        <p class="text-slate-500 text-sm mb-4">لطفاً با حمایت از آبان در توسعه آن سهیم باشید.</p>
                         <a href="https://zarinp.al/hesabix.ir"
                            target="_blank"
                            rel="noopener noreferrer"
@@ -108,7 +108,7 @@ $theme_dir = get_template_directory();
                 ),
                 array(
                     'logo'   => '',
-                    'name'   => 'حامی حسابیکس باشید',
+                    'name'   => 'حامی آبان باشید',
                     'desc'   => 'اینجا جای بنر شماست، هم‌اکنون درخواست خود را ارسال کنید.',
                     'url'    => 'https://app.hesabix.ir',
                     'cta'    => 'ارسال تیکت',

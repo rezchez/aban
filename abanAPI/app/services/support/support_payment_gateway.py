@@ -172,7 +172,7 @@ def initiate_support_gateway_payment(
 	*,
 	session: SupportPaymentSession,
 	gateway: PaymentGateway,
-	description: str = "خرید اشتراک پشتیبانی حسابیکس",
+	description: str = "خرید اشتراک پشتیبانی آبان",
 	source: str = "app",
 	user_name: Optional[str] = None,
 	user_email: Optional[str] = None,

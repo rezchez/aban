@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/admin_firewall_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/admin_firewall_service.dart';
 
 /// مدیریت فایروال داخلی، لاگ مسدودشده‌ها و گزارش.
 class FirewallAdminPage extends StatefulWidget {

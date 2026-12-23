@@ -68,7 +68,7 @@ ANTHROPIC_PREBUILT_CATALOG: List[Dict[str, str]] = [
 
 def _compatibility_for_parsed(parsed: Any) -> CompatibilityReport:
     report = build_compatibility_report(parsed)
-    compat_raw = (parsed.bundle_files or {}).get("hesabix.compat.yaml", {}).get("content")
+    compat_raw = (parsed.bundle_files or {}).get("aban.compat.yaml", {}).get("content")
     if compat_raw:
         report = merge_compat_into_report(parsed, parse_compat_yaml(str(compat_raw)))
     return report
@@ -176,7 +176,7 @@ def create_native_skill(
         **_parsed_to_package_fields(
             parsed,
             title=title,
-            source_type=AISkillSourceType.HESABIX_NATIVE.value,
+            source_type=AISkillSourceType.ABAN_NATIVE.value,
             compatibility=compatibility,
         ),
         owner_business_id=business_id,
@@ -612,7 +612,7 @@ def seed_official_skills(db: Session) -> int:
         fields = _parsed_to_package_fields(
             parsed,
             title=row["title"],
-            source_type=AISkillSourceType.HESABIX_NATIVE.value,
+            source_type=AISkillSourceType.ABAN_NATIVE.value,
             compatibility=compatibility,
         )
         exists = (

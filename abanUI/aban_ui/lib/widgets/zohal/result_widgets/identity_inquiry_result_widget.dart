@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/widgets/zohal/zohal_result_widget.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 
 /// ویجت نمایش نتیجه برای استعلام اطلاعات هویتی

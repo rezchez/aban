@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart' show SnackBarHelper;
-import 'package:hesabix_ui/widgets/ai/ai_chat_design.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart' show SnackBarHelper;
+import 'package:aban_ui/widgets/ai/ai_chat_design.dart';
 
 /// برگهٔ واحد حافظه: سیاست‌های کاربر + آنچه دستیار بین گفت‌وگوها به خاطر می‌سپارد.
 Future<void> showAIChatMemorySheet({

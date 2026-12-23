@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Shared Hesabix Nginx vhost generation for API, UI, and optional pgAdmin4.
+# Shared Aban Nginx vhost generation for API, UI, and optional pgAdmin4.
 
-HESABIX_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=hesabix_letsencrypt.sh
-source "${HESABIX_LIB_DIR}/hesabix_letsencrypt.sh"
+ABAN_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=aban_letsencrypt.sh
+source "${ABAN_LIB_DIR}/aban_letsencrypt.sh"
 
-hesabix_nginx_bin() {
+aban_nginx_bin() {
   if command -v nginx >/dev/null 2>&1; then
     command -v nginx
     return 0
@@ -19,7 +19,7 @@ hesabix_nginx_bin() {
 
 # Regenerate Nginx configs from API_DOMAIN / UI_DOMAIN (and optional PGADMIN4_DOMAIN).
 # Requires those variables in the environment. Reloads nginx on success.
-hesabix_apply_nginx_domain_configs() {
+aban_apply_nginx_domain_configs() {
   local quiet="${1:-0}"
 
   if [[ -z "${API_DOMAIN:-}" ]] || [[ -z "${UI_DOMAIN:-}" ]]; then
@@ -30,20 +30,20 @@ hesabix_apply_nginx_domain_configs() {
   local API_LETSENCRYPT_LIVE="" UI_LETSENCRYPT_LIVE="" PGADMIN_LETSENCRYPT_LIVE=""
   local API_SSL_BLOCK="" UI_SSL_BLOCK="" PGADMIN_SSL_BLOCK=""
 
-  if API_LETSENCRYPT_LIVE="$(hesabix_pick_letsencrypt_live_for_domain "${API_DOMAIN}")"; then :; else API_LETSENCRYPT_LIVE=""; fi
-  if UI_LETSENCRYPT_LIVE="$(hesabix_pick_letsencrypt_live_for_domain "${UI_DOMAIN}")"; then :; else UI_LETSENCRYPT_LIVE=""; fi
+  if API_LETSENCRYPT_LIVE="$(aban_pick_letsencrypt_live_for_domain "${API_DOMAIN}")"; then :; else API_LETSENCRYPT_LIVE=""; fi
+  if UI_LETSENCRYPT_LIVE="$(aban_pick_letsencrypt_live_for_domain "${UI_DOMAIN}")"; then :; else UI_LETSENCRYPT_LIVE=""; fi
   if [[ -n "${PGADMIN4_DOMAIN:-}" ]]; then
-    if PGADMIN_LETSENCRYPT_LIVE="$(hesabix_pick_letsencrypt_live_for_domain "${PGADMIN4_DOMAIN}")"; then :; else PGADMIN_LETSENCRYPT_LIVE=""; fi
+    if PGADMIN_LETSENCRYPT_LIVE="$(aban_pick_letsencrypt_live_for_domain "${PGADMIN4_DOMAIN}")"; then :; else PGADMIN_LETSENCRYPT_LIVE=""; fi
   fi
 
   if [[ -n "${API_LETSENCRYPT_LIVE}" ]]; then
-    API_SSL_BLOCK="$(hesabix_nginx_ssl_block_for_live_dir "${API_LETSENCRYPT_LIVE}")"
+    API_SSL_BLOCK="$(aban_nginx_ssl_block_for_live_dir "${API_LETSENCRYPT_LIVE}")"
   fi
   if [[ -n "${UI_LETSENCRYPT_LIVE}" ]]; then
-    UI_SSL_BLOCK="$(hesabix_nginx_ssl_block_for_live_dir "${UI_LETSENCRYPT_LIVE}")"
+    UI_SSL_BLOCK="$(aban_nginx_ssl_block_for_live_dir "${UI_LETSENCRYPT_LIVE}")"
   fi
   if [[ -n "${PGADMIN_LETSENCRYPT_LIVE}" ]]; then
-    PGADMIN_SSL_BLOCK="$(hesabix_nginx_ssl_block_for_live_dir "${PGADMIN_LETSENCRYPT_LIVE}")"
+    PGADMIN_SSL_BLOCK="$(aban_nginx_ssl_block_for_live_dir "${PGADMIN_LETSENCRYPT_LIVE}")"
   fi
 
   if [[ "${quiet}" != "1" ]]; then
@@ -80,7 +80,7 @@ limit_req_zone \$api_limit_key zone=api_limit:10m rate=40r/s;
 RATELIMIT
 fi
 
-cat > /etc/nginx/sites-available/hesabix-api.conf <<NGINX
+cat > /etc/nginx/sites-available/aban-api.conf <<NGINX
 # Backend API
 server {
   listen 80;
@@ -136,9 +136,9 @@ ${API_SSL_BLOCK}
   # وقتی API و UI روی یک دامنه هستند: مسیرهای /public/ را از روت UI سرو کن (SPA)
   location /public/ {
     root /var/www/${UI_DOMAIN};
-    try_files \$uri \$uri/ @hesabix_public_spa;
+    try_files \$uri \$uri/ @aban_public_spa;
   }
-  location @hesabix_public_spa {
+  location @aban_public_spa {
     root /var/www/${UI_DOMAIN};
     rewrite ^ /index.html break;
   }
@@ -230,9 +230,9 @@ ${API_SSL_BLOCK}
 
   location /assets/ {
       root /var/www/${UI_DOMAIN};
-      try_files \$uri \$uri/ @hesabix_api_assets_fallback;
+      try_files \$uri \$uri/ @aban_api_assets_fallback;
   }
-  location @hesabix_api_assets_fallback {
+  location @aban_api_assets_fallback {
       proxy_pass http://127.0.0.1:8000;
       proxy_http_version 1.1;
       proxy_set_header Host \$host;
@@ -303,7 +303,7 @@ ${API_SSL_BLOCK}
 }
 NGINX
 
-cat > /etc/nginx/sites-available/hesabix-ui.conf <<NGINX
+cat > /etc/nginx/sites-available/aban-ui.conf <<NGINX
 # Frontend (Flutter Web)
 server {
   listen 80;
@@ -530,8 +530,8 @@ ${UI_SSL_BLOCK}
 NGINX
 
 [[ -L /etc/nginx/sites-enabled/default ]] && rm -f /etc/nginx/sites-enabled/default
-ln -sf /etc/nginx/sites-available/hesabix-api.conf /etc/nginx/sites-enabled/
-ln -sf /etc/nginx/sites-available/hesabix-ui.conf /etc/nginx/sites-enabled/
+ln -sf /etc/nginx/sites-available/aban-api.conf /etc/nginx/sites-enabled/
+ln -sf /etc/nginx/sites-available/aban-ui.conf /etc/nginx/sites-enabled/
 
   if [[ -n "${PGADMIN4_DOMAIN:-}" ]] && [[ -f /etc/nginx/sites-available/pgadmin4.conf || "$(systemctl show pgadmin4.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
     cat > /etc/nginx/sites-available/pgadmin4.conf <<NGINX
@@ -566,7 +566,7 @@ NGINX
   fi
 
   local nginx_bin
-  nginx_bin="$(hesabix_nginx_bin)" || {
+  nginx_bin="$(aban_nginx_bin)" || {
     echo "nginx not found." >&2
     return 1
   }

@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/models/person_social_platforms.dart';
+import 'package:aban_ui/models/person_social_platforms.dart';
 
 class ProductSupplierSocialContact {
   final int? id;

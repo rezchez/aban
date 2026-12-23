@@ -122,12 +122,12 @@ def bitpay_callback(
 
 **Android:**
 - ✅ `AndroidManifest.xml` تنظیم شد
-- ✅ Scheme: `hesabix://`
+- ✅ Scheme: `aban://`
 - ✅ Hosts: payment, dashboard, wallet, support
 
 **iOS:**
 - ✅ `Info.plist` تنظیم شد
-- ✅ URL Scheme: `hesabix`
+- ✅ URL Scheme: `aban`
 
 **Flutter:**
 - ✅ `DeepLinkHandler` service
@@ -184,7 +184,7 @@ q["source"] = source  # ✅ ارسال به بانک
    - جزئیات تراکنش
    - JavaScript برای باز کردن اپ
    ↓
-9. بعد از 2 ثانیه → hesabix://payment/callback?tx_id=30&status=success
+9. بعد از 2 ثانیه → aban://payment/callback?tx_id=30&status=success
    ↓
 10. اپ باز می‌شود → PaymentResultPage با انیمیشن زیبا
     ↓
@@ -212,17 +212,17 @@ q["source"] = source  # ✅ ارسال به بانک
 ### Frontend (Flutter)
 
 3. **تغییر یافته:**
-   - `/var/www/ark/hesabixUI/hesabix_ui/android/app/src/main/AndroidManifest.xml`
-   - `/var/www/ark/hesabixUI/hesabix_ui/ios/Runner/Info.plist`
+   - `/var/www/ark/abanUI/aban_ui/android/app/src/main/AndroidManifest.xml`
+   - `/var/www/ark/abanUI/aban_ui/ios/Runner/Info.plist`
 
 4. **ایجاد شده:**
-   - `/var/www/ark/hesabixUI/hesabix_ui/lib/services/deep_link_handler.dart`
-   - `/var/www/ark/hesabixUI/hesabix_ui/lib/pages/business/payment_result_page.dart`
+   - `/var/www/ark/abanUI/aban_ui/lib/services/deep_link_handler.dart`
+   - `/var/www/ark/abanUI/aban_ui/lib/pages/business/payment_result_page.dart`
 
 ### مستندات
 
 5. **راهنماها:**
-   - `/var/www/ark/hesabixUI/DEEP_LINK_INTEGRATION.md`
+   - `/var/www/ark/abanUI/DEEP_LINK_INTEGRATION.md`
    - `/var/www/ark/PAYMENT_CALLBACK_TESTING.md`
    - `/var/www/ark/PAYMENT_IMPLEMENTATION_SUMMARY.md` (این فایل)
 
@@ -292,7 +292,7 @@ q["source"] = source  # ✅ ارسال به بانک
 cd /var/www/ark && ./build_web.sh --clean --mode debug --api-base-url https://hsxn.hesabix.ir
 
 # یا برای موبایل
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter build apk  # Android
 flutter build ios  # iOS
 ```
@@ -346,7 +346,7 @@ flutter build ios  # iOS
 </html>
 ```
 
-**+ Deep Link:** `hesabix://payment/callback?...` → اپ باز می‌شود! 🚀
+**+ Deep Link:** `aban://payment/callback?...` → اپ باز می‌شود! 🚀
 
 ---
 

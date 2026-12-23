@@ -316,7 +316,7 @@ Discovery به این لایه وصل نمی‌شود. مدل بدون `supports
 | Tool Discovery برای Agent داخلی | **خیر در Target نزدیک** |
 | tools/list بدون سقف | باید بعداً همان `discover_tools` را صدا بزند |
 
-دلیل: Auth، tenant، execution_mode و eval داخلی از قبل در Hesabix است. MCP Discovery یعنی وابستگی پروتکل و کلاینت. وقتی کاتالوگ چند مستأجر/افزونه خارجی شد، MCP به‌عنوان **منبع Tool شخص ثالث** بررسی می‌شود نه جایگزین Index داخلی.
+دلیل: Auth، tenant، execution_mode و eval داخلی از قبل در Aban است. MCP Discovery یعنی وابستگی پروتکل و کلاینت. وقتی کاتالوگ چند مستأجر/افزونه خارجی شد، MCP به‌عنوان **منبع Tool شخص ثالث** بررسی می‌شود نه جایگزین Index داخلی.
 
 ---
 
@@ -609,7 +609,7 @@ INDEXED_CANDIDATE_FALLBACK = True
 ```
 
 - Assignment: SHA256(`indexed-retrieval-v1` + business_id + user_id). شناسه لاگ نمی‌شود.
-- Kill switch بدون دست‌زدن به Adaptive: `HESABIX_INDEXED_CANDIDATE_KILL=1` یا `HESABIX_INDEXED_CANDIDATE_RETRIEVAL=0`.
+- Kill switch بدون دست‌زدن به Adaptive: `ABAN_INDEXED_CANDIDATE_KILL=1` یا `ABAN_INDEXED_CANDIDATE_RETRIEVAL=0`.
 - Fallback reasons (Phase 13 canonical): `empty` / `low_candidate_quality` / `stale_index` / `index_error` / `index_inconsistency` / `unknown`.
 - Live promotion: **HOLD** تا ۵۰۰ نمونه در هر بازو.
 
@@ -625,6 +625,6 @@ INDEXED_CANDIDATE_FALLBACK = True
 
 ## Phase 14 — Live canary validation
 
-فقط جمع‌آوری و ارزیابی شواهد Production. Gold / Control / Experiment جدا. `live_control_requests` / `live_experiment_requests`. `indexed_retrieval_error` و Fallback counters جدا از Miss. Task completion ساختگی نیست. Channel-specific HOLD: `HESABIX_INDEXED_CANDIDATE_CHANNEL_HOLD`. این محیط همچنان ۰/۰ → **HOLD**.
+فقط جمع‌آوری و ارزیابی شواهد Production. Gold / Control / Experiment جدا. `live_control_requests` / `live_experiment_requests`. `indexed_retrieval_error` و Fallback counters جدا از Miss. Task completion ساختگی نیست. Channel-specific HOLD: `ABAN_INDEXED_CANDIDATE_CHANNEL_HOLD`. این محیط همچنان ۰/۰ → **HOLD**.
 
 جزئیات: [`phase-14-live-canary-validation.md`](phase-14-live-canary-validation.md)

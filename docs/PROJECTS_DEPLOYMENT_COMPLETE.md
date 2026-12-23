@@ -228,10 +228,10 @@ curl http://localhost:8000/api/v1/businesses/1/projects/active \
 ### لاگ‌ها:
 ```bash
 # مشاهده لاگ‌های API
-sudo journalctl -u hesabix-api -f
+sudo journalctl -u aban-api -f
 
 # بررسی خطاها
-sudo journalctl -u hesabix-api -n 100 | grep -i error
+sudo journalctl -u aban-api -n 100 | grep -i error
 ```
 
 ---

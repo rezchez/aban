@@ -15,7 +15,7 @@ import '../../services/list_filter_preferences_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class DocumentMonetizationBusinessPage extends StatefulWidget {
   final int businessId;
@@ -467,7 +467,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
             ),
           if (endsAt != null) ...[
             Text(
-              '${t.expiryDate}: ${HesabixDateUtils.formatForDisplay(endsAt, isJalali)}',
+              '${t.expiryDate}: ${AbanDateUtils.formatForDisplay(endsAt, isJalali)}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: isExpired 
                     ? theme.colorScheme.onErrorContainer
@@ -858,7 +858,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                           paidAt = paidAtRaw;
                         }
                         if (paidAt == null) return '';
-                        return HesabixDateUtils.formatForDisplay(paidAt, isJalali);
+                        return AbanDateUtils.formatForDisplay(paidAt, isJalali);
                       },
                     ),
                     TextColumn('document_id', 'سند حسابداری',
@@ -903,7 +903,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                           createdAt = createdAtRaw;
                         }
                         if (createdAt == null) return '';
-                        return HesabixDateUtils.formatForDisplay(createdAt, isJalali);
+                        return AbanDateUtils.formatForDisplay(createdAt, isJalali);
                       },
                     ),
                     ActionColumn('actions', t.actions, actions: [

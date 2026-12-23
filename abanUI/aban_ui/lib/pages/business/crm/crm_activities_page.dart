@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/services/business_user_service.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/crm/crm_delete_confirm_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_lead_picker_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_responsive_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/services/business_user_service.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/crm/crm_delete_confirm_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_lead_picker_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_responsive_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/aban_back.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه لیست فعالیت‌های CRM
 class CrmActivitiesPage extends StatefulWidget {
@@ -185,7 +185,7 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('فعالیت‌ها'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.authStore.hasBusinessPermission('crm', 'write'))
             IconButton(

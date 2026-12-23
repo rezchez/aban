@@ -9,7 +9,7 @@ import '../../core/android_system_notifications_platform.dart';
 import 'android_notification_content_builder.dart';
 import 'notification_payload_codec.dart';
 
-const String _kAndroidChannelId = 'hesabix_inapp_v2';
+const String _kAndroidChannelId = 'aban_inapp_v2';
 String get _kAndroidChannelName => BrandConfig.rebrand('اعلان‌های آبان');
 String get _kAndroidChannelDescription => BrandConfig.rebrand('اعلان‌های درون‌برنامه‌ای آبان');
 
@@ -29,7 +29,7 @@ class SystemNotificationsService {
     _onTap = onNotificationTap;
     if (_initialized) return;
 
-    const androidInit = AndroidInitializationSettings('@drawable/ic_stat_hesabix');
+    const androidInit = AndroidInitializationSettings('@drawable/ic_stat_aban');
     const initSettings = InitializationSettings(android: androidInit);
 
     await _plugin.initialize(

@@ -31,7 +31,7 @@ export interface NavGroupItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   section?: string;
-  children: NavSimpleItem[];
+  children: Array<NavSimpleItem | NavGroupItem>;
 }
 
 export type BusinessNavEntry = NavSimpleItem | NavSeparatorItem | NavGroupItem;
@@ -268,62 +268,115 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                 }
 
                 if (entry.type === "group") {
-                  const Icon = entry.icon;
                   const isSearching = menuSearch.trim().length > 0;
-                  const isExpanded = isSearching || Boolean(expandedGroups[entry.key]);
-                  const hasActiveChild = entry.children.some((c) => isTailActive(c.tail));
+                  const hasActiveDescendant = (
+                    item: NavSimpleItem | NavGroupItem
+                  ): boolean =>
+                    item.type === "simple"
+                      ? isTailActive(item.tail)
+                      : item.children.some(hasActiveDescendant);
 
-                  return (
-                    <div key={entry.key} className="space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={() => onToggleGroup(entry.key)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                          hasActiveChild
-                            ? "bg-primary/10 text-primary"
-                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                        }`}
-                      >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <Icon className="h-4 w-4 shrink-0" />
-                          <span className="truncate">{entry.label}</span>
-                        </span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-                            isExpanded ? "rotate-180" : ""
+                  const renderGroup = (group: NavGroupItem, depth: number) => {
+                    const Icon = group.icon;
+                    const isExpanded =
+                      isSearching || Boolean(expandedGroups[group.key]);
+                    const hasActiveChild = hasActiveDescendant(group);
+                    const isTopLevel = depth === 0;
+
+                    return (
+                      <div key={group.key} className="space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() => onToggleGroup(group.key)}
+                          className={`flex w-full items-center justify-between rounded-lg font-medium transition-colors ${
+                            isTopLevel
+                              ? "px-3 py-2 text-sm"
+                              : "min-h-[40px] px-2.5 py-2 text-xs sm:min-h-0 sm:py-1.5"
+                          } ${
+                            hasActiveChild
+                              ? "bg-primary/10 text-primary"
+                              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                           }`}
-                        />
-                      </button>
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <Icon className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{group.label}</span>
+                          </span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
 
-                      {isExpanded && (
-                        <div className="ms-3 space-y-0.5 border-s border-border/60 ps-2.5">
-                          {entry.children.map((child) => {
-                            const ChildIcon = child.icon;
-                            const href =
-                              businessId != null
-                                ? buildBusinessPath(businessId, child.tail)
-                                : "/businesses";
-                            const isActive = isTailActive(child.tail);
-                            return (
-                              <Link
-                                key={child.key}
-                                href={href}
-                                onClick={onCloseMobileSidebar}
-                                className={`flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5 ${
-                                  isActive
-                                    ? "bg-primary text-primary-foreground"
-                                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                                }`}
-                              >
-                                <ChildIcon className="h-4 w-4 shrink-0" />
-                                <span className="truncate">{child.label}</span>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
+                        {isExpanded && (
+                          <div className="ms-3 space-y-0.5 border-s border-border/60 ps-2.5">
+                            {group.children.map((child) => {
+                              if (child.type === "group") {
+                                return renderGroup(child, depth + 1);
+                              }
+                              const ChildIcon = child.icon;
+                              const href =
+                                businessId != null
+                                  ? buildBusinessPath(businessId, child.tail)
+                                  : "/businesses";
+                              const isActive = isTailActive(child.tail);
+                              if (child.quickAction && businessId != null) {
+                                return (
+                                  <div
+                                    key={child.key}
+                                    className="flex items-center gap-1"
+                                  >
+                                    <Link
+                                      href={href}
+                                      onClick={onCloseMobileSidebar}
+                                      className={`flex min-h-[40px] min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5 ${
+                                        isActive
+                                          ? "bg-primary text-primary-foreground"
+                                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                                      }`}
+                                    >
+                                      <ChildIcon className="h-4 w-4 shrink-0" />
+                                      <span className="truncate">{child.label}</span>
+                                    </Link>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onCloseMobileSidebar();
+                                        onQuickAction?.(child.key);
+                                      }}
+                                      title={child.quickAction.label}
+                                      aria-label={child.quickAction.label}
+                                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border/60 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                                    >
+                                      <Plus className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                );
+                              }
+                              return (
+                                <Link
+                                  key={child.key}
+                                  href={href}
+                                  onClick={onCloseMobileSidebar}
+                                  className={`flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5 ${
+                                    isActive
+                                      ? "bg-primary text-primary-foreground"
+                                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                                  }`}
+                                >
+                                  <ChildIcon className="h-4 w-4 shrink-0" />
+                                  <span className="truncate">{child.label}</span>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  };
+
+                  return renderGroup(entry, 0);
                 }
 
                 const Icon = entry.icon;

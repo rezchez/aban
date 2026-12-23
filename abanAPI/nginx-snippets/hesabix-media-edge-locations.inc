@@ -2,7 +2,7 @@
 # کلاینت Softphone، تونل Connector و REST وابسته به media_hub باید به یک process بروند.
 
 location ~ ^/api/v1/telephony/business/[0-9]+/softphone(/|$) {
-    proxy_pass http://hesabix_media_edge;
+    proxy_pass http://aban_media_edge;
     proxy_http_version 1.1;
     proxy_set_header Connection "";
     proxy_set_header Host $host;
@@ -20,7 +20,7 @@ location ~ ^/api/v1/telephony/business/[0-9]+/softphone(/|$) {
 }
 
 location ^~ /api/v1/telephony/connector/media {
-    proxy_pass http://hesabix_media_edge;
+    proxy_pass http://aban_media_edge;
     proxy_http_version 1.1;
     proxy_set_header Connection "";
     proxy_set_header Host $host;
@@ -40,7 +40,7 @@ location ^~ /api/v1/telephony/internal/media-edge/ {
     allow 127.0.0.1;
     allow ::1;
     deny all;
-    proxy_pass http://hesabix_media_edge;
+    proxy_pass http://aban_media_edge;
     proxy_http_version 1.1;
     proxy_set_header Connection "";
     proxy_set_header Host $host;
@@ -53,7 +53,7 @@ location ^~ /api/v1/telephony/internal/media-edge/ {
 }
 
 location ^~ /ws/telephony/ {
-    proxy_pass http://hesabix_media_edge;
+    proxy_pass http://aban_media_edge;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;

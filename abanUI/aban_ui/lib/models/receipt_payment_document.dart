@@ -225,12 +225,12 @@ class ReceiptPaymentDocument {
       code: json['code'] ?? '',
       businessId: json['business_id'] ?? 0,
       documentType: json['document_type'] ?? '',
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
             json['document_date'],
             rawValue: json['document_date_raw'],
           ) ??
           DateTime.now(),
-      registeredAt: HesabixDateUtils.parseApiDate(
+      registeredAt: AbanDateUtils.parseApiDate(
             json['registered_at'],
             rawValue: json['registered_at_raw'],
           ) ??
@@ -253,12 +253,12 @@ class ReceiptPaymentDocument {
               .toList() ??
           [],
       personNames: json['person_names'],
-      createdAt: HesabixDateUtils.parseApiDate(
+      createdAt: AbanDateUtils.parseApiDate(
             json['created_at'],
             rawValue: json['created_at_raw'],
           ) ??
           DateTime.now(),
-      updatedAt: HesabixDateUtils.parseApiDate(
+      updatedAt: AbanDateUtils.parseApiDate(
             json['updated_at'],
             rawValue: json['updated_at_raw'],
           ) ??

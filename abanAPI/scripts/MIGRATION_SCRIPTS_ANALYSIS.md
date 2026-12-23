@@ -12,7 +12,7 @@
 
 ### 1. ✅ **migrate_users_from_old_db.py**
 - **نوع**: کاربران
-- **وظیفه**: انتقال کاربران از hesabixOld به hesabixpy
+- **وظیفه**: انتقال کاربران از abanOld به abanpy
 - **وضعیت**: موجود
 
 ### 2. ✅ **migrate_businesses_complete.py**

@@ -116,9 +116,9 @@ Document.project  # Foreign Key
 ### دستورات:
 ```bash
 # Restart API (یکی از این روش‌ها)
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 # یا
-pkill -f "uvicorn.*hesabix"
+pkill -f "uvicorn.*aban"
 # یا
 ./run_local.sh
 ```

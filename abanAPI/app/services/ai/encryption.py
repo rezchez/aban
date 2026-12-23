@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from app.core.settings import get_settings
 
-_AI_ENCRYPTION_SALT = b"hesabix_ai_encryption_salt"
+_AI_ENCRYPTION_SALT = b"aban_ai_encryption_salt"
 
 
 def _is_valid_fernet_key(key: str | bytes) -> bool:

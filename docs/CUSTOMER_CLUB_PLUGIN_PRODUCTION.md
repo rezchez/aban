@@ -1,6 +1,6 @@
 # افزونه باشگاه مشتریان (Customer Club) — سند اجرایی تولید
 
-این سند برای پیاده‌سازی **سطح تجاری و تولید (Production)** در محصول Hesabix تهیه شده است. معماری با الگوی افزونه‌های موجود (`product_warranty`, `repair_shop_management`) و بازار افزونه (`MarketplacePlugin` / `BusinessPlugin`) هم‌خوان است.
+این سند برای پیاده‌سازی **سطح تجاری و تولید (Production)** در محصول Aban تهیه شده است. معماری با الگوی افزونه‌های موجود (`product_warranty`, `repair_shop_management`) و بازار افزونه (`MarketplacePlugin` / `BusinessPlugin`) هم‌خوان است.
 
 ---
 

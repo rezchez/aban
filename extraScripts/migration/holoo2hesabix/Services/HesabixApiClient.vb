@@ -6,7 +6,7 @@ Imports System.Threading
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 
-Friend Class HesabixApiException
+Friend Class AbanApiException
     Inherits Exception
 
     Public ReadOnly Property StatusCode As Integer
@@ -19,7 +19,7 @@ Friend Class HesabixApiException
     End Sub
 End Class
 
-Friend Class HesabixApiClient
+Friend Class AbanApiClient
     Implements IDisposable
 
     Private ReadOnly _http As HttpClient
@@ -46,7 +46,7 @@ Friend Class HesabixApiClient
 
     Public Sub SetBaseUrl(baseUrl As String)
         If String.IsNullOrWhiteSpace(baseUrl) Then
-            Throw New ArgumentException("آدرس سرور حسابیکس خالی است.")
+            Throw New ArgumentException("آدرس سرور آبان خالی است.")
         End If
         SyncLock _sync
             _baseUrl = baseUrl.Trim().TrimEnd("/"c)
@@ -96,39 +96,39 @@ Friend Class HesabixApiClient
             {"password", password},
             {"captcha_id", captchaId},
             {"captcha_code", captchaCode},
-            {"device_id", "holoo2hesabix-desktop"}
+            {"device_id", "holoo2aban-desktop"}
         }
         Dim root = Await SendJsonAsync(HttpMethod.Post, "api/v1/auth/login", payload, includeAuth:=False, ct:=ct).ConfigureAwait(False)
         Dim data = GetDataToken(root)
         Dim apiKey = GetString(data, "api_key")
         If String.IsNullOrWhiteSpace(apiKey) Then
-            Throw New HesabixApiException("سرور کلید API برنگرداند.")
+            Throw New AbanApiException("سرور کلید API برنگرداند.")
         End If
         Dim userToken = data("user")
-        Dim user As HesabixUser
+        Dim user As AbanUser
         If userToken IsNot Nothing AndAlso userToken.Type = JTokenType.Object Then
             user = ParseUser(DirectCast(userToken, JObject))
         Else
-            user = New HesabixUser()
+            user = New AbanUser()
         End If
         SetApiKey(apiKey)
         Return New LoginResult With {.ApiKey = apiKey, .User = user}
     End Function
 
-    Public Async Function GetMeAsync(Optional ct As CancellationToken = Nothing) As Task(Of HesabixUser)
+    Public Async Function GetMeAsync(Optional ct As CancellationToken = Nothing) As Task(Of AbanUser)
         Dim root = Await GetJsonAsync("api/v1/auth/me", ct).ConfigureAwait(False)
         Return ParseUser(GetDataToken(root))
     End Function
 
-    Public Async Function ListBusinessesAsync(Optional take As Integer = 100, Optional ct As CancellationToken = Nothing) As Task(Of List(Of HesabixBusiness))
+    Public Async Function ListBusinessesAsync(Optional take As Integer = 100, Optional ct As CancellationToken = Nothing) As Task(Of List(Of AbanBusiness))
         Dim root = Await SendJsonAsync(HttpMethod.Post, "api/v1/businesses/list?take=" & take.ToString() & "&skip=0", Nothing, includeAuth:=True, ct:=ct).ConfigureAwait(False)
         Dim data = GetDataToken(root)
         Dim items = GetItemsArray(data)
-        Dim list As New List(Of HesabixBusiness)
+        Dim list As New List(Of AbanBusiness)
         For Each item As JToken In items
             Dim obj = TryCast(item, JObject)
             If obj Is Nothing Then Continue For
-            list.Add(New HesabixBusiness With {
+            list.Add(New AbanBusiness With {
                 .Id = GetInt(obj, "id"),
                 .Name = GetString(obj, "name"),
                 .BusinessType = GetString(obj, "business_type"),
@@ -160,7 +160,7 @@ Friend Class HesabixApiClient
         Return list
     End Function
 
-    Public Async Function CreateBusinessAsync(request As NewBusinessRequest, Optional ct As CancellationToken = Nothing) As Task(Of HesabixBusiness)
+    Public Async Function CreateBusinessAsync(request As NewBusinessRequest, Optional ct As CancellationToken = Nothing) As Task(Of AbanBusiness)
         Dim payload As New JObject From {
             {"name", request.Name},
             {"business_type", request.BusinessType},
@@ -172,7 +172,7 @@ Friend Class HesabixApiClient
         Return ParseBusiness(GetDataToken(root))
     End Function
 
-    Public Async Function GetBusinessDetailsAsync(businessId As Integer, Optional ct As CancellationToken = Nothing) As Task(Of HesabixBusiness)
+    Public Async Function GetBusinessDetailsAsync(businessId As Integer, Optional ct As CancellationToken = Nothing) As Task(Of AbanBusiness)
         Dim root = Await SendJsonAsync(HttpMethod.Post, "api/v1/businesses/" & businessId.ToString() & "/details", New JObject(), includeAuth:=True, ct:=ct).ConfigureAwait(False)
         Return ParseBusiness(GetDataToken(root))
     End Function
@@ -329,9 +329,9 @@ Friend Class HesabixApiClient
         End Try
     End Function
 
-    Public Async Function ListFiscalYearsAsync(businessId As Integer, Optional ct As CancellationToken = Nothing) As Task(Of List(Of HesabixFiscalYear))
+    Public Async Function ListFiscalYearsAsync(businessId As Integer, Optional ct As CancellationToken = Nothing) As Task(Of List(Of AbanFiscalYear))
         Dim root = Await GetJsonAsync("api/v1/business/" & businessId.ToString() & "/fiscal-years", ct).ConfigureAwait(False)
-        Dim list As New List(Of HesabixFiscalYear)
+        Dim list As New List(Of AbanFiscalYear)
         For Each itemToken In GetItemsArray(GetDataToken(root))
             Dim obj = TryCast(itemToken, JObject)
             If obj Is Nothing Then Continue For
@@ -346,7 +346,7 @@ Friend Class HesabixApiClient
         startDate As Date,
         endDate As Date,
         Optional ct As CancellationToken = Nothing
-    ) As Task(Of HesabixFiscalYear)
+    ) As Task(Of AbanFiscalYear)
         Dim body As New JObject From {
             {"title", title},
             {"start_date", ApiDateFormat.ToIsoDate(startDate)},
@@ -416,7 +416,7 @@ Friend Class HesabixApiClient
         Return result
     End Function
 
-    Public Async Function SetCurrentFiscalYearAsync(businessId As Integer, fiscalYearId As Integer, Optional ct As CancellationToken = Nothing) As Task(Of HesabixFiscalYear)
+    Public Async Function SetCurrentFiscalYearAsync(businessId As Integer, fiscalYearId As Integer, Optional ct As CancellationToken = Nothing) As Task(Of AbanFiscalYear)
         ' مهم: از مسیر .../fiscal-years/{id}/set-current استفاده می‌کنیم.
         ' مسیر .../migration/set-current با پارامتر {fiscal_year_id} تداخل داشت و "migration" به‌عنوان int پارس می‌شد.
         Dim root = Await SendJsonAsync(
@@ -647,11 +647,11 @@ Friend Class HesabixApiClient
         Return GetDataToken(root)
     End Function
 
-    Private Shared Function ParseFiscalYear(obj As JObject) As HesabixFiscalYear
+    Private Shared Function ParseFiscalYear(obj As JObject) As AbanFiscalYear
         ' start_date ممکن است جلالی فرمت‌شده باشد؛ برای پارس ماشینی start_date_raw ارجح است
         Dim startRaw = GetString(obj, "start_date_raw")
         Dim endRaw = GetString(obj, "end_date_raw")
-        Return New HesabixFiscalYear With {
+        Return New AbanFiscalYear With {
             .Id = GetInt(obj, "id"),
             .Title = GetString(obj, "title"),
             .StartDate = If(Not String.IsNullOrWhiteSpace(startRaw), startRaw, GetString(obj, "start_date")),
@@ -660,8 +660,8 @@ Friend Class HesabixApiClient
         }
     End Function
 
-    Private Shared Function ParseBusiness(data As JObject) As HesabixBusiness
-        Dim biz As New HesabixBusiness With {
+    Private Shared Function ParseBusiness(data As JObject) As AbanBusiness
+        Dim biz As New AbanBusiness With {
             .Id = GetInt(data, "id"),
             .Name = GetString(data, "name"),
             .BusinessType = GetString(data, "business_type"),
@@ -681,8 +681,8 @@ Friend Class HesabixApiClient
         Return biz
     End Function
 
-    Private Shared Function ParseUser(data As JObject) As HesabixUser
-        Return New HesabixUser With {
+    Private Shared Function ParseUser(data As JObject) As AbanUser
+        Return New AbanUser With {
             .Id = GetInt(data, "id"),
             .Email = GetString(data, "email"),
             .Mobile = GetString(data, "mobile"),
@@ -717,7 +717,7 @@ Friend Class HesabixApiClient
     Private Function BuildRequestUri(relativeUrl As String) As Uri
         Dim baseUrl = GetBaseUrlSnapshot()
         If String.IsNullOrWhiteSpace(baseUrl) Then
-            Throw New HesabixApiException("ابتدا آدرس سرور حسابیکس را وارد کنید.")
+            Throw New AbanApiException("ابتدا آدرس سرور آبان را وارد کنید.")
         End If
         Dim path = relativeUrl.TrimStart("/"c)
         Return New Uri(baseUrl & "/" & path)
@@ -746,7 +746,7 @@ Friend Class HesabixApiClient
             Catch ex As OperationCanceledException
                 Throw
             Catch ex As Exception
-                Throw New HesabixApiException("اتصال به سرور حسابیکس برقرار نشد. آدرس سرور و اینترنت را بررسی کنید.", inner:=ex)
+                Throw New AbanApiException("اتصال به سرور آبان برقرار نشد. آدرس سرور و اینترنت را بررسی کنید.", inner:=ex)
             End Try
 
             Using response
@@ -759,7 +759,7 @@ Friend Class HesabixApiClient
                         root = JObject.Parse(body)
                     End If
                 Catch ex As Exception
-                    Throw New HesabixApiException("پاسخ نامعتبر از سرور (کد " & CInt(response.StatusCode).ToString() & ").", CInt(response.StatusCode), inner:=ex)
+                    Throw New AbanApiException("پاسخ نامعتبر از سرور (کد " & CInt(response.StatusCode).ToString() & ").", CInt(response.StatusCode), inner:=ex)
                 End Try
 
                 Dim success = True
@@ -796,7 +796,7 @@ Friend Class HesabixApiClient
                     If String.IsNullOrWhiteSpace(message) Then
                         message = "خطای سرور (کد " & CInt(response.StatusCode).ToString() & ")"
                     End If
-                    Throw New HesabixApiException(message, CInt(response.StatusCode), errorCode)
+                    Throw New AbanApiException(message, CInt(response.StatusCode), errorCode)
                 End If
 
                 Return root

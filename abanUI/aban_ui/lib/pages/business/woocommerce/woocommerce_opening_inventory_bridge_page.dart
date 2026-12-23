@@ -6,7 +6,7 @@ import '../../../services/woocommerce_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
+import 'package:aban_ui/config/brand_config.dart';
 
 /// اجرای موجودی اولیه / تراز افتتاحیه روی فروشگاه از طریق API پل (بدون wp-admin).
 class WoocommerceOpeningInventoryBridgePage extends StatefulWidget {

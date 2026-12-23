@@ -330,7 +330,7 @@ if correlation_id:
 
 ### 1. ری‌استارت API:
 ```bash
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 # یا
 docker-compose restart api
 ```

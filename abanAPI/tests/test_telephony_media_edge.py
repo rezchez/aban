@@ -15,13 +15,13 @@ def _clear_settings_cache():
 	yield
 	get_settings.cache_clear()
 	# پاکسازی envهای تست
-	for k in ("HESABIX_PROCESS_ROLE", "HESABIX_MEDIA_EDGE_URL", "HESABIX_MEDIA_EDGE_TOKEN"):
+	for k in ("ABAN_PROCESS_ROLE", "ABAN_MEDIA_EDGE_URL", "ABAN_MEDIA_EDGE_TOKEN"):
 		os.environ.pop(k, None)
 	get_settings.cache_clear()
 
 
 def test_auto_role_allows_media_ops(monkeypatch):
-	monkeypatch.delenv("HESABIX_PROCESS_ROLE", raising=False)
+	monkeypatch.delenv("ABAN_PROCESS_ROLE", raising=False)
 	get_settings.cache_clear()
 	from app.services.telephony import media_edge as me
 
@@ -31,7 +31,7 @@ def test_auto_role_allows_media_ops(monkeypatch):
 
 
 def test_api_role_blocks_media_ops(monkeypatch):
-	monkeypatch.setenv("HESABIX_PROCESS_ROLE", "api")
+	monkeypatch.setenv("ABAN_PROCESS_ROLE", "api")
 	get_settings.cache_clear()
 	from app.services.telephony import media_edge as me
 
@@ -44,7 +44,7 @@ def test_api_role_blocks_media_ops(monkeypatch):
 
 
 def test_media_edge_role_allows(monkeypatch):
-	monkeypatch.setenv("HESABIX_PROCESS_ROLE", "media_edge")
+	monkeypatch.setenv("ABAN_PROCESS_ROLE", "media_edge")
 	get_settings.cache_clear()
 	from app.services.telephony import media_edge as me
 

@@ -193,13 +193,13 @@ def _try_set_session_replication_role_replica(conn) -> bool:
     اگر کاربر دیتابیس مجوز ندارد، خطا تراکنش را abort می‌کند؛ با SAVEPOINT + ROLLBACK TO SAVEPOINT
     تراکنش را سالم نگه می‌داریم تا بازیابی ادامه یابد (با FK فعال).
     """
-    conn.execute(text("SAVEPOINT sp_hesabix_replica_role"))
+    conn.execute(text("SAVEPOINT sp_aban_replica_role"))
     try:
         conn.execute(text("SET session_replication_role = 'replica'"))
-        conn.execute(text("RELEASE SAVEPOINT sp_hesabix_replica_role"))
+        conn.execute(text("RELEASE SAVEPOINT sp_aban_replica_role"))
         return True
     except Exception as e:
-        conn.execute(text("ROLLBACK TO SAVEPOINT sp_hesabix_replica_role"))
+        conn.execute(text("ROLLBACK TO SAVEPOINT sp_aban_replica_role"))
         logger.warning(
             "SET session_replication_role=replica denied or failed; continuing with FK checks enabled: %s",
             e,

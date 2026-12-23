@@ -31,7 +31,7 @@ if mobile_n and repo.get_by_mobile(mobile_n):
 
 ### 2. مشکل در فرانت - مدیریت خطا
 
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/login_page.dart` (خطوط 708-714)
+**فایل**: `abanUI/aban_ui/lib/pages/login_page.dart` (خطوط 708-714)
 
 **مشکل**:
 - خطاهای `EMAIL_IN_USE` و `MOBILE_IN_USE` را دریافت می‌کند
@@ -248,8 +248,8 @@ if mobile_n and existing_user_mobile:
 4. `abanAPI/app/services/email_verification_service.py` - بررسی تایید
 
 ### فرانت:
-1. `hesabixUI/hesabix_ui/lib/pages/login_page.dart` - مدیریت خطاها
-2. `hesabixUI/hesabix_ui/lib/pages/profile/verification_page.dart` - مدیریت خطاها
+1. `abanUI/aban_ui/lib/pages/login_page.dart` - مدیریت خطاها
+2. `abanUI/aban_ui/lib/pages/profile/verification_page.dart` - مدیریت خطاها
 
 ---
 

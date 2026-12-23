@@ -1,11 +1,11 @@
 pluginManagement {
-    val hesabixGradleMirror: String = run {
+    val abanGradleMirror: String = run {
         val p = java.util.Properties()
         val gradleProps = file("gradle.properties")
         if (gradleProps.isFile) {
             gradleProps.inputStream().use { p.load(it) }
         }
-        p.getProperty("hesabix.gradle.mirror", "https://gradle.mirror.hesabix.ir").trimEnd('/')
+        p.getProperty("aban.gradle.mirror", "https://gradle.mirror.hesabix.ir").trimEnd('/')
     }
 
     val flutterSdkPath =
@@ -21,10 +21,10 @@ pluginManagement {
 
     repositories {
         maven { url = uri("https://maven.myket.ir/") }
-        maven { url = uri("${hesabixGradleMirror}/") }
-        maven { url = uri("${hesabixGradleMirror}/android/maven2/") }
-        maven { url = uri("${hesabixGradleMirror}/maven2/") }
-        maven { url = uri("${hesabixGradleMirror}/gradle-plugins/") }
+        maven { url = uri("${abanGradleMirror}/") }
+        maven { url = uri("${abanGradleMirror}/android/maven2/") }
+        maven { url = uri("${abanGradleMirror}/maven2/") }
+        maven { url = uri("${abanGradleMirror}/gradle-plugins/") }
         google()
         mavenCentral()
         gradlePluginPortal()

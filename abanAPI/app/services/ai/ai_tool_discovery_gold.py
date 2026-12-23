@@ -963,7 +963,7 @@ def _expansion_queries() -> List[GoldQuery]:
         ("تنظیمات باشگاه را عوض کن", "update_customer_club_settings", "get_customer_club_settings", "CRM", "customer_club.loyalty", "write", "medium"),
         ("RFM باشگاه را دوباره حساب کن", "recalculate_customer_club_rfm", "get_customer_club_rfm_summary", "CRM", "customer_club.loyalty", "write", "hard"),
         ("خلاصه RFM مشتریان", "get_customer_club_rfm_summary", "search_customer_club_rfm_persons", "CRM", "customer_club.loyalty", "read", "medium"),
-        ("اسکریپت حسابیکس را اعتبارسنجی کن", "hscript_validate_script", "hscript_language_guide", "support", "platform.hscript", "read", "hard"),
+        ("اسکریپت آبان را اعتبارسنجی کن", "hscript_validate_script", "hscript_language_guide", "support", "platform.hscript", "read", "hard"),
         ("پیش‌نمایش hscript", "hscript_run_preview", "hscript_validate_script", "support", "platform.hscript", "read", "hard"),
         ("کسب‌وکارهای من را لیست کن", "list_my_businesses", "get_business_info", "support", "platform.settings", "read", "easy"),
         ("کدهای گارانتی را جستجو کن", "search_warranty_codes", "search_product_instances", "inventory", "misc.general", "read", "hard"),

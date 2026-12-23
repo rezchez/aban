@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/utils/ai_markdown_normalize.dart';
+import 'package:aban_ui/utils/ai_markdown_normalize.dart';
 
 void main() {
   test('collapses spaced bold delimiters including zwnj', () {

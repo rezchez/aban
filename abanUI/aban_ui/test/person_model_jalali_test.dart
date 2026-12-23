@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/models/person_model.dart';
+import 'package:aban_ui/models/person_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

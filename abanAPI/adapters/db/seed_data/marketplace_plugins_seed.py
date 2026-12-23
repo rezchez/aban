@@ -101,7 +101,7 @@ _DEFAULT_PLUGINS: Tuple[_PluginSeed, ...] = (
 		plans=(("monthly", 150_000), ("yearly", 1_500_000)),
 	),
 	_PluginSeed(
-		code="woocommerce_hesabix",
+		code="woocommerce_aban",
 		name="نمایش ووکامرس در آبان",
 		description=(
 			"اتصال به افزونهٔ Aban V2 روی وردپرس: مشاهدهٔ سفارشات، محصولات و مشتریان فروشگاه "
@@ -171,7 +171,7 @@ _DEFAULT_PLUGINS: Tuple[_PluginSeed, ...] = (
 		description=(
 			"یکپارچگی مرکز تلفن Issabel/Asterisk با آبان: Screen Pop، Click-to-Call، "
 			"تاریخچه تماس، نگاشت داخلی کاربران، اعلان لحظه‌ای و ثبت خودکار در CRM. "
-			"نیاز به نصب Hesabix Telephony Connector روی سرور تلفن دارد."
+			"نیاز به نصب Aban Telephony Connector روی سرور تلفن دارد."
 		),
 		category="integration",
 		icon_url=None,

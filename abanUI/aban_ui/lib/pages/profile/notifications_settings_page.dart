@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../services/in_app_notification_preferences_controller.dart';
@@ -188,7 +188,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     }
   }
 
-  static const String _defaultRealtimeEndpoint = 'wss://api.hesabix.com/ws/notifications';
+  static const String _defaultRealtimeEndpoint = 'wss://api.aban.com/ws/notifications';
 
   Future<void> _save(AppLocalizations t) async {
     setState(() => _saving = true);

@@ -1,13 +1,13 @@
 <?php
 /**
- * API Client for Hesabix V2
+ * API Client for Aban V2
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
-class Hesabix_V2_Api
+class Aban_V2_Api
 {
 	/**
 	 * API base URL
@@ -52,10 +52,10 @@ class Hesabix_V2_Api
 	 */
 	public function __construct()
 	{
-		$this->base_url = get_option('hesabix_v2_api_base_url', HESABIX_V2_API_BASE_URL);
-		$this->api_key = get_option('hesabix_v2_api_key');
-		$this->business_id = get_option('hesabix_v2_business_id');
-		$this->fiscal_year_id = get_option('hesabix_v2_fiscal_year_id');
+		$this->base_url = get_option('aban_v2_api_base_url', ABAN_V2_API_BASE_URL);
+		$this->api_key = get_option('aban_v2_api_key');
+		$this->business_id = get_option('aban_v2_business_id');
+		$this->fiscal_year_id = get_option('aban_v2_fiscal_year_id');
 	}
 
 	/**
@@ -97,7 +97,7 @@ class Hesabix_V2_Api
 			}
 		}
 
-		$audit_headers = Hesabix_V2_Log_Service::sanitize_log_recursive($headers);
+		$audit_headers = Aban_V2_Log_Service::sanitize_log_recursive($headers);
 
 		$args = array(
 			'method' => $method,
@@ -106,13 +106,13 @@ class Hesabix_V2_Api
 			'body' => $data ? wp_json_encode($data) : null,
 		);
 
-		if (get_option('hesabix_v2_debug_mode')) {
-			Hesabix_V2_Log_Service::debug(
-				__('درخواست ووکامرس → حسابیکس', 'hesabix-v2'),
+		if (get_option('aban_v2_debug_mode')) {
+			Aban_V2_Log_Service::debug(
+				__('درخواست ووکامرس → آبان', 'aban-v2'),
 				array(
-					'entity_type' => 'hesabix_api',
+					'entity_type' => 'aban_api',
 					'request' => array(
-						'direction' => 'woocommerce_to_hesabix',
+						'direction' => 'woocommerce_to_aban',
 						'method' => $method,
 						'url' => $url,
 						'endpoint' => $endpoint,
@@ -131,14 +131,14 @@ class Hesabix_V2_Api
 		if (is_wp_error($response)) {
 			$error_message = $response->get_error_message();
 
-			Hesabix_V2_Log_Service::error(
+			Aban_V2_Log_Service::error(
 				'API Request Error',
 				array(
-					'entity_type' => 'hesabix_api',
+					'entity_type' => 'aban_api',
 					'error' => $error_message,
 					'execution_time' => $execution_time,
 					'request' => array(
-						'direction' => 'woocommerce_to_hesabix',
+						'direction' => 'woocommerce_to_aban',
 						'method' => $method,
 						'url' => $url,
 						'endpoint' => $endpoint,
@@ -147,7 +147,7 @@ class Hesabix_V2_Api
 						'timeout' => $timeout,
 					),
 					'response' => array(
-						'direction' => 'hesabix_to_woocommerce',
+						'direction' => 'aban_to_woocommerce',
 						'type' => 'transport_error',
 						'transport_error' => $error_message,
 					),
@@ -165,22 +165,22 @@ class Hesabix_V2_Api
 		$body = wp_remote_retrieve_body($response);
 		$result = json_decode($body, true);
 
-		if (get_option('hesabix_v2_debug_mode')) {
+		if (get_option('aban_v2_debug_mode')) {
 			$raw_preview = (string) $body;
 			if (strlen($raw_preview) > 8192) {
 				$raw_preview = substr($raw_preview, 0, 8192) . "\n…[truncated in log]";
 			}
-			Hesabix_V2_Log_Service::debug(
-				__('پاسخ حسابیکس ← ووکامرس', 'hesabix-v2'),
+			Aban_V2_Log_Service::debug(
+				__('پاسخ آبان ← ووکامرس', 'aban-v2'),
 				array(
-					'entity_type' => 'hesabix_api',
+					'entity_type' => 'aban_api',
 					'execution_time' => $execution_time,
 					'request' => array(
 						'_summary' => sprintf('%s %s', $method, $url),
-						'direction_reference' => 'woocommerce_to_hesabix',
+						'direction_reference' => 'woocommerce_to_aban',
 					),
 					'response' => array(
-						'direction' => 'hesabix_to_woocommerce',
+						'direction' => 'aban_to_woocommerce',
 						'method' => $method,
 						'url' => $url,
 						'endpoint' => $endpoint,
@@ -197,13 +197,13 @@ class Hesabix_V2_Api
 			if (strlen($raw_preview) > 8192) {
 				$raw_preview = substr($raw_preview, 0, 8192) . "\n…[truncated]";
 			}
-			Hesabix_V2_Log_Service::error(
+			Aban_V2_Log_Service::error(
 				'Invalid JSON Response',
 				array(
-					'entity_type' => 'hesabix_api',
+					'entity_type' => 'aban_api',
 					'error' => json_last_error_msg(),
 					'request' => array(
-						'direction' => 'woocommerce_to_hesabix',
+						'direction' => 'woocommerce_to_aban',
 						'method' => $method,
 						'url' => $url,
 						'endpoint' => $endpoint,
@@ -212,7 +212,7 @@ class Hesabix_V2_Api
 						'timeout' => $timeout,
 					),
 					'response' => array(
-						'direction' => 'hesabix_to_woocommerce',
+						'direction' => 'aban_to_woocommerce',
 						'type' => 'invalid_json',
 						'status_code' => $status_code,
 						'raw_body_preview' => $raw_preview,
@@ -257,9 +257,9 @@ class Hesabix_V2_Api
 	public static function extract_error_message($result, $status_code = 0, $raw_body = '')
 	{
 		if (!is_array($result)) {
-			return __('پاسخ نامعتبر از سرور', 'hesabix-v2') . ($raw_body ? ' ' . mb_substr($raw_body, 0, 300) : '');
+			return __('پاسخ نامعتبر از سرور', 'aban-v2') . ($raw_body ? ' ' . mb_substr($raw_body, 0, 300) : '');
 		}
-		// ساختار خطای حسابیکس: { "success": false, "error": { "code": "...", "message": "...", "details": [...] } }
+		// ساختار خطای آبان: { "success": false, "error": { "code": "...", "message": "...", "details": [...] } }
 		if (!empty($result['error']) && is_array($result['error'])) {
 			$err = $result['error'];
 			$msg = isset($err['message']) && is_string($err['message']) ? $err['message'] : '';
@@ -311,23 +311,23 @@ class Hesabix_V2_Api
 			return $result['msg'];
 		}
 		if ($status_code === 401) {
-			return __('احراز هویت ناموفق. کلید API یا دسترسی کسب‌وکار را بررسی کنید.', 'hesabix-v2');
+			return __('احراز هویت ناموفق. کلید API یا دسترسی کسب‌وکار را بررسی کنید.', 'aban-v2');
 		}
 		if ($status_code === 403) {
-			return __('دسترسی غیرمجاز به این منبع.', 'hesabix-v2');
+			return __('دسترسی غیرمجاز به این منبع.', 'aban-v2');
 		}
 		if ($status_code === 404) {
-			return __('منبع یافت نشد.', 'hesabix-v2');
+			return __('منبع یافت نشد.', 'aban-v2');
 		}
 		if ($status_code >= 400) {
-			$msg = sprintf(__('خطای سرور (کد %d)', 'hesabix-v2'), $status_code);
+			$msg = sprintf(__('خطای سرور (کد %d)', 'aban-v2'), $status_code);
 			if ($raw_body !== '') {
 				$snippet = is_string($raw_body) ? mb_substr($raw_body, 0, 350) : wp_json_encode($result);
 				$msg .= ' — پاسخ: ' . $snippet;
 			}
 			return $msg;
 		}
-		return __('خطا در همگام‌سازی', 'hesabix-v2');
+		return __('خطا در همگام‌سازی', 'aban-v2');
 	}
 
 	// ==================== Authentication ====================
@@ -394,7 +394,7 @@ class Hesabix_V2_Api
 			return array_merge(
 				array(
 					'success' => true,
-					'message' => __('اتصال با موفقیت برقرار شد', 'hesabix-v2'),
+					'message' => __('اتصال با موفقیت برقرار شد', 'aban-v2'),
 					'user' => $user_data,
 				),
 				$this->build_connection_snapshot_payload(is_array($user_data) ? $user_data : array())
@@ -403,15 +403,15 @@ class Hesabix_V2_Api
 
 		return array(
 			'success' => false,
-			'message' => $result['message'] ?? __('خطا در برقراری ارتباط', 'hesabix-v2'),
+			'message' => $result['message'] ?? __('خطا در برقراری ارتباط', 'aban-v2'),
 		);
 	}
 
 	/**
-	 * پس از احراز هویت موفق: کسب‌وکار انتخاب‌شده و سال جاری حسابیکس برای نمایش در پنل.
+	 * پس از احراز هویت موفق: کسب‌وکار انتخاب‌شده و سال جاری آبان برای نمایش در پنل.
 	 *
 	 * @since 2.0.6
-	 * @param array $api_user بدنهٔ استاندارد کاربر حسابیکس (همان خروجی /auth/me).
+	 * @param array $api_user بدنهٔ استاندارد کاربر آبان (همان خروجی /auth/me).
 	 * @return array{connection: array<string,mixed>}
 	 */
 	private function build_connection_snapshot_payload(array $api_user)
@@ -449,10 +449,10 @@ class Hesabix_V2_Api
 			if (isset($list_res['success']) && $list_res['success'] === false) {
 				$connection['business_note'] = isset($list_res['message'])
 					? (string) $list_res['message']
-					: __('دریافت فهرست کسب‌وکارها ناموفق بود.', 'hesabix-v2');
+					: __('دریافت فهرست کسب‌وکارها ناموفق بود.', 'aban-v2');
 			} else {
 				$connection['business_note'] = sprintf(
-					__('کسب‌وکار #%d در فهرست کسب‌وکارهای این کلید API دیده نشد.', 'hesabix-v2'),
+					__('کسب‌وکار #%d در فهرست کسب‌وکارهای این کلید API دیده نشد.', 'aban-v2'),
 					$business_id
 				);
 			}
@@ -464,12 +464,12 @@ class Hesabix_V2_Api
 			if ($fy_payload !== null && $fy_payload !== array()) {
 				$connection['fiscal_year'] = $fy_payload;
 			} elseif (($fy_payload === null || $fy_payload === array()) && isset($fy_res['message']) && stripos((string) $fy_res['message'], 'NO_CURRENT') !== false) {
-				$connection['fiscal_year_note'] = __('برای این کسب‌وکار سال مالی جاری در حسابیکس تنظیم نشده است.', 'hesabix-v2');
+				$connection['fiscal_year_note'] = __('برای این کسب‌وکار سال مالی جاری در آبان تنظیم نشده است.', 'aban-v2');
 			}
 		} else {
 			$connection['fiscal_year_note'] = isset($fy_res['message']) && $fy_res['message'] !== ''
 				? self::sanitize_connection_note_message((string) $fy_res['message'])
-				: __('بدون حق مشاهدهٔ سال مالی کسب‌وکار در حسابیکس؛ در صورت نیاز مجوز مشاهدهٔ سال مالی را به کلید برسانید.', 'hesabix-v2');
+				: __('بدون حق مشاهدهٔ سال مالی کسب‌وکار در آبان؛ در صورت نیاز مجوز مشاهدهٔ سال مالی را به کلید برسانید.', 'aban-v2');
 		}
 
 		$connection['owner_display'] = $this->infer_owner_display($business_row, $api_user);
@@ -531,15 +531,15 @@ class Hesabix_V2_Api
 				}
 			}
 			if ($name !== '') {
-				return sprintf(__('شما (%s)', 'hesabix-v2'), $name);
+				return sprintf(__('شما (%s)', 'aban-v2'), $name);
 			}
-			return sprintf(__('شما — شناسه کاربر: %d', 'hesabix-v2'), $user_id);
+			return sprintf(__('شما — شناسه کاربر: %d', 'aban-v2'), $user_id);
 		}
-		return sprintf(__('شناسه کاربر مالک در حسابیکس: %d', 'hesabix-v2'), $owner_id);
+		return sprintf(__('شناسه کاربر مالک در آبان: %d', 'aban-v2'), $owner_id);
 	}
 
 	/**
-	 * سال مالی جاری کسب‌وکار ( نیاز به مجوز fiscal_years.view در حسابیکس ).
+	 * سال مالی جاری کسب‌وکار ( نیاز به مجوز fiscal_years.view در آبان ).
 	 *
 	 * @since 2.0.6
 	 * @param int $business_id
@@ -551,7 +551,7 @@ class Hesabix_V2_Api
 		if (!$business_id) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار نامعتبر است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار نامعتبر است.', 'aban-v2'),
 			);
 		}
 
@@ -702,7 +702,7 @@ class Hesabix_V2_Api
 	}
 
 	/**
-	 * گزارش موجودی انبار (نیاز به دسترسی reports.view در حسابیکس).
+	 * گزارش موجودی انبار (نیاز به دسترسی reports.view در آبان).
 	 * POST /products/businesses/{business_id}/reports/inventory-stock
 	 *
 	 * @since    3.3.2
@@ -850,7 +850,7 @@ class Hesabix_V2_Api
 	}
 
 	/**
-	 * ایجاد/ویرایش گروهی اشخاص (یک درخواست به API حسابیکس).
+	 * ایجاد/ویرایش گروهی اشخاص (یک درخواست به API آبان).
 	 *
 	 * @since 3.4.0
 	 * @param array $body بدنه شامل items و اختیاری create_if_update_missing.
@@ -1264,7 +1264,7 @@ class Hesabix_V2_Api
 	 */
 	public function get_bank_accounts()
 	{
-		// QueryInfo.take در API حسابیکس حداکثر ۱۰۰ است (le=100)؛ مقدار بالاتر → 422 و لیست خالی در تنظیمات.
+		// QueryInfo.take در API آبان حداکثر ۱۰۰ است (le=100)؛ مقدار بالاتر → 422 و لیست خالی در تنظیمات.
 		return $this->request(
 			'POST',
 			"/bank-accounts/businesses/{$this->business_id}/bank-accounts",
@@ -1281,7 +1281,7 @@ class Hesabix_V2_Api
 	 */
 	public function get_cash_registers()
 	{
-		// QueryInfo.take در API حسابیکس حداکثر ۱۰۰ است (le=100).
+		// QueryInfo.take در API آبان حداکثر ۱۰۰ است (le=100).
 		return $this->request(
 			'POST',
 			"/cash-registers/businesses/{$this->business_id}/cash-registers",
@@ -1301,7 +1301,7 @@ class Hesabix_V2_Api
 		if (!$this->business_id) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'aban-v2'),
 			);
 		}
 
@@ -1325,7 +1325,7 @@ class Hesabix_V2_Api
 		if (!$bid) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'aban-v2'),
 			);
 		}
 		$q = '';
@@ -1352,7 +1352,7 @@ class Hesabix_V2_Api
 		if (!$bid) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'aban-v2'),
 			);
 		}
 		return $this->request(
@@ -1375,7 +1375,7 @@ class Hesabix_V2_Api
 		if (!$bid) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'aban-v2'),
 			);
 		}
 		$q = '';
@@ -1401,7 +1401,7 @@ class Hesabix_V2_Api
 		if (!$bid) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'aban-v2'),
 			);
 		}
 		return $this->request(
@@ -1413,7 +1413,7 @@ class Hesabix_V2_Api
 	}
 
 	/**
-	 * پاک کردن URL فروشگاه و توکن پل ووکامرس در تنظیمات کسب‌وکار حسابیکس.
+	 * پاک کردن URL فروشگاه و توکن پل ووکامرس در تنظیمات کسب‌وکار آبان.
 	 *
 	 * @param int|null $business_id پیش‌فرض: کسب‌وکار ذخیره‌شده
 	 * @return array
@@ -1424,7 +1424,7 @@ class Hesabix_V2_Api
 		if ($bid < 1) {
 			return array(
 				'success' => false,
-				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('شناسه کسب‌وکار تنظیم نشده است.', 'aban-v2'),
 			);
 		}
 

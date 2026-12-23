@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-اسکریپت انتقال کاربران از دیتابیس قدیمی (hesabixOld) به دیتابیس جدید (hesabixpy)
+اسکریپت انتقال کاربران از دیتابیس قدیمی (abanOld) به دیتابیس جدید (abanpy)
 
 این اسکریپت:
-- کاربران فعال را از hesabixOld می‌خواند
+- کاربران فعال را از abanOld می‌خواند
 - رمزهای bcrypt را مستقیماً نگه می‌دارد
-- داده‌ها را تبدیل و در hesabixpy درج می‌کند
+- داده‌ها را تبدیل و در abanpy درج می‌کند
 - کاربران تکراری را skip می‌کند
 """
 
@@ -48,7 +48,7 @@ def normalize_mobile(mobile: str | None) -> str | None:
 
 
 class UserMigration:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy", 
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy", 
 	             db_user: str = "root", db_password: str = "136431", 
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -409,8 +409,8 @@ def main():
 	parser.add_argument("--batch-size", type=int, default=100, help="تعداد کاربران در هر batch")
 	parser.add_argument("--start-id", type=int, help="شروع از شناسه خاص")
 	parser.add_argument("--limit", type=int, help="محدود کردن تعداد کاربران")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--db-user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--db-password", default="136431", help="رمز عبور دیتابیس")
 	parser.add_argument("--db-host", default="localhost", help="آدرس دیتابیس")

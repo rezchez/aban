@@ -11,20 +11,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/pages/business/business_shell_side_nav_scope.dart';
-import 'package:hesabix_ui/services/business_storage_service.dart';
-import 'package:hesabix_ui/services/business_user_service.dart';
-import 'package:hesabix_ui/services/crm_chat_service.dart';
-import 'package:hesabix_ui/services/crm_chat_ws_client.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/pages/business/crm/crm_operator_voice.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/pages/business/business_shell_side_nav_scope.dart';
+import 'package:aban_ui/services/business_storage_service.dart';
+import 'package:aban_ui/services/business_user_service.dart';
+import 'package:aban_ui/services/crm_chat_service.dart';
+import 'package:aban_ui/services/crm_chat_ws_client.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/pages/business/crm/crm_operator_voice.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/aban_back.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 /// صندوق ورودی چت وب (ویجت جاسازی‌شده در سایت مشتری).
 class CrmWebChatPage extends StatefulWidget {
@@ -1572,7 +1572,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
     final screenW = MediaQuery.sizeOf(context).width;
     final wide = screenW >= 720;
 
-    return HesabixBackInterceptor(
+    return AbanBackInterceptor(
       onWillPop: () async {
         final isWide = MediaQuery.sizeOf(context).width >= 720;
         if (!isWide && _selectedConvId != null && !_mobileShowList) {
@@ -1587,7 +1587,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
           t.crmWebChatPageTitle,
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

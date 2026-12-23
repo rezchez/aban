@@ -96,7 +96,7 @@ curl "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getWebhookInfo"
 
 ```bash
 # لاگ‌های API
-tail -f /var/log/hesabix/api.log | grep -i telegram
+tail -f /var/log/aban/api.log | grep -i telegram
 
 # لاگ‌های Proxy (اگر از proxy استفاده می‌کنید)
 tail -f /var/log/telegram_proxy.log

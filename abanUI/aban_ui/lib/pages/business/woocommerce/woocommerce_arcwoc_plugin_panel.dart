@@ -10,8 +10,8 @@ import '../../../utils/snackbar_helper.dart';
 import '../../../widgets/data_table/data_table_config.dart';
 import '../../../widgets/data_table/data_table_widget.dart';
 import 'woocommerce_l10n_format.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 String _prettyJson(Object? value) {
   try {
@@ -304,12 +304,12 @@ class _WooArcwocPluginSettingsPanelState
     try {
       await _svc.postControlSettingsPatch(
         businessId: widget.businessId,
-        payload: <String, dynamic>{'hesabix_v2_debug_mode': value},
+        payload: <String, dynamic>{'aban_v2_debug_mode': value},
       );
       if (!context.mounted) return;
       setState(() {
         _settingsSummary = Map<String, dynamic>.from(_settingsSummary)
-          ..['hesabix_v2_debug_mode'] = value;
+          ..['aban_v2_debug_mode'] = value;
       });
       SnackBarHelper.showSuccess(
         context,
@@ -798,7 +798,7 @@ class _WooArcwocPluginSettingsPanelState
             child: SwitchListTile(
               title: Text(t.woocommerceControlDebugModeTitle),
               subtitle: Text(t.woocommerceControlDebugModeSubtitle),
-              value: _settingsSummary['hesabix_v2_debug_mode'] == true,
+              value: _settingsSummary['aban_v2_debug_mode'] == true,
               onChanged: _loading
                   ? null
                   : (v) => _onDebugModeChanged(context, t, v),

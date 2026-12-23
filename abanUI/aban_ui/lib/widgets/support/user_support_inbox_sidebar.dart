@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/widgets/support/user_support_tab_bar.dart';
-import 'package:hesabix_ui/widgets/support/user_support_types.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/widgets/support/user_support_tab_bar.dart';
+import 'package:aban_ui/widgets/support/user_support_types.dart';
 
 /// Narrow inbox column for master-detail support layout (list + chat).
 class UserSupportInboxSidebar extends StatelessWidget {

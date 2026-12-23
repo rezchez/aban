@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/services/app_update/app_release_version.dart';
-import 'package:hesabix_ui/services/android_update/android_update_version.dart';
+import 'package:aban_ui/services/app_update/app_release_version.dart';
+import 'package:aban_ui/services/android_update/android_update_version.dart';
 
 void main() {
   group('AppReleaseVersion', () {

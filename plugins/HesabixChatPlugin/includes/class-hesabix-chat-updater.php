@@ -3,21 +3,21 @@
  * به‌روزرسانی: خواندن نسخه از فایل raw در مخزن + بسته zip از archive (آدرس ثابت)
  * — یا اختیاری: مانیفست JSON
  *
- * @package HesabixChat
+ * @package AbanChat
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** اکشن Ajax بررسی نسخه */
-const HESABIX_CHAT_UPDATE_AJAX_CHECK = 'hesabix_chat_update_check';
+const ABAN_CHAT_UPDATE_AJAX_CHECK = 'aban_chat_update_check';
 
 /** اکشن Ajax نصب/به‌روزرسانی از بسته */
-const HESABIX_CHAT_UPDATE_AJAX_INSTALL = 'hesabix_chat_update_install';
+const ABAN_CHAT_UPDATE_AJAX_INSTALL = 'aban_chat_update_install';
 
 /** برای check_ajax_referer و هر دو درخواست */
-const HESABIX_CHAT_UPDATE_NONCE_ACTION = 'hesabix_chat_update_v1';
+const ABAN_CHAT_UPDATE_NONCE_ACTION = 'aban_chat_update_v1';
 
-class Hesabix_Chat_Updater {
+class Aban_Chat_Updater {
 
 	/** ۱۲ ساعت */
 	const CACHE_TTL = 43200;
@@ -42,7 +42,7 @@ class Hesabix_Chat_Updater {
 	 * @return string
 	 */
 	private function get_update_cache_key() {
-		return 'hesabix_chat_upd_' . md5( $this->get_raw_php_url() . '|' . $this->get_archive_zip_url() . '|' . $this->get_manifest_url() );
+		return 'aban_chat_upd_' . md5( $this->get_raw_php_url() . '|' . $this->get_archive_zip_url() . '|' . $this->get_manifest_url() );
 	}
 
 	/**
@@ -62,10 +62,10 @@ class Hesabix_Chat_Updater {
 			'sslverify'   => true,
 			'headers'     => array(
 				'Accept'     => $accept,
-				'User-Agent' => 'HesabixChat-WordPress/' . HESABIX_CHAT_VERSION . '; ' . get_bloginfo( 'url' ),
+				'User-Agent' => 'AbanChat-WordPress/' . ABAN_CHAT_VERSION . '; ' . get_bloginfo( 'url' ),
 			),
 		);
-		return (array) apply_filters( 'hesabix_chat_update_http_args', $args, $context );
+		return (array) apply_filters( 'aban_chat_update_http_args', $args, $context );
 	}
 
 	/**
@@ -87,32 +87,32 @@ class Hesabix_Chat_Updater {
 		add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'filter_update_transient' ) );
 		add_filter( 'plugins_api', array( $this, 'plugin_info' ), 10, 3 );
 		add_filter( 'upgrader_source_selection', array( $this, 'align_extracted_plugin_folder' ), 10, 4 );
-		add_action( 'wp_ajax_' . HESABIX_CHAT_UPDATE_AJAX_CHECK, array( $this, 'ajax_update_check' ) );
-		add_action( 'wp_ajax_' . HESABIX_CHAT_UPDATE_AJAX_INSTALL, array( $this, 'ajax_update_install' ) );
+		add_action( 'wp_ajax_' . ABAN_CHAT_UPDATE_AJAX_CHECK, array( $this, 'ajax_update_check' ) );
+		add_action( 'wp_ajax_' . ABAN_CHAT_UPDATE_AJAX_INSTALL, array( $this, 'ajax_update_install' ) );
 	}
 
 	/**
 	 * @return string
 	 */
 	public function get_raw_php_url() {
-		$url = defined( 'HESABIX_CHAT_UPDATE_RAW_PHP_URL' ) ? (string) HESABIX_CHAT_UPDATE_RAW_PHP_URL : '';
-		return esc_url_raw( (string) apply_filters( 'hesabix_chat_update_raw_php_url', $url ) );
+		$url = defined( 'ABAN_CHAT_UPDATE_RAW_PHP_URL' ) ? (string) ABAN_CHAT_UPDATE_RAW_PHP_URL : '';
+		return esc_url_raw( (string) apply_filters( 'aban_chat_update_raw_php_url', $url ) );
 	}
 
 	/**
 	 * @return string
 	 */
 	public function get_archive_zip_url() {
-		$url = defined( 'HESABIX_CHAT_UPDATE_ARCHIVE_ZIP_URL' ) ? (string) HESABIX_CHAT_UPDATE_ARCHIVE_ZIP_URL : '';
-		return esc_url_raw( (string) apply_filters( 'hesabix_chat_update_archive_zip_url', $url ) );
+		$url = defined( 'ABAN_CHAT_UPDATE_ARCHIVE_ZIP_URL' ) ? (string) ABAN_CHAT_UPDATE_ARCHIVE_ZIP_URL : '';
+		return esc_url_raw( (string) apply_filters( 'aban_chat_update_archive_zip_url', $url ) );
 	}
 
 	/**
 	 * @return string
 	 */
 	public function get_manifest_url() {
-		$url = defined( 'HESABIX_CHAT_UPDATE_MANIFEST_URL' ) ? (string) HESABIX_CHAT_UPDATE_MANIFEST_URL : '';
-		return esc_url_raw( (string) apply_filters( 'hesabix_chat_update_manifest_url', $url ) );
+		$url = defined( 'ABAN_CHAT_UPDATE_MANIFEST_URL' ) ? (string) ABAN_CHAT_UPDATE_MANIFEST_URL : '';
+		return esc_url_raw( (string) apply_filters( 'aban_chat_update_manifest_url', $url ) );
 	}
 
 	/**
@@ -135,7 +135,7 @@ class Hesabix_Chat_Updater {
 	}
 
 	/**
-	 * استخراج نسخه و نیازمندی‌ها از محتوای hesabix-chat.php
+	 * استخراج نسخه و نیازمندی‌ها از محتوای aban-chat.php
 	 *
 	 * @param string $php
 	 * @return array<string, string>
@@ -148,7 +148,7 @@ class Hesabix_Chat_Updater {
 		);
 		if ( preg_match( '/^\s*Version:\s*([0-9][0-9a-z.+-]*)\s*$/mi', $php, $m ) ) {
 			$out['version'] = $m[1];
-		} elseif ( preg_match( "/define\s*\(\s*['\"]HESABIX_CHAT_VERSION['\"]\s*,\s*['\"]([0-9][0-9a-z.+-]*)['\"]\s*\)/s", $php, $m ) ) {
+		} elseif ( preg_match( "/define\s*\(\s*['\"]ABAN_CHAT_VERSION['\"]\s*,\s*['\"]([0-9][0-9a-z.+-]*)['\"]\s*\)/s", $php, $m ) ) {
 			$out['version'] = $m[1];
 		}
 		if ( preg_match( '/^\s*Requires at least:\s*([0-9.]+)\s*$/mi', $php, $m ) ) {
@@ -189,7 +189,7 @@ class Hesabix_Chat_Updater {
 			'requires_php'    => (string) $headers['requires_php'],
 			'homepage'        => 'https://hesabix.ir',
 			'last_updated'    => '',
-			'name'            => 'Hesabix Web Chat',
+			'name'            => 'Aban Web Chat',
 			'sections'        => array(),
 			'package_hash'    => '',
 			'upgrade_notice'  => '',
@@ -232,7 +232,7 @@ class Hesabix_Chat_Updater {
 			'requires_php'    => isset( $data['requires_php'] ) ? (string) $data['requires_php'] : '',
 			'homepage'        => isset( $data['homepage'] ) ? (string) $data['homepage'] : 'https://hesabix.ir',
 			'last_updated'    => isset( $data['last_updated'] ) ? (string) $data['last_updated'] : '',
-			'name'            => isset( $data['name'] ) ? (string) $data['name'] : 'Hesabix Web Chat',
+			'name'            => isset( $data['name'] ) ? (string) $data['name'] : 'Aban Web Chat',
 			'sections'        => isset( $data['sections'] ) && is_array( $data['sections'] ) ? $data['sections'] : array(),
 			'package_hash'    => isset( $data['package_hash'] ) ? (string) $data['package_hash'] : '',
 			'upgrade_notice'  => isset( $data['upgrade_notice'] ) ? (string) $data['upgrade_notice'] : '',
@@ -252,9 +252,9 @@ class Hesabix_Chat_Updater {
 	private function resolve_remote_package_cached( $force_refresh = false ) {
 		$key = $this->get_update_cache_key();
 
-		if ( $force_refresh || (bool) apply_filters( 'hesabix_chat_update_force_check', false ) ) {
+		if ( $force_refresh || (bool) apply_filters( 'aban_chat_update_force_check', false ) ) {
 			delete_site_transient( $key );
-			delete_site_transient( 'hesabix_chat_update_manifest' );
+			delete_site_transient( 'aban_chat_update_manifest' );
 		}
 
 		$cached = get_site_transient( $key );
@@ -263,7 +263,7 @@ class Hesabix_Chat_Updater {
 		}
 
 		$info = null;
-		if ( (bool) apply_filters( 'hesabix_chat_prefer_json_manifest', false ) && $this->get_manifest_url() !== '' ) {
+		if ( (bool) apply_filters( 'aban_chat_prefer_json_manifest', false ) && $this->get_manifest_url() !== '' ) {
 			$info = $this->get_info_from_json_manifest();
 		}
 		if ( $info === null && $this->use_source_urls() ) {
@@ -279,7 +279,7 @@ class Hesabix_Chat_Updater {
 		set_site_transient(
 			$key,
 			$info,
-			(int) apply_filters( 'hesabix_chat_update_cache_ttl', self::CACHE_TTL )
+			(int) apply_filters( 'aban_chat_update_cache_ttl', self::CACHE_TTL )
 		);
 		return $info;
 	}
@@ -310,7 +310,7 @@ class Hesabix_Chat_Updater {
 	 * @return array<string, scalar|bool|string>
 	 */
 	public function get_update_dashboard_state( $force_refresh = false ) {
-		$current         = defined( 'HESABIX_CHAT_VERSION' ) ? (string) HESABIX_CHAT_VERSION : '';
+		$current         = defined( 'ABAN_CHAT_VERSION' ) ? (string) ABAN_CHAT_VERSION : '';
 		$uses_raw_zip    = $this->use_source_urls();
 		$uses_manifest_o = $this->get_manifest_url() !== '';
 		$configured      = $uses_raw_zip || $uses_manifest_o;
@@ -377,7 +377,7 @@ class Hesabix_Chat_Updater {
 			return $transient;
 		}
 
-		$plugin_file = plugin_basename( HESABIX_CHAT_FILE );
+		$plugin_file = plugin_basename( ABAN_CHAT_FILE );
 		if ( ! isset( $transient->checked[ $plugin_file ] ) ) {
 			return $transient;
 		}
@@ -431,7 +431,7 @@ class Hesabix_Chat_Updater {
 		if ( 'plugin_information' !== $action || ! isset( $args->slug ) ) {
 			return $res;
 		}
-		$dir = dirname( plugin_basename( HESABIX_CHAT_FILE ) );
+		$dir = dirname( plugin_basename( ABAN_CHAT_FILE ) );
 		if ( (string) $args->slug !== $dir ) {
 			return $res;
 		}
@@ -442,16 +442,16 @@ class Hesabix_Chat_Updater {
 			if ( is_array( $pkg ) && isset( $pkg['version'] ) && (string) $pkg['version'] !== '' ) {
 				$info = $pkg;
 				if ( empty( $info['name'] ) ) {
-					$info['name'] = 'Hesabix Web Chat';
+					$info['name'] = 'Aban Web Chat';
 				}
 				if ( empty( $info['homepage'] ) ) {
 					$info['homepage'] = 'https://hesabix.ir';
 				}
 			} else {
 				$info = array(
-					'version'      => HESABIX_CHAT_VERSION,
+					'version'      => ABAN_CHAT_VERSION,
 					'download_url' => '',
-					'name'         => 'Hesabix Web Chat',
+					'name'         => 'Aban Web Chat',
 					'homepage'     => 'https://hesabix.ir',
 					'last_updated' => '',
 					'sections'     => array(),
@@ -468,16 +468,16 @@ class Hesabix_Chat_Updater {
 			}
 		}
 		if ( ! empty( $info['source'] ) && 'raw' === $info['source'] ) {
-			$sections['description'] = esc_html__( 'منبع به‌روزرسانی: نسخه از فایل اصلی در مخزن و بسته zip همان شاخه.', 'hesabix-chat' );
+			$sections['description'] = esc_html__( 'منبع به‌روزرسانی: نسخه از فایل اصلی در مخزن و بسته zip همان شاخه.', 'aban-chat' );
 		} elseif ( empty( $sections['description'] ) ) {
-			$sections['description'] = esc_html__( 'اتصال سایت وردپرس به چت وب CRM حسابیکس.', 'hesabix-chat' );
+			$sections['description'] = esc_html__( 'اتصال سایت وردپرس به چت وب CRM آبان.', 'aban-chat' );
 		}
 
 		$out = (object) array(
 			'name'          => $info['name'],
 			'slug'          => $dir,
 			'version'       => $info['version'],
-			'author'        => '<a href="https://hesabix.ir" target="_blank" rel="noopener">Hesabix</a>',
+			'author'        => '<a href="https://hesabix.ir" target="_blank" rel="noopener">Aban</a>',
 			'homepage'      => ! empty( $info['homepage'] ) ? esc_url( (string) $info['homepage'] ) : 'https://hesabix.ir',
 			'last_updated'  => ! empty( $info['last_updated'] ) ? (string) $info['last_updated'] : null,
 			'download_link' => ! empty( $info['download_url'] ) ? esc_url( (string) $info['download_url'] ) : '',
@@ -495,10 +495,10 @@ class Hesabix_Chat_Updater {
 	 */
 	public function ajax_update_check() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'مجوز کافی نیست.', 'hesabix-chat' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'مجوز کافی نیست.', 'aban-chat' ) ), 403 );
 		}
 
-		check_ajax_referer( HESABIX_CHAT_UPDATE_NONCE_ACTION, 'nonce' );
+		check_ajax_referer( ABAN_CHAT_UPDATE_NONCE_ACTION, 'nonce' );
 
 		$refresh = isset( $_POST['refresh'] )
 			&& ( '1' === (string) wp_unslash( $_POST['refresh'] ) || 'true' === (string) wp_unslash( $_POST['refresh'] ) );
@@ -511,33 +511,33 @@ class Hesabix_Chat_Updater {
 	 */
 	public function ajax_update_install() {
 		if ( ! self::current_user_can_update_via_ui() ) {
-			wp_send_json_error( array( 'message' => __( 'مجوز به‌روزرسانی افزونه را ندارید.', 'hesabix-chat' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'مجوز به‌روزرسانی افزونه را ندارید.', 'aban-chat' ) ), 403 );
 		}
 
-		check_ajax_referer( HESABIX_CHAT_UPDATE_NONCE_ACTION, 'nonce' );
+		check_ajax_referer( ABAN_CHAT_UPDATE_NONCE_ACTION, 'nonce' );
 
 		$this->purge_update_caches_before_install();
 
 		$pkg = $this->resolve_remote_package_cached( true );
 		if ( ! is_array( $pkg ) || empty( $pkg['download_url'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'دریافت اطلاعات بستهٔ به‌روزرسانی ناموفق بود یا منبعی تنظیم نشده.', 'hesabix-chat' ) ) );
+			wp_send_json_error( array( 'message' => __( 'دریافت اطلاعات بستهٔ به‌روزرسانی ناموفق بود یا منبعی تنظیم نشده.', 'aban-chat' ) ) );
 		}
 
 		$download = esc_url_raw( (string) $pkg['download_url'] );
 		if ( strpos( $download, 'http://' ) !== 0 && strpos( $download, 'https://' ) !== 0 ) {
-			wp_send_json_error( array( 'message' => __( 'آدرس بستهٔ نامعتبر است.', 'hesabix-chat' ) ) );
+			wp_send_json_error( array( 'message' => __( 'آدرس بستهٔ نامعتبر است.', 'aban-chat' ) ) );
 		}
 
-		$plugin_file = plugin_basename( HESABIX_CHAT_FILE );
-		$current     = defined( 'HESABIX_CHAT_VERSION' ) ? (string) HESABIX_CHAT_VERSION : '';
+		$plugin_file = plugin_basename( ABAN_CHAT_FILE );
+		$current     = defined( 'ABAN_CHAT_VERSION' ) ? (string) ABAN_CHAT_VERSION : '';
 		$new_version = isset( $pkg['version'] ) ? (string) $pkg['version'] : '';
 
 		if ( '' === $new_version || '' === $current ) {
-			wp_send_json_error( array( 'message' => __( 'تشخیص نسخه ممکن نیست.', 'hesabix-chat' ) ) );
+			wp_send_json_error( array( 'message' => __( 'تشخیص نسخه ممکن نیست.', 'aban-chat' ) ) );
 		}
 
 		if ( ! version_compare( $new_version, $current, '>' ) ) {
-			wp_send_json_error( array( 'message' => __( 'به‌روزرسانی جدیدی نسبت به نسخهٔ فعلی در دسترس نیست.', 'hesabix-chat' ) ) );
+			wp_send_json_error( array( 'message' => __( 'به‌روزرسانی جدیدی نسبت به نسخهٔ فعلی در دسترس نیست.', 'aban-chat' ) ) );
 		}
 
 		$requires = isset( $pkg['requires'] ) ? (string) $pkg['requires'] : '';
@@ -546,7 +546,7 @@ class Hesabix_Chat_Updater {
 				array(
 					'message' => sprintf(
 					/* translators: %s: minimum WP version required */
-						__( 'وردپرس باید حداقل نسخهٔ %s باشد.', 'hesabix-chat' ),
+						__( 'وردپرس باید حداقل نسخهٔ %s باشد.', 'aban-chat' ),
 						$requires
 					),
 				)
@@ -558,7 +558,7 @@ class Hesabix_Chat_Updater {
 				array(
 					'message' => sprintf(
 					/* translators: %s: minimum PHP version required */
-						__( 'PHP باید حداقل نسخهٔ %s باشد.', 'hesabix-chat' ),
+						__( 'PHP باید حداقل نسخهٔ %s باشد.', 'aban-chat' ),
 						$requires_php
 					),
 				)
@@ -580,13 +580,13 @@ class Hesabix_Chat_Updater {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		if ( ! class_exists( 'Automatic_Upgrader_Skin' ) ) {
-			wp_send_json_error( array( 'message' => __( 'کلاس‌های به‌روزرسانی وردپرس در دسترس نیستند.', 'hesabix-chat' ) ) );
+			wp_send_json_error( array( 'message' => __( 'کلاس‌های به‌روزرسانی وردپرس در دسترس نیستند.', 'aban-chat' ) ) );
 		}
 
 		if ( false === WP_Filesystem() ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'اتصال به فایل سیستم نشد. روش دسترسی به فایل‌ها (مانند FTP) را از طریق wp-config یا پشتیبان هاست تنظیم کنید.', 'hesabix-chat' ),
+					'message' => __( 'اتصال به فایل سیستم نشد. روش دسترسی به فایل‌ها (مانند FTP) را از طریق wp-config یا پشتیبان هاست تنظیم کنید.', 'aban-chat' ),
 				)
 			);
 		}
@@ -609,12 +609,12 @@ class Hesabix_Chat_Updater {
 		);
 
 		delete_site_transient( $this->get_update_cache_key() );
-		delete_site_transient( 'hesabix_chat_update_manifest' );
+		delete_site_transient( 'aban_chat_update_manifest' );
 
 		if ( false === $result || is_wp_error( $result ) ) {
 			$msg = is_wp_error( $result )
 				? $result->get_error_message()
-				: __( 'به‌روزرسانی افزونه با خطا متوقف شد.', 'hesabix-chat' );
+				: __( 'به‌روزرسانی افزونه با خطا متوقف شد.', 'aban-chat' );
 			if ( isset( $skin ) && isset( $skin->result ) && is_wp_error( $skin->result ) ) {
 				$skin_msg = $skin->result->get_error_message();
 				if ( '' !== $skin_msg && $skin_msg !== $msg ) {
@@ -628,7 +628,7 @@ class Hesabix_Chat_Updater {
 
 		wp_send_json_success(
 			array(
-				'message'     => __( 'به‌روزرسانی با موفقیت انجام شد؛ صفحه به‌روز می‌شود…', 'hesabix-chat' ),
+				'message'     => __( 'به‌روزرسانی با موفقیت انجام شد؛ صفحه به‌روز می‌شود…', 'aban-chat' ),
 				'new_version' => $new_version,
 			)
 		);
@@ -639,7 +639,7 @@ class Hesabix_Chat_Updater {
 	 */
 	private function purge_update_caches_before_install() {
 		delete_site_transient( $this->get_update_cache_key() );
-		delete_site_transient( 'hesabix_chat_update_manifest' );
+		delete_site_transient( 'aban_chat_update_manifest' );
 	}
 
 	/**
@@ -655,7 +655,7 @@ class Hesabix_Chat_Updater {
 		if ( is_wp_error( $source ) || ! is_string( $source ) || $source === '' ) {
 			return $source;
 		}
-		if ( empty( $extra['plugin'] ) || (string) $extra['plugin'] !== plugin_basename( HESABIX_CHAT_FILE ) ) {
+		if ( empty( $extra['plugin'] ) || (string) $extra['plugin'] !== plugin_basename( ABAN_CHAT_FILE ) ) {
 			return $source;
 		}
 

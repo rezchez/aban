@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -143,8 +143,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
         final amount = data['amount'];
         _amountCtrl.text = amount == null ? '' : amount.toString();
         _formatAmountControllerValue();
-        _issueDate = HesabixDateUtils.parseApiDate(data['issue_date'], rawValue: data['issue_date_raw']) ?? _issueDate;
-        _dueDate = HesabixDateUtils.parseApiDate(data['due_date'], rawValue: data['due_date_raw']) ?? _dueDate;
+        _issueDate = AbanDateUtils.parseApiDate(data['issue_date'], rawValue: data['issue_date_raw']) ?? _issueDate;
+        _dueDate = AbanDateUtils.parseApiDate(data['due_date'], rawValue: data['due_date_raw']) ?? _dueDate;
         _currencyId = (data['currency_id'] is int) ? data['currency_id'] as int : _currencyId;
         _selectedPerson = loadedPerson;
       });
@@ -217,8 +217,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
       final payload = <String, dynamic>{
         'type': _type,
         'person_id': _selectedPerson!.id, // همیشه باید مقدار داشته باشد (توسط اعتبارسنجی بررسی شده)
-        'issue_date': HesabixDateUtils.formatForApiDate(_issueDate!),
-        'due_date': HesabixDateUtils.formatForApiDate(_dueDate!),
+        'issue_date': AbanDateUtils.formatForApiDate(_issueDate!),
+        'due_date': AbanDateUtils.formatForApiDate(_dueDate!),
         'check_number': _checkNumberCtrl.text.trim(),
         if (_sayadCtrl.text.trim().isNotEmpty) 'sayad_code': _sayadCtrl.text.trim(),
         if (_bankCtrl.text.trim().isNotEmpty) 'bank_name': _bankCtrl.text.trim(),
@@ -226,7 +226,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
         'amount': num.tryParse(_amountCtrl.text.replaceAll(',', '').trim()),
         'currency_id': _currencyId,
         // ثبت سند همیشه انجام می‌شود
-        'document_date': HesabixDateUtils.formatForApiDate((_documentDate ?? _issueDate)!),
+        'document_date': AbanDateUtils.formatForApiDate((_documentDate ?? _issueDate)!),
         if (_docDescCtrl.text.trim().isNotEmpty) 'document_description': _docDescCtrl.text.trim(),
       };
 

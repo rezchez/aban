@@ -6,7 +6,7 @@ import '../../../core/business_nav.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/permission_guard.dart';
 import 'woocommerce_plugin_settings_body.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 /// تنظیمات افزونهٔ ووکامرس زیر مسیر `.../settings/woocommerce`.
 class WoocommerceSettingsPage extends StatelessWidget {
@@ -37,7 +37,7 @@ class WoocommerceSettingsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.woocommerceSettingsPageTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: businessId),
+        leading: abanBackAppBarLeading(context, businessId: businessId),
         actions: [
           IconButton(
             tooltip: t.woocommerceOpenReportsOverviewTooltip,

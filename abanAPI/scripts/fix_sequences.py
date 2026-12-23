@@ -10,9 +10,9 @@ from psycopg2.extras import RealDictCursor
 
 # تنظیمات اتصال به دیتابیس
 DB_CONFIG = {
-    "dbname": "hesabix",
-    "user": "hesabix",
-    "password": "hesabix",
+    "dbname": "aban",
+    "user": "aban",
+    "password": "aban",
     "host": "127.0.0.1",
     "port": "5432"
 }

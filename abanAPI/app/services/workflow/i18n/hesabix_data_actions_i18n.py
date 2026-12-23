@@ -451,7 +451,7 @@ WORKFLOW_ACTION_TRANSLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
             "field_basalam_chat_id": "Basalam chat ID",
             "field_basalam_chat_id_desc": "Optional; otherwise read from conversation metadata",
             "field_user_id": "Agent user",
-            "field_user_id_desc": "Hesabix user id; empty = business owner or workflow runner",
+            "field_user_id_desc": "Aban user id; empty = business owner or workflow runner",
         },
     },
     "basalam_sync_orders": {

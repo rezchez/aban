@@ -2,33 +2,33 @@
 /**
  * ذخیرهٔ لاگ دیباگ ویجیت (بدون افشای توکن کامل) و اکشن Ajax.
  *
- * @package HesabixChat
+ * @package AbanChat
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Class Hesabix_Chat_Debug
+ * Class Aban_Chat_Debug
  */
-final class Hesabix_Chat_Debug {
+final class Aban_Chat_Debug {
 
-	const LOG_OPTION = 'hesabix_chat_widget_debug_log';
+	const LOG_OPTION = 'aban_chat_widget_debug_log';
 
 	const MAX_ENTRIES = 400;
 
-	const NONCE_ACTION = 'hesabix_chat_widget_debug_v1';
+	const NONCE_ACTION = 'aban_chat_widget_debug_v1';
 
 	public static function init() {
-		add_action( 'wp_ajax_nopriv_hesabix_chat_debug_push', array( __CLASS__, 'ajax_push' ) );
-		add_action( 'wp_ajax_hesabix_chat_debug_push', array( __CLASS__, 'ajax_push' ) );
-		add_action( 'wp_ajax_hesabix_chat_debug_clear', array( __CLASS__, 'ajax_clear' ) );
+		add_action( 'wp_ajax_nopriv_aban_chat_debug_push', array( __CLASS__, 'ajax_push' ) );
+		add_action( 'wp_ajax_aban_chat_debug_push', array( __CLASS__, 'ajax_push' ) );
+		add_action( 'wp_ajax_aban_chat_debug_clear', array( __CLASS__, 'ajax_clear' ) );
 	}
 
 	/**
 	 * @return bool
 	 */
 	public static function is_logging_enabled() {
-		$o = Hesabix_Chat_Admin::get_options();
+		$o = Aban_Chat_Admin::get_options();
 		return ! empty( $o['widget_debug_logging'] );
 	}
 
@@ -118,7 +118,7 @@ final class Hesabix_Chat_Debug {
 		}
 
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
-		$key = 'hesabix_dbg_' . md5( $ip . '|' . wp_salt() );
+		$key = 'aban_dbg_' . md5( $ip . '|' . wp_salt() );
 		$n   = (int) get_transient( $key );
 		if ( $n > 200 ) {
 			wp_send_json_error( array( 'message' => 'rate' ), 429 );
@@ -160,7 +160,7 @@ final class Hesabix_Chat_Debug {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => 'cap' ), 403 );
 		}
-		check_ajax_referer( 'hesabix_chat_debug_admin', 'nonce' );
+		check_ajax_referer( 'aban_chat_debug_admin', 'nonce' );
 		self::clear_log();
 		wp_send_json_success( array( 'ok' => true ) );
 	}

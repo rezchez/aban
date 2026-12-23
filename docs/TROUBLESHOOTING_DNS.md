@@ -41,7 +41,7 @@ sudo resolvectl dns eth0 8.8.8.8 8.8.4.4
 ```bash
 export PUB_HOSTED_URL="https://pub.flutter-io.cn"
 export FLUTTER_STORAGE_BASE_URL="https://storage.flutter-io.cn"
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter pub get
 ```
 
@@ -95,7 +95,7 @@ host pub.dev 8.8.8.8
 پس از تنظیم DNS، دستور زیر را اجرا کنید:
 
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter pub get
 ```
 

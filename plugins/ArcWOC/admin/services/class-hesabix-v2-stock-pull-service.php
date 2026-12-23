@@ -1,26 +1,26 @@
 <?php
 /**
- * کشش موجودی عددی حسابیکس → ووکامرس (چند انبار، جمع روی انبارهای انتخاب‌شده).
+ * کشش موجودی عددی آبان → ووکامرس (چند انبار، جمع روی انبارهای انتخاب‌شده).
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Stock_Pull_Service
+class Aban_V2_Stock_Pull_Service
 {
-	const CRON_HOOK = 'hesabix_v2_pull_stock_cron';
+	const CRON_HOOK = 'aban_v2_pull_stock_cron';
 
-	const LOCK_TRANSIENT = 'hesabix_v2_stock_pull_running';
+	const LOCK_TRANSIENT = 'aban_v2_stock_pull_running';
 
-	const OPTION_KEY = 'hesabix_v2_stock_pull';
+	const OPTION_KEY = 'aban_v2_stock_pull';
 
-	const LAST_RESULT_KEY = 'hesabix_v2_stock_pull_last';
+	const LAST_RESULT_KEY = 'aban_v2_stock_pull_last';
 
-	const SCHEDULE_KEY = 'hesabix_v2_pull_stock_ivl';
+	const SCHEDULE_KEY = 'aban_v2_pull_stock_ivl';
 
 	/** @var int تعداد کالا در هر درخواست گزارش (محدودیت ~۵۰۰ سطر = کالا×انبار) */
 	const PRODUCT_BATCH = 40;
@@ -38,9 +38,9 @@ class Hesabix_V2_Stock_Pull_Service
 			'warehouse_ids' => array(),
 			'cron_minutes' => 15,
 			'force_manage_stock' => true,
-			// وقتی فعال است، موجودی با سفارش در ووکامرس کم نمی‌شود (مرجع: حسابیکس / کشش موجودی).
+			// وقتی فعال است، موجودی با سفارش در ووکامرس کم نمی‌شود (مرجع: آبان / کشش موجودی).
 			'disable_wc_stock_reduction' => false,
-			// اگر حسابیکس ۰ گزارش کند ولی WC > 0 باشد، موجودی فروشگاه را صفر نکن (مگر force_zero).
+			// اگر آبان ۰ گزارش کند ولی WC > 0 باشد، موجودی فروشگاه را صفر نکن (مگر force_zero).
 			'skip_zero_overwrite' => true,
 		);
 
@@ -94,7 +94,7 @@ class Hesabix_V2_Stock_Pull_Service
 		if (defined('WP_INSTALLING') && WP_INSTALLING) {
 			return;
 		}
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			return;
 		}
 		$o = self::get_options();
@@ -122,7 +122,7 @@ class Hesabix_V2_Stock_Pull_Service
 		$schedules[self::SCHEDULE_KEY] = array(
 			'interval' => max(300, min(64800, $m * 60)),
 			/* translators: %d: interval in minutes */
-			'display' => sprintf(__('موجودی حسابیکس → ووک (%d دقیقه)', 'hesabix-v2'), $m),
+			'display' => sprintf(__('موجودی آبان → ووک (%d دقیقه)', 'aban-v2'), $m),
 		);
 
 		return $schedules;
@@ -135,7 +135,7 @@ class Hesabix_V2_Stock_Pull_Service
 	{
 		wp_clear_scheduled_hook(self::CRON_HOOK);
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			return;
 		}
 
@@ -153,8 +153,8 @@ class Hesabix_V2_Stock_Pull_Service
 	{
 		$res = self::execute_pull(array('source' => 'cron'));
 
-		if (get_option('hesabix_v2_debug_mode')) {
-			Hesabix_V2_Log_Service::debug(
+		if (get_option('aban_v2_debug_mode')) {
+			Aban_V2_Log_Service::debug(
 				'Scheduled stock pull',
 				array(
 					'entity_type' => 'stock_pull',
@@ -179,21 +179,21 @@ class Hesabix_V2_Stock_Pull_Service
 	{
 		$start = microtime(true);
 		$source = isset($ctx['source']) ? (string) $ctx['source'] : 'manual';
-		// ajax و hesabix_push مثل manual عمل می‌کنند تا «اجرا هم‌اکنون» و پوش از حسابیکس بدون Cron ممکن باشد.
-		$is_manual_like = in_array($source, array('manual', 'ajax', 'hesabix_push'), true);
+		// ajax و aban_push مثل manual عمل می‌کنند تا «اجرا هم‌اکنون» و پوش از آبان بدون Cron ممکن باشد.
+		$is_manual_like = in_array($source, array('manual', 'ajax', 'aban_push'), true);
 
 		if (!class_exists('WooCommerce')) {
 			return array(
 				'success' => false,
-				'message' => __('ووکامرس فعال نیست.', 'hesabix-v2'),
+				'message' => __('ووکامرس فعال نیست.', 'aban-v2'),
 				'execution_time' => microtime(true) - $start,
 			);
 		}
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			return array(
 				'success' => false,
-				'message' => __('افزونه حسابیکس فعال نشده است.', 'hesabix-v2'),
+				'message' => __('افزونه آبان فعال نشده است.', 'aban-v2'),
 				'execution_time' => microtime(true) - $start,
 			);
 		}
@@ -202,29 +202,29 @@ class Hesabix_V2_Stock_Pull_Service
 		if (empty($opts['enabled']) && !$is_manual_like) {
 			return array(
 				'success' => false,
-				'message' => __('کشش موجودی غیرفعال است.', 'hesabix-v2'),
+				'message' => __('کشش موجودی غیرفعال است.', 'aban-v2'),
 				'execution_time' => microtime(true) - $start,
 			);
 		}
 
-		if ($source === 'hesabix_push' && !Hesabix_V2_Inventory_Policy::accept_remote_stock_push()) {
+		if ($source === 'aban_push' && !Aban_V2_Inventory_Policy::accept_remote_stock_push()) {
 			return array(
 				'success' => false,
-				'message' => __('پوش موجودی از حسابیکس در سیاست فروشگاه پذیرفته نمی‌شود (منبع حقیقت یا گزینهٔ مربوطه).', 'hesabix-v2'),
+				'message' => __('پوش موجودی از آبان در سیاست فروشگاه پذیرفته نمی‌شود (منبع حقیقت یا گزینهٔ مربوطه).', 'aban-v2'),
 				'execution_time' => microtime(true) - $start,
 			);
 		}
 
 		if (
 			empty($ctx['ignore_source_policy'])
-			&& !Hesabix_V2_Inventory_Policy::should_apply_hesabix_qty_to_wc()
+			&& !Aban_V2_Inventory_Policy::should_apply_aban_qty_to_wc()
 			&& $source !== 'manual'
 			&& $source !== 'ajax'
 		) {
-			// Cron و push خودکار فقط وقتی منبع حقیقت حسابیکس است؛ دستی از ادمین مجاز می‌ماند.
+			// Cron و push خودکار فقط وقتی منبع حقیقت آبان است؛ دستی از ادمین مجاز می‌ماند.
 			return array(
 				'success' => false,
-				'message' => __('منبع حقیقت موجودی حسابیکس نیست؛ کشش خودکار اعمال نشد.', 'hesabix-v2'),
+				'message' => __('منبع حقیقت موجودی آبان نیست؛ کشش خودکار اعمال نشد.', 'aban-v2'),
 				'execution_time' => microtime(true) - $start,
 			);
 		}
@@ -232,7 +232,7 @@ class Hesabix_V2_Stock_Pull_Service
 		if (get_transient(self::LOCK_TRANSIENT)) {
 			return array(
 				'success' => false,
-				'message' => __('یک عملیات کشش موجودی در حال اجراست؛ لحظاتی بعد دوباره تلاش کنید.', 'hesabix-v2'),
+				'message' => __('یک عملیات کشش موجودی در حال اجراست؛ لحظاتی بعد دوباره تلاش کنید.', 'aban-v2'),
 				'execution_time' => microtime(true) - $start,
 			);
 		}
@@ -263,13 +263,13 @@ class Hesabix_V2_Stock_Pull_Service
 				);
 			}
 
-			$db = new Hesabix_V2_DB_Service();
+			$db = new Aban_V2_DB_Service();
 			$mappings = $db->get_all_product_mappings();
 			if (empty($mappings)) {
 				return self::finish_result(
 					array(
 						'success' => true,
-						'message' => __('نگاشت محصولی برای به‌روزرسانی موجودی وجود ندارد.', 'hesabix-v2'),
+						'message' => __('نگاشت محصولی برای به‌روزرسانی موجودی وجود ندارد.', 'aban-v2'),
 						'updated' => 0,
 						'skipped' => 0,
 						'errors' => 0,
@@ -285,7 +285,7 @@ class Hesabix_V2_Stock_Pull_Service
 					array_filter(
 						$mappings,
 						function ($row) use ($filter_hids) {
-							$hid = isset($row['hesabix_id']) ? (int) $row['hesabix_id'] : 0;
+							$hid = isset($row['aban_id']) ? (int) $row['aban_id'] : 0;
 							return $hid > 0 && in_array($hid, $filter_hids, true);
 						}
 					)
@@ -294,7 +294,7 @@ class Hesabix_V2_Stock_Pull_Service
 					return self::finish_result(
 						array(
 							'success' => true,
-							'message' => __('هیچ نگاشتی برای شناسه‌های درخواستی یافت نشد.', 'hesabix-v2'),
+							'message' => __('هیچ نگاشتی برای شناسه‌های درخواستی یافت نشد.', 'aban-v2'),
 							'updated' => 0,
 							'skipped' => 0,
 							'errors' => 0,
@@ -306,17 +306,17 @@ class Hesabix_V2_Stock_Pull_Service
 				}
 			}
 
-			$hesabix_ids = array();
+			$aban_ids = array();
 			foreach ($mappings as $row) {
-				$hid = isset($row['hesabix_id']) ? (int) $row['hesabix_id'] : 0;
+				$hid = isset($row['aban_id']) ? (int) $row['aban_id'] : 0;
 				if ($hid > 0) {
-					$hesabix_ids[] = $hid;
+					$aban_ids[] = $hid;
 				}
 			}
-			$hesabix_ids = array_values(array_unique($hesabix_ids));
+			$aban_ids = array_values(array_unique($aban_ids));
 
-			$api = new Hesabix_V2_Api();
-			$totals = self::fetch_quantities_for_product_ids($api, $hesabix_ids, $wh_filter);
+			$api = new Aban_V2_Api();
+			$totals = self::fetch_quantities_for_product_ids($api, $aban_ids, $wh_filter);
 
 			if (is_wp_error($totals)) {
 				return self::finish_result(
@@ -334,16 +334,16 @@ class Hesabix_V2_Stock_Pull_Service
 			$errors = 0;
 			$guarded_zero = 0;
 
-			$sync_pull = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+			$sync_pull = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 			$pinv = isset($sync_pull['track_inventory_policy']) ? sanitize_key((string) $sync_pull['track_inventory_policy']) : 'wc';
 			$policy_auto_manage_stock = !empty($sync_pull['sync_product_stock'])
 				&& in_array($pinv, array('physical_always', 'always_on'), true);
 
-			Hesabix_V2_Stock_Push_Service::set_stock_pull_applying(true);
+			Aban_V2_Stock_Push_Service::set_stock_pull_applying(true);
 
 			try {
 				foreach ($mappings as $row) {
-					$hid = isset($row['hesabix_id']) ? (int) $row['hesabix_id'] : 0;
+					$hid = isset($row['aban_id']) ? (int) $row['aban_id'] : 0;
 					$wc_id = isset($row['wc_id']) ? (int) $row['wc_id'] : 0;
 
 					if ($hid < 1 || $wc_id < 1) {
@@ -374,7 +374,7 @@ class Hesabix_V2_Stock_Pull_Service
 						continue;
 					}
 
-					if (!apply_filters('hesabix_v2_stock_pull_apply_to_product', true, $product, $row, $qty, $opts)) {
+					if (!apply_filters('aban_v2_stock_pull_apply_to_product', true, $product, $row, $qty, $opts)) {
 						$skipped++;
 						continue;
 					}
@@ -389,14 +389,14 @@ class Hesabix_V2_Stock_Pull_Service
 						&& $current_qty > 0.00001
 					) {
 						$guarded_zero++;
-						Hesabix_V2_Log_Service::warning(
+						Aban_V2_Log_Service::warning(
 							'Stock pull skipped zero overwrite (WC has positive qty)',
 							array(
 								'entity_type' => 'stock_pull',
 								'entity_id' => $wc_id,
-								'hesabix_id' => $hid,
+								'aban_id' => $hid,
 								'wc_qty' => $current_qty,
-								'hesabix_qty' => $qty,
+								'aban_qty' => $qty,
 							)
 						);
 						continue;
@@ -416,25 +416,25 @@ class Hesabix_V2_Stock_Pull_Service
 						$updated++;
 					} catch (Exception $e) {
 						$errors++;
-						Hesabix_V2_Log_Service::error(
+						Aban_V2_Log_Service::error(
 							'Stock pull: failed to update WooCommerce product',
 							array(
 								'entity_type' => 'stock_pull',
 								'entity_id' => $wc_id,
-								'hesabix_id' => $hid,
+								'aban_id' => $hid,
 								'error' => $e->getMessage(),
 							)
 						);
 					}
 				}
 			} finally {
-				Hesabix_V2_Stock_Push_Service::set_stock_pull_applying(false);
+				Aban_V2_Stock_Push_Service::set_stock_pull_applying(false);
 			}
 
 			$elapsed = microtime(true) - $start;
 
-			Hesabix_V2_Log_Service::info(
-				'Stock pull from Hesabix completed',
+			Aban_V2_Log_Service::info(
+				'Stock pull from Aban completed',
 				array(
 					'entity_type' => 'stock_pull',
 					'source' => $source,
@@ -452,7 +452,7 @@ class Hesabix_V2_Stock_Pull_Service
 					'success' => true,
 					/* translators: 1: updated, 2: skipped, 3: errors, 4: guarded zeros */
 					'message' => sprintf(
-						__('موجودی به‌روز شد: %1$d مورد، رد شد %2$d، خطا %3$d، محافظ صفر %4$d', 'hesabix-v2'),
+						__('موجودی به‌روز شد: %1$d مورد، رد شد %2$d، خطا %3$d، محافظ صفر %4$d', 'aban-v2'),
 						$updated,
 						$skipped,
 						$errors,
@@ -472,7 +472,7 @@ class Hesabix_V2_Stock_Pull_Service
 	}
 
 	/**
-	 * نمونه اختلاف موجودی WC و حسابیکس برای عیب‌یابی.
+	 * نمونه اختلاف موجودی WC و آبان برای عیب‌یابی.
 	 *
 	 * @param int $limit
 	 * @return array{success:bool, message?:string, items?:array, checked?:int}
@@ -480,8 +480,8 @@ class Hesabix_V2_Stock_Pull_Service
 	public static function detect_conflicts($limit = 25)
 	{
 		$limit = max(5, min(100, absint($limit)));
-		if (!class_exists('WooCommerce') || !get_option('hesabix_v2_enabled')) {
-			return array('success' => false, 'message' => __('افزونه یا ووکامرس آماده نیست.', 'hesabix-v2'));
+		if (!class_exists('WooCommerce') || !get_option('aban_v2_enabled')) {
+			return array('success' => false, 'message' => __('افزونه یا ووکامرس آماده نیست.', 'aban-v2'));
 		}
 
 		$opts = self::get_options();
@@ -490,22 +490,22 @@ class Hesabix_V2_Stock_Pull_Service
 			return array('success' => false, 'message' => $wh_filter->get_error_message());
 		}
 
-		$db = new Hesabix_V2_DB_Service();
+		$db = new Aban_V2_DB_Service();
 		$mappings = $db->get_all_product_mappings();
-		$hesabix_ids = array();
+		$aban_ids = array();
 		foreach ($mappings as $row) {
-			$hid = isset($row['hesabix_id']) ? (int) $row['hesabix_id'] : 0;
+			$hid = isset($row['aban_id']) ? (int) $row['aban_id'] : 0;
 			if ($hid > 0) {
-				$hesabix_ids[] = $hid;
+				$aban_ids[] = $hid;
 			}
 		}
-		$hesabix_ids = array_values(array_unique($hesabix_ids));
-		if (empty($hesabix_ids)) {
+		$aban_ids = array_values(array_unique($aban_ids));
+		if (empty($aban_ids)) {
 			return array('success' => true, 'items' => array(), 'checked' => 0);
 		}
 
-		$api = new Hesabix_V2_Api();
-		$totals = self::fetch_quantities_for_product_ids($api, $hesabix_ids, $wh_filter);
+		$api = new Aban_V2_Api();
+		$totals = self::fetch_quantities_for_product_ids($api, $aban_ids, $wh_filter);
 		if (is_wp_error($totals)) {
 			return array('success' => false, 'message' => $totals->get_error_message());
 		}
@@ -516,7 +516,7 @@ class Hesabix_V2_Stock_Pull_Service
 			if (count($items) >= $limit) {
 				break;
 			}
-			$hid = isset($row['hesabix_id']) ? (int) $row['hesabix_id'] : 0;
+			$hid = isset($row['aban_id']) ? (int) $row['aban_id'] : 0;
 			$wc_id = isset($row['wc_id']) ? (int) $row['wc_id'] : 0;
 			if ($hid < 1 || $wc_id < 1 || !array_key_exists($hid, $totals)) {
 				continue;
@@ -533,10 +533,10 @@ class Hesabix_V2_Stock_Pull_Service
 			}
 			$items[] = array(
 				'wc_id' => $wc_id,
-				'hesabix_id' => $hid,
+				'aban_id' => $hid,
 				'name' => $product->get_name(),
 				'wc_qty' => $wc_qty,
-				'hesabix_qty' => $hx_qty,
+				'aban_qty' => $hx_qty,
 				'diff' => $wc_qty - $hx_qty,
 			);
 		}
@@ -585,20 +585,20 @@ class Hesabix_V2_Stock_Pull_Service
 		if ($scope === 'selected') {
 			if (empty($opts['warehouse_ids']) || !is_array($opts['warehouse_ids'])) {
 				return new WP_Error(
-					'hesabix_stock_wh',
-					__('برای حالت «انبارهای انتخابی» حداقل یک انبار را مشخص کنید.', 'hesabix-v2')
+					'aban_stock_wh',
+					__('برای حالت «انبارهای انتخابی» حداقل یک انبار را مشخص کنید.', 'aban-v2')
 				);
 			}
 
 			return array_map('intval', $opts['warehouse_ids']);
 		}
 
-		$def = get_option('hesabix_v2_default_warehouse_id', '');
+		$def = get_option('aban_v2_default_warehouse_id', '');
 		$wid = ($def !== '' && $def !== null) ? absint($def) : 0;
 		if ($wid < 1) {
 			return new WP_Error(
-				'hesabix_stock_wh',
-				__('انبار پیش‌فرض در تنظیمات فاکتور مشخص نیست.', 'hesabix-v2')
+				'aban_stock_wh',
+				__('انبار پیش‌فرض در تنظیمات فاکتور مشخص نیست.', 'aban-v2')
 			);
 		}
 
@@ -606,15 +606,15 @@ class Hesabix_V2_Stock_Pull_Service
 	}
 
 	/**
-	 * @param Hesabix_V2_Api  $api
-	 * @param array<int>      $hesabix_product_ids
+	 * @param Aban_V2_Api  $api
+	 * @param array<int>      $aban_product_ids
 	 * @param array<int>|null $warehouse_ids null = همه انبارها
 	 * @return array<int, float>|WP_Error
 	 */
-	private static function fetch_quantities_for_product_ids($api, $hesabix_product_ids, $warehouse_ids)
+	private static function fetch_quantities_for_product_ids($api, $aban_product_ids, $warehouse_ids)
 	{
 		$totals = array();
-		$batches = array_chunk($hesabix_product_ids, self::PRODUCT_BATCH);
+		$batches = array_chunk($aban_product_ids, self::PRODUCT_BATCH);
 
 		foreach ($batches as $batch) {
 			if (empty($batch)) {
@@ -638,13 +638,13 @@ class Hesabix_V2_Stock_Pull_Service
 					$body['warehouse_ids'] = array_map('intval', $warehouse_ids);
 				}
 
-				$body = apply_filters('hesabix_v2_inventory_stock_report_body', $body, $batch, $warehouse_ids);
+				$body = apply_filters('aban_v2_inventory_stock_report_body', $body, $batch, $warehouse_ids);
 
 				$res = $api->inventory_stock_report($body, 90);
 
 				if (empty($res['success'])) {
-					$msg = isset($res['message']) ? (string) $res['message'] : __('خطا در گزارش موجودی حسابیکس', 'hesabix-v2');
-					return new WP_Error('hesabix_stock_api', $msg);
+					$msg = isset($res['message']) ? (string) $res['message'] : __('خطا در گزارش موجودی آبان', 'aban-v2');
+					return new WP_Error('aban_stock_api', $msg);
 				}
 
 				$data = isset($res['data']) && is_array($res['data']) ? $res['data'] : array();

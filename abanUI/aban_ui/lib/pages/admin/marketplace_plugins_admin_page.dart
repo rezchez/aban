@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/marketplace_service.dart';
-import 'package:hesabix_ui/services/currency_service.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/marketplace_service.dart';
+import 'package:aban_ui/services/currency_service.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../utils/number_formatters.dart' show formatWithThousands;
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class MarketplacePluginsAdminPage extends StatefulWidget {
   const MarketplacePluginsAdminPage({super.key});

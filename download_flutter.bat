@@ -77,7 +77,7 @@ echo Important: Open a new Terminal to use Flutter
 echo or run the following commands:
 echo.
 echo   set PATH=%%PATH%%;%FLUTTER_BIN%
-echo   cd hesabixUI\hesabix_ui
+echo   cd abanUI\aban_ui
 echo   flutter pub get
 echo   flutter build windows
 echo.

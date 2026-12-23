@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -11,7 +11,7 @@ import '../../../utils/snackbar_helper.dart';
 import '../../../widgets/invoice/account_tree_combobox_widget.dart';
 import '../../../widgets/data_table/data_table_widget.dart';
 import '../../../core/permission_guard.dart';
-import '../../../core/hesabix_back.dart';
+import '../../../core/aban_back.dart';
 import 'payroll_item_edit_dialog.dart';
 import 'payroll_table_configs.dart';
 import 'payroll_ui.dart';
@@ -230,7 +230,7 @@ class _PayrollSettingsPageState extends State<PayrollSettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         title: Text(t.businessSettingsPayroll),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load),

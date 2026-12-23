@@ -39,7 +39,7 @@ Options:
 Usage examples:
   ./build_linux.sh
   ./build_linux.sh --mode debug --clean
-  ./build_linux.sh --project hesabixUI/hesabix_ui --archive
+  ./build_linux.sh --project abanUI/aban_ui --archive
   ./build_linux.sh --api-base-url http://localhost:8000 --mode release --archive
 EOF
 }
@@ -74,7 +74,7 @@ is_flutter_project_dir() {
 }
 
 auto_detect_project_dir() {
-  # Priority: user argument → environment variable → common path → search in hesabixUI
+  # Priority: user argument → environment variable → common path → search in abanUI
   if [ -n "$USER_PROJECT" ]; then
     local p="$USER_PROJECT"
     [ -d "$p" ] || die "Project path does not exist: $p"
@@ -92,14 +92,14 @@ auto_detect_project_dir() {
   fi
 
   # Common path in this repo
-  local common_path="$REPO_ROOT/hesabixUI/hesabix_ui"
+  local common_path="$REPO_ROOT/abanUI/aban_ui"
   if [ -d "$common_path" ] && is_flutter_project_dir "$common_path"; then
     echo "$common_path"
     return 0
   fi
 
-  # Search in hesabixUI for nearest pubspec.yaml
-  local search_root="$REPO_ROOT/hesabixUI"
+  # Search in abanUI for nearest pubspec.yaml
+  local search_root="$REPO_ROOT/abanUI"
   if [ -d "$search_root" ]; then
     # Limited to depth 3 for speed
     local found
@@ -277,7 +277,7 @@ else
 fi
 
 # Create executable file
-EXECUTABLE_NAME="hesabix_ui"
+EXECUTABLE_NAME="aban_ui"
 if [ -f "$OUTPUT_DIR/$EXECUTABLE_NAME" ]; then
   chmod +x "$OUTPUT_DIR/$EXECUTABLE_NAME"
   echo "Executable file: $OUTPUT_DIR/$EXECUTABLE_NAME"
@@ -287,7 +287,7 @@ fi
 
 # Create archive if requested
 if [ "$CREATE_ARCHIVE" = true ]; then
-  ARCHIVE_NAME="hesabix_ui_linux_${MODE}_$(date +%Y%m%d_%H%M%S).tar.gz"
+  ARCHIVE_NAME="aban_ui_linux_${MODE}_$(date +%Y%m%d_%H%M%S).tar.gz"
   ARCHIVE_PATH="$(dirname "$OUTPUT_DIR")/$ARCHIVE_NAME"
   
   echo "Creating archive: $ARCHIVE_PATH"

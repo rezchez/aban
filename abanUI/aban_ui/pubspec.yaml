@@ -1,4 +1,4 @@
-name: hesabix_ui
+name: aban_ui
 description: "cloud and open source accounting software with love."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -121,7 +121,7 @@ flutter:
   generate: true
   fonts:
     # TTF برای اندروید/iOS/دسکتاپ؛ وب هم TTF را پشتیبانی می‌کند.
-    # WOFF2 فقط در CSS لودر وب (hesabix_web_loader.css) برای preload قبل از Flutter.
+    # WOFF2 فقط در CSS لودر وب (aban_web_loader.css) برای preload قبل از Flutter.
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf

@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/auth_store.dart';
@@ -273,7 +273,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
   void _popAfterLeaveConfirmed() {
     _dirty = false;
     if (!mounted) return;
-    hesabixNavigateBack(context, businessId: widget.businessId);
+    abanNavigateBack(context, businessId: widget.businessId);
   }
 
   Future<void> _save({bool publish = false}) async {
@@ -512,7 +512,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
       );
     }
 
-    return HesabixBackInterceptor(
+    return AbanBackInterceptor(
       onWillPop: () async {
         if (!_dirty) return true;
         return _confirmLeave();
@@ -539,7 +539,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
         child: Scaffold(
           appBar: AppBar(
             titleSpacing: 0,
-            leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+            leading: abanBackAppBarLeading(context, businessId: widget.businessId),
             title: Row(
               children: [
                 Flexible(

@@ -679,10 +679,10 @@ if (strlen($buyerNationalId) == 11) {
 ## فایل‌های کلیدی
 
 ### Backend
-- `hesabixCore/src/Controller/Plugins/TaxSettingsController.php` - کنترلر اصلی
-- `hesabixCore/src/Entity/PluginTaxInvoice.php` - Entity فاکتور مالیاتی
-- `hesabixCore/src/Entity/PluginTaxsettingsKey.php` - Entity تنظیمات
-- `hesabixCore/src/Repository/PluginTaxInvoiceRepository.php` - Repository
+- `abanCore/src/Controller/Plugins/TaxSettingsController.php` - کنترلر اصلی
+- `abanCore/src/Entity/PluginTaxInvoice.php` - Entity فاکتور مالیاتی
+- `abanCore/src/Entity/PluginTaxsettingsKey.php` - Entity تنظیمات
+- `abanCore/src/Repository/PluginTaxInvoiceRepository.php` - Repository
 
 ### Frontend
 - `webUI/src/views/acc/sell/list.vue` - لیست فاکتورهای فروش

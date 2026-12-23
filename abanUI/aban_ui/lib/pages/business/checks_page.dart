@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -17,7 +17,7 @@ import 'check_details_dialog.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../services/list_filter_preferences_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ChecksPage extends StatefulWidget {
   final int businessId;
@@ -96,7 +96,7 @@ class _ChecksPageState extends State<ChecksPage> {
 
   DataTableConfig<Map<String, dynamic>> _buildConfig(AppLocalizations t, BuildContext context) {
     String formatCheckDate(Map<String, dynamic> row, String key) {
-      return HesabixDateUtils.formatApiDateForDisplay(
+      return AbanDateUtils.formatApiDateForDisplay(
         row[key],
         widget.calendarController.isJalali,
         rawValue: row['${key}_raw'],

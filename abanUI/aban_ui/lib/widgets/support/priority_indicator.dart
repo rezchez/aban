@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class PriorityIndicator extends StatelessWidget {
   final SupportPriority priority;

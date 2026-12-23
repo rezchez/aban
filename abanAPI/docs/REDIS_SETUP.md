@@ -1,6 +1,6 @@
 # راه‌اندازی Redis برای Cache
 
-این مستند راهنمای نصب و پیکربندی Redis برای استفاده به عنوان cache layer در Hesabix API است.
+این مستند راهنمای نصب و پیکربندی Redis برای استفاده به عنوان cache layer در Aban API است.
 
 ## نصب Redis
 
@@ -45,7 +45,7 @@ requirepass your_secure_password_here
 sudo systemctl restart redis-server
 ```
 
-## پیکربندی در Hesabix API
+## پیکربندی در Aban API
 
 افزودن به فایل `.env`:
 

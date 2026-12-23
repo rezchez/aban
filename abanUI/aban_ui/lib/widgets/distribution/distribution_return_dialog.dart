@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/product_combobox_widget.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/product_combobox_widget.dart';
 
 import '../../services/distribution_service.dart';
 import '../../utils/error_extractor.dart';

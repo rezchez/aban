@@ -37,27 +37,27 @@
 ### مشکلات فرانت‌اند
 
 #### ✅ 6. رفع مشکل در `warranty_management_page.dart`
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`  
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`  
 **تغییرات**:
 - حذف لود دستی داده‌ها (که باعث لود دو باره می‌شد)
 - استفاده صحیح از `DataTableWidget` که خودش داده‌ها را از API می‌گیرد
 - حذف pagination دستی (DataTableWidget خودش pagination دارد)
 
 #### ✅ 7. اضافه کردن UI برای فیلتر محصول
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`  
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`  
 **تغییرات**: 
 - Dropdown برای انتخاب محصول اضافه شد
 - فیلتر محصول به query parameters اضافه شد
 - لیست محصولات از API لود می‌شود
 
 #### ✅ 8. اضافه کردن فیلد `require_customer_registration` در UI
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_settings_page.dart`  
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_settings_page.dart`  
 **تغییرات**: 
 - SwitchListTile برای `require_customer_registration` به بخش تنظیمات مشتری اضافه شد
 - توضیحات مناسب برای این فیلد اضافه شد
 
 #### ✅ 9. اضافه کردن نمایش لینک رهگیری پس از فعال‌سازی
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart`  
+**فایل**: `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart`  
 **تغییرات**:
 - ذخیره `trackingLinkCode` از نتیجه فعال‌سازی
 - نمایش کد رهگیری در صفحه موفقیت

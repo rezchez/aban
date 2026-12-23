@@ -1,4 +1,4 @@
-# فازبندی اجرایی HScript — گزارش‌نویسی سفارشی حسابیکس
+# فازبندی اجرایی HScript — گزارش‌نویسی سفارشی آبان
 
 > وضعیت فعلی: **فاز ۱ (MVP Backend) پیاده‌سازی شده** — Runtime امن، Gateway، API، Docs، ابزارهای AI پایه.
 
@@ -71,7 +71,7 @@ alembic upgrade head   # اعمال migration
 ## فاز ۲ — Studio Flutter (انجام‌شده)
 
 ### تحویل‌شده
-- سرویس: `hesabix_ui/lib/services/hscript_report_service.dart`
+- سرویس: `aban_ui/lib/services/hscript_report_service.dart`
 - رندر Spec: `lib/widgets/hscript/hscript_spec_renderer.dart` (KPI، جدول، bar/line/area/pie، gauge)
 - فهرست: `lib/pages/business/hscript/hscript_reports_page.dart`
 - استودیو: `lib/pages/business/hscript/hscript_studio_page.dart` (کد + params + validate/run/save/publish/PDF)

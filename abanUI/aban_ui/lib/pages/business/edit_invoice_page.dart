@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../widgets/permission/access_denied_page.dart';
@@ -798,7 +798,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     return Scaffold(
       appBar: AppBar(
         title: Text(t.editInvoiceTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             tooltip: t.saveChangesTooltip,

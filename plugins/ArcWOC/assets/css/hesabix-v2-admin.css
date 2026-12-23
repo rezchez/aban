@@ -1,34 +1,34 @@
 /**
- * Admin Styles for Hesabix V2
+ * Admin Styles for Aban V2
  *
  * @since      2.0.0
- * @package    Hesabix_V2
+ * @package    Aban_V2
  */
 
 /* RTL Support + IRANYekanWeb font (بدون اعمال به همهٔ زیرمجموعه‌ها تا با Dashicons تداخل نگیرد) */
-.hesabix-v2-wrap {
+.aban-v2-wrap {
 	box-sizing: border-box;
 	font-family: 'IRANYekanWeb', sans-serif;
 }
 
-.hesabix-v2-wrap table,
-.hesabix-v2-wrap input,
-.hesabix-v2-wrap select,
-.hesabix-v2-wrap textarea,
-.hesabix-v2-wrap button,
-.hesabix-v2-wrap label,
-.hesabix-v2-wrap .button {
+.aban-v2-wrap table,
+.aban-v2-wrap input,
+.aban-v2-wrap select,
+.aban-v2-wrap textarea,
+.aban-v2-wrap button,
+.aban-v2-wrap label,
+.aban-v2-wrap .button {
 	box-sizing: border-box;
 	font-family: 'IRANYekanWeb', sans-serif;
 }
 
-.hesabix-v2-wrap {
+.aban-v2-wrap {
 	direction: rtl;
 	text-align: right;
 }
 
 /* Cards */
-.hesabix-v2-card {
+.aban-v2-card {
 	background: #fff;
 	padding: 20px;
 	margin: 20px 0;
@@ -37,14 +37,14 @@
 	box-shadow: 0 1px 1px rgba(0,0,0,.04);
 }
 
-.hesabix-v2-card h2 {
+.aban-v2-card h2 {
 	margin-top: 0;
 	padding-bottom: 10px;
 	border-bottom: 1px solid #eee;
 }
 
 /* Stats */
-.hesabix-v2-stats {
+.aban-v2-stats {
 	display: flex;
 	gap: 20px;
 	margin: 20px 0;
@@ -102,33 +102,33 @@
 }
 
 /* Tables */
-.hesabix-v2-wrap table.widefat {
+.aban-v2-wrap table.widefat {
 	border: 1px solid #ccd0d4;
 	margin-top: 15px;
 }
 
-.hesabix-v2-wrap table.widefat th {
+.aban-v2-wrap table.widefat th {
 	font-weight: 600;
 	background: #f6f7f7;
 }
 
 /* Buttons */
-.hesabix-v2-wrap .button {
+.aban-v2-wrap .button {
 	font-family: 'IRANYekanWeb', sans-serif;
 }
 
-.hesabix-v2-wrap .button-primary {
+.aban-v2-wrap .button-primary {
 	background: #2271b1;
 	border-color: #2271b1;
 }
 
-.hesabix-v2-wrap .button-primary:hover {
+.aban-v2-wrap .button-primary:hover {
 	background: #135e96;
 	border-color: #135e96;
 }
 
 /* Setup Wizard */
-.hesabix-v2-setup-wizard {
+.aban-v2-setup-wizard {
 	max-width: 800px;
 	margin: 50px auto;
 }
@@ -150,7 +150,7 @@
 	margin-top: 0;
 }
 
-.hesabix-v2-setup-wizard #businesses-list {
+.aban-v2-setup-wizard #businesses-list {
 	margin: 20px 0;
 }
 
@@ -176,12 +176,12 @@
 }
 
 /* Loading */
-.hesabix-v2-loading {
+.aban-v2-loading {
 	text-align: center;
 	padding: 40px;
 }
 
-.hesabix-v2-loading::after {
+.aban-v2-loading::after {
 	content: "...";
 	animation: dots 1.5s steps(4, end) infinite;
 }
@@ -216,13 +216,13 @@ progress::-moz-progress-bar {
 }
 
 /* Notices */
-.hesabix-v2-wrap .notice {
+.aban-v2-wrap .notice {
 	margin: 15px 0;
 }
 
 /* Responsive */
 @media (max-width: 782px) {
-	.hesabix-v2-stats {
+	.aban-v2-stats {
 		flex-direction: column;
 	}
 
@@ -230,7 +230,7 @@ progress::-moz-progress-bar {
 		min-width: 100%;
 	}
 
-	.hesabix-v2-setup-wizard {
+	.aban-v2-setup-wizard {
 		margin: 20px;
 	}
 
@@ -240,16 +240,16 @@ progress::-moz-progress-bar {
 }
 
 /* Dashboard specific */
-.hesabix-v2-dashboard {
+.aban-v2-dashboard {
 	max-width: 1200px;
 }
 
 /* Form elements */
-.hesabix-v2-wrap input[type="text"],
-.hesabix-v2-wrap input[type="email"],
-.hesabix-v2-wrap input[type="password"],
-.hesabix-v2-wrap select,
-.hesabix-v2-wrap textarea {
+.aban-v2-wrap input[type="text"],
+.aban-v2-wrap input[type="email"],
+.aban-v2-wrap input[type="password"],
+.aban-v2-wrap select,
+.aban-v2-wrap textarea {
 	font-family: inherit;
 	direction: rtl;
 	text-align: right;
@@ -281,18 +281,18 @@ progress::-moz-progress-bar {
 	to { opacity: 1; transform: translateY(0); }
 }
 
-.hesabix-v2-card {
+.aban-v2-card {
 	animation: fadeIn 0.3s ease-in-out;
 }
 
 /* Tooltip */
-.hesabix-tooltip {
+.aban-tooltip {
 	position: relative;
 	display: inline-block;
 	cursor: help;
 }
 
-.hesabix-tooltip:hover::after {
+.aban-tooltip:hover::after {
 	content: attr(data-tooltip);
 	position: absolute;
 	bottom: 125%;
@@ -308,12 +308,12 @@ progress::-moz-progress-bar {
 }
 
 /* Connection snapshot + reconnect warning modal */
-.hesabix-v2-muted {
+.aban-v2-muted {
 	color: #646970;
 	font-size: 13px;
 }
 
-.hesabix-v2-connection-panel {
+.aban-v2-connection-panel {
 	margin: 10px 0 14px;
 	padding: 14px;
 	background: #fcfcfc;
@@ -323,27 +323,27 @@ progress::-moz-progress-bar {
 	box-sizing: border-box;
 }
 
-.hesabix-v2-connection-panel--settings {
+.aban-v2-connection-panel--settings {
 	margin-top: 8px;
 }
 
-.hesabix-v2-connection-detail-table {
+.aban-v2-connection-detail-table {
 	margin-top: 10px;
 	background: #fff !important;
 }
 
-.hesabix-v2-connection-detail-table th {
+.aban-v2-connection-detail-table th {
 	width: 32%;
 	vertical-align: top;
 	font-weight: 600;
 	color: #50575e;
 }
 
-.hesabix-v2-connection-note {
+.aban-v2-connection-note {
 	margin: 0 0 8px;
 }
 
-.hesabix-v2-warn-overlay {
+.aban-v2-warn-overlay {
 	position: fixed;
 	inset: 0;
 	z-index: 100000;
@@ -355,7 +355,7 @@ progress::-moz-progress-bar {
 	box-sizing: border-box;
 }
 
-.hesabix-v2-warn-dialog {
+.aban-v2-warn-dialog {
 	max-width: 520px;
 	width: 100%;
 	background: #fff;
@@ -370,13 +370,13 @@ progress::-moz-progress-bar {
 	font-family: 'IRANYekanWeb', sans-serif;
 }
 
-.hesabix-v2-warn-dialog__header {
+.aban-v2-warn-dialog__header {
 	padding: 16px 20px;
 	border-bottom: 1px solid #dcdcde;
 	background: #fff8eb;
 }
 
-.hesabix-v2-warn-dialog__header h3 {
+.aban-v2-warn-dialog__header h3 {
 	margin: 0;
 	padding: 0;
 	font-size: 16px;
@@ -385,16 +385,16 @@ progress::-moz-progress-bar {
 	color: #1d2327;
 }
 
-.hesabix-v2-warn-dialog__body {
+.aban-v2-warn-dialog__body {
 	padding: 18px 20px;
 	color: #1d2327;
 }
 
-.hesabix-v2-warn-dialog__body p {
+.aban-v2-warn-dialog__body p {
 	margin: 0;
 }
 
-.hesabix-v2-warn-dialog__footer {
+.aban-v2-warn-dialog__footer {
 	padding: 12px 20px 16px;
 	display: flex;
 	flex-wrap: wrap;
@@ -404,26 +404,26 @@ progress::-moz-progress-bar {
 	background: #f6f7f7;
 }
 
-.hesabix-v2-connection-actions {
+.aban-v2-connection-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
 
-.hesabix-v2-warn-status {
+.aban-v2-warn-status {
 	margin-top: 10px !important;
 	color: #b32d2e;
 }
 
 /* تنظیمات — نکات اتصال (هشدار) */
-.hesabix-v2-connection-notes {
+.aban-v2-connection-notes {
 	margin: 0 0 18px !important;
 	padding: 10px 12px 14px !important;
 	max-width: 860px;
 }
 
-.hesabix-v2-connection-notes-list {
+.aban-v2-connection-notes-list {
 	margin: 8px 0 10px !important;
 	padding-right: 1.25em !important;
 	padding-inline-start: 1.35em !important;
@@ -431,11 +431,11 @@ progress::-moz-progress-bar {
 	line-height: 1.65;
 }
 
-.hesabix-v2-connection-notes-list li {
+.aban-v2-connection-notes-list li {
 	margin: 6px 0;
 }
 
-.hesabix-v2-connection-notes-ark {
+.aban-v2-connection-notes-ark {
 	margin: 10px 0 0 !important;
 	font-size: 13px;
 	color: #1d2327;
@@ -444,22 +444,22 @@ progress::-moz-progress-bar {
 	border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.hesabix-v2-settings-test-result {
+.aban-v2-settings-test-result {
 	clear: both;
 	margin-top: 8px;
 }
 
-.hesabix-v2-settings-test-result .notice {
+.aban-v2-settings-test-result .notice {
 	margin: 6px 0 0 !important;
 }
 
-/* فهرست سفارش‌ها — وضعیت حسابیکس */
-.hesabix-v2-orders-page .hesabix-v2-orders-feedback .notice.inline {
+/* فهرست سفارش‌ها — وضعیت آبان */
+.aban-v2-orders-page .aban-v2-orders-feedback .notice.inline {
 	margin: 6px 0 !important;
 	display: block;
 }
 
-.hesabix-v2-badge {
+.aban-v2-badge {
 	display: inline-block;
 	padding: 2px 8px;
 	border-radius: 3px;
@@ -468,68 +468,68 @@ progress::-moz-progress-bar {
 	line-height: 1.4;
 }
 
-.hesabix-v2-badge-ok {
+.aban-v2-badge-ok {
 	background: #d5f0dd;
 	color: #14532d;
 }
 
-.hesabix-v2-badge-muted {
+.aban-v2-badge-muted {
 	background: #f0f0f1;
 	color: #50575e;
 }
 
-.hesabix-v2-badge-error {
+.aban-v2-badge-error {
 	background: #fcf0f1;
 	color: #8a1116;
 }
 
-.hesabix-v2-badge-pending {
+.aban-v2-badge-pending {
 	background: #fff8e5;
 	color: #684e07;
 }
 
-.hesabix-v2-badge-warn {
+.aban-v2-badge-warn {
 	background: #ffe7c2;
 	color: #6a3b00;
 }
 
-.hesabix-v2-orders-help ul {
+.aban-v2-orders-help ul {
 	max-width: 900px;
 }
 
 /* —— Profit column / order panel —— */
-.hesabix-v2-profit-amount {
+.aban-v2-profit-amount {
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 	letter-spacing: -0.01em;
 }
 
-.hesabix-v2-profit-positive {
+.aban-v2-profit-positive {
 	color: #0f6b3c;
 }
 
-.hesabix-v2-profit-negative {
+.aban-v2-profit-negative {
 	color: #b42318;
 }
 
-.hesabix-v2-profit-pct,
-.hesabix-v2-profit-empty {
+.aban-v2-profit-pct,
+.aban-v2-profit-empty {
 	font-size: 12px;
 	color: #646970;
 }
 
-.hesabix-v2-profit-curr-hint {
+.aban-v2-profit-curr-hint {
 	font-size: 11px;
 	color: #646970;
 }
 
-.hesabix-v2-profit-details__warn {
+.aban-v2-profit-details__warn {
 	color: #8a6116;
 	font-size: 11px;
 	line-height: 1.5;
 }
 
-.hesabix-v2-refresh-profit.button-link {
+.aban-v2-refresh-profit.button-link {
 	font-size: 11px;
 	padding: 0;
 	height: auto;
@@ -538,11 +538,11 @@ progress::-moz-progress-bar {
 	color: #2271b1;
 }
 
-.hesabix-v2-refresh-profit.button-link:hover {
+.aban-v2-refresh-profit.button-link:hover {
 	color: #135e96;
 }
 
-.hesabix-v2-profit-panel {
+.aban-v2-profit-panel {
 	margin: 12px 0 16px;
 	padding: 12px;
 	border-radius: 8px;
@@ -550,7 +550,7 @@ progress::-moz-progress-bar {
 	border: 1px solid #d8e2ea;
 }
 
-.hesabix-v2-profit-panel__head {
+.aban-v2-profit-panel__head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -558,7 +558,7 @@ progress::-moz-progress-bar {
 	margin-bottom: 8px;
 }
 
-.hesabix-v2-profit-hero {
+.aban-v2-profit-hero {
 	margin: 0 0 8px;
 	display: flex;
 	flex-wrap: wrap;
@@ -566,7 +566,7 @@ progress::-moz-progress-bar {
 	gap: 6px 10px;
 }
 
-.hesabix-v2-profit-hero__label {
+.aban-v2-profit-hero__label {
 	display: block;
 	width: 100%;
 	font-size: 11px;
@@ -574,25 +574,25 @@ progress::-moz-progress-bar {
 	font-weight: 500;
 }
 
-.hesabix-v2-profit-hero__value {
+.aban-v2-profit-hero__value {
 	font-size: 18px;
 	font-weight: 800;
 	line-height: 1.2;
 }
 
-.hesabix-v2-profit-hero__pct {
+.aban-v2-profit-hero__pct {
 	font-size: 12px;
 	font-weight: 600;
 	opacity: 0.85;
 }
 
-.hesabix-v2-profit-details {
+.aban-v2-profit-details {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.hesabix-v2-profit-details li {
+.aban-v2-profit-details li {
 	display: flex;
 	justify-content: space-between;
 	gap: 8px;
@@ -601,13 +601,13 @@ progress::-moz-progress-bar {
 	font-size: 12px;
 }
 
-.hesabix-v2-profit-details__meta {
+.aban-v2-profit-details__meta {
 	color: #646970;
 	font-weight: 400;
 }
 
 /* —— Marketplace upsell banner —— */
-.hesabix-v2-mp-banner {
+.aban-v2-mp-banner {
 	position: relative;
 	overflow: hidden;
 	margin: 16px 0 20px;
@@ -618,7 +618,7 @@ progress::-moz-progress-bar {
 	box-shadow: 0 10px 28px rgba(11, 61, 92, 0.18);
 }
 
-.hesabix-v2-mp-banner__glow {
+.aban-v2-mp-banner__glow {
 	position: absolute;
 	inset: -40% auto auto -10%;
 	width: 55%;
@@ -627,7 +627,7 @@ progress::-moz-progress-bar {
 	pointer-events: none;
 }
 
-.hesabix-v2-mp-banner__content {
+.aban-v2-mp-banner__content {
 	position: relative;
 	display: flex;
 	flex-wrap: wrap;
@@ -637,12 +637,12 @@ progress::-moz-progress-bar {
 	padding: 22px 24px;
 }
 
-.hesabix-v2-mp-banner__copy {
+.aban-v2-mp-banner__copy {
 	flex: 1 1 320px;
 	max-width: 640px;
 }
 
-.hesabix-v2-mp-banner__eyebrow {
+.aban-v2-mp-banner__eyebrow {
 	margin: 0 0 6px;
 	font-size: 11px;
 	font-weight: 700;
@@ -651,7 +651,7 @@ progress::-moz-progress-bar {
 	color: #9ed4e8;
 }
 
-.hesabix-v2-mp-banner__title {
+.aban-v2-mp-banner__title {
 	margin: 0 0 8px;
 	font-size: 20px;
 	line-height: 1.35;
@@ -659,14 +659,14 @@ progress::-moz-progress-bar {
 	color: #fff;
 }
 
-.hesabix-v2-mp-banner__text {
+.aban-v2-mp-banner__text {
 	margin: 0 0 12px;
 	font-size: 13px;
 	line-height: 1.7;
 	color: rgba(244, 248, 251, 0.88);
 }
 
-.hesabix-v2-mp-banner__alert {
+.aban-v2-mp-banner__alert {
 	margin: 0 0 12px;
 	padding: 8px 10px;
 	border-radius: 6px;
@@ -676,20 +676,20 @@ progress::-moz-progress-bar {
 	font-size: 12px;
 }
 
-.hesabix-v2-mp-banner__alert--soft {
+.aban-v2-mp-banner__alert--soft {
 	background: rgba(255, 255, 255, 0.08);
 	border-color: rgba(255, 255, 255, 0.18);
 	color: rgba(244, 248, 251, 0.9);
 }
 
-.hesabix-v2-mp-banner__actions {
+.aban-v2-mp-banner__actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 	align-items: center;
 }
 
-.hesabix-v2-mp-banner__cta {
+.aban-v2-mp-banner__cta {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -705,14 +705,14 @@ progress::-moz-progress-bar {
 	transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.hesabix-v2-mp-banner__cta:hover {
+.aban-v2-mp-banner__cta:hover {
 	background: #ffc94a;
 	transform: translateY(-1px);
 	color: #122028 !important;
 }
 
-.hesabix-v2-mp-banner__refresh,
-.hesabix-v2-mp-banner__dismiss {
+.aban-v2-mp-banner__refresh,
+.aban-v2-mp-banner__dismiss {
 	background: transparent;
 	border: 1px solid rgba(255, 255, 255, 0.28);
 	color: #e8f3f8;
@@ -723,12 +723,12 @@ progress::-moz-progress-bar {
 	font-family: inherit;
 }
 
-.hesabix-v2-mp-banner__refresh:hover,
-.hesabix-v2-mp-banner__dismiss:hover {
+.aban-v2-mp-banner__refresh:hover,
+.aban-v2-mp-banner__dismiss:hover {
 	background: rgba(255, 255, 255, 0.08);
 }
 
-.hesabix-v2-mp-banner__aside {
+.aban-v2-mp-banner__aside {
 	flex: 0 1 200px;
 	display: flex;
 	flex-direction: column;
@@ -737,7 +737,7 @@ progress::-moz-progress-bar {
 	min-width: 160px;
 }
 
-.hesabix-v2-mp-banner__mark {
+.aban-v2-mp-banner__mark {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -751,7 +751,7 @@ progress::-moz-progress-bar {
 	letter-spacing: 0.02em;
 }
 
-.hesabix-v2-mp-banner__perks {
+.aban-v2-mp-banner__perks {
 	margin: 0;
 	padding: 0 0 0 16px;
 	font-size: 12px;
@@ -759,16 +759,16 @@ progress::-moz-progress-bar {
 	color: rgba(244, 248, 251, 0.85);
 }
 
-.hesabix-v2-bridge-hint {
+.aban-v2-bridge-hint {
 	border-right: 4px solid #2271b1;
 }
 
 @media (max-width: 782px) {
-	.hesabix-v2-mp-banner__title {
+	.aban-v2-mp-banner__title {
 		font-size: 17px;
 	}
 
-	.hesabix-v2-mp-banner__aside {
+	.aban-v2-mp-banner__aside {
 		width: 100%;
 	}
 }

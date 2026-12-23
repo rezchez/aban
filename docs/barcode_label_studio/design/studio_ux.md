@@ -150,7 +150,7 @@ Text · Barcode · QR · DataMatrix · Image · Rectangle · Line
 
 ## ۱۱) دسترس‌پذیری و RTL
 
-- کل shell RTL مطابق حسابیکس
+- کل shell RTL مطابق آبان
 - مختصات منطقی canvas چپ→راست در فضای لیبل (استاندارد چاپ)؛ UI فارسی حول آن
 - همه کنترل‌ها `tooltip` و `Semantics` حداقلی
 - کنتراست handles روی لیبل تیره/روشن کافی

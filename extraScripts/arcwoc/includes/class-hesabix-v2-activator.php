@@ -3,11 +3,11 @@
  * Fired during plugin activation
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
-class Hesabix_V2_Activator
+class Aban_V2_Activator
 {
 	/**
 	 * Activate the plugin
@@ -20,14 +20,14 @@ class Hesabix_V2_Activator
 		$charset_collate = $wpdb->get_charset_collate();
 
 		// Create main mapping table
-		$table_name = $wpdb->prefix . 'hesabix_v2';
+		$table_name = $wpdb->prefix . 'aban_v2';
 		$sql = "CREATE TABLE IF NOT EXISTS $table_name (
 			id bigint(20) NOT NULL AUTO_INCREMENT,
 			entity_type varchar(50) NOT NULL COMMENT 'product, customer, order, variation',
 			wc_id bigint(20) NOT NULL COMMENT 'ID in WooCommerce',
 			wc_parent_id bigint(20) DEFAULT NULL COMMENT 'Parent ID for variations',
-			hesabix_id bigint(20) NOT NULL COMMENT 'ID in Hesabix',
-			hesabix_type varchar(50) DEFAULT NULL COMMENT 'Type in Hesabix',
+			aban_id bigint(20) NOT NULL COMMENT 'ID in Aban',
+			aban_type varchar(50) DEFAULT NULL COMMENT 'Type in Aban',
 			business_id int(11) NOT NULL COMMENT 'Business ID',
 			sync_status varchar(20) DEFAULT 'synced' COMMENT 'synced, pending, error',
 			last_sync_at datetime DEFAULT NULL COMMENT 'Last sync timestamp',
@@ -38,14 +38,14 @@ class Hesabix_V2_Activator
 			meta_data longtext DEFAULT NULL COMMENT 'Additional JSON data',
 			PRIMARY KEY (id),
 			UNIQUE KEY unique_mapping (entity_type, wc_id, wc_parent_id, business_id),
-			KEY idx_hesabix (hesabix_id, business_id),
+			KEY idx_aban (aban_id, business_id),
 			KEY idx_entity (entity_type, wc_id),
 			KEY idx_sync_status (sync_status),
 			KEY idx_business (business_id)
 		) $charset_collate;";
 
 		// Create sync log table
-		$log_table = $wpdb->prefix . 'hesabix_v2_sync_log';
+		$log_table = $wpdb->prefix . 'aban_v2_sync_log';
 		$sql_log = "CREATE TABLE IF NOT EXISTS $log_table (
 			id bigint(20) NOT NULL AUTO_INCREMENT,
 			entity_type varchar(50) NOT NULL,
@@ -64,7 +64,7 @@ class Hesabix_V2_Activator
 		) $charset_collate;";
 
 		// Create queue table for background sync
-		$queue_table = $wpdb->prefix . 'hesabix_v2_queue';
+		$queue_table = $wpdb->prefix . 'aban_v2_queue';
 		$sql_queue = "CREATE TABLE IF NOT EXISTS $queue_table (
 			id bigint(20) NOT NULL AUTO_INCREMENT,
 			entity_type varchar(50) NOT NULL,
@@ -89,30 +89,30 @@ class Hesabix_V2_Activator
 		dbDelta($sql_queue);
 
 		// Save database version
-		update_option('hesabix_v2_db_version', '2.0.0');
+		update_option('aban_v2_db_version', '2.0.0');
 
 		// Set default options
-		if (!get_option('hesabix_v2_api_base_url')) {
-			update_option('hesabix_v2_api_base_url', HESABIX_V2_API_BASE_URL);
+		if (!get_option('aban_v2_api_base_url')) {
+			update_option('aban_v2_api_base_url', ABAN_V2_API_BASE_URL);
 		}
 
-		add_option('hesabix_v2_invoice_payment_destination', 'bank');
-		add_option('hesabix_v2_default_cash_register_id', '');
+		add_option('aban_v2_invoice_payment_destination', 'bank');
+		add_option('aban_v2_default_cash_register_id', '');
 
-		if (!get_option('hesabix_v2_enabled')) {
-			update_option('hesabix_v2_enabled', false);
+		if (!get_option('aban_v2_enabled')) {
+			update_option('aban_v2_enabled', false);
 		}
 
-		if (!get_option('hesabix_v2_debug_mode')) {
-			update_option('hesabix_v2_debug_mode', false);
+		if (!get_option('aban_v2_debug_mode')) {
+			update_option('aban_v2_debug_mode', false);
 		}
 
-		add_option('hesabix_v2_opening_inventory_completed', false);
-		add_option('hesabix_v2_opening_inventory_prefs', array());
-		add_option('hesabix_v2_delete_data_on_uninstall', false);
+		add_option('aban_v2_opening_inventory_completed', false);
+		add_option('aban_v2_opening_inventory_prefs', array());
+		add_option('aban_v2_delete_data_on_uninstall', false);
 
 		add_option(
-			'hesabix_v2_stock_pull',
+			'aban_v2_stock_pull',
 			array(
 				'enabled' => false,
 				'warehouse_scope' => 'default',
@@ -125,17 +125,17 @@ class Hesabix_V2_Activator
 		);
 
 		add_option(
-			'hesabix_v2_inventory_policy',
+			'aban_v2_inventory_policy',
 			array(
-				'source_of_truth' => 'hesabix',
-				'push_wc_qty_to_hesabix' => false,
+				'source_of_truth' => 'aban',
+				'push_wc_qty_to_aban' => false,
 				'accept_remote_stock_push' => true,
 				'conflict_sample_limit' => 25,
 			)
 		);
 
 		add_option(
-			'hesabix_v2_invoice_warehouse_rules',
+			'aban_v2_invoice_warehouse_rules',
 			array(
 				'resolution' => 'default',
 				'rules' => array(),
@@ -156,7 +156,7 @@ class Hesabix_V2_Activator
 			'sync_product_stock' => true,
 			'track_inventory_policy' => 'wc',
 			'sync_product_categories' => true,
-			'sync_category_link_by_name_in_hesabix' => false,
+			'sync_category_link_by_name_in_aban' => false,
 			'create_customer_on_order' => true,
 			'sync_order_on_checkout' => true,
 			'sync_order_on_payment_complete' => false,
@@ -183,24 +183,24 @@ class Hesabix_V2_Activator
 			'queue_items_per_cron_run' => 15,
 		);
 
-		if (!get_option('hesabix_v2_sync_settings')) {
-			update_option('hesabix_v2_sync_settings', $default_sync_settings);
+		if (!get_option('aban_v2_sync_settings')) {
+			update_option('aban_v2_sync_settings', $default_sync_settings);
 		} else {
-			$existing = get_option('hesabix_v2_sync_settings', array());
+			$existing = get_option('aban_v2_sync_settings', array());
 			if (is_array($existing)) {
 				$merged = array_merge($default_sync_settings, $existing);
-				update_option('hesabix_v2_sync_settings', $merged);
+				update_option('aban_v2_sync_settings', $merged);
 			}
 		}
 
 		// Show setup wizard on first activation
-		if (!get_option('hesabix_v2_setup_completed')) {
-			set_transient('hesabix_v2_show_setup_wizard', true, 60 * 60); // 1 hour
+		if (!get_option('aban_v2_setup_completed')) {
+			set_transient('aban_v2_show_setup_wizard', true, 60 * 60); // 1 hour
 		}
 
 		// Create log directory
 		$upload_dir = wp_upload_dir();
-		$log_dir = $upload_dir['basedir'] . '/hesabix-v2-logs';
+		$log_dir = $upload_dir['basedir'] . '/aban-v2-logs';
 		if (!file_exists($log_dir)) {
 			wp_mkdir_p($log_dir);
 			// Add .htaccess to protect logs
@@ -208,12 +208,12 @@ class Hesabix_V2_Activator
 		}
 
 		// Schedule cron jobs
-		if (!wp_next_scheduled('hesabix_v2_process_queue')) {
-			wp_schedule_event(time(), 'every_5_minutes', 'hesabix_v2_process_queue');
+		if (!wp_next_scheduled('aban_v2_process_queue')) {
+			wp_schedule_event(time(), 'every_5_minutes', 'aban_v2_process_queue');
 		}
 
-		if (!wp_next_scheduled('hesabix_v2_clean_old_logs')) {
-			wp_schedule_event(time(), 'daily', 'hesabix_v2_clean_old_logs');
+		if (!wp_next_scheduled('aban_v2_clean_old_logs')) {
+			wp_schedule_event(time(), 'daily', 'aban_v2_clean_old_logs');
 		}
 
 		// Flush rewrite rules
@@ -229,7 +229,7 @@ class Hesabix_V2_Activator
 	{
 		$schedules['every_5_minutes'] = array(
 			'interval' => 300,
-			'display'  => __('هر 5 دقیقه', 'hesabix-v2')
+			'display'  => __('هر 5 دقیقه', 'aban-v2')
 		);
 		
 		return $schedules;

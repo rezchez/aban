@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/services/business_dashboard_service.dart';
-import 'package:hesabix_ui/core/api_client.dart';
+import 'package:aban_ui/services/business_dashboard_service.dart';
+import 'package:aban_ui/core/api_client.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
@@ -8,7 +8,7 @@ import '../../core/calendar_controller.dart';
 import '../../widgets/date_input_field.dart';
 import '../../core/date_utils.dart';
 import 'package:shamsi_date/shamsi_date.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class FiscalYearSettingsPage extends StatefulWidget {
   final int businessId;
@@ -71,7 +71,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
   String _autoTitle() {
     if (_endDate == null || _calendarController == null) return '';
     final isJalali = _calendarController!.isJalali;
-    final endStr = HesabixDateUtils.formatForDisplay(_endDate, isJalali);
+    final endStr = AbanDateUtils.formatForDisplay(_endDate, isJalali);
     return 'سال مالی منتهی به $endStr';
   }
 
@@ -268,8 +268,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
   }
 
   String? _overlapErrorFor(DateTime start, DateTime end) {
-    final s = HesabixDateUtils.toDateOnlyLocal(start);
-    final e = HesabixDateUtils.toDateOnlyLocal(end);
+    final s = AbanDateUtils.toDateOnlyLocal(start);
+    final e = AbanDateUtils.toDateOnlyLocal(end);
     final sid = _currentFiscalYear?['id'];
     final currentId = sid is int ? sid : int.tryParse('$sid');
     for (final row in _fiscalYearsForBounds) {
@@ -281,8 +281,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
       final os = _dateFromFiscalRow(row, 'start_date');
       final oe = _dateFromFiscalRow(row, 'end_date');
       if (os == null || oe == null) continue;
-      final os0 = HesabixDateUtils.toDateOnlyLocal(os);
-      final oe0 = HesabixDateUtils.toDateOnlyLocal(oe);
+      final os0 = AbanDateUtils.toDateOnlyLocal(os);
+      final oe0 = AbanDateUtils.toDateOnlyLocal(oe);
       if (!_rangesOverlap(s, e, os0, oe0)) continue;
       final title = row['title']?.toString() ?? 'سال مالی دیگر';
       return 'بازهٔ انتخاب‌شده با سال مالی «$title» همپوشانی دارد.';
@@ -300,14 +300,14 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     for (final row in _fiscalYearsForBounds) {
       final s = _dateFromFiscalRow(row, 'start_date');
       final e = _dateFromFiscalRow(row, 'end_date');
-      if (s != null) seeds.add(HesabixDateUtils.toDateOnlyLocal(s));
-      if (e != null) seeds.add(HesabixDateUtils.toDateOnlyLocal(e));
+      if (s != null) seeds.add(AbanDateUtils.toDateOnlyLocal(s));
+      if (e != null) seeds.add(AbanDateUtils.toDateOnlyLocal(e));
     }
     if (_startDate != null) {
-      seeds.add(HesabixDateUtils.toDateOnlyLocal(_startDate!));
+      seeds.add(AbanDateUtils.toDateOnlyLocal(_startDate!));
     }
     if (_endDate != null) {
-      seeds.add(HesabixDateUtils.toDateOnlyLocal(_endDate!));
+      seeds.add(AbanDateUtils.toDateOnlyLocal(_endDate!));
     }
     var lo = seeds.reduce((a, b) => a.isBefore(b) ? a : b);
     var hi = seeds.reduce((a, b) => a.isAfter(b) ? a : b);
@@ -507,7 +507,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                           _startDate = d;
                                           if (_startDate != null) {
                                             final suggestedEnd =
-                                                HesabixDateUtils.fiscalYearInclusiveEndFromStart(
+                                                AbanDateUtils.fiscalYearInclusiveEndFromStart(
                                               _startDate!,
                                               _calendarController!.isJalali,
                                             );

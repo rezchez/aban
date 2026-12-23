@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/admin_legacy_import_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/admin_legacy_import_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
 
 class LegacyDatabaseImportPage extends StatefulWidget {
   const LegacyDatabaseImportPage({super.key});
@@ -291,7 +291,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          'دامپ MySQL نسخه قدیمی Hesabix (phpMyAdmin) یا فایل .hs60 / .zip حاوی SQL را آپلود کنید. '
+          'دامپ MySQL نسخه قدیمی Aban (phpMyAdmin) یا فایل .hs60 / .zip حاوی SQL را آپلود کنید. '
           'داده‌ها از مسیر سرویس‌های استاندارد (فاکتور، دریافت/پرداخت، هزینه/درآمد، حواله انبار، انتقال، تراز افتتاحیه، چک) ثبت می‌شوند.',
           style: theme.textTheme.bodyMedium,
         ),

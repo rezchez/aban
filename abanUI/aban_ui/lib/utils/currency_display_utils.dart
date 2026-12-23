@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/utils/number_formatters.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 
 /// برچسب کوتاه برای tooltip و suffix مبلغ از نقشهٔ ارز کسب‌کار (API): نماد، یا کد، یا عنوان.
 String currencyUnitLabelFromBusinessCurrencyMap(

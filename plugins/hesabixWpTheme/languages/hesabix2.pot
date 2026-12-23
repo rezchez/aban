@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Hesabix2\n"
+"Project-Id-Version: Aban2\n"
 "POT-Creation-Date: 2026-05-03 12:32+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

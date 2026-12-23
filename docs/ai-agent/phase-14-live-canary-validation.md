@@ -131,7 +131,7 @@ Per arm: p50 / p95 / p99 برای:
 اگر یک کانال مشکل دارد، **channel-specific HOLD** بهتر از Rollback کامل است:
 
 ```text
-HESABIX_INDEXED_CANDIDATE_CHANNEL_HOLD=ticket,crm
+ABAN_INDEXED_CANDIDATE_CHANNEL_HOLD=ticket,crm
 ```
 
 بدون kill کل Canary و بدون restart.
@@ -143,8 +143,8 @@ HESABIX_INDEXED_CANDIDATE_CHANNEL_HOLD=ticket,crm
 بدون restart:
 
 ```text
-HESABIX_INDEXED_CANDIDATE_KILL=1
-HESABIX_INDEXED_CANDIDATE_RETRIEVAL=0
+ABAN_INDEXED_CANDIDATE_KILL=1
+ABAN_INDEXED_CANDIDATE_RETRIEVAL=0
 ```
 
 هر دو Experiment را به Control تبدیل می‌کنند. Adaptive K / Hybrid / Schema دست نخورده می‌مانند.

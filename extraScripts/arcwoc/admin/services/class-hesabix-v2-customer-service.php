@@ -3,15 +3,15 @@
  * Customer Service
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
-class Hesabix_V2_Customer_Service
+class Aban_V2_Customer_Service
 {
 
 	/**
-	 * نقش‌های کاربری مشمول همگام‌سازی دسته‌ای و صفحهٔ «مشتریان» حسابیکس.
+	 * نقش‌های کاربری مشمول همگام‌سازی دسته‌ای و صفحهٔ «مشتریان» آبان.
 	 *
 	 * @since      3.3.5
 	 * @return array<int,string>
@@ -19,7 +19,7 @@ class Hesabix_V2_Customer_Service
 	public static function get_customer_list_roles()
 	{
 		$r = apply_filters(
-			'hesabix_v2_customers_list_roles',
+			'aban_v2_customers_list_roles',
 			array('customer', 'subscriber')
 		);
 		if (!is_array($r)) {
@@ -140,7 +140,7 @@ class Hesabix_V2_Customer_Service
 	 */
 	public static function get_sync_status($customer_id)
 	{
-		$db = new Hesabix_V2_DB_Service();
+		$db = new Aban_V2_DB_Service();
 		return $db->get_mapping('customer', $customer_id);
 	}
 
@@ -205,7 +205,7 @@ class Hesabix_V2_Customer_Service
 				continue;
 			}
 			$ph = get_user_meta($uid, 'billing_phone', true);
-			$san = Hesabix_V2_Validation::sanitize_mobile((string) $ph);
+			$san = Aban_V2_Validation::sanitize_mobile((string) $ph);
 			if (!$san) {
 				continue;
 			}

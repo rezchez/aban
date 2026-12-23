@@ -80,7 +80,7 @@ if not workflow_data:
 **راه‌حل پیشنهادی:** اضافه کردن validation برای ساختار JSON
 
 ### 7. عدم بررسی duplicate node IDs در frontend
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflow_visual_editor_page.dart`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflow_visual_editor_page.dart`  
 **مشکل:** هنگام افزودن node جدید، بررسی نمی‌شود که ID تکراری نباشد  
 **ریسک:** تداخل در اجرای workflow  
 **راه‌حل پیشنهادی:** بررسی duplicate ID قبل از افزودن node
@@ -95,7 +95,7 @@ if not workflow_data:
 **مثال:** در خط 142-192، اگر exception رخ دهد، ممکن است execution record ذخیره شود اما workflow کامل نشود
 
 ### 9. عدم validation برای empty workflow_data
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflow_visual_editor_page.dart:587`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflow_visual_editor_page.dart:587`  
 **مشکل:** هنگام ذخیره، بررسی نمی‌شود که workflow_data خالی نباشد  
 **کد:**
 ```dart
@@ -104,7 +104,7 @@ if not workflow_data:
 **راه‌حل پیشنهادی:** بررسی قبل از ارسال به API
 
 ### 10. استفاده از localization string به جای enum value
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflow_visual_editor_page.dart:586`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflow_visual_editor_page.dart:586`  
 **مشکل:** status با مقدار localization string تنظیم می‌شود  
 **کد مشکل‌دار:**
 ```dart
@@ -114,7 +114,7 @@ if not workflow_data:
 **راه‌حل پیشنهادی:** استفاده از enum value (مثل "پیش‌نویس")
 
 ### 11. Hardcoded status values در frontend
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflows_page.dart:44-48`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflows_page.dart:44-48`  
 **مشکل:** mapping status با مقادیر hardcoded فارسی  
 **کد مشکل‌دار:**
 ```dart
@@ -132,16 +132,16 @@ static const Map<String, String> _statusApiValues = {
 ## 📝 مشکلات UX/UI
 
 ### 12. عدم نمایش loading state در برخی عملیات
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflow_visual_editor_page.dart`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflow_visual_editor_page.dart`  
 **مشکل:** در عملیات async مثل `_loadTemplate` و `_saveAsTemplate` loading indicator نمایش داده نمی‌شود
 
 ### 13. عدم retry logic برای failed requests
-**فایل:** `hesabixUI/hesabix_ui/lib/services/workflow_service.dart`  
+**فایل:** `abanUI/aban_ui/lib/services/workflow_service.dart`  
 **مشکل:** در صورت خطای شبکه، retry نمی‌شود  
 **راه‌حل پیشنهادی:** اضافه کردن retry logic با exponential backoff
 
 ### 14. عدم نمایش خطای دقیق در برخی موارد
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflows_page.dart:536-541`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflows_page.dart:536-541`  
 **مشکل:** در `_runWorkflow`، خطای دقیق نمایش داده نمی‌شود  
 **کد:**
 ```dart
@@ -160,7 +160,7 @@ SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflow
 **راه‌حل پیشنهادی:** استفاده از optimistic locking با `updated_at` یا version field
 
 ### 16. عدم بررسی workflow status قبل از execute
-**فایل:** `hesabixUI/hesabix_ui/lib/pages/business/workflows_page.dart:525-542`  
+**فایل:** `abanUI/aban_ui/lib/pages/business/workflows_page.dart:525-542`  
 **مشکل:** در `_runWorkflow`، بررسی نمی‌شود که workflow فعال است یا نه  
 **راه‌حل پیشنهادی:** بررسی status قبل از اجرا
 

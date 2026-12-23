@@ -20,7 +20,7 @@ import '../../utils/responsive_helper.dart';
 import '../../constants/frequent_description_scope.dart';
 import '../../widgets/inputs/frequent_description_text_field.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ExpenseIncomePage extends StatefulWidget {
   final int businessId;

@@ -107,11 +107,11 @@ class _MessengerSyncDialogState extends State<MessengerSyncDialog>
     setState(() => _isSending = true);
     try {
       final bytes = await _resolveBackupBytes();
-      final fname = widget.backupFilename ?? 'hesabix_backup_${DateTime.now().millisecondsSinceEpoch}.hbx';
+      final fname = widget.backupFilename ?? 'aban_backup_${DateTime.now().millisecondsSinceEpoch}.hbx';
       await _syncService.shareBackupViaSystem(
         bytes: bytes,
         filename: fname,
-        title: 'ارسال پشتیبان حسابیکس',
+        title: 'ارسال پشتیبان آبان',
       );
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: 'خطا در اشتراک‌گذاری: $e');
@@ -135,7 +135,7 @@ class _MessengerSyncDialogState extends State<MessengerSyncDialog>
 
     try {
       final bytes = await _resolveBackupBytes();
-      final fname = widget.backupFilename ?? 'hesabix_backup_${DateTime.now().millisecondsSinceEpoch}.hbx';
+      final fname = widget.backupFilename ?? 'aban_backup_${DateTime.now().millisecondsSinceEpoch}.hbx';
       await _syncService.sendToBale(
         bytes: bytes,
         filename: fname,
@@ -173,7 +173,7 @@ class _MessengerSyncDialogState extends State<MessengerSyncDialog>
 
     try {
       final bytes = await _resolveBackupBytes();
-      final fname = widget.backupFilename ?? 'hesabix_backup_${DateTime.now().millisecondsSinceEpoch}.hbx';
+      final fname = widget.backupFilename ?? 'aban_backup_${DateTime.now().millisecondsSinceEpoch}.hbx';
       await _syncService.sendToTelegram(
         bytes: bytes,
         filename: fname,

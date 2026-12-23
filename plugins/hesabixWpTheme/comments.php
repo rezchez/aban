@@ -2,7 +2,7 @@
 /**
  * قالب بخش نظرات
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if (post_password_required()) {
@@ -24,7 +24,7 @@ $comment_count = get_comments_number();
             'style'       => 'ol',
             'short_ping'  => true,
             'avatar_size' => 44,
-            'callback'    => 'hesabix2_comment_callback',
+            'callback'    => 'aban2_comment_callback',
             'max_depth'   => 3,
         ));
         ?>
@@ -41,7 +41,7 @@ $comment_count = get_comments_number();
             'title_reply'       => '',
             'title_reply_to'    => '',
             'cancel_reply_link' => 'لغو',
-            'label_submit'      => __('ارسال نظر', 'hesabix2'),
+            'label_submit'      => __('ارسال نظر', 'aban2'),
             'class_submit'      => 'single-comment-submit',
         ));
         ?>

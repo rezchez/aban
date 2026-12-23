@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
-import 'package:hesabix_ui/utils/financial_report_navigation.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/widgets/data_table/helpers/data_table_utils.dart';
+import 'package:aban_ui/utils/financial_report_navigation.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// نمای درختی تراز آزمایشی با امکان drill-down به دفتر کل.
 class TrialBalanceTreeView extends StatefulWidget {

@@ -115,7 +115,7 @@ Write-Host "مهم: برای استفاده از Flutter، یک Terminal جدی�
 Write-Host "یا در همین terminal دستورات زیر را اجرا کنید:" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "  `$env:Path += ';$flutterBinPath'" -ForegroundColor White
-Write-Host "  cd hesabixUI\hesabix_ui" -ForegroundColor White
+Write-Host "  cd abanUI\aban_ui" -ForegroundColor White
 Write-Host "  flutter pub get" -ForegroundColor White
 Write-Host "  flutter build windows" -ForegroundColor White
 Write-Host ""

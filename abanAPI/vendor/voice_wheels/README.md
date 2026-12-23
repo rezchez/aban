@@ -7,7 +7,7 @@
 روی ماشینی با دسترسی به PyPI:
 
 ```bash
-cd /path/to/hesabix/app
+cd /path/to/aban/app
 bash scripts/populate_voice_wheels_vendor.sh
 # سپس پوشه vendor/voice_wheels را به سرور منتقل کنید (rsync/git-lfs)
 ```

@@ -44,7 +44,7 @@ from app.services.ai.ai_tool_rank import score_tool_for_query
 from app.services.ai.ai_tool_retrieval_index import ToolRetrievalIndex
 from app.services.ai.ai_tool_scale_bench import QUERY, SIZES, _build_index, _catalog
 
-PHASE11_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-11")
+PHASE11_DIR = Path("/opt/aban/app/docs/ai-agent/evals/phase-11")
 FINAL_KS = (10, 15, 20, 48)
 PHASE6_BASELINE = {
     10: 0.9549,

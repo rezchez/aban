@@ -10,7 +10,7 @@ from app.core.datetime_utils import utc_now_aware
 
 
 class BusinessMigrationLog(Base):
-    """ثبت تاریخچه و لاگ عملیات مهاجرت از سایر نرم‌افزارهای مالی به حسابیکس."""
+    """ثبت تاریخچه و لاگ عملیات مهاجرت از سایر نرم‌افزارهای مالی به آبان."""
 
     __tablename__ = "business_migration_logs"
 

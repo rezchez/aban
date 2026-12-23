@@ -23,8 +23,8 @@ import '../../services/business_dashboard_service.dart';
 import '../../services/marketplace_service.dart';
 import '../../core/api_client.dart';
 import '../../core/fiscal_year_controller.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../theme/brand_logo.dart';
 import 'receipts_payments_list_page.dart' show BulkSettlementDialog;
 import '../../widgets/document/document_form_dialog.dart';
@@ -1309,10 +1309,10 @@ class _BusinessShellState extends State<BusinessShell> {
 
   bool _isTelephonyPluginActive() => _isPluginCodeLicensed('asterisk_issabel_connector');
 
-  bool _isWooCommerceHesabixPluginActive() {
+  bool _isWooCommerceAbanPluginActive() {
     try {
       final plug = _businessPlugins.firstWhere(
-        (plugin) => plugin['plugin_code'] == 'woocommerce_hesabix',
+        (plugin) => plugin['plugin_code'] == 'woocommerce_aban',
         orElse: () => <String, dynamic>{},
       );
       return plug['is_active'] == true;
@@ -2801,7 +2801,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
     // نوار دوم: تب‌ها یا نام کسب‌وکار / تاریخ (فقط دسکتاپ)
     final bool isJalali = widget.calendarController?.isJalali ?? true;
-    final String dateTimeStr = HesabixDateUtils.formatDateTimeWithWeekday(
+    final String dateTimeStr = AbanDateUtils.formatDateTimeWithWeekday(
       DateTime.now(),
       isJalali,
       t.localeName,
@@ -4032,7 +4032,7 @@ class _BusinessShellState extends State<BusinessShell> {
     final section = _sectionForMenuItem(item, t);
 
     if (item.path != null && item.path!.contains('/woocommerce')) {
-      if (!_isWooCommerceHesabixPluginActive()) {
+      if (!_isWooCommerceAbanPluginActive()) {
         return false;
       }
       if (widget.authStore.currentBusiness?.isOwner == true) {

@@ -1,7 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/services/support_service.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/services/support_service.dart';
 
 class TicketAttachmentPicker extends StatelessWidget {
   final List<SupportAttachment> pendingAttachments;

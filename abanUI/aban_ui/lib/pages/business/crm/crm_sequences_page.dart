@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/crm/crm_delete_confirm_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_responsive_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/crm/crm_delete_confirm_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_responsive_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 /// عناوین اقدام‌های توالی خودکار
 const Map<String, String> kSequenceActionLabels = {
@@ -79,7 +79,7 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('توالی‌های خودکار'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (canWrite)
             IconButton(

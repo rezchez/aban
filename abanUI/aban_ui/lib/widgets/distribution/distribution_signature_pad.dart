@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 /// پد امضای لمسی برای POD — مختصات نسبت به خود پد است.
 class DistributionSignaturePad extends StatefulWidget {

@@ -444,7 +444,7 @@ Future<void> downloadImportTemplate({
 
 - کد موجود: `abanAPI/adapters/api/v1/products.py` (ایمپورت محصولات)
 - کد موجود: `abanAPI/adapters/api/v1/persons.py` (ایمپورت اشخاص)
-- ویجت موجود: `hesabixUI/hesabix_ui/lib/widgets/product/product_import_dialog.dart`
+- ویجت موجود: `abanUI/aban_ui/lib/widgets/product/product_import_dialog.dart`
 - سرویس فاکتور: `abanAPI/app/services/invoice_service.py`
 - API فاکتور: `abanAPI/adapters/api/v1/invoices.py`
 

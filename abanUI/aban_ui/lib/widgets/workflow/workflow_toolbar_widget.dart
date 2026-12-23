@@ -4,7 +4,7 @@ import '../../models/workflow_editor_state.dart';
 import '../../utils/workflow_auto_layout.dart';
 import '../../utils/workflow_responsive.dart';
 import 'workflow_connection_help_dialog.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// Toolbar برای workflow editor
 class WorkflowToolbarWidget extends StatelessWidget {

@@ -59,8 +59,8 @@ API پیش از ایجاد شخص، کاندیداهای همان کسب‌وک�
 
 ## مسیرهای پیاده‌سازی
 
-- رابط و رفتار صفحه‌کلید: `hesabixUI/hesabix_ui/lib/widgets/invoice/customer_combobox_widget.dart`
-- تجزیهٔ نام و موبایل: `hesabixUI/hesabix_ui/lib/utils/customer_quick_entry.dart`
-- فراخوانی API: `hesabixUI/hesabix_ui/lib/services/customer_service.dart`
+- رابط و رفتار صفحه‌کلید: `abanUI/aban_ui/lib/widgets/invoice/customer_combobox_widget.dart`
+- تجزیهٔ نام و موبایل: `abanUI/aban_ui/lib/utils/customer_quick_entry.dart`
+- فراخوانی API: `abanUI/aban_ui/lib/services/customer_service.dart`
 - endpoint: `POST /api/v1/customers/quick-resolve`
 - منطق تطبیق و ایجاد: `abanAPI/app/services/customer_quick_entry_service.py`

@@ -15,7 +15,7 @@
 - حالا reference به صورت `$node_id.field_name` ذخیره می‌شود
 
 **فایل تغییر یافته:**
-- `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
+- `abanUI/aban_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
 
 **ویژگی‌های جدید:**
 - ✅ انتخاب نود از لیست

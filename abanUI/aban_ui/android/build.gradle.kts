@@ -1,5 +1,5 @@
-val hesabixGradleMirror: String =
-    providers.gradleProperty("hesabix.gradle.mirror")
+val abanGradleMirror: String =
+    providers.gradleProperty("aban.gradle.mirror")
         .orElse("https://maven.myket.ir")
         .get()
         .trimEnd('/')
@@ -10,9 +10,9 @@ allprojects {
         maven { url = uri("file:///tmp/flutter_repo") }
         // Myket: androidx/* و com/* بدون پیشوند android/maven2
         maven { url = uri("https://maven.myket.ir/") }
-        maven { url = uri("${hesabixGradleMirror}/android/maven2/") }
-        maven { url = uri("${hesabixGradleMirror}/maven2/") }
-        maven { url = uri("${hesabixGradleMirror}/gradle-plugins/") }
+        maven { url = uri("${abanGradleMirror}/android/maven2/") }
+        maven { url = uri("${abanGradleMirror}/maven2/") }
+        maven { url = uri("${abanGradleMirror}/gradle-plugins/") }
         mavenCentral()
         google()
     }
@@ -33,10 +33,10 @@ subprojects {
             repositories {
                 maven { url = uri("file:///tmp/flutter_repo") }
                 maven { url = uri("https://maven.myket.ir/") }
-                maven { url = uri("${hesabixGradleMirror}/") }
-                maven { url = uri("${hesabixGradleMirror}/android/maven2/") }
-                maven { url = uri("${hesabixGradleMirror}/maven2/") }
-                maven { url = uri("${hesabixGradleMirror}/gradle-plugins/") }
+                maven { url = uri("${abanGradleMirror}/") }
+                maven { url = uri("${abanGradleMirror}/android/maven2/") }
+                maven { url = uri("${abanGradleMirror}/maven2/") }
+                maven { url = uri("${abanGradleMirror}/gradle-plugins/") }
                 mavenCentral()
                 google()
             }
@@ -49,10 +49,10 @@ subprojects {
     buildscript {
         repositories {
             maven { url = uri("https://maven.myket.ir/") }
-            maven { url = uri("${hesabixGradleMirror}/") }
-            maven { url = uri("${hesabixGradleMirror}/android/maven2/") }
-            maven { url = uri("${hesabixGradleMirror}/maven2/") }
-            maven { url = uri("${hesabixGradleMirror}/gradle-plugins/") }
+            maven { url = uri("${abanGradleMirror}/") }
+            maven { url = uri("${abanGradleMirror}/android/maven2/") }
+            maven { url = uri("${abanGradleMirror}/maven2/") }
+            maven { url = uri("${abanGradleMirror}/gradle-plugins/") }
             mavenCentral()
             google()
         }

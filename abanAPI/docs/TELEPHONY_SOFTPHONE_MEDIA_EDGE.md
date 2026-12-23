@@ -10,7 +10,7 @@
 
 ## راه‌حل استاندارد
 
-یک سرویس جدا با **`--workers 1`** روی پورت `8001` (`hesabix-api-media.service`) و مسیریابی nginx:
+یک سرویس جدا با **`--workers 1`** روی پورت `8001` (`aban-api-media.service`) و مسیریابی nginx:
 
 | مسیر | مقصد |
 |------|------|
@@ -21,26 +21,26 @@
 
 نقش process از env:
 
-- `HESABIX_PROCESS_ROLE=media_edge` روی سرویس Media
-- `HESABIX_PROCESS_ROLE=api` روی API عمومی (رد کردن softphone media اگر nginx اشتباه بود)
-- `HESABIX_PROCESS_ROLE=auto` برای dev تک‌process
+- `ABAN_PROCESS_ROLE=media_edge` روی سرویس Media
+- `ABAN_PROCESS_ROLE=api` روی API عمومی (رد کردن softphone media اگر nginx اشتباه بود)
+- `ABAN_PROCESS_ROLE=auto` برای dev تک‌process
 
 ## نصب روی همین سرور
 
 ```bash
 # upstream
-sudo cp abanAPI/nginx-conf.d/hesabix-media-edge-upstream.conf /etc/nginx/conf.d/
+sudo cp abanAPI/nginx-conf.d/aban-media-edge-upstream.conf /etc/nginx/conf.d/
 
 # include داخل serverهای arc و hsxn قبل از /api/ و /ws/
-# include /opt/hesabix/app/abanAPI/nginx-snippets/hesabix-media-edge-locations.inc;
+# include /opt/aban/app/abanAPI/nginx-snippets/aban-media-edge-locations.inc;
 
-sudo cp abanAPI/deployment/systemd/hesabix-api-media.service /etc/systemd/system/
-# روی hesabix-api.service: Environment=HESABIX_PROCESS_ROLE=api
+sudo cp abanAPI/deployment/systemd/aban-api-media.service /etc/systemd/system/
+# روی aban-api.service: Environment=ABAN_PROCESS_ROLE=api
 
 sudo systemctl daemon-reload
-sudo systemctl enable --now hesabix-api-media.service
+sudo systemctl enable --now aban-api-media.service
 sudo nginx -t && sudo systemctl reload nginx
-sudo systemctl restart hesabix-api.service
+sudo systemctl restart aban-api.service
 ```
 
 پس از استقرار، Connector باید تونل `/ws/telephony/connector/media` را دوباره وصل کند (معمولاً با reconnect خودکار).

@@ -17,7 +17,7 @@ import '../../widgets/permission/permission_widgets.dart';
 import '../../widgets/report_template/studio/report_template_studio_customize_panel.dart';
 import '../../widgets/report_template/studio/report_template_studio_gallery.dart';
 import '../../widgets/report_template/studio/report_template_studio_preview_panel.dart';
-import '../../core/hesabix_back.dart';
+import '../../core/aban_back.dart';
 import 'report_template_html_editor_page.dart';
 
 enum _StudioStep { gallery, customize }
@@ -665,12 +665,12 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     final isNew = widget.isNew;
     final title = isNew ? 'استودیو قالب — جدید' : 'استودیو قالب — ویرایش';
 
-    return HesabixBackInterceptor(
+    return AbanBackInterceptor(
       onWillPop: _confirmDiscard,
       child: Scaffold(
         appBar: AppBar(
           title: Text(title),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
           actions: [
             if (_step == _StudioStep.customize && isNew)
               TextButton.icon(

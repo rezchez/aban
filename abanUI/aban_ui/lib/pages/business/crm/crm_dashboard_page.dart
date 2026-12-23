@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_dialog.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_dialog.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 /// داشبورد خلاصه CRM
 class CrmDashboardPage extends StatefulWidget {
@@ -77,7 +77,7 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('داشبورد CRM'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             tooltip: 'چت با دستیار هوشمند',

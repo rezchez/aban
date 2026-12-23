@@ -2,15 +2,15 @@
 /**
  * بارگذاری اسکریپت و ریشه ویجت در سمت بازدیدکننده.
  *
- * @package HesabixChat
+ * @package AbanChat
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Class Hesabix_Chat_Frontend
+ * Class Aban_Chat_Frontend
  */
-class Hesabix_Chat_Frontend {
+class Aban_Chat_Frontend {
 
 	/**
 	 * @var bool
@@ -20,11 +20,11 @@ class Hesabix_Chat_Frontend {
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
 		add_action( 'wp_footer', array( $this, 'maybe_print_root' ), 5 );
-		add_shortcode( 'hesabix_chat', array( $this, 'shortcode' ) );
+		add_shortcode( 'aban_chat', array( $this, 'shortcode' ) );
 	}
 
 	public function register_assets() {
-		$o = Hesabix_Chat_Admin::get_options();
+		$o = Aban_Chat_Admin::get_options();
 		if ( '' === (string) $o['public_key'] ) {
 			return;
 		}
@@ -62,19 +62,19 @@ class Hesabix_Chat_Frontend {
 	 * @return bool
 	 */
 	private function should_show_floating_launcher( $o ) {
-		if ( ! apply_filters( 'hesabix_chat_show_floating_launcher', true, $o ) ) {
+		if ( ! apply_filters( 'aban_chat_show_floating_launcher', true, $o ) ) {
 			return false;
 		}
 		if ( ! empty( $o['hide_launcher_front'] ) && is_front_page() ) {
 			return false;
 		}
 		if ( is_singular() ) {
-			$ids = Hesabix_Chat_Admin::parse_post_id_list( (string) ( $o['hide_launcher_post_ids'] ?? '' ) );
+			$ids = Aban_Chat_Admin::parse_post_id_list( (string) ( $o['hide_launcher_post_ids'] ?? '' ) );
 			if ( $ids && in_array( (int) get_queried_object_id(), $ids, true ) ) {
 				return false;
 			}
 		}
-		$prefixes = Hesabix_Chat_Admin::parse_path_prefix_lines( (string) ( $o['hide_launcher_paths'] ?? '' ) );
+		$prefixes = Aban_Chat_Admin::parse_path_prefix_lines( (string) ( $o['hide_launcher_paths'] ?? '' ) );
 		if ( $prefixes ) {
 			$req = $this->current_request_path();
 			foreach ( $prefixes as $pref ) {
@@ -92,7 +92,7 @@ class Hesabix_Chat_Frontend {
 	private function content_has_shortcode() {
 		if ( is_singular() ) {
 			$p = get_post();
-			if ( $p && isset( $p->post_content ) && has_shortcode( $p->post_content, 'hesabix_chat' ) ) {
+			if ( $p && isset( $p->post_content ) && has_shortcode( $p->post_content, 'aban_chat' ) ) {
 				return true;
 			}
 		}
@@ -133,14 +133,14 @@ class Hesabix_Chat_Frontend {
 			'snapshotOutside'       => false,
 			'snapshotMessage'       => '',
 		);
-		if ( empty( $o['business_hours_enabled'] ) || ! class_exists( 'Hesabix_Chat_Business_Hours' ) ) {
+		if ( empty( $o['business_hours_enabled'] ) || ! class_exists( 'Aban_Chat_Business_Hours' ) ) {
 			return $bh;
 		}
-		$snap                    = Hesabix_Chat_Business_Hours::localize_snapshot( $o );
+		$snap                    = Aban_Chat_Business_Hours::localize_snapshot( $o );
 		$bh['enabled']           = true;
 		$bh['ajaxUrl']           = esc_url_raw( admin_url( 'admin-ajax.php' ) );
-		$bh['action']            = Hesabix_Chat_Business_Hours::AJAX_ACTION;
-		$bh['nonce']             = wp_create_nonce( Hesabix_Chat_Business_Hours::NONCE_ACTION );
+		$bh['action']            = Aban_Chat_Business_Hours::AJAX_ACTION;
+		$bh['nonce']             = wp_create_nonce( Aban_Chat_Business_Hours::NONCE_ACTION );
 		$bh['snapshotOutside']   = ! empty( $snap['outside'] );
 		$bh['snapshotMessage']   = isset( $snap['message'] ) ? (string) $snap['message'] : '';
 
@@ -156,27 +156,27 @@ class Hesabix_Chat_Frontend {
 		}
 
 		wp_register_style(
-			'hesabix-chat',
-			HESABIX_CHAT_URL . 'assets/css/chat-widget.css',
+			'aban-chat',
+			ABAN_CHAT_URL . 'assets/css/chat-widget.css',
 			array(),
-			HESABIX_CHAT_VERSION
+			ABAN_CHAT_VERSION
 		);
 		wp_register_script(
-			'hesabix-chat',
-			HESABIX_CHAT_URL . 'assets/js/chat-widget.js',
+			'aban-chat',
+			ABAN_CHAT_URL . 'assets/js/chat-widget.js',
 			array(),
-			HESABIX_CHAT_VERSION,
+			ABAN_CHAT_VERSION,
 			true
 		);
 
-		wp_enqueue_style( 'hesabix-chat' );
-		wp_enqueue_script( 'hesabix-chat' );
+		wp_enqueue_style( 'aban-chat' );
+		wp_enqueue_script( 'aban-chat' );
 
 		$custom_css_saved = isset( $o['widget_custom_css'] ) ? (string) $o['widget_custom_css'] : '';
-		$custom_css_live  = (string) apply_filters( 'hesabix_chat_widget_custom_css', $custom_css_saved, $o );
-		$custom_css_live  = Hesabix_Chat_Admin::sanitize_widget_custom_css( $custom_css_live );
+		$custom_css_live  = (string) apply_filters( 'aban_chat_widget_custom_css', $custom_css_saved, $o );
+		$custom_css_live  = Aban_Chat_Admin::sanitize_widget_custom_css( $custom_css_live );
 		if ( $custom_css_live !== '' ) {
-			wp_add_inline_style( 'hesabix-chat', $custom_css_live );
+			wp_add_inline_style( 'aban-chat', $custom_css_live );
 		}
 
 		$rtl = is_rtl() ? 'rtl' : 'ltr';
@@ -210,17 +210,17 @@ class Hesabix_Chat_Frontend {
 		}
 
 		$email_eff = $this->resolve_effective_email_field( (string) ( $o['email_field'] ?? 'required' ), $current_user );
-		$email_eff = (string) apply_filters( 'hesabix_chat_email_field', $email_eff, $o, $current_user );
+		$email_eff = (string) apply_filters( 'aban_chat_email_field', $email_eff, $o, $current_user );
 
 		$agent_reply_sound_url = '';
 		$sn                    = (string) ( $o['agent_reply_sound'] ?? '' );
 		if ( $sn !== '' ) {
-			$allowed_sounds = Hesabix_Chat_Admin::list_agent_reply_sound_files();
-			$resolved       = Hesabix_Chat_Admin::resolve_agent_reply_sound_choice( $sn, $allowed_sounds );
+			$allowed_sounds = Aban_Chat_Admin::list_agent_reply_sound_files();
+			$resolved       = Aban_Chat_Admin::resolve_agent_reply_sound_choice( $sn, $allowed_sounds );
 			if ( $resolved !== '' ) {
 				$agent_reply_sound_url = apply_filters(
-					'hesabix_chat_agent_reply_sound_url',
-					HESABIX_CHAT_URL . 'assets/sounds/' . rawurlencode( $resolved ),
+					'aban_chat_agent_reply_sound_url',
+					ABAN_CHAT_URL . 'assets/sounds/' . rawurlencode( $resolved ),
 					$resolved,
 					$o
 				);
@@ -228,8 +228,8 @@ class Hesabix_Chat_Frontend {
 		}
 
 		wp_localize_script(
-			'hesabix-chat',
-			'HESABIX_CHAT',
+			'aban-chat',
+			'ABAN_CHAT',
 			array(
 				'apiBase'         => (string) $o['api_base'],
 				'publicKey'       => (string) $o['public_key'],
@@ -258,16 +258,16 @@ class Hesabix_Chat_Frontend {
 				'showFileUpload'  => (int) $o['show_file_upload'] === 1,
 				'showVoiceMessage' => (int) ( $o['show_voice_message'] ?? 0 ) === 1,
 				'loadMode'        => (string) $o['load_mode'],
-				'debug'           => (bool) apply_filters( 'hesabix_chat_debug', false ),
+				'debug'           => (bool) apply_filters( 'aban_chat_debug', false ),
 				'widgetDebugLogging'  => ! empty( $o['widget_debug_logging'] ),
 				'widgetDebugAjaxUrl'   => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
-				'widgetDebugNonce'    => wp_create_nonce( Hesabix_Chat_Debug::NONCE_ACTION ),
+				'widgetDebugNonce'    => wp_create_nonce( Aban_Chat_Debug::NONCE_ACTION ),
 				'emailField'      => $email_eff,
 				'showPageContext' => (int) ( $o['show_page_context'] ?? 0 ) === 1,
 				'prefill'         => $prefill,
 				'quickReplies'    => (array) apply_filters(
-					'hesabix_chat_quick_replies',
-					Hesabix_Chat_Admin::parse_quick_replies_text( (string) ( $o['quick_replies_text'] ?? '' ) ),
+					'aban_chat_quick_replies',
+					Aban_Chat_Admin::parse_quick_replies_text( (string) ( $o['quick_replies_text'] ?? '' ) ),
 					$o
 				),
 				'agentReplySoundUrl' => (string) $agent_reply_sound_url,
@@ -284,64 +284,64 @@ class Hesabix_Chat_Frontend {
 				'agentReadNoticeTemplate'   => (string) ( $o['agent_read_notice_template'] ?? '' ),
 				'operatorLabelMode'          => (string) ( $o['operator_label_mode'] ?? 'real' ),
 				'operatorUnifiedDisplayName' => (string) ( $o['operator_unified_display_name'] ?? '' ),
-				'showPoweredByHesabix'      => (int) ( $o['show_powered_by_hesabix'] ?? 1 ) === 1,
-				'poweredByHesabixUrl'       => esc_url_raw(
+				'showPoweredByAban'      => (int) ( $o['show_powered_by_aban'] ?? 1 ) === 1,
+				'poweredByAbanUrl'       => esc_url_raw(
 					(string) apply_filters(
-						'hesabix_chat_powered_by_url',
-						(string) ( $o['powered_by_hesabix_url'] ?? 'https://hesabix.ir' ),
+						'aban_chat_powered_by_url',
+						(string) ( $o['powered_by_aban_url'] ?? 'https://hesabix.ir' ),
 						$o
 					)
 				),
-				'poweredByHesabixText'      => (string) apply_filters(
-					'hesabix_chat_powered_by_text',
-					(string) ( $o['powered_by_hesabix_text'] ?? '' ),
+				'poweredByAbanText'      => (string) apply_filters(
+					'aban_chat_powered_by_text',
+					(string) ( $o['powered_by_aban_text'] ?? '' ),
 					$o
 				),
-				'tplExtraClasses'           => Hesabix_Chat_Admin::template_extra_classes_bundle( $o ),
-				'businessHours'             => Hesabix_Chat_Frontend::business_hours_client_config( $o ),
+				'tplExtraClasses'           => Aban_Chat_Admin::template_extra_classes_bundle( $o ),
+				'businessHours'             => Aban_Chat_Frontend::business_hours_client_config( $o ),
 				'strings'         => array(
-					'formTitle'    => __( 'شروع گفتگو', 'hesabix-chat' ),
-					'formSubtitle' => __( 'برای شروع، مشخصات خود را وارد کنید.', 'hesabix-chat' ),
-					'firstName'    => __( 'نام', 'hesabix-chat' ),
-					'lastName'     => __( 'نام خانوادگی', 'hesabix-chat' ),
-					'email'        => __( 'ایمیل', 'hesabix-chat' ),
-					'emailOptionalHint' => __( 'در صورت تمایل می‌توانید خالی بگذارید.', 'hesabix-chat' ),
-					'pageContextLabel'  => __( 'صفحهٔ فعلی', 'hesabix-chat' ),
-					'phone'        => __( 'موبایل', 'hesabix-chat' ),
-					'start'        => __( 'شروع', 'hesabix-chat' ),
-					'placeholder'  => __( 'پیام خود را بنویسید…', 'hesabix-chat' ),
-					'send'         => __( 'ارسال', 'hesabix-chat' ),
-					'sending'      => __( 'در حال ارسال…', 'hesabix-chat' ),
-					'sendBusyHint' => __( 'پیام قبلی در حال ارسال است؛ لطفاً صبر کنید.', 'hesabix-chat' ),
+					'formTitle'    => __( 'شروع گفتگو', 'aban-chat' ),
+					'formSubtitle' => __( 'برای شروع، مشخصات خود را وارد کنید.', 'aban-chat' ),
+					'firstName'    => __( 'نام', 'aban-chat' ),
+					'lastName'     => __( 'نام خانوادگی', 'aban-chat' ),
+					'email'        => __( 'ایمیل', 'aban-chat' ),
+					'emailOptionalHint' => __( 'در صورت تمایل می‌توانید خالی بگذارید.', 'aban-chat' ),
+					'pageContextLabel'  => __( 'صفحهٔ فعلی', 'aban-chat' ),
+					'phone'        => __( 'موبایل', 'aban-chat' ),
+					'start'        => __( 'شروع', 'aban-chat' ),
+					'placeholder'  => __( 'پیام خود را بنویسید…', 'aban-chat' ),
+					'send'         => __( 'ارسال', 'aban-chat' ),
+					'sending'      => __( 'در حال ارسال…', 'aban-chat' ),
+					'sendBusyHint' => __( 'پیام قبلی در حال ارسال است؛ لطفاً صبر کنید.', 'aban-chat' ),
 					'sendTooltip'  => sprintf(
 						/* translators: 1: Send action, 2: keyboard shortcut hint */
-						__( '%1$s — %2$s', 'hesabix-chat' ),
-						__( 'ارسال', 'hesabix-chat' ),
-						__( 'میانبر: Ctrl یا ⌘ + Enter', 'hesabix-chat' )
+						__( '%1$s — %2$s', 'aban-chat' ),
+						__( 'ارسال', 'aban-chat' ),
+						__( 'میانبر: Ctrl یا ⌘ + Enter', 'aban-chat' )
 					),
-					'close'        => __( 'بستن', 'hesabix-chat' ),
-					'closeTooltip' => __( 'بستن پنل گفتگو', 'hesabix-chat' ),
-					'back'         => __( 'مکالمه جدید', 'hesabix-chat' ),
-					'attach'       => __( 'پیوست', 'hesabix-chat' ),
-					'errorGeneric' => __( 'خطا در ارتباط با سرور.', 'hesabix-chat' ),
-					'you'          => __( 'شما', 'hesabix-chat' ),
-					'support'      => __( 'پشتیبانی', 'hesabix-chat' ),
-					'voicePick'    => __( 'پیام صوتی (انتخاب فایل ضبط‌شده یا ضبط موبایل)', 'hesabix-chat' ),
-					'newChatHint'  => __( 'مکالمه فعلی در فهرست زیر ذخیره می‌شود؛ توکن این چت از مرورگر پاک می‌شود تا بتوانید گفتگوی تازه شروع کنید.', 'hesabix-chat' ),
-					'threadPickerLabel' => __( 'گفتگوها', 'hesabix-chat' ),
-					'threadCurrentPrefix' => __( 'فعلی', 'hesabix-chat' ),
-					'wsConnecting'     => __( 'در حال اتصال…', 'hesabix-chat' ),
-					'wsLive'           => __( 'زنده', 'hesabix-chat' ),
-					'wsLiveHint'       => __( 'اتصال لحظه‌ای برقرار است.', 'hesabix-chat' ),
-					'wsOffline'        => __( 'غیرزنده', 'hesabix-chat' ),
-					'wsOfflineHint'    => __( 'به‌روزرسانی ممکن است با تأخیر باشد.', 'hesabix-chat' ),
-					'agentTyping'      => __( 'پشتیبان در حال تایپ…', 'hesabix-chat' ),
-					'agentTypingNamed' => __( '%s در حال تایپ است…', 'hesabix-chat' ),
-					'agentJoinedNotice' => __( '%s به گفتگو پیوست', 'hesabix-chat' ),
-					'msgDelivered'     => __( 'ارسال شد', 'hesabix-chat' ),
-					'msgReadBySupport' => __( 'پشتیبان خواند', 'hesabix-chat' ),
-					'quickRepliesTitle' => __( 'پرسش‌های پرتکرار', 'hesabix-chat' ),
-					'cannedAnswerLabel' => __( 'پاسخ خودکار', 'hesabix-chat' ),
+					'close'        => __( 'بستن', 'aban-chat' ),
+					'closeTooltip' => __( 'بستن پنل گفتگو', 'aban-chat' ),
+					'back'         => __( 'مکالمه جدید', 'aban-chat' ),
+					'attach'       => __( 'پیوست', 'aban-chat' ),
+					'errorGeneric' => __( 'خطا در ارتباط با سرور.', 'aban-chat' ),
+					'you'          => __( 'شما', 'aban-chat' ),
+					'support'      => __( 'پشتیبانی', 'aban-chat' ),
+					'voicePick'    => __( 'پیام صوتی (انتخاب فایل ضبط‌شده یا ضبط موبایل)', 'aban-chat' ),
+					'newChatHint'  => __( 'مکالمه فعلی در فهرست زیر ذخیره می‌شود؛ توکن این چت از مرورگر پاک می‌شود تا بتوانید گفتگوی تازه شروع کنید.', 'aban-chat' ),
+					'threadPickerLabel' => __( 'گفتگوها', 'aban-chat' ),
+					'threadCurrentPrefix' => __( 'فعلی', 'aban-chat' ),
+					'wsConnecting'     => __( 'در حال اتصال…', 'aban-chat' ),
+					'wsLive'           => __( 'زنده', 'aban-chat' ),
+					'wsLiveHint'       => __( 'اتصال لحظه‌ای برقرار است.', 'aban-chat' ),
+					'wsOffline'        => __( 'غیرزنده', 'aban-chat' ),
+					'wsOfflineHint'    => __( 'به‌روزرسانی ممکن است با تأخیر باشد.', 'aban-chat' ),
+					'agentTyping'      => __( 'پشتیبان در حال تایپ…', 'aban-chat' ),
+					'agentTypingNamed' => __( '%s در حال تایپ است…', 'aban-chat' ),
+					'agentJoinedNotice' => __( '%s به گفتگو پیوست', 'aban-chat' ),
+					'msgDelivered'     => __( 'ارسال شد', 'aban-chat' ),
+					'msgReadBySupport' => __( 'پشتیبان خواند', 'aban-chat' ),
+					'quickRepliesTitle' => __( 'پرسش‌های پرتکرار', 'aban-chat' ),
+					'cannedAnswerLabel' => __( 'پاسخ خودکار', 'aban-chat' ),
 				),
 			)
 		);
@@ -353,18 +353,18 @@ class Hesabix_Chat_Frontend {
 	 */
 	public function shortcode( $atts ) {
 		self::$shortcode_used = true;
-		$o = Hesabix_Chat_Admin::get_options();
+		$o = Aban_Chat_Admin::get_options();
 		if ( '' === (string) $o['public_key'] ) {
-			return '<!-- hesabix_chat: ' . esc_html__( 'public key تنظیم نشده', 'hesabix-chat' ) . ' -->';
+			return '<!-- aban_chat: ' . esc_html__( 'public key تنظیم نشده', 'aban-chat' ) . ' -->';
 		}
 		$this->enqueue( $o );
-		$class = Hesabix_Chat_Admin::widget_host_class_attribute_value( $o, true );
+		$class = Aban_Chat_Admin::widget_host_class_attribute_value( $o, true );
 
-		return '<div id="hesabix-chat-host" class="' . esc_attr( $class ) . '"></div>';
+		return '<div id="aban-chat-host" class="' . esc_attr( $class ) . '"></div>';
 	}
 
 	public function maybe_print_root() {
-		$o = Hesabix_Chat_Admin::get_options();
+		$o = Aban_Chat_Admin::get_options();
 		if ( '' === (string) $o['public_key'] ) {
 			return;
 		}
@@ -374,8 +374,8 @@ class Hesabix_Chat_Frontend {
 		if ( ! $this->should_show_floating_launcher( $o ) ) {
 			return;
 		}
-		$class = Hesabix_Chat_Admin::widget_host_class_attribute_value( $o, false );
+		$class = Aban_Chat_Admin::widget_host_class_attribute_value( $o, false );
 
-		echo '<div id="hesabix-chat-host" class="' . esc_attr( $class ) . '" aria-hidden="true"></div>';
+		echo '<div id="aban-chat-host" class="' . esc_attr( $class ) . '" aria-hidden="true"></div>';
 	}
 }

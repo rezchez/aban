@@ -87,7 +87,7 @@ async def reject_package(
     )
 
 
-@router.post("/seed-official", summary="درج مهارت‌های رسمی Hesabix")
+@router.post("/seed-official", summary="درج مهارت‌های رسمی Aban")
 async def seed_official(
     request: Request,
     db: Session = Depends(get_db),

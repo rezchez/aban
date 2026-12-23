@@ -1,5 +1,5 @@
 """
-سرور MCP (JSON-RPC 2.0) — expose کردن ابزارهای Hesabix AI به کلاینت‌های MCP.
+سرور MCP (JSON-RPC 2.0) — expose کردن ابزارهای Aban AI به کلاینت‌های MCP.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from app.services.ai.ai_write_guard import (
 logger = logging.getLogger(__name__)
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
-SERVER_NAME = "hesabix-ai"
+SERVER_NAME = "aban-ai"
 SERVER_VERSION = "1.0.0"
 
 

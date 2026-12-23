@@ -56,15 +56,15 @@ DEFAULT_MYSQL_CONFIG = {
     'host': '185.8.172.57',
     'user': 'root',
     'password': '136431',
-    'database': 'hesabixpy',
+    'database': 'abanpy',
     'port': 3306,
 }
 
 DEFAULT_POSTGRES_CONFIG = {
     'host': 'localhost',
-    'user': 'hesabix',
+    'user': 'aban',
     'password': '@@babaK24055',
-    'database': 'hesabix',
+    'database': 'aban',
     'port': 5432,
 }
 

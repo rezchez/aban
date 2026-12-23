@@ -1,8 +1,8 @@
-# تحلیل انتقال چک‌ها از hesabixOld به hesabixpy
+# تحلیل انتقال چک‌ها از abanOld به abanpy
 
 ## بررسی جداول
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 
 #### جدول `cheque` (چک‌ها)
 - **تعداد رکوردها**: 1,872
@@ -30,7 +30,7 @@
   - `transfered`: tinyint(1) - منتقل شده - nullable
   - `transfer_date`: varchar(25) - تاریخ انتقال - nullable
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 
 #### جدول `checks` (چک‌ها)
 - `id`: int (PK)

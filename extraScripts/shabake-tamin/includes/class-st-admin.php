@@ -166,7 +166,7 @@ final class Shabake_Tamin_Admin {
 			<div class="notice notice-info" style="margin-top:1em;">
 				<p>
 					<strong><?php esc_html_e( 'نمایش برای بازدیدکنندگان', 'shabake-tamin' ); ?></strong><br />
-					<?php esc_html_e( 'اگر «شناسهٔ کسب‌وکار پیش‌فرض» را خالی بگذارید و در شورت‌کد یا بلوک هم کسب‌وکار مشخص نکنید، کاتالوگ بدون فیلتر business_id به Hesabix فرستاده می‌شود؛ در نتیجه بازدیدکننده می‌تواند کالاهای عمومی همهٔ کسب‌وکارهایی که در Hesabix منتشر کرده‌اند را ببیند، نام تأمین‌کننده را روی کارت ببیند و با جستجو (و در صورت تنظیم، فیلتر استان/شهر/دسته) نتایج را محدود کند. محدودیت نرخ و کش روی سرور Hesabix و پراکسی وردپرس اعمال می‌شود.', 'shabake-tamin' ); ?>
+					<?php esc_html_e( 'اگر «شناسهٔ کسب‌وکار پیش‌فرض» را خالی بگذارید و در شورت‌کد یا بلوک هم کسب‌وکار مشخص نکنید، کاتالوگ بدون فیلتر business_id به Aban فرستاده می‌شود؛ در نتیجه بازدیدکننده می‌تواند کالاهای عمومی همهٔ کسب‌وکارهایی که در Aban منتشر کرده‌اند را ببیند، نام تأمین‌کننده را روی کارت ببیند و با جستجو (و در صورت تنظیم، فیلتر استان/شهر/دسته) نتایج را محدود کند. محدودیت نرخ و کش روی سرور Aban و پراکسی وردپرس اعمال می‌شود.', 'shabake-tamin' ); ?>
 				</p>
 			</div>
 
@@ -175,14 +175,14 @@ final class Shabake_Tamin_Admin {
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row">
-							<label for="st_api_base_url"><?php esc_html_e( 'آدرس پایهٔ API حسابیکس', 'shabake-tamin' ); ?></label>
+							<label for="st_api_base_url"><?php esc_html_e( 'آدرس پایهٔ API آبان', 'shabake-tamin' ); ?></label>
 						</th>
 						<td>
 							<input name="st_api_base_url" id="st_api_base_url" type="url" class="regular-text code"
 								value="<?php echo esc_attr( get_option( 'st_api_base_url', '' ) ); ?>"
 								placeholder="https://api.example.com" />
 							<p class="description">
-								<?php esc_html_e( 'مثال: همان دامنهٔ سرور Hesabix بدون اسلش انتهایی. درخواست‌های مرورگر از طریق REST وردپرس به این آدرس پراکسی می‌شوند.', 'shabake-tamin' ); ?>
+								<?php esc_html_e( 'مثال: همان دامنهٔ سرور Aban بدون اسلش انتهایی. درخواست‌های مرورگر از طریق REST وردپرس به این آدرس پراکسی می‌شوند.', 'shabake-tamin' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -204,7 +204,7 @@ final class Shabake_Tamin_Admin {
 							<input name="st_default_business_id" id="st_default_business_id" type="number" min="0" step="1"
 								value="<?php echo esc_attr( (string) (int) get_option( 'st_default_business_id', 0 ) ); ?>" />
 							<p class="description">
-								<?php esc_html_e( 'اگر ۰ بماند و در شورت‌کد/بلوک هم کسب‌وکار ندهید، لیست برای مهمان شامل همهٔ کسب‌وکارها می‌شود (فقط کالاهای علامت‌خوردهٔ عمومی در Hesabix).', 'shabake-tamin' ); ?>
+								<?php esc_html_e( 'اگر ۰ بماند و در شورت‌کد/بلوک هم کسب‌وکار ندهید، لیست برای مهمان شامل همهٔ کسب‌وکارها می‌شود (فقط کالاهای علامت‌خوردهٔ عمومی در Aban).', 'shabake-tamin' ); ?>
 							</p>
 						</td>
 					</tr>

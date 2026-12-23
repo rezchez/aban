@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_composer_keys.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_enter_to_send.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_composer_keys.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_enter_to_send.dart';
 
 void main() {
   test('desktop Enter sends, Shift+Enter stays newline', () {

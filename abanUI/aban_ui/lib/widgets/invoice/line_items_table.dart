@@ -3,7 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../models/invoice_line_item.dart';
 import '../../utils/number_formatters.dart';
 import './product_combobox_widget.dart';
@@ -23,7 +23,7 @@ import '../../utils/invoice_line_preferences.dart';
 import '../money/amount_field_words_tooltip.dart';
 import '../../constants/frequent_description_scope.dart';
 import '../inputs/frequent_description_text_field.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 void _invoiceLineAttrsLog(String message) {
   if (kDebugMode) {

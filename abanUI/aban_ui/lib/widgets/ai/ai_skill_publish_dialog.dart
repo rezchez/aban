@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/services/wallet_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/services/wallet_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
 
 /// دیالوگ انتشار مهارت AI در مارکت‌پلیس
 class AISkillPublishDialog extends StatefulWidget {

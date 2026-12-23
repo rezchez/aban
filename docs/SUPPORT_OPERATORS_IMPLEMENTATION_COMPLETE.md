@@ -15,13 +15,13 @@
    - Endpoints ویژه برای مدیریت اپراتورها
 
 ### Frontend (Flutter/Dart):
-2. ✅ `/var/www/ark/hesabixUI/hesabix_ui/lib/services/admin_users_service.dart`
+2. ✅ `/var/www/ark/abanUI/aban_ui/lib/services/admin_users_service.dart`
    - Service layer برای تعامل با Backend API
 
-3. ✅ `/var/www/ark/hesabixUI/hesabix_ui/lib/pages/admin/user_app_permissions_page.dart`
+3. ✅ `/var/www/ark/abanUI/aban_ui/lib/pages/admin/user_app_permissions_page.dart`
    - UI صفحه مدیریت دسترسی‌های سطح اپلیکیشن
 
-4. ✅ `/var/www/ark/hesabixUI/hesabix_ui/lib/pages/admin/support_operators_page.dart`
+4. ✅ `/var/www/ark/abanUI/aban_ui/lib/pages/admin/support_operators_page.dart`
    - UI صفحه لیست و مدیریت اپراتورهای پشتیبانی
 
 ### تنظیمات و Routing:
@@ -136,17 +136,17 @@ curl -X POST "http://localhost:8000/api/v1/admin/users/operators/3" \
 **راه حل:**
 ```bash
 # ریستارت سرویس API
-systemctl restart hesabix-api
+systemctl restart aban-api
 
 # بررسی لاگ‌ها
-journalctl -u hesabix-api -f
+journalctl -u aban-api -f
 ```
 
 ### مشکل: صفحه در UI نمایش داده نمی‌شود
 **راه حل:**
 ```bash
 # Build مجدد Flutter
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter clean
 flutter pub get
 flutter build web --release

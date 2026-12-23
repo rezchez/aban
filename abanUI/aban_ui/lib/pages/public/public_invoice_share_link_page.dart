@@ -5,20 +5,20 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:hesabix_ui/config/app_config.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/models/invoice_type_model.dart';
-import 'package:hesabix_ui/services/public_invoice_share_service.dart';
-import 'package:hesabix_ui/utils/api_datetime_display.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart'
+import 'package:aban_ui/config/app_config.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/models/invoice_type_model.dart';
+import 'package:aban_ui/services/public_invoice_share_service.dart';
+import 'package:aban_ui/utils/api_datetime_display.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/number_normalizer.dart'
     show EnglishDigitsFormatter, ThousandsSeparatorInputFormatter, formatNumberForInput, parseFormattedDouble;
-import 'package:hesabix_ui/utils/invoice_payable_total.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/invoice/invoice_fx_dual_totals_banner.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/utils/invoice_payable_total.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/invoice/invoice_fx_dual_totals_banner.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class PublicInvoiceShareLinkPage extends StatefulWidget {
   final String code;
@@ -128,7 +128,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     if (s.isEmpty) return '—';
     final dt = DateTime.tryParse(s);
     if (dt == null) return s;
-    return HesabixDateUtils.formatForDisplay(dt.toLocal(), _useJalaliCalendar);
+    return AbanDateUtils.formatForDisplay(dt.toLocal(), _useJalaliCalendar);
   }
 
   String _formatDateTimeField(dynamic raw, {Map<String, dynamic>? map, String key = 'registered_at'}) {
@@ -142,7 +142,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     if (RegExp(r'^\d{4}/').hasMatch(s.trim())) return s;
     try {
       final dt = s.endsWith('Z') ? DateTime.parse(s).toLocal() : DateTime.parse(s);
-      return HesabixDateUtils.formatDateTime(dt, _useJalaliCalendar);
+      return AbanDateUtils.formatDateTime(dt, _useJalaliCalendar);
     } catch (_) {
       return s;
     }
@@ -444,7 +444,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     if (expires != null && expires.isNotEmpty) {
       final dt = DateTime.tryParse(expires);
       if (dt != null) {
-        final label = HesabixDateUtils.formatDateTime(dt.toLocal(), _useJalaliCalendar);
+        final label = AbanDateUtils.formatDateTime(dt.toLocal(), _useJalaliCalendar);
         if (remaining is num) {
           final h = _formatInt(remaining.round());
           expLine = 'انقضای لینک: $label (حدود $h ساعت باقی‌مانده)';

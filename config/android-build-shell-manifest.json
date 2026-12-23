@@ -48,7 +48,7 @@
     {
       "id": "android_sdk_bundle",
       "role": "android_sdk_prebuilt",
-      "relative_path": "android/android-sdk-hesabix-noble-amd64.tar.zst",
+      "relative_path": "android/android-sdk-aban-noble-amd64.tar.zst",
       "version": "pinned-to-project-2026-04",
       "sha256": null,
       "upstream": null,

@@ -1,4 +1,4 @@
-# Hesabix API
+# Aban API
 
 Monolithic modular backend (DDD-lite) using FastAPI + SQLAlchemy + MySQL.
 

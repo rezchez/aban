@@ -31,7 +31,7 @@ class _YourPageState extends State<YourPage> {
 
 #### مرحله 2: import کردن widget
 ```dart
-import 'package:hesabix_ui/widgets/project/project_filter_helper.dart';
+import 'package:aban_ui/widgets/project/project_filter_helper.dart';
 ```
 
 #### مرحله 3: افزودن widget در بخش فیلترها
@@ -94,7 +94,7 @@ class _YourFormState extends State<YourForm> {
 
 #### مرحله 2: import کردن widget
 ```dart
-import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
+import 'package:aban_ui/widgets/project/project_selector_widget.dart';
 ```
 
 #### مرحله 3: افزودن widget در فرم

@@ -1,48 +1,48 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/fiscal_year_controller.dart';
-import 'package:hesabix_ui/models/receipt_payment_document.dart';
-import 'package:hesabix_ui/services/receipt_payment_list_service.dart';
-import 'package:hesabix_ui/services/invoice_service.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/services/receipt_payment_service.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/fiscal_year_controller.dart';
+import 'package:aban_ui/models/receipt_payment_document.dart';
+import 'package:aban_ui/services/receipt_payment_list_service.dart';
+import 'package:aban_ui/services/invoice_service.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/services/list_filter_preferences_service.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/services/receipt_payment_service.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
 // removed duplicate import
-import 'package:hesabix_ui/widgets/invoice/invoice_transactions_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/check_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/banking/currency_picker_widget.dart';
-import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
-import 'package:hesabix_ui/utils/invoice_payable_total.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
-import 'package:hesabix_ui/core/date_utils.dart' show HesabixDateUtils;
-import 'package:hesabix_ui/models/invoice_transaction.dart';
-import 'package:hesabix_ui/models/invoice_type_model.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/widgets/invoice/invoice_transactions_widget.dart';
+import 'package:aban_ui/widgets/invoice/check_combobox_widget.dart';
+import 'package:aban_ui/widgets/banking/currency_picker_widget.dart';
+import 'package:aban_ui/widgets/project/project_selector_widget.dart';
+import 'package:aban_ui/utils/invoice_payable_total.dart';
+import 'package:aban_ui/utils/number_formatters.dart' show formatWithThousands;
+import 'package:aban_ui/core/date_utils.dart' show AbanDateUtils;
+import 'package:aban_ui/models/invoice_transaction.dart';
+import 'package:aban_ui/models/invoice_type_model.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 // removed duplicate import
-import 'package:hesabix_ui/models/business_dashboard_models.dart';
-import 'package:hesabix_ui/utils/web/web_utils.dart' as web_utils;
+import 'package:aban_ui/models/business_dashboard_models.dart';
+import 'package:aban_ui/utils/web/web_utils.dart' as web_utils;
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../utils/responsive_helper.dart';
-import 'package:hesabix_ui/constants/frequent_description_scope.dart';
-import 'package:hesabix_ui/widgets/inputs/frequent_description_text_field.dart';
-import 'package:hesabix_ui/widgets/money/amount_field_words_tooltip.dart';
-import 'package:hesabix_ui/services/currency_service.dart';
-import 'package:hesabix_ui/utils/currency_display_utils.dart';
-import 'package:hesabix_ui/utils/invoice_payment_tx_from_receipt.dart';
+import 'package:aban_ui/constants/frequent_description_scope.dart';
+import 'package:aban_ui/widgets/inputs/frequent_description_text_field.dart';
+import 'package:aban_ui/widgets/money/amount_field_words_tooltip.dart';
+import 'package:aban_ui/services/currency_service.dart';
+import 'package:aban_ui/utils/currency_display_utils.dart';
+import 'package:aban_ui/utils/invoice_payment_tx_from_receipt.dart';
 import '../../services/business_dashboard_service.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 import '../../main.dart' show navigatorKey;
 
 /// صفحه لیست اسناد دریافت و پرداخت با ویجت جدول
@@ -595,11 +595,11 @@ class _ReceiptsPaymentsListPageState extends State<ReceiptsPaymentsListPage> {
 
     if (_fromDate != null || _toDate != null) {
       final from = _fromDate != null
-          ? HesabixDateUtils.formatForDisplay(
+          ? AbanDateUtils.formatForDisplay(
               _fromDate!, widget.calendarController.isJalali)
           : '—';
       final to = _toDate != null
-          ? HesabixDateUtils.formatForDisplay(
+          ? AbanDateUtils.formatForDisplay(
               _toDate!, widget.calendarController.isJalali)
           : '—';
       chips.add(Chip(
@@ -945,8 +945,8 @@ class _ReceiptsPaymentsListPageState extends State<ReceiptsPaymentsListPage> {
       getExportParams: () => {
         'business_id': widget.businessId,
         'document_type': _selectedDocumentType,
-        if (_fromDate != null) 'from_date': HesabixDateUtils.formatForApiDate(_fromDate!),
-        if (_toDate != null) 'to_date': HesabixDateUtils.formatForApiDate(_toDate!),
+        if (_fromDate != null) 'from_date': AbanDateUtils.formatForApiDate(_fromDate!),
+        if (_toDate != null) 'to_date': AbanDateUtils.formatForApiDate(_toDate!),
         if (_selectedFiscalYearId != null) 'fiscal_year_id': _selectedFiscalYearId,
         if (_selectedProjectId != null) 'project_id': _selectedProjectId,
         if (_filterPerson?.id != null) 'person_id': _filterPerson!.id,
@@ -973,7 +973,7 @@ class _ReceiptsPaymentsListPageState extends State<ReceiptsPaymentsListPage> {
           'document_date',
           'تاریخ سند',
           width: ColumnWidth.medium,
-          formatter: (item) => HesabixDateUtils.formatForDisplay(item.documentDate, widget.calendarController.isJalali),
+          formatter: (item) => AbanDateUtils.formatForDisplay(item.documentDate, widget.calendarController.isJalali),
         ),
         
         // مبلغ کل
@@ -1021,7 +1021,7 @@ class _ReceiptsPaymentsListPageState extends State<ReceiptsPaymentsListPage> {
           'registered_at',
           'تاریخ ثبت',
           width: ColumnWidth.medium,
-          formatter: (item) => HesabixDateUtils.formatForDisplay(item.registeredAt, widget.calendarController.isJalali),
+          formatter: (item) => AbanDateUtils.formatForDisplay(item.registeredAt, widget.calendarController.isJalali),
         ),
         
         // پروژه
@@ -1083,8 +1083,8 @@ class _ReceiptsPaymentsListPageState extends State<ReceiptsPaymentsListPage> {
       },
       additionalParams: {
         'document_type': _selectedDocumentType,
-        if (_fromDate != null) 'from_date': HesabixDateUtils.formatForApiDate(_fromDate!),
-        if (_toDate != null) 'to_date': HesabixDateUtils.formatForApiDate(_toDate!),
+        if (_fromDate != null) 'from_date': AbanDateUtils.formatForApiDate(_fromDate!),
+        if (_toDate != null) 'to_date': AbanDateUtils.formatForApiDate(_toDate!),
         if (_selectedFiscalYearId != null) 'fiscal_year_id': _selectedFiscalYearId,
         if (_selectedProjectId != null) 'project_id': _selectedProjectId,
         if (_filterPerson?.id != null) 'person_id': _filterPerson!.id,
@@ -2779,7 +2779,7 @@ class _InstallmentInvoicePickerDialogState extends State<_InstallmentInvoicePick
                     final it = _results[i];
                     final code = (it['code']?.toString() ?? '-');
                     final desc = (it['description']?.toString() ?? '').trim();
-                    final docDate = HesabixDateUtils.formatApiDateForDisplay(
+                    final docDate = AbanDateUtils.formatApiDateForDisplay(
                       it['document_date'],
                       widget.calendarController.isJalali,
                       rawValue: it['document_date_raw'],
@@ -3679,7 +3679,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                         final code = invoice['code']?.toString() ?? '';
                         final total = _getInvoiceTotal(invoice);
                         final remaining = (invoice['_remaining'] as num?)?.toDouble() ?? (total - 0);
-                        final dateDisplay = HesabixDateUtils.formatApiDateForDisplay(
+                        final dateDisplay = AbanDateUtils.formatApiDateForDisplay(
                           invoice['document_date'],
                           widget.calendarController.isJalali,
                           rawValue: invoice['document_date_raw'],
@@ -4037,7 +4037,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                   if (dueStr != null && dueStr.isNotEmpty && dueStr != '-') {
                     try {
                       dueDate = DateTime.parse(dueStr);
-                      dueDisplay = HesabixDateUtils.formatForDisplay(dueDate, widget.calendarController.isJalali);
+                      dueDisplay = AbanDateUtils.formatForDisplay(dueDate, widget.calendarController.isJalali);
                     } catch (_) {
                       dueDisplay = dueStr;
                     }
@@ -4326,8 +4326,8 @@ class _ReceiptPaymentViewDialogState extends State<ReceiptPaymentViewDialog> {
             ),
             const SizedBox(height: 12),
             _buildInfoRow('نوع سند', doc.documentTypeName),
-            _buildInfoRow('تاریخ سند', HesabixDateUtils.formatForDisplay(doc.documentDate, widget.calendarController.isJalali)),
-            _buildInfoRow('تاریخ ثبت', HesabixDateUtils.formatForDisplay(doc.registeredAt, widget.calendarController.isJalali)),
+            _buildInfoRow('تاریخ سند', AbanDateUtils.formatForDisplay(doc.documentDate, widget.calendarController.isJalali)),
+            _buildInfoRow('تاریخ ثبت', AbanDateUtils.formatForDisplay(doc.registeredAt, widget.calendarController.isJalali)),
             _buildInfoRow('ارز', doc.currencyCode ?? 'نامشخص'),
             _buildInfoRow('ایجادکننده', doc.createdByName ?? 'نامشخص'),
             _buildInfoRow('مبلغ کل', formatWithThousands(doc.totalAmount) + ' ${doc.currencyCode ?? 'ریال'}'),

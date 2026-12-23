@@ -116,7 +116,7 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ## مشکلات فرانت‌اند (Frontend)
 
 ### 9. مشکل در `warranty_management_page.dart` - داده‌ها به DataTableWidget pass نشده
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`  
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`  
 **خط**: 116-121
 
 **مشکل**: داده‌های `_codes` که از API دریافت شده‌اند به `DataTableWidget` pass نشده‌اند. فقط endpoint و config pass شده است. این باعث می‌شود که:
@@ -137,35 +137,35 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ---
 
 ### 10. مشکل در فیلتر محصول در فرانت
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`
 
 **مشکل**: فیلتر محصول (`_productIdFilter`) تعریف شده اما UI برای انتخاب محصول وجود ندارد. فقط فیلتر status نمایش داده می‌شود.
 
 ---
 
 ### 11. مشکل در صفحه تنظیمات - عدم ذخیره `require_customer_registration`
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_settings_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_settings_page.dart`
 
 **مشکل**: متغیر `_requireCustomerRegistration` تعریف شده اما در فرم UI نمایش داده نشده و در payload ذخیره نمی‌شود.
 
 ---
 
 ### 12. مشکل در Parse DateTime - احتمال خطا در فرمت تاریخ
-**فایل**: `hesabixUI/hesabix_ui/lib/models/warranty_models.dart`
+**فایل**: `abanUI/aban_ui/lib/models/warranty_models.dart`
 
 **مشکل**: در تابع `_parseDateTime`، منطق تشخیص تاریخ شمسی/میلادی ممکن است مشکل داشته باشد. اگر سال بین 1500 و 1900 باشد، ممکن است به اشتباه تشخیص داده شود.
 
 ---
 
 ### 13. عدم مدیریت خطا در `generate_warranty_codes_dialog.dart`
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/warranty/generate_warranty_codes_dialog.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/warranty/generate_warranty_codes_dialog.dart`
 
 **مشکل**: در صورت خطا در تولید کدها، فقط یک پیام کلی نمایش داده می‌شود. جزئیات خطا (مثلاً کد تکراری) نمایش داده نمی‌شود.
 
 ---
 
 ### 14. مشکل در `public_warranty_tracking_page.dart` - عدم استفاده از `business_id`
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_tracking_page.dart`  
+**فایل**: `abanUI/aban_ui/lib/pages/public/public_warranty_tracking_page.dart`  
 **خط**: 66
 
 **مشکل**: در تابع `trackWarranty`، `businessId` به API pass نمی‌شود. این باعث می‌شود که جستجو کندتر باشد.
@@ -173,14 +173,14 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ---
 
 ### 15. مشکل در نمایش اطلاعات در `warranty_code_details_dialog.dart`
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/warranty/warranty_code_details_dialog.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/warranty/warranty_code_details_dialog.dart`
 
 **مشکل**: اطلاعات محصول و مشتری نمایش داده نمی‌شود. فقط اطلاعات پایه کد گارانتی نمایش داده می‌شود.
 
 ---
 
 ### 16. عدم بررسی اعتبار کدهای دلخواه قبل از ارسال
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/warranty/generate_warranty_codes_dialog.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/warranty/generate_warranty_codes_dialog.dart`
 
 **مشکل**: در حالت custom codes و custom serials، بررسی نمی‌شود که:
 - تعداد کدها با تعداد سریال‌ها برابر است
@@ -241,7 +241,7 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ---
 
 ### 23. عدم بررسی CSRF در فرم فعال‌سازی عمومی
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart`
 
 **مشکل**: فرم فعال‌سازی عمومی دارای محافظت CSRF نیست.
 
@@ -267,21 +267,21 @@ warranty_code_repo = WarrantyCodeRepository(db)
 ## مشکلات UI/UX
 
 ### 26. عدم نمایش لینک رهگیری پس از فعال‌سازی
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart`
 
 **مشکل**: پس از فعال‌سازی موفق، لینک رهگیری (`tracking_link_code`) به کاربر نمایش داده نمی‌شود.
 
 ---
 
 ### 27. عدم امکان جستجو در لیست کدهای گارانتی
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`
 
 **مشکل**: امکان جستجو بر اساس کد، سریال، یا نام محصول در لیست کدهای گارانتی وجود ندارد.
 
 ---
 
 ### 28. عدم نمایش اطلاعات محصول در لیست
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/warranty_management_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/business/warranty_management_page.dart`
 
 **مشکل**: در جدول لیست کدهای گارانتی، نام محصول نمایش داده نمی‌شود.
 

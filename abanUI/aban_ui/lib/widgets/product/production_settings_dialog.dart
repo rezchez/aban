@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/production_settings_service.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ProductionSettingsDialog extends StatefulWidget {
   final int businessId;

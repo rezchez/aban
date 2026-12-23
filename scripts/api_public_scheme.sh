@@ -8,13 +8,13 @@
 # Requires: API_DOMAIN
 # Optional: SSL_LETSENCRYPT_LIVE=/etc/letsencrypt/live/arc.example.com (must include API_DOMAIN in SAN)
 
-if ! declare -F hesabix_pick_letsencrypt_live_for_domain >/dev/null 2>&1; then
-  _HESABIX_SCHEME_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/hesabix_letsencrypt.sh"
-  if [[ -r "${_HESABIX_SCHEME_LIB}" ]]; then
-    # shellcheck source=lib/hesabix_letsencrypt.sh
-    source "${_HESABIX_SCHEME_LIB}"
+if ! declare -F aban_pick_letsencrypt_live_for_domain >/dev/null 2>&1; then
+  _ABAN_SCHEME_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/aban_letsencrypt.sh"
+  if [[ -r "${_ABAN_SCHEME_LIB}" ]]; then
+    # shellcheck source=lib/aban_letsencrypt.sh
+    source "${_ABAN_SCHEME_LIB}"
   else
-  hesabix_pick_letsencrypt_live_for_domain() {
+  aban_pick_letsencrypt_live_for_domain() {
     local dom="$1"
     [[ -z "${dom}" ]] && return 1
     if [[ -n "${SSL_LETSENCRYPT_LIVE:-}" ]] && [[ -f "${SSL_LETSENCRYPT_LIVE}/fullchain.pem" ]]; then
@@ -40,8 +40,8 @@ if ! declare -F hesabix_pick_letsencrypt_live_for_domain >/dev/null 2>&1; then
   fi
 fi
 
-hesabix_resolve_api_public_scheme() {
-  if hesabix_pick_letsencrypt_live_for_domain "${API_DOMAIN:-}" >/dev/null 2>&1; then
+aban_resolve_api_public_scheme() {
+  if aban_pick_letsencrypt_live_for_domain "${API_DOMAIN:-}" >/dev/null 2>&1; then
     printf '%s' "https"
     return 0
   fi

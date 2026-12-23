@@ -26,11 +26,11 @@ from app.services.encryption_service import get_encryption_service
 
 logger = structlog.get_logger(__name__)
 
-EXTRA_INFO_KEY = "woocommerce_hesabix"
-BRIDGE_HEADER = "X-Hesabix-Bridge-Token"
-BRIDGE_REST_PREFIX = "/wp-json/hesabix/v1"
+EXTRA_INFO_KEY = "woocommerce_aban"
+BRIDGE_HEADER = "X-Aban-Bridge-Token"
+BRIDGE_REST_PREFIX = "/wp-json/aban/v1"
 # برخی هاست‌ها (مثل LiteSpeed/WAF) User-Agent پیش‌فرض httpx را بلاک می‌کنند → 403 HTML.
-BRIDGE_USER_AGENT = "Hesabix-WooBridge/1.0 (+https://hesabix.ir)"
+BRIDGE_USER_AGENT = "Aban-WooBridge/1.0 (+https://hesabix.ir)"
 # پیشوند توکن ذخیره‌شدهٔ رمزشده (توکن‌های بدون این پیشوند به‌صورت متن سادهٔ قدیمی در نظر گرفته می‌شوند)
 _WOOCOMMERCE_TOKEN_STORE_PREFIX = "wootok1:"
 
@@ -72,7 +72,7 @@ def _raise_bridge_http_error(resp: httpx.Response, *, business_id: int, path: st
 		if is_html:
 			raise ApiError(
 				"WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
-				"هاست فروشگاه درخواست را مسدود کرده است (فایروال/WAF). مسیر پل یا IP سرور حسابیکس را در لیست سفید قرار دهید.",
+				"هاست فروشگاه درخواست را مسدود کرده است (فایروال/WAF). مسیر پل یا IP سرور آبان را در لیست سفید قرار دهید.",
 				http_status=502,
 				details={"body_preview": body_preview},
 			)

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/currency_service.dart';
-import 'package:hesabix_ui/services/support_billing_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/currency_service.dart';
+import 'package:aban_ui/services/support_billing_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
 
 class SupportPlansAdminPage extends StatefulWidget {
   const SupportPlansAdminPage({super.key});

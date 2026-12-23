@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه نمایش نتیجه پرداخت
 /// این صفحه وقتی از طریق Deep Link باز می‌شود نمایش داده می‌شود

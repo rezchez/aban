@@ -4,7 +4,7 @@
  *
  * @link       https://hesabix.ir
  * @since      2.0.0
- * @package    Hesabix_V2
+ * @package    Aban_V2
  */
 
 // If uninstall not called from WordPress, then exit.
@@ -13,40 +13,40 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 }
 
 // Only delete data if user confirms (تنظیمات → سایر)
-$delete_data = get_option('hesabix_v2_delete_data_on_uninstall', false);
+$delete_data = get_option('aban_v2_delete_data_on_uninstall', false);
 
 if ($delete_data) {
 	global $wpdb;
 
 	// Delete tables
-	$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}hesabix_v2");
-	$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}hesabix_v2_sync_log");
-	$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}hesabix_v2_queue");
+	$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}aban_v2");
+	$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}aban_v2_sync_log");
+	$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}aban_v2_queue");
 
 	// Delete options
-	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'hesabix_v2_%'");
+	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'aban_v2_%'");
 
 	// Delete transients
-	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_hesabix_v2_%'");
-	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_hesabix_v2_%'");
+	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_aban_v2_%'");
+	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_aban_v2_%'");
 
 	// Sync meta (سفارش/محصول) — نه فیلدهای billing مشتری
 	$meta_keys = array(
-		'_hesabix_v2_pause_auto_sync',
-		'_hesabix_v2_invoice_rp_sync_fp',
-		'_hesabix_v2_order_system_note_id',
-		'_hesabix_v2_invoice_sync_error_note_id',
-		'_hesabix_v2_last_pushed_stock_qty',
-		'_hesabix_v2_invoice_profit',
-		'_hesabix_v2_invoice_profit_percent',
-		'_hesabix_v2_invoice_gross_profit',
-		'_hesabix_v2_invoice_net_profit',
-		'_hesabix_v2_invoice_profit_at',
-		'_hesabix_v2_invoice_profit_invoice_id',
-		'_hesabix_v2_invoice_total_cost',
-		'_hesabix_v2_invoice_total_sales',
-		'_hesabix_v2_invoice_profit_currency',
-		'_hesabix_v2_invoice_profit_currency_title',
+		'_aban_v2_pause_auto_sync',
+		'_aban_v2_invoice_rp_sync_fp',
+		'_aban_v2_order_system_note_id',
+		'_aban_v2_invoice_sync_error_note_id',
+		'_aban_v2_last_pushed_stock_qty',
+		'_aban_v2_invoice_profit',
+		'_aban_v2_invoice_profit_percent',
+		'_aban_v2_invoice_gross_profit',
+		'_aban_v2_invoice_net_profit',
+		'_aban_v2_invoice_profit_at',
+		'_aban_v2_invoice_profit_invoice_id',
+		'_aban_v2_invoice_total_cost',
+		'_aban_v2_invoice_total_sales',
+		'_aban_v2_invoice_profit_currency',
+		'_aban_v2_invoice_profit_currency_title',
 	);
 	$placeholders = implode(',', array_fill(0, count($meta_keys), '%s'));
 	// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
@@ -60,7 +60,7 @@ if ($delete_data) {
 
 	// Delete log files
 	$upload_dir = wp_upload_dir();
-	$log_dir = $upload_dir['basedir'] . '/hesabix-v2-logs';
+	$log_dir = $upload_dir['basedir'] . '/aban-v2-logs';
 	
 	if (file_exists($log_dir)) {
 		$files = glob($log_dir . '/*');
@@ -73,8 +73,8 @@ if ($delete_data) {
 	}
 
 	// Clear scheduled crons
-	wp_clear_scheduled_hook('hesabix_v2_process_queue');
-	wp_clear_scheduled_hook('hesabix_v2_clean_old_logs');
-	wp_clear_scheduled_hook('hesabix_v2_pull_stock_cron');
+	wp_clear_scheduled_hook('aban_v2_process_queue');
+	wp_clear_scheduled_hook('aban_v2_clean_old_logs');
+	wp_clear_scheduled_hook('aban_v2_pull_stock_cron');
 }
 

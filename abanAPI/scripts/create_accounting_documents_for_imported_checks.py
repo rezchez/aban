@@ -291,7 +291,7 @@ def _create_accounting_document_for_check(
 class CheckAccountingDocumentCreator:
     """کلاس اصلی برای ایجاد اسناد حسابداری چک‌ها"""
     
-    def __init__(self, db_name: str = "hesabixpy",
+    def __init__(self, db_name: str = "abanpy",
                  db_user: str = "root", db_password: str = "136431",
                  db_host: str = "localhost", db_port: int = 3306):
         """ایجاد اتصال به دیتابیس"""
@@ -438,8 +438,8 @@ def main():
     parser.add_argument(
         "--db-name",
         type=str,
-        default="hesabixpy",
-        help="نام دیتابیس (پیش‌فرض: hesabixpy)"
+        default="abanpy",
+        help="نام دیتابیس (پیش‌فرض: abanpy)"
     )
     parser.add_argument(
         "--db-user",

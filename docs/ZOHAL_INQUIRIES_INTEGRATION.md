@@ -14,7 +14,7 @@ The custom Identity Inquiry Dialog has been integrated into the Inquiries Page.
 ### 1️⃣ فایل تغییر یافته / Modified File
 
 ```
-📍 hesabixUI/hesabix_ui/lib/pages/business/zohal_inquiries_page.dart
+📍 abanUI/aban_ui/lib/pages/business/zohal_inquiries_page.dart
 ```
 
 ### 2️⃣ تغییرات کد / Code Changes

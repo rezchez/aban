@@ -15,7 +15,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../utils/error_extractor.dart';
 import '../../constants/frequent_description_scope.dart';
 import '../../widgets/inputs/frequent_description_text_field.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ExpenseIncomeDialog extends StatefulWidget {
   final int businessId;

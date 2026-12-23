@@ -1,5 +1,5 @@
-# Build a Windows MSI for Hesabix using Advanced Installer CLI.
-# Packages the Flutter Windows Release folder into hesabix-windows.<version>.msi
+# Build a Windows MSI for Aban using Advanced Installer CLI.
+# Packages the Flutter Windows Release folder into aban-windows.<version>.msi
 #
 # Prerequisites:
 #   1) .\build_windows.ps1 -Mode release
@@ -14,9 +14,9 @@ param(
     [string]$AdvInstPath = "",
     [string]$AipPath = "",
     [string]$OutDir = "",
-    [string]$ProductName = "Hesabix",
-    [string]$Manufacturer = "Hesabix",
-    [string]$ExeName = "hesabix_ui.exe",
+    [string]$ProductName = "Aban",
+    [string]$Manufacturer = "Aban",
+    [string]$ExeName = "aban_ui.exe",
     [string]$ProjectType = "professional",
     [string]$SignPfxPath = "",
     [string]$SignPfxPassword = "",
@@ -123,7 +123,7 @@ function Get-ShortcutIconPath {
 function Repair-InstallerShortcutComponents {
     param(
         [string]$AipFile,
-        [string]$ExecutableName = "hesabix_ui.exe"
+        [string]$ExecutableName = "aban_ui.exe"
     )
     if (-not (Test-Path -LiteralPath $AipFile)) { return }
 
@@ -195,7 +195,7 @@ function Invoke-WindowsCodeSign {
 }
 
 if (-not $ProjectRoot) {
-    $ProjectRoot = Join-Path $REPO_ROOT "hesabixUI\hesabix_ui"
+    $ProjectRoot = Join-Path $REPO_ROOT "abanUI\aban_ui"
 }
 if (-not $PubspecPath) {
     $PubspecPath = Join-Path $ProjectRoot "pubspec.yaml"
@@ -204,7 +204,7 @@ if (-not $ReleaseDir) {
     $ReleaseDir = Join-Path $ProjectRoot "build\windows\x64\runner\Release"
 }
 if (-not $AipPath) {
-    $AipPath = Join-Path $REPO_ROOT "installer\windows\hesabix.aip"
+    $AipPath = Join-Path $REPO_ROOT "installer\windows\aban.aip"
 }
 if (-not $OutDir) {
     $OutDir = Join-Path $REPO_ROOT "installer\windows\dist"
@@ -212,19 +212,19 @@ if (-not $OutDir) {
 
 $AdvInst = Find-AdvancedInstallerCom -Explicit $AdvInstPath
 $VERSION = Get-PubspecVersionName -Path $PubspecPath
-$ASSET_NAME = "hesabix-windows.$VERSION.msi"
+$ASSET_NAME = "aban-windows.$VERSION.msi"
 $EXE_PATH = Join-Path $ReleaseDir $ExeName
 
 $resolvedPfx = Resolve-FirstNonEmpty @(
     $SignPfxPath,
     $env:WIN_CODESIGN_PFX,
-    $env:HESABIX_WIN_CODESIGN_PFX,
+    $env:ABAN_WIN_CODESIGN_PFX,
     (Join-Path $REPO_ROOT "installer\windows\codesign.pfx")
 )
 $resolvedPfxPassword = Resolve-FirstNonEmpty @(
     $SignPfxPassword,
     $env:WIN_CODESIGN_PASSWORD,
-    $env:HESABIX_WIN_CODESIGN_PASSWORD
+    $env:ABAN_WIN_CODESIGN_PASSWORD
 )
 if ($resolvedPfx -and -not (Test-Path -LiteralPath $resolvedPfx)) {
     $resolvedPfx = ""
@@ -300,7 +300,7 @@ $edits = @(
     # Start menu shortcut
     @("/edit", $AipPath, "/DelShortcut", "-name", $ProductName, "-dir", "SHORTCUTDIR"),
     @("/edit", $AipPath, "/NewShortcut", "-name", $ProductName, "-dir", "SHORTCUTDIR", "-target", $shortcutTarget, "-wkdir", "APPDIR", "-icon", $shortcutIconPath),
-    # Desktop shortcut (Hesabix + app icon)
+    # Desktop shortcut (Aban + app icon)
     @("/edit", $AipPath, "/DelShortcut", "-name", $ProductName, "-dir", "DesktopFolder"),
     @("/edit", $AipPath, "/NewShortcut", "-name", $ProductName, "-dir", "DesktopFolder", "-target", $shortcutTarget, "-wkdir", "APPDIR", "-icon", $shortcutIconPath),
     @("/edit", $AipPath, "/SetOutputLocation", "-buildname", "DefaultBuild", "-path", $OutDir),

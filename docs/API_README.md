@@ -1,4 +1,4 @@
-# Hesabix API Documentation
+# Aban API Documentation
 
 ## 🔗 دسترسی به مستندات
 
@@ -12,8 +12,8 @@
 
 ```bash
 # کلون کردن پروژه
-git clone https://github.com/hesabix/api.git
-cd hesabix-api
+git clone https://github.com/aban/api.git
+cd aban-api
 
 # نصب dependencies
 pip install -r requirements.txt
@@ -315,10 +315,10 @@ alembic downgrade -1
 
 ## 📞 پشتیبانی
 
-- **ایمیل**: support@hesabix.com
+- **ایمیل**: support@aban.com
 - **مستندات**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
-- **GitHub**: https://github.com/hesabix/api
+- **GitHub**: https://github.com/aban/api
 
 ## 📄 مجوز
 

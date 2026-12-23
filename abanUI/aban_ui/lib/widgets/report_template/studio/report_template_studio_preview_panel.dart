@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../utils/web/web_utils.dart' as web_utils;
 import '../embedded_pdf_iframe.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ReportTemplateStudioPreviewPanel extends StatelessWidget {
   final bool loading;

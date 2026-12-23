@@ -1,7 +1,7 @@
-# Publish / attach the Windows MSI as a Forgejo release asset for hesabix/arc.
+# Publish / attach the Windows MSI as a Forgejo release asset for aban/arc.
 #
-# Version from hesabixUI/hesabix_ui/pubspec.yaml (MAJOR.MINOR.PATCH).
-# Asset name: hesabix-windows.<version>.msi
+# Version from abanUI/aban_ui/pubspec.yaml (MAJOR.MINOR.PATCH).
+# Asset name: aban-windows.<version>.msi
 #
 # Unlike the Android release script, this script:
 #   - Creates the release if missing
@@ -14,7 +14,7 @@
 #
 # Examples:
 #   .\release_windows_forgejo.ps1
-#   .\release_windows_forgejo.ps1 -MsiPath installer\windows\dist\hesabix-windows.70.11.380.msi
+#   .\release_windows_forgejo.ps1 -MsiPath installer\windows\dist\aban-windows.70.11.380.msi
 #   .\release_windows_forgejo.ps1 -DryRun
 
 param(
@@ -26,7 +26,7 @@ param(
     [string]$Password = $env:FORGEJO_PASSWORD,
     [string]$Token = $env:FORGEJO_TOKEN,
     [string]$ApiBase = $(if ($env:FORGEJO_API_BASE) { $env:FORGEJO_API_BASE } else { "https://source.hesabix.ir/api/v1" }),
-    [string]$Owner = $(if ($env:FORGEJO_OWNER) { $env:FORGEJO_OWNER } else { "hesabix" }),
+    [string]$Owner = $(if ($env:FORGEJO_OWNER) { $env:FORGEJO_OWNER } else { "aban" }),
     [string]$Repo = $(if ($env:FORGEJO_REPO) { $env:FORGEJO_REPO } else { "arc" }),
     [string]$Target = $(if ($env:FORGEJO_TARGET) { $env:FORGEJO_TARGET } else { "master" }),
     [switch]$ForceAsset,
@@ -38,7 +38,7 @@ $ErrorActionPreference = "Stop"
 
 $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $REPO_ROOT = $SCRIPT_DIR
-$DEFAULT_PUBSPEC = Join-Path $REPO_ROOT "hesabixUI\hesabix_ui\pubspec.yaml"
+$DEFAULT_PUBSPEC = Join-Path $REPO_ROOT "abanUI\aban_ui\pubspec.yaml"
 $DEFAULT_MSI_DIR = Join-Path $REPO_ROOT "installer\windows\dist"
 
 function Write-Usage {
@@ -46,7 +46,7 @@ function Write-Usage {
 Usage: .\release_windows_forgejo.ps1 [options]
 
 Options:
-  -MsiPath PATH       MSI file (default: installer\windows\dist\hesabix-windows.<ver>.msi)
+  -MsiPath PATH       MSI file (default: installer\windows\dist\aban-windows.<ver>.msi)
   -PubspecPath PATH   pubspec.yaml
   -Body TEXT          Release notes (used only when creating a new release)
   -BodyFile PATH      Read release notes from file
@@ -100,7 +100,7 @@ if (-not (Test-Path -LiteralPath $PubspecPath)) {
 }
 
 $VERSION = Get-PubspecVersionName -Path $PubspecPath
-$ASSET_NAME = "hesabix-windows.$VERSION.msi"
+$ASSET_NAME = "aban-windows.$VERSION.msi"
 
 if (-not $MsiPath) {
     $MsiPath = Join-Path $DEFAULT_MSI_DIR $ASSET_NAME
@@ -116,7 +116,7 @@ if ($BodyFile) {
 if (-not $Body) {
     $Body = @"
 - انتشار نسخه ویندوز $VERSION
-- به‌روزرسانی از ریلیزهای رسمی حسابیکس (MSI)
+- به‌روزرسانی از ریلیزهای رسمی آبان (MSI)
 "@
 }
 
@@ -185,7 +185,7 @@ if ($null -ne $existing -and $null -ne $existing.id -and "$($existing.id)" -ne "
                 $_.name.ToString() -eq $ASSET_NAME -or
                 ($ForceAsset -and (
                     $_.name.ToString().ToLower().EndsWith('.msi') -or
-                    $_.name.ToString().ToLower().StartsWith('hesabix-windows')
+                    $_.name.ToString().ToLower().StartsWith('aban-windows')
                 ))
             )
         })

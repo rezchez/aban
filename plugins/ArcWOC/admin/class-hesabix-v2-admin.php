@@ -3,11 +3,11 @@
  * The admin-specific functionality of the plugin.
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin
  */
 
-class Hesabix_V2_Admin
+class Aban_V2_Admin
 {
 	/**
 	 * The ID of this plugin.
@@ -51,14 +51,14 @@ class Hesabix_V2_Admin
 			wp_send_json(
 				array(
 					'success' => false,
-					'message' => __('شما اجازهٔ انجام این عمل را ندارید.', 'hesabix-v2'),
+					'message' => __('شما اجازهٔ انجام این عمل را ندارید.', 'aban-v2'),
 				)
 			);
 		}
 	}
 
 	/**
-	 * هشدار هم‌خوان نبودن ارز ووکامرس با ارز فاکتور حسابیکس (کل ادمین، برای مدیر فروشگاه).
+	 * هشدار هم‌خوان نبودن ارز ووکامرس با ارز فاکتور آبان (کل ادمین، برای مدیر فروشگاه).
 	 *
 	 * @return void
 	 */
@@ -70,11 +70,11 @@ class Hesabix_V2_Admin
 		if (!class_exists('WooCommerce')) {
 			return;
 		}
-		if (!get_option('hesabix_v2_enabled') || !get_option('hesabix_v2_api_key')) {
+		if (!get_option('aban_v2_enabled') || !get_option('aban_v2_api_key')) {
 			return;
 		}
 
-		$ev = Hesabix_V2_Currency_Service::evaluate_currency_sync(new Hesabix_V2_Api(), null);
+		$ev = Aban_V2_Currency_Service::evaluate_currency_sync(new Aban_V2_Api(), null);
 		if (!empty($ev['ok'])) {
 			return;
 		}
@@ -88,14 +88,14 @@ class Hesabix_V2_Admin
 	 * @since    2.0.0
 	 */
 	/**
-	 * آیا دارایی‌های ادمین حسابیکس باید بارگذاری شوند؟
+	 * آیا دارایی‌های ادمین آبان باید بارگذاری شوند؟
 	 *
 	 * @param string $hook_suffix
 	 * @return bool
 	 */
 	private function should_enqueue_admin_assets($hook_suffix = '')
 	{
-		if (isset($_GET['page']) && strpos((string) $_GET['page'], 'hesabix-v2') !== false) {
+		if (isset($_GET['page']) && strpos((string) $_GET['page'], 'aban-v2') !== false) {
 			return true;
 		}
 
@@ -134,7 +134,7 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		$fonts_url = HESABIX_V2_PLUGIN_URL . 'assets/fonts/';
+		$fonts_url = ABAN_V2_PLUGIN_URL . 'assets/fonts/';
 		?>
 		<style>
 			@font-face {
@@ -225,7 +225,7 @@ class Hesabix_V2_Admin
 		<?php
 		wp_enqueue_style(
 			$this->plugin_name,
-			HESABIX_V2_PLUGIN_URL . 'assets/css/hesabix-v2-admin.css',
+			ABAN_V2_PLUGIN_URL . 'assets/css/aban-v2-admin.css',
 			array(),
 			$this->version,
 			'all'
@@ -240,10 +240,10 @@ class Hesabix_V2_Admin
 	 */
 	public function enqueue_scripts($hook_suffix = '')
 	{
-		if (isset($_GET['page']) && strpos($_GET['page'], 'hesabix-v2') !== false) {
+		if (isset($_GET['page']) && strpos($_GET['page'], 'aban-v2') !== false) {
 			wp_enqueue_script(
 				$this->plugin_name,
-				HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-admin.js',
+				ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-admin.js',
 				array('jquery'),
 				$this->version,
 				false
@@ -251,210 +251,210 @@ class Hesabix_V2_Admin
 
 			wp_localize_script(
 				$this->plugin_name,
-				'hesabix_v2_ajax',
+				'aban_v2_ajax',
 				array(
 					'ajax_url' => admin_url('admin-ajax.php'),
-					'nonce' => wp_create_nonce('hesabix_v2_nonce'),
-					'bulk_sync' => Hesabix_V2_Sync_Service::get_bulk_sync_options(),
+					'nonce' => wp_create_nonce('aban_v2_nonce'),
+					'bulk_sync' => Aban_V2_Sync_Service::get_bulk_sync_options(),
 					'strings' => array(
-						'confirm_sync' => __('آیا مطمئن هستید؟', 'hesabix-v2'),
-						'syncing' => __('در حال همگام‌سازی...', 'hesabix-v2'),
-						'success' => __('با موفقیت انجام شد', 'hesabix-v2'),
-						'error' => __('خطا رخ داد', 'hesabix-v2'),
-						'testing_connection' => __('در حال بررسی اتصال...', 'hesabix-v2'),
-						'loading_connection_detail' => __('در حال دریافت جزئیات کسب‌وکار...', 'hesabix-v2'),
-						'connection_detail_failed' => __('جزئیات کسب‌وکار دریافت نشد.', 'hesabix-v2'),
-						'warn_change_business_title' => __('قطع اتصال و تغییر کسب‌وکار', 'hesabix-v2'),
+						'confirm_sync' => __('آیا مطمئن هستید؟', 'aban-v2'),
+						'syncing' => __('در حال همگام‌سازی...', 'aban-v2'),
+						'success' => __('با موفقیت انجام شد', 'aban-v2'),
+						'error' => __('خطا رخ داد', 'aban-v2'),
+						'testing_connection' => __('در حال بررسی اتصال...', 'aban-v2'),
+						'loading_connection_detail' => __('در حال دریافت جزئیات کسب‌وکار...', 'aban-v2'),
+						'connection_detail_failed' => __('جزئیات کسب‌وکار دریافت نشد.', 'aban-v2'),
+						'warn_change_business_title' => __('قطع اتصال و تغییر کسب‌وکار', 'aban-v2'),
 						/* translators: line breaks optional; modal body */
 						'warn_change_business_body' => __(
-							'با ادامه، اتصال فعلی قطع می‌شود: نگاشت‌ها، صف همگام‌سازی، شناسه‌های کالا/انبار/بانک وابسته به کسب‌وکار قبلی و توکن پل پاک می‌شوند. سپس می‌توانید کلید API و کسب‌وکار جدید را تنظیم کنید. داده‌های حسابیکس کسب‌وکار قبلی در سرور حسابیکس باقی می‌مانند.',
-							'hesabix-v2'
+							'با ادامه، اتصال فعلی قطع می‌شود: نگاشت‌ها، صف همگام‌سازی، شناسه‌های کالا/انبار/بانک وابسته به کسب‌وکار قبلی و توکن پل پاک می‌شوند. سپس می‌توانید کلید API و کسب‌وکار جدید را تنظیم کنید. داده‌های آبان کسب‌وکار قبلی در سرور آبان باقی می‌مانند.',
+							'aban-v2'
 						),
-						'warn_change_business_ok' => __('قطع اتصال و ادامه', 'hesabix-v2'),
-						'warn_change_business_cancel' => __('انصراف', 'hesabix-v2'),
-						'warn_disconnect_title' => __('قطع اتصال از حسابیکس', 'hesabix-v2'),
+						'warn_change_business_ok' => __('قطع اتصال و ادامه', 'aban-v2'),
+						'warn_change_business_cancel' => __('انصراف', 'aban-v2'),
+						'warn_disconnect_title' => __('قطع اتصال از آبان', 'aban-v2'),
 						'warn_disconnect_body' => __(
 							'اتصال قطع می‌شود و لینک‌های بین ووکامرس و کسب‌وکار فعلی (نگاشت‌ها، صف، شناسه‌های وابسته و توکن پل) پاک می‌گردند. فیلدهای کد ملی/اقتصادی مشتریان و تنظیمات ظاهری افزونه حفظ می‌شوند. این عمل برگشت‌پذیر نیست.',
-							'hesabix-v2'
+							'aban-v2'
 						),
-						'warn_disconnect_ok' => __('قطع اتصال', 'hesabix-v2'),
-						'warn_disconnect_cancel' => __('انصراف', 'hesabix-v2'),
-						'disconnecting' => __('در حال قطع اتصال…', 'hesabix-v2'),
-						'disconnect_failed' => __('قطع اتصال ناموفق بود.', 'hesabix-v2'),
-						'lbl_linked_business' => __('کسب‌وکار متصل', 'hesabix-v2'),
-						'lbl_business_id' => __('شناسه کسب‌وکار', 'hesabix-v2'),
-						'lbl_owner' => __('مالک در حسابیکس', 'hesabix-v2'),
-						'lbl_your_role' => __('نقش شما', 'hesabix-v2'),
-						'lbl_owner_suffix' => __('مالک', 'hesabix-v2'),
-						'lbl_field' => __('زمینه فعالیت', 'hesabix-v2'),
-						'lbl_type' => __('نوع شخصیت', 'hesabix-v2'),
-						'lbl_fiscal_current' => __('سال مالی جاری حسابیکس', 'hesabix-v2'),
-						'lbl_fiscal_dates' => __('بازه', 'hesabix-v2'),
-						'lbl_api_key_owner' => __('صاحب کلید API در حسابیکس', 'hesabix-v2'),
-						'profit_refreshing' => __('در حال دریافت سود…', 'hesabix-v2'),
-						'profit_refreshed' => __('سود به‌روز شد', 'hesabix-v2'),
-						'mp_checking' => __('در حال بررسی لایسنس…', 'hesabix-v2'),
-						'mp_active' => __('لایسنس فعال است — صفحه تازه‌سازی می‌شود.', 'hesabix-v2'),
-						'mp_inactive' => __('لایسنس هنوز فعال نیست.', 'hesabix-v2'),
-						'mp_dismissed' => __('بنر برای دو هفته پنهان شد.', 'hesabix-v2'),
+						'warn_disconnect_ok' => __('قطع اتصال', 'aban-v2'),
+						'warn_disconnect_cancel' => __('انصراف', 'aban-v2'),
+						'disconnecting' => __('در حال قطع اتصال…', 'aban-v2'),
+						'disconnect_failed' => __('قطع اتصال ناموفق بود.', 'aban-v2'),
+						'lbl_linked_business' => __('کسب‌وکار متصل', 'aban-v2'),
+						'lbl_business_id' => __('شناسه کسب‌وکار', 'aban-v2'),
+						'lbl_owner' => __('مالک در آبان', 'aban-v2'),
+						'lbl_your_role' => __('نقش شما', 'aban-v2'),
+						'lbl_owner_suffix' => __('مالک', 'aban-v2'),
+						'lbl_field' => __('زمینه فعالیت', 'aban-v2'),
+						'lbl_type' => __('نوع شخصیت', 'aban-v2'),
+						'lbl_fiscal_current' => __('سال مالی جاری آبان', 'aban-v2'),
+						'lbl_fiscal_dates' => __('بازه', 'aban-v2'),
+						'lbl_api_key_owner' => __('صاحب کلید API در آبان', 'aban-v2'),
+						'profit_refreshing' => __('در حال دریافت سود…', 'aban-v2'),
+						'profit_refreshed' => __('سود به‌روز شد', 'aban-v2'),
+						'mp_checking' => __('در حال بررسی لایسنس…', 'aban-v2'),
+						'mp_active' => __('لایسنس فعال است — صفحه تازه‌سازی می‌شود.', 'aban-v2'),
+						'mp_inactive' => __('لایسنس هنوز فعال نیست.', 'aban-v2'),
+						'mp_dismissed' => __('بنر برای دو هفته پنهان شد.', 'aban-v2'),
 					),
 				)
 			);
 
-			if (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'hesabix-v2-orders') {
+			if (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'aban-v2-orders') {
 				wp_enqueue_script(
-					'hesabix-v2-orders',
-					HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-orders.js',
+					'aban-v2-orders',
+					ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-orders.js',
 					array('jquery'),
 					$this->version,
 					true
 				);
-				$bulk_o = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+				$bulk_o = Aban_V2_Sync_Service::get_bulk_sync_options();
 				$o_chunk = isset($bulk_o['wc_orders_ajax_batch']) ? (int) $bulk_o['wc_orders_ajax_batch'] : 40;
 				wp_localize_script(
-					'hesabix-v2-orders',
-					'hesabix_v2_orders',
+					'aban-v2-orders',
+					'aban_v2_orders',
 					array(
 						'ajax_url' => admin_url('admin-ajax.php'),
-						'nonce' => wp_create_nonce('hesabix_v2_nonce'),
-						'chunk_size' => max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $o_chunk)),
+						'nonce' => wp_create_nonce('aban_v2_nonce'),
+						'chunk_size' => max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $o_chunk)),
 						'strings' => array(
-							'genericError' => __('عملیات ناموفق بود.', 'hesabix-v2'),
-							'requestFailed' => __('خطا در ارتباط با سرور.', 'hesabix-v2'),
-							'confirmSync' => __('ارسال یا به‌روزرسانی این سفارش در حسابیکس انجام شود؟', 'hesabix-v2'),
-							'confirmUnsync' => __('فاکتور این سفارش در حسابیکس حذف و پیوند افزونه پاک شود؟ این کار برگشت‌پذیر نیست.', 'hesabix-v2'),
-							'confirmBulkSync' => __('برای همهٔ سفارش‌های انتخاب‌شده ارسال یا به‌روزرسانی انجام شود؟', 'hesabix-v2'),
-							'confirmBulkUnsync' => __('برای همهٔ موارد انتخاب‌شده لغو ارسال (حذف فاکتور) انجام شود؟', 'hesabix-v2'),
-							'confirmPause' => __('همگام‌سازی خودکار این سفارش متوقف شود؟ (فاکتورهای دستی در حسابیکس با به‌روزرسانی خودکار بازنویسی نمی‌شوند.)', 'hesabix-v2'),
-							'confirmResume' => __('همگام‌سازی خودکار دوباره فعال شود؟ در رویدادهای بعدی، محتوای ووکامرس ممکن است فاکتور حسابیکس را به‌روز کند.', 'hesabix-v2'),
-							'confirmBulkProfit' => __('سود فاکتور برای سفارش‌های انتخاب‌شده از حسابیکس دریافت شود؟', 'hesabix-v2'),
-							'profitRefreshing' => __('در حال دریافت سود…', 'hesabix-v2'),
+							'genericError' => __('عملیات ناموفق بود.', 'aban-v2'),
+							'requestFailed' => __('خطا در ارتباط با سرور.', 'aban-v2'),
+							'confirmSync' => __('ارسال یا به‌روزرسانی این سفارش در آبان انجام شود؟', 'aban-v2'),
+							'confirmUnsync' => __('فاکتور این سفارش در آبان حذف و پیوند افزونه پاک شود؟ این کار برگشت‌پذیر نیست.', 'aban-v2'),
+							'confirmBulkSync' => __('برای همهٔ سفارش‌های انتخاب‌شده ارسال یا به‌روزرسانی انجام شود؟', 'aban-v2'),
+							'confirmBulkUnsync' => __('برای همهٔ موارد انتخاب‌شده لغو ارسال (حذف فاکتور) انجام شود؟', 'aban-v2'),
+							'confirmPause' => __('همگام‌سازی خودکار این سفارش متوقف شود؟ (فاکتورهای دستی در آبان با به‌روزرسانی خودکار بازنویسی نمی‌شوند.)', 'aban-v2'),
+							'confirmResume' => __('همگام‌سازی خودکار دوباره فعال شود؟ در رویدادهای بعدی، محتوای ووکامرس ممکن است فاکتور آبان را به‌روز کند.', 'aban-v2'),
+							'confirmBulkProfit' => __('سود فاکتور برای سفارش‌های انتخاب‌شده از آبان دریافت شود؟', 'aban-v2'),
+							'profitRefreshing' => __('در حال دریافت سود…', 'aban-v2'),
 						),
 					)
 				);
 			}
 
-			if (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'hesabix-v2-customers') {
+			if (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'aban-v2-customers') {
 				wp_enqueue_script(
-					'hesabix-v2-customers',
-					HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-customers.js',
+					'aban-v2-customers',
+					ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-customers.js',
 					array('jquery'),
 					$this->version,
 					true
 				);
-				$bco = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+				$bco = Aban_V2_Sync_Service::get_bulk_sync_options();
 				$c_chunk = isset($bco['wc_customers_per_ajax']) ? (int) $bco['wc_customers_per_ajax'] : 45;
 
 				wp_localize_script(
-					'hesabix-v2-customers',
-					'hesabix_v2_customers',
+					'aban-v2-customers',
+					'aban_v2_customers',
 					array(
 						'ajax_url' => admin_url('admin-ajax.php'),
-						'nonce' => wp_create_nonce('hesabix_v2_nonce'),
-						'chunk_size' => max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $c_chunk)),
+						'nonce' => wp_create_nonce('aban_v2_nonce'),
+						'chunk_size' => max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $c_chunk)),
 						'strings' => array(
-							'genericError' => __('عملیات ناموفق بود.', 'hesabix-v2'),
-							'requestFailed' => __('خطا در ارتباط با سرور.', 'hesabix-v2'),
-							'confirmSync' => __('این مشتری با حسابیکس همگام شود؟ در صورت وجود نگاشت، اطلاعات به‌روز می‌شود.', 'hesabix-v2'),
-							'confirmBulkSync' => __('برای تمام مشتریان انتخاب‌شده همگام‌سازی با حسابیکس انجام شود؟', 'hesabix-v2'),
+							'genericError' => __('عملیات ناموفق بود.', 'aban-v2'),
+							'requestFailed' => __('خطا در ارتباط با سرور.', 'aban-v2'),
+							'confirmSync' => __('این مشتری با آبان همگام شود؟ در صورت وجود نگاشت، اطلاعات به‌روز می‌شود.', 'aban-v2'),
+							'confirmBulkSync' => __('برای تمام مشتریان انتخاب‌شده همگام‌سازی با آبان انجام شود؟', 'aban-v2'),
 						),
 					)
 				);
 			}
 
-			if (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'hesabix-v2-products') {
+			if (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'aban-v2-products') {
 				wp_enqueue_script(
-					'hesabix-v2-products',
-					HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-products.js',
+					'aban-v2-products',
+					ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-products.js',
 					array('jquery'),
 					$this->version,
 					true
 				);
-				$bcp = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+				$bcp = Aban_V2_Sync_Service::get_bulk_sync_options();
 				$p_chunk = isset($bcp['wc_product_parents_per_ajax']) ? (int) $bcp['wc_product_parents_per_ajax'] : 35;
 
 				wp_localize_script(
-					'hesabix-v2-products',
-					'hesabix_v2_products',
+					'aban-v2-products',
+					'aban_v2_products',
 					array(
 						'ajax_url' => admin_url('admin-ajax.php'),
-						'nonce' => wp_create_nonce('hesabix_v2_nonce'),
-						'chunk_size' => max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $p_chunk)),
+						'nonce' => wp_create_nonce('aban_v2_nonce'),
+						'chunk_size' => max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $p_chunk)),
 						'orphan_chunk_size' => 8,
 						'strings' => array(
-							'genericError' => __('عملیات ناموفق بود.', 'hesabix-v2'),
-							'requestFailed' => __('خطا در ارتباط با سرور.', 'hesabix-v2'),
-							'confirmSync' => __('این محصول (و در صورت متغیر بودن، واریانت‌ها) با حسابیکس همگام شود؟', 'hesabix-v2'),
-							'confirmBulkSync' => __('برای تمام محصولات انتخاب‌شده همگام‌سازی با حسابیکس انجام شود؟', 'hesabix-v2'),
-							'orphanScanning' => __('در حال اسکن…', 'hesabix-v2'),
-							'orphanNoSelection' => __('حداقل یک کاندیدا را انتخاب کنید.', 'hesabix-v2'),
-							'orphanConfirmDryRun' => __('پیش‌نمایش پاک‌سازی برای موارد انتخاب‌شده انجام شود؟ (حذف واقعی انجام نمی‌شود)', 'hesabix-v2'),
-							'orphanConfirmCleanup' => __('پاک‌سازی امن انجام شود؟ کالاهای استفاده‌نشده حذف و کالاهای در استفاده غیرفعال می‌شوند. این عمل برای حذف‌ها غیرقابل بازگشت است.', 'hesabix-v2'),
-							'orphanTierHigh' => __('بالا', 'hesabix-v2'),
-							'orphanTierMedium' => __('متوسط', 'hesabix-v2'),
-							'orphanDone' => __('عملیات تمام شد.', 'hesabix-v2'),
+							'genericError' => __('عملیات ناموفق بود.', 'aban-v2'),
+							'requestFailed' => __('خطا در ارتباط با سرور.', 'aban-v2'),
+							'confirmSync' => __('این محصول (و در صورت متغیر بودن، واریانت‌ها) با آبان همگام شود؟', 'aban-v2'),
+							'confirmBulkSync' => __('برای تمام محصولات انتخاب‌شده همگام‌سازی با آبان انجام شود؟', 'aban-v2'),
+							'orphanScanning' => __('در حال اسکن…', 'aban-v2'),
+							'orphanNoSelection' => __('حداقل یک کاندیدا را انتخاب کنید.', 'aban-v2'),
+							'orphanConfirmDryRun' => __('پیش‌نمایش پاک‌سازی برای موارد انتخاب‌شده انجام شود؟ (حذف واقعی انجام نمی‌شود)', 'aban-v2'),
+							'orphanConfirmCleanup' => __('پاک‌سازی امن انجام شود؟ کالاهای استفاده‌نشده حذف و کالاهای در استفاده غیرفعال می‌شوند. این عمل برای حذف‌ها غیرقابل بازگشت است.', 'aban-v2'),
+							'orphanTierHigh' => __('بالا', 'aban-v2'),
+							'orphanTierMedium' => __('متوسط', 'aban-v2'),
+							'orphanDone' => __('عملیات تمام شد.', 'aban-v2'),
 						),
 					)
 				);
 			}
 
-			$on_settings_page = ($hook_suffix === 'hesabix-v2_page_hesabix-v2-settings')
-				|| (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'hesabix-v2-settings');
+			$on_settings_page = ($hook_suffix === 'aban-v2_page_aban-v2-settings')
+				|| (isset($_GET['page']) && sanitize_text_field(wp_unslash((string) $_GET['page'])) === 'aban-v2-settings');
 
 			if ($on_settings_page) {
 				wp_enqueue_script(
-					'hesabix-v2-admin-update',
-					HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-admin-update.js',
+					'aban-v2-admin-update',
+					ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-admin-update.js',
 					array('jquery'),
 					$this->version,
 					true
 				);
 				wp_localize_script(
-					'hesabix-v2-admin-update',
-					'HESABIX_V2_UPD',
+					'aban-v2-admin-update',
+					'ABAN_V2_UPD',
 					array(
 						'ajaxUrl' => admin_url('admin-ajax.php'),
-						'nonce' => wp_create_nonce(HESABIX_V2_UPDATE_NONCE_ACTION),
+						'nonce' => wp_create_nonce(ABAN_V2_UPDATE_NONCE_ACTION),
 						'actions' => array(
-							'check' => HESABIX_V2_UPDATE_AJAX_CHECK,
-							'install' => HESABIX_V2_UPDATE_AJAX_INSTALL,
+							'check' => ABAN_V2_UPDATE_AJAX_CHECK,
+							'install' => ABAN_V2_UPDATE_AJAX_INSTALL,
 						),
 						'strings' => array(
-							'checking' => __('در حال بررسی با سرور…', 'hesabix-v2'),
-							'installing' => __('در حال دریافت و نصب به‌روزرسانی، لطفاً صبر کنید…', 'hesabix-v2'),
-							'reloadHint' => __('به‌روزرسانی انجام شد؛ صفحه در حال تازه‌سازی است.', 'hesabix-v2'),
-							'genericError' => __('درخواست ناموفق بود.', 'hesabix-v2'),
-							'remoteShort' => __('نامشخص', 'hesabix-v2'),
-							'sourceLabelOff' => __('تنظیم نشده', 'hesabix-v2'),
-							'sourceRawZip' => __('فایل خام hesabix-v2.php + بستهٔ zip', 'hesabix-v2'),
-							'sourceManifest' => __('مانیفست JSON', 'hesabix-v2'),
-							'sourceMixed' => __('ترکیبی', 'hesabix-v2'),
-							'sourceDisabledSummary' => __('منبع به‌روزرسانی تنظیم نشده؛ ثابت‌ها را در wp-config یا فایل اصلی افزونه بررسی کنید.', 'hesabix-v2'),
-							'summaryNoRemote' => __('به منبع وصل نشد یا نسخه‌ای خوانده نشد؛ «بررسی مجدد» را بزنید.', 'hesabix-v2'),
-							'summaryUpdateReady' => __('نسخهٔ جدیدتری موجود است؛ می‌توانید همین‌جا از بستهٔ zip نصب کنید.', 'hesabix-v2'),
-							'summaryUpToDate' => __('نسخهٔ نصب‌شده با منبع هم‌خوان است (یا نسخهٔ محلی جدیدتر است).', 'hesabix-v2'),
-							'blockedEnv' => __('نسخهٔ جدید روی مخزن است؛ ولی وردپرس یا PHP الزامات را نمی‌گذرد.', 'hesabix-v2'),
-							'requirementsUnknown' => __('نامشخص', 'hesabix-v2'),
-							'requirementsFmt' => __('وردپرس ≥ {{w}}؛ PHP ≥ {{p}}', 'hesabix-v2'),
+							'checking' => __('در حال بررسی با سرور…', 'aban-v2'),
+							'installing' => __('در حال دریافت و نصب به‌روزرسانی، لطفاً صبر کنید…', 'aban-v2'),
+							'reloadHint' => __('به‌روزرسانی انجام شد؛ صفحه در حال تازه‌سازی است.', 'aban-v2'),
+							'genericError' => __('درخواست ناموفق بود.', 'aban-v2'),
+							'remoteShort' => __('نامشخص', 'aban-v2'),
+							'sourceLabelOff' => __('تنظیم نشده', 'aban-v2'),
+							'sourceRawZip' => __('فایل خام aban-v2.php + بستهٔ zip', 'aban-v2'),
+							'sourceManifest' => __('مانیفست JSON', 'aban-v2'),
+							'sourceMixed' => __('ترکیبی', 'aban-v2'),
+							'sourceDisabledSummary' => __('منبع به‌روزرسانی تنظیم نشده؛ ثابت‌ها را در wp-config یا فایل اصلی افزونه بررسی کنید.', 'aban-v2'),
+							'summaryNoRemote' => __('به منبع وصل نشد یا نسخه‌ای خوانده نشد؛ «بررسی مجدد» را بزنید.', 'aban-v2'),
+							'summaryUpdateReady' => __('نسخهٔ جدیدتری موجود است؛ می‌توانید همین‌جا از بستهٔ zip نصب کنید.', 'aban-v2'),
+							'summaryUpToDate' => __('نسخهٔ نصب‌شده با منبع هم‌خوان است (یا نسخهٔ محلی جدیدتر است).', 'aban-v2'),
+							'blockedEnv' => __('نسخهٔ جدید روی مخزن است؛ ولی وردپرس یا PHP الزامات را نمی‌گذرد.', 'aban-v2'),
+							'requirementsUnknown' => __('نامشخص', 'aban-v2'),
+							'requirementsFmt' => __('وردپرس ≥ {{w}}؛ PHP ≥ {{p}}', 'aban-v2'),
 						),
 					)
 				);
 
 				wp_enqueue_script(
-					'hesabix-v2-opening-inventory',
-					HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-opening-inventory.js',
+					'aban-v2-opening-inventory',
+					ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-opening-inventory.js',
 					array('jquery'),
 					$this->version,
 					true
 				);
 				wp_localize_script(
-					'hesabix-v2-opening-inventory',
-					'hesabix_v2_ob_inv',
+					'aban-v2-opening-inventory',
+					'aban_v2_ob_inv',
 					array_merge(
 						array(
 							'ajax_url' => admin_url('admin-ajax.php'),
-							'nonce' => wp_create_nonce('hesabix_v2_nonce'),
-							'completed' => (bool) get_option('hesabix_v2_opening_inventory_completed'),
+							'nonce' => wp_create_nonce('aban_v2_nonce'),
+							'completed' => (bool) get_option('aban_v2_opening_inventory_completed'),
 						),
 						$this->get_opening_inventory_script_payload()
 					)
@@ -463,22 +463,22 @@ class Hesabix_V2_Admin
 		} elseif ($this->should_enqueue_admin_assets($hook_suffix)) {
 			// صفحه ویرایش سفارش ووکامرس: فقط اسکریپت سود/متاباکس
 			wp_enqueue_script(
-				'hesabix-v2-order-panel',
-				HESABIX_V2_PLUGIN_URL . 'assets/js/hesabix-v2-order-panel.js',
+				'aban-v2-order-panel',
+				ABAN_V2_PLUGIN_URL . 'assets/js/aban-v2-order-panel.js',
 				array('jquery'),
 				$this->version,
 				true
 			);
 			wp_localize_script(
-				'hesabix-v2-order-panel',
-				'hesabix_v2_ajax',
+				'aban-v2-order-panel',
+				'aban_v2_ajax',
 				array(
 					'ajax_url' => admin_url('admin-ajax.php'),
-					'nonce' => wp_create_nonce('hesabix_v2_nonce'),
+					'nonce' => wp_create_nonce('aban_v2_nonce'),
 					'strings' => array(
-						'profit_refreshing' => __('در حال دریافت سود…', 'hesabix-v2'),
-						'profit_refreshed' => __('سود به‌روز شد', 'hesabix-v2'),
-						'error' => __('خطا رخ داد', 'hesabix-v2'),
+						'profit_refreshing' => __('در حال دریافت سود…', 'aban-v2'),
+						'profit_refreshed' => __('سود به‌روز شد', 'aban-v2'),
+						'error' => __('خطا رخ داد', 'aban-v2'),
 					),
 				)
 			);
@@ -497,96 +497,96 @@ class Hesabix_V2_Admin
 		}
 
 		add_menu_page(
-			__('حسابیکس V2', 'hesabix-v2'),
-			__('حسابیکس V2', 'hesabix-v2'),
+			__('آبان V2', 'aban-v2'),
+			__('آبان V2', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2',
+			'aban-v2',
 			array($this, 'display_dashboard'),
-			HESABIX_V2_PLUGIN_URL . 'assets/img/menu-icon.png',
+			ABAN_V2_PLUGIN_URL . 'assets/img/menu-icon.png',
 			56
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('داشبورد', 'hesabix-v2'),
-			__('داشبورد', 'hesabix-v2'),
+			'aban-v2',
+			__('داشبورد', 'aban-v2'),
+			__('داشبورد', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2',
+			'aban-v2',
 			array($this, 'display_dashboard')
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('تنظیمات', 'hesabix-v2'),
-			__('تنظیمات', 'hesabix-v2'),
+			'aban-v2',
+			__('تنظیمات', 'aban-v2'),
+			__('تنظیمات', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-settings',
+			'aban-v2-settings',
 			array($this, 'display_settings')
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('همگام‌سازی', 'hesabix-v2'),
-			__('همگام‌سازی', 'hesabix-v2'),
+			'aban-v2',
+			__('همگام‌سازی', 'aban-v2'),
+			__('همگام‌سازی', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-sync',
+			'aban-v2-sync',
 			array($this, 'display_sync')
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('لاگ‌ها', 'hesabix-v2'),
-			__('لاگ‌ها', 'hesabix-v2'),
+			'aban-v2',
+			__('لاگ‌ها', 'aban-v2'),
+			__('لاگ‌ها', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-logs',
+			'aban-v2-logs',
 			array($this, 'display_logs')
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('سفارش‌ها و حسابیکس', 'hesabix-v2'),
-			__('سفارش‌ها و حسابیکس', 'hesabix-v2'),
+			'aban-v2',
+			__('سفارش‌ها و آبان', 'aban-v2'),
+			__('سفارش‌ها و آبان', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-orders',
+			'aban-v2-orders',
 			array($this, 'display_orders')
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('مشتریان و حسابیکس', 'hesabix-v2'),
-			__('مشتریان', 'hesabix-v2'),
+			'aban-v2',
+			__('مشتریان و آبان', 'aban-v2'),
+			__('مشتریان', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-customers',
+			'aban-v2-customers',
 			array($this, 'display_customers')
 		);
 
 		add_submenu_page(
-			'hesabix-v2',
-			__('محصولات و حسابیکس', 'hesabix-v2'),
-			__('محصولات', 'hesabix-v2'),
+			'aban-v2',
+			__('محصولات و آبان', 'aban-v2'),
+			__('محصولات', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-products',
+			'aban-v2-products',
 			array($this, 'display_products')
 		);
 
 		// Hide setup wizard from menu
 		add_submenu_page(
 			null,
-			__('راه‌اندازی', 'hesabix-v2'),
-			__('راه‌اندازی', 'hesabix-v2'),
+			__('راه‌اندازی', 'aban-v2'),
+			__('راه‌اندازی', 'aban-v2'),
 			'manage_woocommerce',
-			'hesabix-v2-setup',
+			'aban-v2-setup',
 			array($this, 'display_setup_wizard')
 		);
 
 		// Migration tool (hidden if old version not installed)
-		if (is_plugin_active('hesabixwcplugin/hesabix.php')) {
+		if (is_plugin_active('abanwcplugin/aban.php')) {
 			add_submenu_page(
-				'hesabix-v2',
-				__('مایگریشن', 'hesabix-v2'),
-				__('مایگریشن', 'hesabix-v2'),
+				'aban-v2',
+				__('مایگریشن', 'aban-v2'),
+				__('مایگریشن', 'aban-v2'),
 				'manage_woocommerce',
-				'hesabix-v2-migration',
+				'aban-v2-migration',
 				array($this, 'display_migration')
 			);
 		}
@@ -599,7 +599,7 @@ class Hesabix_V2_Admin
 	 */
 	public function display_dashboard()
 	{
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-dashboard.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-dashboard.php';
 	}
 
 	/**
@@ -609,12 +609,12 @@ class Hesabix_V2_Admin
 	 */
 	public function display_settings()
 	{
-		if (isset($_POST['hesabix_v2_save_settings'])) {
-			check_admin_referer('hesabix_v2_settings');
+		if (isset($_POST['aban_v2_save_settings'])) {
+			check_admin_referer('aban_v2_settings');
 			$this->save_settings();
 		}
 
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-settings.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-settings.php';
 	}
 
 	/**
@@ -624,16 +624,16 @@ class Hesabix_V2_Admin
 	 */
 	public function display_sync()
 	{
-		if (isset($_POST['hesabix_v2_save_bulk_sync'])) {
-			if (!check_admin_referer('hesabix_v2_bulk_sync_save')) {
-				wp_die(esc_html__('خطای امنیتی.', 'hesabix-v2'));
+		if (isset($_POST['aban_v2_save_bulk_sync'])) {
+			if (!check_admin_referer('aban_v2_bulk_sync_save')) {
+				wp_die(esc_html__('خطای امنیتی.', 'aban-v2'));
 			}
 			$this->save_bulk_sync_settings();
-			wp_safe_redirect(add_query_arg('hesabix_bulk_saved', '1', admin_url('admin.php?page=hesabix-v2-sync')));
+			wp_safe_redirect(add_query_arg('aban_bulk_saved', '1', admin_url('admin.php?page=aban-v2-sync')));
 			exit;
 		}
 
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-sync.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-sync.php';
 	}
 
 	/**
@@ -644,10 +644,10 @@ class Hesabix_V2_Admin
 	private function save_bulk_sync_settings()
 	{
 		if (!current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('فقط کاربر با مجوز مدیریت ووکامرس.', 'hesabix-v2'));
+			wp_die(esc_html__('فقط کاربر با مجوز مدیریت ووکامرس.', 'aban-v2'));
 		}
 
-		$d = Hesabix_V2_Sync_Service::get_bulk_sync_defaults();
+		$d = Aban_V2_Sync_Service::get_bulk_sync_defaults();
 		$opt = array(
 			'wc_product_parents_per_ajax' => isset($_POST['wc_product_parents_per_ajax'])
 				? absint(wp_unslash($_POST['wc_product_parents_per_ajax']))
@@ -670,18 +670,18 @@ class Hesabix_V2_Admin
 			'api_bulk_products_per_request' => isset($_POST['api_bulk_products_per_request'])
 				? absint(wp_unslash($_POST['api_bulk_products_per_request']))
 				: ($d['api_bulk_products_per_request'] ?? 20),
-			'hesabix_person_take' => isset($_POST['hesabix_person_take'])
-				? absint(wp_unslash($_POST['hesabix_person_take']))
-				: $d['hesabix_person_take'],
-			'hesabix_import_pages_per_ajax' => isset($_POST['hesabix_import_pages_per_ajax'])
-				? absint(wp_unslash($_POST['hesabix_import_pages_per_ajax']))
-				: $d['hesabix_import_pages_per_ajax'],
+			'aban_person_take' => isset($_POST['aban_person_take'])
+				? absint(wp_unslash($_POST['aban_person_take']))
+				: $d['aban_person_take'],
+			'aban_import_pages_per_ajax' => isset($_POST['aban_import_pages_per_ajax'])
+				? absint(wp_unslash($_POST['aban_import_pages_per_ajax']))
+				: $d['aban_import_pages_per_ajax'],
 			'errors_preview_cap' => isset($_POST['errors_preview_cap'])
 				? absint(wp_unslash($_POST['errors_preview_cap']))
 				: $d['errors_preview_cap'],
 		);
 
-		update_option('hesabix_v2_bulk_sync', $opt);
+		update_option('aban_v2_bulk_sync', $opt);
 	}
 
 	/**
@@ -691,33 +691,33 @@ class Hesabix_V2_Admin
 	 */
 	public function display_logs()
 	{
-		if (isset($_POST['hesabix_v2_clear_logs']) && check_admin_referer('hesabix_v2_clear_logs')) {
-			Hesabix_V2_Log_Service::clear_all_logs();
-			wp_safe_redirect(add_query_arg(array('page' => 'hesabix-v2-logs', 'logs_cleared' => '1'), admin_url('admin.php')));
+		if (isset($_POST['aban_v2_clear_logs']) && check_admin_referer('aban_v2_clear_logs')) {
+			Aban_V2_Log_Service::clear_all_logs();
+			wp_safe_redirect(add_query_arg(array('page' => 'aban-v2-logs', 'logs_cleared' => '1'), admin_url('admin.php')));
 			exit;
 		}
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-logs.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-logs.php';
 	}
 
 	/**
-	 * فهرست سفارش‌ها، وضعیت حسابیکس، ارسال/لغو دستی
+	 * فهرست سفارش‌ها، وضعیت آبان، ارسال/لغو دستی
 	 *
 	 * @return void
 	 */
 	public function display_orders()
 	{
 		if (!current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('شما اجازهٔ دسترسی ندارید.', 'hesabix-v2'));
+			wp_die(esc_html__('شما اجازهٔ دسترسی ندارید.', 'aban-v2'));
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/class-hesabix-v2-orders-list-table.php';
-		$list_table = new Hesabix_V2_Orders_List_Table();
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-orders.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/class-aban-v2-orders-list-table.php';
+		$list_table = new Aban_V2_Orders_List_Table();
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-orders.php';
 	}
 
 	/**
-	 * فهرست مشتریان و همگام‌سازی شخص با حسابیکس.
+	 * فهرست مشتریان و همگام‌سازی شخص با آبان.
 	 *
 	 * @since      3.3.5
 	 * @return void
@@ -725,30 +725,30 @@ class Hesabix_V2_Admin
 	public function display_customers()
 	{
 		if (!current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('شما اجازهٔ دسترسی ندارید.', 'hesabix-v2'));
+			wp_die(esc_html__('شما اجازهٔ دسترسی ندارید.', 'aban-v2'));
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/class-hesabix-v2-customers-list-table.php';
-		$list_table = new Hesabix_V2_Customers_List_Table();
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-customers.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/class-aban-v2-customers-list-table.php';
+		$list_table = new Aban_V2_Customers_List_Table();
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-customers.php';
 	}
 
 	/**
-	 * فهرست محصولات والد و همگام‌سازی کالا با حسابیکس.
+	 * فهرست محصولات والد و همگام‌سازی کالا با آبان.
 	 *
 	 * @return void
 	 */
 	public function display_products()
 	{
 		if (!current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('شما اجازهٔ دسترسی ندارید.', 'hesabix-v2'));
+			wp_die(esc_html__('شما اجازهٔ دسترسی ندارید.', 'aban-v2'));
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/class-hesabix-v2-products-list-table.php';
-		$list_table = new Hesabix_V2_Products_List_Table();
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-products.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/class-aban-v2-products-list-table.php';
+		$list_table = new Aban_V2_Products_List_Table();
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-products.php';
 	}
 
 	/**
@@ -758,7 +758,7 @@ class Hesabix_V2_Admin
 	 */
 	public function display_setup_wizard()
 	{
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-setup-wizard.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-setup-wizard.php';
 	}
 
 	/**
@@ -768,7 +768,7 @@ class Hesabix_V2_Admin
 	 */
 	public function display_migration()
 	{
-		require_once HESABIX_V2_PLUGIN_DIR . 'admin/partials/hesabix-v2-migration.php';
+		require_once ABAN_V2_PLUGIN_DIR . 'admin/partials/aban-v2-migration.php';
 	}
 
 	/**
@@ -806,9 +806,9 @@ class Hesabix_V2_Admin
 	 */
 	private function save_settings()
 	{
-		// Sync settings (قالب واحد با Hesabix_V2_Invoice_Helper::normalize_sync_settings)
-		$prev_sync = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
-		$status_choices = Hesabix_V2_Invoice_Helper::get_wc_order_status_choices();
+		// Sync settings (قالب واحد با Aban_V2_Invoice_Helper::normalize_sync_settings)
+		$prev_sync = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
+		$status_choices = Aban_V2_Invoice_Helper::get_wc_order_status_choices();
 		$sync_order_on_statuses = array();
 		if (isset($_POST['sync_order_on_statuses']) && is_array($_POST['sync_order_on_statuses'])) {
 			foreach ($_POST['sync_order_on_statuses'] as $st) {
@@ -819,7 +819,7 @@ class Hesabix_V2_Admin
 			}
 		}
 
-		$invoice_tab_in_post = isset($_POST['hesabix_v2_invoice_tab_fields']);
+		$invoice_tab_in_post = isset($_POST['aban_v2_invoice_tab_fields']);
 		$finalize_proforma_on_paid = !empty($prev_sync['finalize_proforma_on_paid']);
 		$finalize_proforma_order_statuses = isset($prev_sync['finalize_proforma_order_statuses']) && is_array($prev_sync['finalize_proforma_order_statuses'])
 			? $prev_sync['finalize_proforma_order_statuses']
@@ -844,12 +844,12 @@ class Hesabix_V2_Admin
 			'sync_on_product_update' => isset($_POST['sync_on_product_update']),
 			'product_sync_preset' => isset($_POST['product_sync_preset'])
 				? sanitize_key(wp_unslash($_POST['product_sync_preset']))
-				: Hesabix_V2_Product_Sync_Payload::PRESET_ACCOUNTING,
+				: Aban_V2_Product_Sync_Payload::PRESET_ACCOUNTING,
 			'sync_product_name' => isset($_POST['sync_product_name']),
 			'sync_product_description' => isset($_POST['sync_product_description']),
 			'sync_product_barcode' => isset($_POST['sync_product_barcode']),
 			'sync_product_categories' => isset($_POST['sync_product_categories']),
-			'sync_category_link_by_name_in_hesabix' => isset($_POST['sync_category_link_by_name_in_hesabix']),
+			'sync_category_link_by_name_in_aban' => isset($_POST['sync_category_link_by_name_in_aban']),
 			'sync_product_price' => isset($_POST['sync_product_price']),
 			'sync_product_stock' => isset($_POST['sync_product_stock']),
 			'track_inventory_policy' => isset($_POST['track_inventory_policy'])
@@ -922,20 +922,20 @@ class Hesabix_V2_Admin
 			$sync_settings['shipping_line_mode'] = 'service';
 		}
 
-		if (class_exists('Hesabix_V2_Gateway_Fee_Service')) {
-			$sync_settings = Hesabix_V2_Gateway_Fee_Service::normalize_sync_settings($sync_settings);
+		if (class_exists('Aban_V2_Gateway_Fee_Service')) {
+			$sync_settings = Aban_V2_Gateway_Fee_Service::normalize_sync_settings($sync_settings);
 		}
 
-		if (class_exists('Hesabix_V2_Product_Sync_Payload')) {
-			$sync_settings = Hesabix_V2_Product_Sync_Payload::normalize_sync_settings($sync_settings);
+		if (class_exists('Aban_V2_Product_Sync_Payload')) {
+			$sync_settings = Aban_V2_Product_Sync_Payload::normalize_sync_settings($sync_settings);
 		}
 
-		update_option('hesabix_v2_sync_settings', $sync_settings);
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service')) {
-			Hesabix_V2_Order_Fiscal_Service::invalidate_bounds_cache();
+		update_option('aban_v2_sync_settings', $sync_settings);
+		if (class_exists('Aban_V2_Order_Fiscal_Service')) {
+			Aban_V2_Order_Fiscal_Service::invalidate_bounds_cache();
 		}
-		update_option('hesabix_v2_debug_mode', isset($_POST['debug_mode']));
-		update_option('hesabix_v2_add_checkout_fields', isset($_POST['add_checkout_fields']));
+		update_option('aban_v2_debug_mode', isset($_POST['debug_mode']));
+		update_option('aban_v2_add_checkout_fields', isset($_POST['add_checkout_fields']));
 
 		$ob_cost = isset($_POST['ob_inv_cost_basis']) ? sanitize_key(wp_unslash($_POST['ob_inv_cost_basis'])) : 'regular';
 		if (!in_array($ob_cost, array('regular', 'sale', 'zero'), true)) {
@@ -951,30 +951,30 @@ class Hesabix_V2_Admin
 			'equity_account_id' => isset($_POST['ob_inv_equity_account_id']) ? absint(wp_unslash($_POST['ob_inv_equity_account_id'])) : 0,
 			'warehouse_override' => isset($_POST['ob_inv_warehouse_override']) ? absint(wp_unslash($_POST['ob_inv_warehouse_override'])) : 0,
 		);
-		update_option('hesabix_v2_opening_inventory_prefs', $ob_inv_prefs);
+		update_option('aban_v2_opening_inventory_prefs', $ob_inv_prefs);
 
 		// API base URL - allow configuring server address
 		if (isset($_POST['api_base_url'])) {
 			$url = esc_url_raw(trim(wp_unslash($_POST['api_base_url'])));
 			if (!empty($url)) {
 				$url = rtrim($url, '/');
-				update_option('hesabix_v2_api_base_url', $url);
-				Hesabix_V2_Currency_Service::invalidate_list_cache();
+				update_option('aban_v2_api_base_url', $url);
+				Aban_V2_Currency_Service::invalidate_list_cache();
 			}
 		}
 
-		if (isset($_POST['hesabix_v2_currency_id'])) {
-			$raw = sanitize_text_field(wp_unslash($_POST['hesabix_v2_currency_id']));
+		if (isset($_POST['aban_v2_currency_id'])) {
+			$raw = sanitize_text_field(wp_unslash($_POST['aban_v2_currency_id']));
 			if ($raw === '' || $raw === '0') {
-				update_option('hesabix_v2_currency_id', 0);
+				update_option('aban_v2_currency_id', 0);
 			} else {
-				update_option('hesabix_v2_currency_id', absint($raw));
+				update_option('aban_v2_currency_id', absint($raw));
 			}
-			Hesabix_V2_Currency_Service::invalidate_list_cache();
+			Aban_V2_Currency_Service::invalidate_list_cache();
 		}
-		if (isset($_POST['hesabix_v2_default_warehouse_id'])) {
-			$v = sanitize_text_field(wp_unslash($_POST['hesabix_v2_default_warehouse_id']));
-			update_option('hesabix_v2_default_warehouse_id', $v === '' ? '' : absint($v));
+		if (isset($_POST['aban_v2_default_warehouse_id'])) {
+			$v = sanitize_text_field(wp_unslash($_POST['aban_v2_default_warehouse_id']));
+			update_option('aban_v2_default_warehouse_id', $v === '' ? '' : absint($v));
 		}
 
 		$scope = isset($_POST['stock_pull_warehouse_scope'])
@@ -999,7 +999,7 @@ class Hesabix_V2_Admin
 		$cron_min = max(5, min(180, $cron_min));
 
 		update_option(
-			'hesabix_v2_stock_pull',
+			'aban_v2_stock_pull',
 			array(
 				'enabled' => isset($_POST['stock_pull_enabled']),
 				'warehouse_scope' => $scope,
@@ -1010,15 +1010,15 @@ class Hesabix_V2_Admin
 				'skip_zero_overwrite' => isset($_POST['stock_pull_skip_zero_overwrite']),
 			)
 		);
-		Hesabix_V2_Stock_Pull_Service::reschedule_cron();
+		Aban_V2_Stock_Pull_Service::reschedule_cron();
 
-		if (isset($_POST['hesabix_v2_inventory_policy_fields'])) {
-			Hesabix_V2_Inventory_Policy::sanitize_and_save(
+		if (isset($_POST['aban_v2_inventory_policy_fields'])) {
+			Aban_V2_Inventory_Policy::sanitize_and_save(
 				array(
 					'source_of_truth' => isset($_POST['inventory_source_of_truth'])
 						? sanitize_key(wp_unslash($_POST['inventory_source_of_truth']))
-						: 'hesabix',
-					'push_wc_qty_to_hesabix' => isset($_POST['push_wc_qty_to_hesabix']),
+						: 'aban',
+					'push_wc_qty_to_aban' => isset($_POST['push_wc_qty_to_aban']),
 					'accept_remote_stock_push' => isset($_POST['accept_remote_stock_push']),
 				)
 			);
@@ -1062,32 +1062,32 @@ class Hesabix_V2_Admin
 			);
 		}
 		update_option(
-			Hesabix_V2_Invoice_Warehouse_Service::OPTION_KEY,
+			Aban_V2_Invoice_Warehouse_Service::OPTION_KEY,
 			array(
 				'resolution' => $inv_resolution,
 				'rules' => $inv_rules,
 			)
 		);
-		if (isset($_POST['hesabix_v2_default_bank_id'])) {
-			update_option('hesabix_v2_default_bank_id', sanitize_text_field(wp_unslash($_POST['hesabix_v2_default_bank_id'])));
+		if (isset($_POST['aban_v2_default_bank_id'])) {
+			update_option('aban_v2_default_bank_id', sanitize_text_field(wp_unslash($_POST['aban_v2_default_bank_id'])));
 		}
-		if (isset($_POST['hesabix_v2_invoice_payment_destination'])) {
-			$pd = sanitize_text_field(wp_unslash($_POST['hesabix_v2_invoice_payment_destination']));
-			update_option('hesabix_v2_invoice_payment_destination', $pd === 'cash_register' ? 'cash_register' : 'bank');
+		if (isset($_POST['aban_v2_invoice_payment_destination'])) {
+			$pd = sanitize_text_field(wp_unslash($_POST['aban_v2_invoice_payment_destination']));
+			update_option('aban_v2_invoice_payment_destination', $pd === 'cash_register' ? 'cash_register' : 'bank');
 		}
-		if (isset($_POST['hesabix_v2_default_cash_register_id'])) {
-			$v = sanitize_text_field(wp_unslash($_POST['hesabix_v2_default_cash_register_id']));
-			update_option('hesabix_v2_default_cash_register_id', $v === '' ? '' : absint($v));
+		if (isset($_POST['aban_v2_default_cash_register_id'])) {
+			$v = sanitize_text_field(wp_unslash($_POST['aban_v2_default_cash_register_id']));
+			update_option('aban_v2_default_cash_register_id', $v === '' ? '' : absint($v));
 		}
 
-		update_option(Hesabix_V2_Bridge_Rest::OPT_ENABLED, isset($_POST['hesabix_v2_bridge_enabled']));
+		update_option(Aban_V2_Bridge_Rest::OPT_ENABLED, isset($_POST['aban_v2_bridge_enabled']));
 
-		update_option('hesabix_v2_delete_data_on_uninstall', isset($_POST['hesabix_v2_delete_data_on_uninstall']));
+		update_option('aban_v2_delete_data_on_uninstall', isset($_POST['aban_v2_delete_data_on_uninstall']));
 
 		add_settings_error(
-			'hesabix_v2_messages',
-			'hesabix_v2_message',
-			__('تنظیمات ذخیره شد', 'hesabix-v2'),
+			'aban_v2_messages',
+			'aban_v2_message',
+			__('تنظیمات ذخیره شد', 'aban-v2'),
 			'updated'
 		);
 	}
@@ -1102,10 +1102,10 @@ class Hesabix_V2_Admin
 	 */
 	public function on_product_create($product_id)
 	{
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 		
 		if (isset($sync_settings['auto_sync_products']) && $sync_settings['auto_sync_products']) {
-			$sync_service = new Hesabix_V2_Sync_Service();
+			$sync_service = new Aban_V2_Sync_Service();
 			// برای محصول متغیر، sync_product همهٔ واریانت‌ها را گسترش می‌دهد
 			$sync_service->sync_product($product_id);
 		}
@@ -1119,10 +1119,10 @@ class Hesabix_V2_Admin
 	 */
 	public function on_product_update($product_id)
 	{
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 		
 		if (isset($sync_settings['sync_on_product_update']) && $sync_settings['sync_on_product_update']) {
-			$sync_service = new Hesabix_V2_Sync_Service();
+			$sync_service = new Aban_V2_Sync_Service();
 			// برای محصول متغیر، sync_product همهٔ واریانت‌ها را گسترش می‌دهد
 			$sync_service->sync_product($product_id);
 		}
@@ -1136,7 +1136,7 @@ class Hesabix_V2_Admin
 	 */
 	public function on_product_variation_create($variation_id)
 	{
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 
 		if (empty($sync_settings['auto_sync_products'])) {
 			return;
@@ -1153,7 +1153,7 @@ class Hesabix_V2_Admin
 	 */
 	public function on_product_variation_update($variation_id)
 	{
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 
 		if (empty($sync_settings['sync_on_product_update'])) {
 			return;
@@ -1185,7 +1185,7 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$sync_service->sync_product($parent_id, $variation_id);
 	}
 
@@ -1202,7 +1202,7 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		$db = new Hesabix_V2_DB_Service();
+		$db = new Aban_V2_DB_Service();
 
 		if ($post_type === 'product_variation') {
 			$parent_id = absint(wp_get_post_parent_id($product_id));
@@ -1226,7 +1226,7 @@ class Hesabix_V2_Admin
 	 */
 	private function is_auto_sync_orders_enabled()
 	{
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 		return !empty($sync_settings['auto_sync_orders']);
 	}
 
@@ -1242,14 +1242,14 @@ class Hesabix_V2_Admin
 		if ($order_id < 1) {
 			return false;
 		}
-		if (!class_exists('Hesabix_V2_Order_Sync_Meta')) {
+		if (!class_exists('Aban_V2_Order_Sync_Meta')) {
 			return false;
 		}
-		if (!Hesabix_V2_Order_Sync_Meta::is_pause_auto_sync($order_id)) {
+		if (!Aban_V2_Order_Sync_Meta::is_pause_auto_sync($order_id)) {
 			return false;
 		}
 
-		Hesabix_V2_Log_Service::info(
+		Aban_V2_Log_Service::info(
 			'Order auto sync skipped (pause_auto_sync meta)',
 			array(
 				'entity_type' => 'order',
@@ -1260,7 +1260,7 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * همگام‌سازی سفارش در پس‌زمینه (صف Cron) تا درخواست ادمین/چک‌اوت به‌خاطر کندی API حسابیکس 504 ندهد.
+	 * همگام‌سازی سفارش در پس‌زمینه (صف Cron) تا درخواست ادمین/چک‌اوت به‌خاطر کندی API آبان 504 ندهد.
 	 *
 	 * @param int $order_id
 	 * @return void
@@ -1272,18 +1272,18 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		Hesabix_V2_Queue_Service::enqueue('order', $order_id, 'sync_order');
+		Aban_V2_Queue_Service::enqueue('order', $order_id, 'sync_order');
 
 		// بدون spawn_cron: آن درخواست loopback اغلب همان بدنهٔ ذخیرهٔ سفارش را منتظر یا PHP-FPM را اشغال می‌کند.
 		$scheduled = false;
 		if (function_exists('as_enqueue_async_action')) {
-			$id = as_enqueue_async_action('hesabix_v2_async_process_queue', array(), 'hesabix-v2-queue', true);
+			$id = as_enqueue_async_action('aban_v2_async_process_queue', array(), 'aban-v2-queue', true);
 			$scheduled = is_int($id) && $id > 0;
 		}
 
-		if (!$scheduled && !get_transient('hesabix_v2_queue_wp_cron_sched')) {
-			set_transient('hesabix_v2_queue_wp_cron_sched', '1', 90);
-			wp_schedule_single_event(time() + 2, 'hesabix_v2_process_queue');
+		if (!$scheduled && !get_transient('aban_v2_queue_wp_cron_sched')) {
+			set_transient('aban_v2_queue_wp_cron_sched', '1', 90);
+			wp_schedule_single_event(time() + 2, 'aban_v2_process_queue');
 		}
 	}
 
@@ -1318,7 +1318,7 @@ class Hesabix_V2_Admin
 		if (!$this->is_auto_sync_orders_enabled()) {
 			return;
 		}
-		$sync = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		if (empty($sync['sync_order_on_checkout'])) {
 			return;
 		}
@@ -1338,7 +1338,7 @@ class Hesabix_V2_Admin
 		if (!$this->is_auto_sync_orders_enabled()) {
 			return;
 		}
-		$sync = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		$sync_on_payment = !empty($sync['sync_order_on_payment_complete']);
 		$proforma_promote = !empty($sync['invoice_is_proforma']) && !empty($sync['finalize_proforma_on_paid']);
 		if (!$sync_on_payment && !$proforma_promote) {
@@ -1363,18 +1363,18 @@ class Hesabix_V2_Admin
 		if (!$this->is_auto_sync_orders_enabled()) {
 			return;
 		}
-		$sync = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		$allowed = isset($sync['sync_order_on_statuses']) && is_array($sync['sync_order_on_statuses'])
 			? $sync['sync_order_on_statuses']
 			: array();
-		$new_slug = Hesabix_V2_Invoice_Helper::normalize_order_status_slug($new_status);
+		$new_slug = Aban_V2_Invoice_Helper::normalize_order_status_slug($new_status);
 		$promote_statuses = isset($sync['finalize_proforma_order_statuses']) && is_array($sync['finalize_proforma_order_statuses'])
 			? $sync['finalize_proforma_order_statuses']
 			: array();
 		$proforma_promote = false;
 		if (!empty($sync['invoice_is_proforma']) && $new_slug !== '') {
 			foreach ($promote_statuses as $ps) {
-				if ($new_slug === Hesabix_V2_Invoice_Helper::normalize_order_status_slug($ps)) {
+				if ($new_slug === Aban_V2_Invoice_Helper::normalize_order_status_slug($ps)) {
 					$proforma_promote = true;
 					break;
 				}
@@ -1395,7 +1395,7 @@ class Hesabix_V2_Admin
 	 *
 	 * @return void
 	 */
-	public function add_order_hesabix_meta_box()
+	public function add_order_aban_meta_box()
 	{
 		$screens = array('shop_order');
 		if (function_exists('wc_get_page_screen_id')) {
@@ -1406,9 +1406,9 @@ class Hesabix_V2_Admin
 				continue;
 			}
 			add_meta_box(
-				'hesabix_v2_order_sync_panel',
-				__('حسابیکس — همگام‌سازی', 'hesabix-v2'),
-				array($this, 'render_order_hesabix_meta_box'),
+				'aban_v2_order_sync_panel',
+				__('آبان — همگام‌سازی', 'aban-v2'),
+				array($this, 'render_order_aban_meta_box'),
 				$screen,
 				'side',
 				'default'
@@ -1420,7 +1420,7 @@ class Hesabix_V2_Admin
 	 * @param WP_Post|WC_Order $post_or_order_object
 	 * @return void
 	 */
-	public function render_order_hesabix_meta_box($post_or_order_object)
+	public function render_order_aban_meta_box($post_or_order_object)
 	{
 		if (!current_user_can('manage_woocommerce')) {
 			return;
@@ -1434,42 +1434,42 @@ class Hesabix_V2_Admin
 		}
 
 		$oid = (int) $order->get_id();
-		wp_nonce_field('hesabix_v2_order_panel', 'hesabix_v2_order_panel_nonce');
-		$paused = Hesabix_V2_Order_Sync_Meta::is_pause_auto_sync($oid);
-		$row = Hesabix_V2_Invoice_Service::get_sync_status($oid);
-		$hx_status = __('ارسال نشده', 'hesabix-v2');
-		if ($row && !empty($row['hesabix_id'])) {
+		wp_nonce_field('aban_v2_order_panel', 'aban_v2_order_panel_nonce');
+		$paused = Aban_V2_Order_Sync_Meta::is_pause_auto_sync($oid);
+		$row = Aban_V2_Invoice_Service::get_sync_status($oid);
+		$hx_status = __('ارسال نشده', 'aban-v2');
+		if ($row && !empty($row['aban_id'])) {
 			$st = isset($row['sync_status']) ? (string) $row['sync_status'] : 'synced';
 			if ($st === 'error') {
-				$hx_status = __('خطا', 'hesabix-v2');
+				$hx_status = __('خطا', 'aban-v2');
 			} elseif ($st === 'pending') {
-				$hx_status = __('در انتظار', 'hesabix-v2');
+				$hx_status = __('در انتظار', 'aban-v2');
 			} else {
 				$hx_status = sprintf(
-					/* translators: %d: Hesabix invoice id */
-					__('ارسال شده (فاکتور %d)', 'hesabix-v2'),
-					(int) $row['hesabix_id']
+					/* translators: %d: Aban invoice id */
+					__('ارسال شده (فاکتور %d)', 'aban-v2'),
+					(int) $row['aban_id']
 				);
 			}
 		}
 
-		echo '<p><strong>' . esc_html__('وضعیت حسابیکس:', 'hesabix-v2') . '</strong> ' . esc_html($hx_status) . '</p>';
+		echo '<p><strong>' . esc_html__('وضعیت آبان:', 'aban-v2') . '</strong> ' . esc_html($hx_status) . '</p>';
 
-		if (class_exists('Hesabix_V2_Invoice_Profit_Service')) {
-			echo Hesabix_V2_Invoice_Profit_Service::render_meta_box_block($order); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside service
+		if (class_exists('Aban_V2_Invoice_Profit_Service')) {
+			echo Aban_V2_Invoice_Profit_Service::render_meta_box_block($order); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside service
 		}
 
 		echo '<p class="description">' . esc_html__(
-			'اگر فاکتور را در حسابیکس دستی ویرایش کرده‌اید، با فعال کردن گزینهٔ زیر از بازنویسی خودکار توسط ووکامرس جلوگیری کنید.',
-			'hesabix-v2'
+			'اگر فاکتور را در آبان دستی ویرایش کرده‌اید، با فعال کردن گزینهٔ زیر از بازنویسی خودکار توسط ووکامرس جلوگیری کنید.',
+			'aban-v2'
 		) . '</p>';
-		echo '<p><label><input type="checkbox" name="hesabix_v2_pause_auto_sync" value="1" ' . checked($paused, true, false) . ' /> ';
-		echo esc_html__('توقف همگام‌سازی خودکار برای این سفارش', 'hesabix-v2');
+		echo '<p><label><input type="checkbox" name="aban_v2_pause_auto_sync" value="1" ' . checked($paused, true, false) . ' /> ';
+		echo esc_html__('توقف همگام‌سازی خودکار برای این سفارش', 'aban-v2');
 		echo '</label></p>';
 		printf(
 			'<p><a href="%s">%s</a></p>',
-			esc_url(admin_url('admin.php?page=hesabix-v2-orders')),
-			esc_html__('فهرست سفارش‌ها و عملیات دسته‌ای…', 'hesabix-v2')
+			esc_url(admin_url('admin.php?page=aban-v2-orders')),
+			esc_html__('فهرست سفارش‌ها و عملیات دسته‌ای…', 'aban-v2')
 		);
 	}
 
@@ -1478,9 +1478,9 @@ class Hesabix_V2_Admin
 	 * @param WC_Order|null    $order
 	 * @return void
 	 */
-	public function save_order_hesabix_meta_box($order_id, $order = null)
+	public function save_order_aban_meta_box($order_id, $order = null)
 	{
-		if (!isset($_POST['hesabix_v2_order_panel_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['hesabix_v2_order_panel_nonce'])), 'hesabix_v2_order_panel')) {
+		if (!isset($_POST['aban_v2_order_panel_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aban_v2_order_panel_nonce'])), 'aban_v2_order_panel')) {
 			return;
 		}
 		if (!current_user_can('manage_woocommerce')) {
@@ -1496,22 +1496,22 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		$pause = !empty($_POST['hesabix_v2_pause_auto_sync']);
-		Hesabix_V2_Order_Sync_Meta::set_pause_auto_sync($oid, $pause);
+		$pause = !empty($_POST['aban_v2_pause_auto_sync']);
+		Aban_V2_Order_Sync_Meta::set_pause_auto_sync($oid, $pause);
 	}
 
 	/**
-	 * AJAX: ارسال/به‌روزرسانی دستهٔ کوچک سفارش‌ها در حسابیکس
+	 * AJAX: ارسال/به‌روزرسانی دستهٔ کوچک سفارش‌ها در آبان
 	 *
 	 * @return void
 	 */
 	public function ajax_orders_sync_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$raw = isset($_POST['order_ids']) ? wp_unslash($_POST['order_ids']) : array();
@@ -1519,16 +1519,16 @@ class Hesabix_V2_Admin
 			$raw = array();
 		}
 
-		$bulk_opts = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$bulk_opts = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$o_max = isset($bulk_opts['wc_orders_ajax_batch']) ? (int) $bulk_opts['wc_orders_ajax_batch'] : 40;
-		$o_max = max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $o_max));
+		$o_max = max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $o_max));
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, $o_max);
 		if (empty($ids)) {
-			wp_send_json_error(array('message' => __('سفارشی انتخاب نشده است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('سفارشی انتخاب نشده است.', 'aban-v2')));
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$bulk = $sync_service->bulk_sync_orders($ids);
 
 		$results = array();
@@ -1550,7 +1550,7 @@ class Hesabix_V2_Admin
 				'order_id' => (int) $oid,
 				'success' => false,
 				/* translators: %d: WooCommerce order id */
-				'message' => sprintf(__('خلاصهٔ نتیجه برای سفارش %d موجود نبود.', 'hesabix-v2'), (int) $oid),
+				'message' => sprintf(__('خلاصهٔ نتیجه برای سفارش %d موجود نبود.', 'aban-v2'), (int) $oid),
 			);
 		}
 
@@ -1566,42 +1566,42 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * AJAX: همگام‌سازی دستهٔ مشتریان (bulk API حسابیکس).
+	 * AJAX: همگام‌سازی دستهٔ مشتریان (bulk API آبان).
 	 *
 	 * @since      3.3.5
 	 * @return void
 	 */
 	public function ajax_customers_sync_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$raw = isset($_POST['customer_ids']) ? wp_unslash($_POST['customer_ids']) : array();
 		if (!is_array($raw)) {
 			$raw = array();
 		}
-		$c_opts = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$c_opts = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$c_max = isset($c_opts['wc_customers_per_ajax']) ? (int) $c_opts['wc_customers_per_ajax'] : 45;
 		$c_max = max(5, min(500, $c_max));
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, $c_max);
 		if (empty($ids)) {
-			wp_send_json_error(array('message' => __('مشتری انتخاب نشده است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('مشتری انتخاب نشده است.', 'aban-v2')));
 		}
 
 		$eligible = array();
 		$precheck = array();
 		foreach ($ids as $uid) {
-			if (! Hesabix_V2_Customer_Service::user_has_customer_list_role((int) $uid)) {
+			if (! Aban_V2_Customer_Service::user_has_customer_list_role((int) $uid)) {
 				$precheck[] = array(
 					'customer_id' => (int) $uid,
 					'success' => false,
 					/* translators: %d: user ID */
-					'message' => sprintf(__('شناسه %d جزو نقش‌های مجاز مشتری نیست؛ رد شد.', 'hesabix-v2'), (int) $uid),
+					'message' => sprintf(__('شناسه %d جزو نقش‌های مجاز مشتری نیست؛ رد شد.', 'aban-v2'), (int) $uid),
 				);
 
 				continue;
@@ -1610,7 +1610,7 @@ class Hesabix_V2_Admin
 			$eligible[] = (int) $uid;
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$r = empty($eligible) ? array(
 			'success' => 0,
 			'failed' => count($precheck),
@@ -1622,7 +1622,7 @@ class Hesabix_V2_Admin
 			$slot = isset($r['per_customer'][ $cid ]) ? $r['per_customer'][ $cid ] : array(
 				'success' => false,
 				/* translators: %d customer id */
-				'message' => sprintf(__('نتیجه‌ای برای مشتری %d برنگشت.', 'hesabix-v2'), (int) $cid),
+				'message' => sprintf(__('نتیجه‌ای برای مشتری %d برنگشت.', 'aban-v2'), (int) $cid),
 			);
 			$results[] = array(
 				'customer_id' => (int) $cid,
@@ -1635,17 +1635,17 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * AJAX: همگام‌سازی دستهٔ محصولات والد با API bulk حسابیکس.
+	 * AJAX: همگام‌سازی دستهٔ محصولات والد با API bulk آبان.
 	 *
 	 * @return void
 	 */
 	public function ajax_products_sync_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$raw = isset($_POST['product_ids']) ? wp_unslash($_POST['product_ids']) : array();
@@ -1653,16 +1653,16 @@ class Hesabix_V2_Admin
 			$raw = array();
 		}
 
-		$b_opts = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$b_opts = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$p_max = isset($b_opts['wc_product_parents_per_ajax']) ? (int) $b_opts['wc_product_parents_per_ajax'] : 35;
-		$p_max = max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $p_max));
+		$p_max = max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $p_max));
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, $p_max);
 		if (empty($ids)) {
-			wp_send_json_error(array('message' => __('محصولی انتخاب نشده است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('محصولی انتخاب نشده است.', 'aban-v2')));
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$bulk = $sync_service->bulk_sync_products($ids);
 
 		$failed_messages = array();
@@ -1679,7 +1679,7 @@ class Hesabix_V2_Admin
 				if (!isset($failed_messages[ $pid ])) {
 					$failed_messages[ $pid ] = array();
 				}
-				$failed_messages[ $pid ][] = $msg !== '' ? $msg : __('ناموفق', 'hesabix-v2');
+				$failed_messages[ $pid ][] = $msg !== '' ? $msg : __('ناموفق', 'aban-v2');
 			}
 		}
 
@@ -1712,15 +1712,15 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_orphans_scan()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$include_heuristic = !empty($_POST['include_name_heuristics']);
-		$svc = new Hesabix_V2_Orphan_Product_Service();
+		$svc = new Aban_V2_Orphan_Product_Service();
 		$result = $svc->scan_candidates(
 			array(
 				'include_name_heuristics' => $include_heuristic,
@@ -1738,28 +1738,28 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_orphans_cleanup_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
-		$raw = isset($_POST['hesabix_ids']) ? wp_unslash($_POST['hesabix_ids']) : array();
+		$raw = isset($_POST['aban_ids']) ? wp_unslash($_POST['aban_ids']) : array();
 		if (!is_array($raw)) {
 			$raw = array();
 		}
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, 20);
 		if (empty($ids)) {
-			wp_send_json_error(array('message' => __('کالایی انتخاب نشده است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('کالایی انتخاب نشده است.', 'aban-v2')));
 		}
 
 		$dry_run = !empty($_POST['dry_run']);
 		$allow_medium = !empty($_POST['allow_medium']);
 		$deactivate_if_used = !isset($_POST['deactivate_if_used']) || !empty($_POST['deactivate_if_used']);
 
-		$svc = new Hesabix_V2_Orphan_Product_Service();
+		$svc = new Aban_V2_Orphan_Product_Service();
 		$result = $svc->cleanup_batch(
 			$ids,
 			array(
@@ -1779,11 +1779,11 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_orders_unsync_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$raw = isset($_POST['order_ids']) ? wp_unslash($_POST['order_ids']) : array();
@@ -1792,12 +1792,12 @@ class Hesabix_V2_Admin
 		}
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, 8);
 		if (empty($ids)) {
-			wp_send_json_error(array('message' => __('سفارشی انتخاب نشده است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('سفارشی انتخاب نشده است.', 'aban-v2')));
 		}
 
 		$results = array();
 		foreach ($ids as $oid) {
-			$r = Hesabix_V2_Invoice_Service::unsync_order_from_hesabix($oid);
+			$r = Aban_V2_Invoice_Service::unsync_order_from_aban($oid);
 			$results[] = array(
 				'order_id' => $oid,
 				'success' => !empty($r['success']),
@@ -1815,53 +1815,53 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_orders_set_pause()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
 		$order_id = isset($_POST['order_id']) ? absint($_POST['order_id']) : 0;
 		$pause = !empty($_POST['pause']);
 		if ($order_id < 1) {
-			wp_send_json_error(array('message' => __('سفارش نامعتبر است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('سفارش نامعتبر است.', 'aban-v2')));
 		}
 		if (!current_user_can('manage_woocommerce')) {
-			wp_send_json_error(array('message' => __('مجوز کافی نیست.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('مجوز کافی نیست.', 'aban-v2')));
 		}
 
-		Hesabix_V2_Order_Sync_Meta::set_pause_auto_sync($order_id, $pause);
+		Aban_V2_Order_Sync_Meta::set_pause_auto_sync($order_id, $pause);
 		wp_send_json_success(array('pause' => $pause));
 	}
 
 	/**
-	 * AJAX: به‌روزرسانی سود یک سفارش از فاکتور حسابیکس
+	 * AJAX: به‌روزرسانی سود یک سفارش از فاکتور آبان
 	 *
 	 * @since 4.9.0
 	 * @return void
 	 */
 	public function ajax_refresh_order_profit()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$order_id = isset($_POST['order_id']) ? absint($_POST['order_id']) : 0;
 		if ($order_id < 1) {
-			wp_send_json_error(array('message' => __('سفارش نامعتبر است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('سفارش نامعتبر است.', 'aban-v2')));
 		}
 
-		$result = Hesabix_V2_Invoice_Profit_Service::refresh_for_order($order_id);
+		$result = Aban_V2_Invoice_Profit_Service::refresh_for_order($order_id);
 		if (empty($result['success'])) {
 			wp_send_json_error(array(
-				'message' => isset($result['message']) ? (string) $result['message'] : __('ناموفق', 'hesabix-v2'),
+				'message' => isset($result['message']) ? (string) $result['message'] : __('ناموفق', 'aban-v2'),
 			));
 		}
 
 		$order = wc_get_order($order_id);
-		$html_list = $order ? Hesabix_V2_Invoice_Profit_Service::render_list_cell($order) : '';
+		$html_list = $order ? Aban_V2_Invoice_Profit_Service::render_list_cell($order) : '';
 		$html_box = ($order instanceof WC_Order)
-			? Hesabix_V2_Invoice_Profit_Service::render_meta_box_block($order)
+			? Aban_V2_Invoice_Profit_Service::render_meta_box_block($order)
 			: '';
 
 		wp_send_json_success(array(
@@ -1880,11 +1880,11 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_refresh_orders_profit_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه آبان غیرفعال است.', 'aban-v2')));
 		}
 
 		$raw = isset($_POST['order_ids']) ? wp_unslash($_POST['order_ids']) : array();
@@ -1893,18 +1893,18 @@ class Hesabix_V2_Admin
 		}
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, 15);
 		if (empty($ids)) {
-			wp_send_json_error(array('message' => __('سفارشی انتخاب نشده است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('سفارشی انتخاب نشده است.', 'aban-v2')));
 		}
 
 		$results = array();
 		foreach ($ids as $oid) {
-			$r = Hesabix_V2_Invoice_Profit_Service::refresh_for_order($oid);
+			$r = Aban_V2_Invoice_Profit_Service::refresh_for_order($oid);
 			$order = wc_get_order($oid);
 			$results[] = array(
 				'order_id' => $oid,
 				'success' => !empty($r['success']),
 				'message' => isset($r['message']) ? (string) $r['message'] : '',
-				'html_list' => $order ? Hesabix_V2_Invoice_Profit_Service::render_list_cell($order) : '',
+				'html_list' => $order ? Aban_V2_Invoice_Profit_Service::render_list_cell($order) : '',
 			);
 		}
 
@@ -1919,14 +1919,14 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_marketplace_license_refresh()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		$status = Hesabix_V2_Marketplace_License::refresh_status();
+		$status = Aban_V2_Marketplace_License::refresh_status();
 		wp_send_json_success(array(
 			'status' => $status,
 			'active' => !empty($status['active']),
-			'marketplace_url' => Hesabix_V2_Marketplace_License::marketplace_url(),
+			'marketplace_url' => Aban_V2_Marketplace_License::marketplace_url(),
 		));
 	}
 
@@ -1938,9 +1938,9 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_marketplace_banner_dismiss()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
-		Hesabix_V2_Marketplace_License::dismiss_banner_for_user();
+		Aban_V2_Marketplace_License::dismiss_banner_for_user();
 		wp_send_json_success(array('dismissed' => true));
 	}
 
@@ -1951,18 +1951,18 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_opening_inventory_accounts()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'aban-v2')));
 		}
 
-		$api = new Hesabix_V2_Api();
-		Hesabix_V2_Opening_Inventory_Service::sync_and_get_stored_fiscal_year_id($api);
+		$api = new Aban_V2_Api();
+		Aban_V2_Opening_Inventory_Service::sync_and_get_stored_fiscal_year_id($api);
 
 		$res = $api->get_accounts_flat();
 		$items = array();
-		$data = Hesabix_V2_Opening_Inventory_Service::get_api_data_array($res);
+		$data = Aban_V2_Opening_Inventory_Service::get_api_data_array($res);
 		$ids_with_children = array();
 		if (is_array($data) && isset($data['items']) && is_array($data['items'])) {
 			foreach ($data['items'] as $row) {
@@ -1995,15 +1995,15 @@ class Hesabix_V2_Admin
 			}
 		}
 
-		Hesabix_V2_Opening_Inventory_Service::invalidate_connection_prereq_ui_cache();
-		$ui_snap = Hesabix_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
+		Aban_V2_Opening_Inventory_Service::invalidate_connection_prereq_ui_cache();
+		$ui_snap = Aban_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
 
 		wp_send_json_success(
 			array(
 				'accounts' => $items,
 				'prereq' => $ui_snap['prereq'],
 				'checklist' => $ui_snap['checklist'],
-				'message' => empty($items) ? __('حسابی برنگشت؛ دسترسی chart_of_accounts.view و اتصال را بررسی کنید.', 'hesabix-v2') : '',
+				'message' => empty($items) ? __('حسابی برنگشت؛ دسترسی chart_of_accounts.view و اتصال را بررسی کنید.', 'aban-v2') : '',
 			)
 		);
 	}
@@ -2015,10 +2015,10 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_opening_inventory_preview()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'aban-v2')));
 		}
 
 		$cost = isset($_POST['cost_basis']) ? sanitize_key(wp_unslash($_POST['cost_basis'])) : 'regular';
@@ -2033,9 +2033,9 @@ class Hesabix_V2_Admin
 			'warehouse_id' => isset($_POST['warehouse_id']) ? absint(wp_unslash($_POST['warehouse_id'])) : 0,
 		);
 
-		$res = Hesabix_V2_Opening_Inventory_Service::build_preview_payload($post_like);
+		$res = Aban_V2_Opening_Inventory_Service::build_preview_payload($post_like);
 		if (empty($res['success'])) {
-			wp_send_json_error(array('message' => $res['message'] ?? __('پیش‌نمایش ناموفق', 'hesabix-v2')));
+			wp_send_json_error(array('message' => $res['message'] ?? __('پیش‌نمایش ناموفق', 'aban-v2')));
 		}
 
 		unset($res['success']);
@@ -2049,15 +2049,15 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_opening_inventory_cancel()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'aban-v2')));
 		}
 		$job_id = isset($_POST['job_id']) ? sanitize_key(wp_unslash((string) $_POST['job_id'])) : '';
-		$res = Hesabix_V2_Opening_Inventory_Service::mark_job_cancel_requested($job_id, get_current_user_id());
+		$res = Aban_V2_Opening_Inventory_Service::mark_job_cancel_requested($job_id, get_current_user_id());
 		if (empty($res['success'])) {
-			wp_send_json_error(array('message' => $res['message'] ?? __('درخواست توقف ناموفق', 'hesabix-v2')));
+			wp_send_json_error(array('message' => $res['message'] ?? __('درخواست توقف ناموفق', 'aban-v2')));
 		}
 		unset($res['success']);
 		wp_send_json_success($res);
@@ -2068,10 +2068,10 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_opening_inventory_prepare()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
-		if (!get_option('hesabix_v2_enabled')) {
-			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'hesabix-v2')));
+		if (!get_option('aban_v2_enabled')) {
+			wp_send_json_error(array('message' => __('افزونه غیرفعال است.', 'aban-v2')));
 		}
 
 		$cost = isset($_POST['cost_basis']) ? sanitize_key(wp_unslash($_POST['cost_basis'])) : 'regular';
@@ -2090,9 +2090,9 @@ class Hesabix_V2_Admin
 			'warehouse_id' => isset($_POST['warehouse_id']) ? absint(wp_unslash($_POST['warehouse_id'])) : 0,
 		);
 
-		$res = Hesabix_V2_Opening_Inventory_Service::job_prepare(get_current_user_id(), $options);
+		$res = Aban_V2_Opening_Inventory_Service::job_prepare(get_current_user_id(), $options);
 		if (empty($res['success'])) {
-			wp_send_json_error(array('message' => $res['message'] ?? __('آماده‌سازی ناموفق', 'hesabix-v2')));
+			wp_send_json_error(array('message' => $res['message'] ?? __('آماده‌سازی ناموفق', 'aban-v2')));
 		}
 
 		unset($res['success']);
@@ -2104,10 +2104,10 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_opening_inventory_batch()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 		$job_id = isset($_POST['job_id']) ? sanitize_key(wp_unslash((string) $_POST['job_id'])) : '';
-		$res = Hesabix_V2_Opening_Inventory_Service::job_run_batch($job_id, get_current_user_id());
+		$res = Aban_V2_Opening_Inventory_Service::job_run_batch($job_id, get_current_user_id());
 		if (empty($res['success'])) {
 			wp_send_json_error($res);
 		}
@@ -2119,10 +2119,10 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_opening_inventory_finalize()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 		$job_id = isset($_POST['job_id']) ? sanitize_key(wp_unslash((string) $_POST['job_id'])) : '';
-		$res = Hesabix_V2_Opening_Inventory_Service::job_finalize($job_id, get_current_user_id());
+		$res = Aban_V2_Opening_Inventory_Service::job_finalize($job_id, get_current_user_id());
 		if (empty($res['success'])) {
 			wp_send_json_error($res);
 		}
@@ -2130,14 +2130,14 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * AJAX: لیست برچسب‌های فاکتور از حسابیکس (برای مرجع در تنظیمات)
+	 * AJAX: لیست برچسب‌های فاکتور از آبان (برای مرجع در تنظیمات)
 	 */
 	public function ajax_get_invoice_tags()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$res = $api->list_invoice_tags(false);
 		$items = array();
 		if (!empty($res['success']) && isset($res['data']['items']) && is_array($res['data']['items'])) {
@@ -2170,16 +2170,16 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 		
 		if (isset($sync_settings['auto_sync_customers']) && $sync_settings['auto_sync_customers']) {
-			$sync_service = new Hesabix_V2_Sync_Service();
+			$sync_service = new Aban_V2_Sync_Service();
 			$sync_service->sync_customer($customer_id);
 		}
 	}
 
 	/**
-	 * بعد از به‌روزرسانی مشتری ووکامرس یا پروفایل وردپرس (همگام با حسابیکس در صورت فعال بودن تنظیمات).
+	 * بعد از به‌روزرسانی مشتری ووکامرس یا پروفایل وردپرس (همگام با آبان در صورت فعال بودن تنظیمات).
 	 *
 	 * هوک‌ها: {@see profile_update}، {@see woocommerce_update_customer} (آدرس/جزئیات از حساب کاربری من).
 	 *
@@ -2192,10 +2192,10 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		$sync_settings = get_option('hesabix_v2_sync_settings', array());
+		$sync_settings = get_option('aban_v2_sync_settings', array());
 		
 		if (isset($sync_settings['auto_sync_customers']) && $sync_settings['auto_sync_customers']) {
-			$sync_service = new Hesabix_V2_Sync_Service();
+			$sync_service = new Aban_V2_Sync_Service();
 			$sync_service->sync_customer($customer_id);
 		}
 	}
@@ -2209,16 +2209,16 @@ class Hesabix_V2_Admin
 	 */
 	public function add_checkout_fields($fields)
 	{
-		$fields['billing']['billing_hesabix_v2_national_id'] = array(
-			'label' => __('کد ملی', 'hesabix-v2'),
+		$fields['billing']['billing_aban_v2_national_id'] = array(
+			'label' => __('کد ملی', 'aban-v2'),
 			'required' => false,
 			'class' => array('form-row-wide'),
 			'clear' => true,
 			'priority' => 120,
 		);
 
-		$fields['billing']['billing_hesabix_v2_economic_code'] = array(
-			'label' => __('کد اقتصادی', 'hesabix-v2'),
+		$fields['billing']['billing_aban_v2_economic_code'] = array(
+			'label' => __('کد اقتصادی', 'aban-v2'),
 			'required' => false,
 			'class' => array('form-row-wide'),
 			'clear' => true,
@@ -2242,12 +2242,12 @@ class Hesabix_V2_Admin
 			return;
 		}
 
-		if (isset($_POST['billing_hesabix_v2_national_id'])) {
-			$order->update_meta_data('_billing_hesabix_v2_national_id', sanitize_text_field(wp_unslash($_POST['billing_hesabix_v2_national_id'])));
+		if (isset($_POST['billing_aban_v2_national_id'])) {
+			$order->update_meta_data('_billing_aban_v2_national_id', sanitize_text_field(wp_unslash($_POST['billing_aban_v2_national_id'])));
 		}
 
-		if (isset($_POST['billing_hesabix_v2_economic_code'])) {
-			$order->update_meta_data('_billing_hesabix_v2_economic_code', sanitize_text_field(wp_unslash($_POST['billing_hesabix_v2_economic_code'])));
+		if (isset($_POST['billing_aban_v2_economic_code'])) {
+			$order->update_meta_data('_billing_aban_v2_economic_code', sanitize_text_field(wp_unslash($_POST['billing_aban_v2_economic_code'])));
 		}
 
 		$order->save();
@@ -2262,10 +2262,10 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_test_connection()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$result = $api->test_connection();
 		if (!empty($result['success'])) {
 			$result = $this->sanitize_connection_ajax_payload($result);
@@ -2281,17 +2281,17 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_connection_summary()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_api_key')) {
+		if (!get_option('aban_v2_api_key')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('کلید API تنظیم نشده است.', 'hesabix-v2'),
+				'message' => __('کلید API تنظیم نشده است.', 'aban-v2'),
 			));
 		}
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$result = $api->test_connection();
 		if (!empty($result['success'])) {
 			$result = $this->sanitize_connection_ajax_payload($result);
@@ -2343,7 +2343,7 @@ class Hesabix_V2_Admin
 					$row['name'] = $row['title'];
 				}
 				if (empty($row['name']) && !empty($row['id'])) {
-					$row['name'] = sprintf(__('کسب‌وکار #%d', 'hesabix-v2'), (int) $row['id']);
+					$row['name'] = sprintf(__('کسب‌وکار #%d', 'aban-v2'), (int) $row['id']);
 				}
 				$conn['business'] = !empty($row['id']) ? $row : null;
 			}
@@ -2356,7 +2356,7 @@ class Hesabix_V2_Admin
 				}
 				$conn['fiscal_year'] = $f ?: null;
 				if (!empty($f['id'])) {
-					$this->persist_fiscal_year_option_from_hesabix((int) $f['id']);
+					$this->persist_fiscal_year_option_from_aban((int) $f['id']);
 				}
 			}
 			$result['connection'] = $conn;
@@ -2371,18 +2371,18 @@ class Hesabix_V2_Admin
 	 * @param int $fiscal_year_id
 	 * @return void
 	 */
-	private function persist_fiscal_year_option_from_hesabix($fiscal_year_id)
+	private function persist_fiscal_year_option_from_aban($fiscal_year_id)
 	{
 		$fiscal_year_id = (int) $fiscal_year_id;
 		if ($fiscal_year_id < 1) {
 			return;
 		}
-		update_option('hesabix_v2_fiscal_year_id', $fiscal_year_id);
-		if (class_exists('Hesabix_V2_Opening_Inventory_Service', false)) {
-			Hesabix_V2_Opening_Inventory_Service::invalidate_connection_prereq_ui_cache();
+		update_option('aban_v2_fiscal_year_id', $fiscal_year_id);
+		if (class_exists('Aban_V2_Opening_Inventory_Service', false)) {
+			Aban_V2_Opening_Inventory_Service::invalidate_connection_prereq_ui_cache();
 		}
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service', false)) {
-			Hesabix_V2_Order_Fiscal_Service::invalidate_bounds_cache();
+		if (class_exists('Aban_V2_Order_Fiscal_Service', false)) {
+			Aban_V2_Order_Fiscal_Service::invalidate_bounds_cache();
 		}
 	}
 
@@ -2393,61 +2393,61 @@ class Hesabix_V2_Admin
 	 */
 	private function get_opening_inventory_script_payload()
 	{
-		$ui = Hesabix_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
+		$ui = Aban_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
 		return array(
-			'post_confirm_phrase' => Hesabix_V2_Opening_Inventory_Service::post_confirm_phrase(),
+			'post_confirm_phrase' => Aban_V2_Opening_Inventory_Service::post_confirm_phrase(),
 			'prereq' => $ui['prereq'],
 			'checklist' => $ui['checklist'],
-			'pending_job' => Hesabix_V2_Opening_Inventory_Service::get_pending_job_summary_for_user(get_current_user_id()),
+			'pending_job' => Aban_V2_Opening_Inventory_Service::get_pending_job_summary_for_user(get_current_user_id()),
 			'strings' => array(
-				'loadAccounts' => __('در حال بارگذاری حساب‌ها…', 'hesabix-v2'),
-				'accountsError' => __('خطا در دریافت حساب‌ها از حسابیکس.', 'hesabix-v2'),
-				'confirmTitle' => __('تأیید قبل از ثبت موجودی افتتاحیه', 'hesabix-v2'),
-				'confirmIntro' => __('پس از اتمام موفق، این بخش دیگر در دسترس نخواهد بود. موارد زیر را بررسی کنید:', 'hesabix-v2'),
-				'running' => __('در حال پردازش دسته‌ها…', 'hesabix-v2'),
-				'finalizing' => __('در حال نهایی‌سازی…', 'hesabix-v2'),
-				'needInventoryAccount' => __('حساب موجودی (کالا) را انتخاب کنید.', 'hesabix-v2'),
-				'needEquity' => __('حساب حقوق صاحبان سهام را انتخاب کنید.', 'hesabix-v2'),
-				'needWarehouse' => __('انبار پیش‌فرض در تب فاکتور یا شناسه انبار در همین صفحه لازم است.', 'hesabix-v2'),
-				'needFiscalYear' => __('سال مالی جاری در حسابیکس برای این کسب‌وکار در دسترس نیست. تب اتصال را باز کنید یا «بارگذاری حساب‌ها از حسابیکس» را بزنید؛ در صورت نیاز مجوز سال مالی را به کلید API بدهید.', 'hesabix-v2'),
-				'needCurrency' => __('ارز فاکتور/سند را در تب فاکتور تنظیم کنید.', 'hesabix-v2'),
-				'genericFail' => __('عملیات ناموفق بود.', 'hesabix-v2'),
-				'requestFail' => __('خطا در ارتباط با سرور.', 'hesabix-v2'),
-				'taxYes' => __('بله — مالیات بر ارزش افزوده در بهای واحد لحاظ شود', 'hesabix-v2'),
-				'taxNo' => __('خیر — بهای واحد بدون مالیات (خالص)', 'hesabix-v2'),
-				'postYes' => __('بله، سند تراز افتتاحیه در حسابیکس نهایی شود', 'hesabix-v2'),
-				'postNo' => __('خیر، فقط ذخیره شود (نهایی‌سازی بعداً در حسابیکس)', 'hesabix-v2'),
-				'autoBalYes' => __('بله، اختلاف تراز به حساب حقوق صاحبان سهام بسته شود', 'hesabix-v2'),
-				'autoBalNo' => __('خیر، بستن خودکار غیرفعال', 'hesabix-v2'),
-				'done' => __('انجام شد.', 'hesabix-v2'),
-				'resumedHint' => __('ادامهٔ نشست', 'hesabix-v2'),
-				'previewLoading' => __('در حال محاسبهٔ پیش‌نمایش…', 'hesabix-v2'),
-				'previewTitle' => __('پیش‌نمایش اقلام', 'hesabix-v2'),
-				'previewTotal' => __('تعداد اقلام قابل ثبت', 'hesabix-v2'),
-				'previewBatches' => __('تخمین تعداد دسته با اندازهٔ فعلی', 'hesabix-v2'),
-				'previewPostedWarn' => __('تراز افتتاحیهٔ این سال در حسابیکس قبلاً نهایی شده؛ ویرایش ممکن نیست.', 'hesabix-v2'),
-				'previewColProduct' => __('کالا', 'hesabix-v2'),
-				'previewColQty' => __('موجودی', 'hesabix-v2'),
-				'previewColCost' => __('بهای واحد', 'hesabix-v2'),
-				'previewColKind' => __('نوع', 'hesabix-v2'),
-				'copyLog' => __('کپی لاگ', 'hesabix-v2'),
-				'copyLogDone' => __('متن لاگ در حافظه کپی شد.', 'hesabix-v2'),
-				'copyLogEmpty' => __('لاگی برای کپی وجود ندارد.', 'hesabix-v2'),
-				'confirmPostDanger' => __('گزینهٔ «نهایی‌سازی سند» فعال است؛ سند تراز افتتاحیه در حسابیکس قفل می‌شود. برای ادامه، عبارت زیر را دقیقاً در پنجرهٔ بعدی وارد کنید:', 'hesabix-v2'),
-				'confirmPostMismatch' => __('عبارت واردشده با مورد نیاز یکسان نیست؛ اجرا لغو شد.', 'hesabix-v2'),
-				'chkEnabled' => __('افزونهٔ حسابیکس فعال است', 'hesabix-v2'),
-				'chkApiKey' => __('کلید API ذخیره شده است', 'hesabix-v2'),
-				'chkBusiness' => __('کسب‌وکار متصل است', 'hesabix-v2'),
-				'chkFiscalYear' => __('سال مالی جاری برای افزونه در دسترس است', 'hesabix-v2'),
-				'chkWarehouse' => __('انبار: پیش‌فرض تب فاکتور یا شناسهٔ انبار در همین فرم', 'hesabix-v2'),
-				'chkCurrency' => __('ارز سند (از تب فاکتور / حسابیکس) قابل تشخیص است', 'hesabix-v2'),
-				'pendingBatch' => __('نشست نیمه‌تمام: %1$d از %2$d قلم پردازش شده؛ با «شروع ثبت…» ادامه دهید.', 'hesabix-v2'),
-				'pendingFinalize' => __('نشست نیمه‌تمام: دسته‌ها ذخیره شده‌اند؛ فقط نهایی‌سازی مانده. با «شروع ثبت…» ادامه دهید.', 'hesabix-v2'),
-				'cancelRun' => __('توقف امن پس از دستهٔ جاری', 'hesabix-v2'),
-				'cancelRunHint' => __('پردازش بعد از اتمام دستهٔ در حال اجرا قطع می‌شود؛ نشست ذخیره می‌ماند.', 'hesabix-v2'),
-				'cancelRequestSent' => __('درخواست توقف ثبت شد؛ تا پایان دستهٔ جاری صبر کنید.', 'hesabix-v2'),
-				'cancelRunFail' => __('ثبت درخواست توقف ناموفق بود.', 'hesabix-v2'),
-				'stoppedBetweenBatches' => __('پردازش متوقف شد؛ بعداً با «شروع ثبت» می‌توانید ادامه دهید.', 'hesabix-v2'),
+				'loadAccounts' => __('در حال بارگذاری حساب‌ها…', 'aban-v2'),
+				'accountsError' => __('خطا در دریافت حساب‌ها از آبان.', 'aban-v2'),
+				'confirmTitle' => __('تأیید قبل از ثبت موجودی افتتاحیه', 'aban-v2'),
+				'confirmIntro' => __('پس از اتمام موفق، این بخش دیگر در دسترس نخواهد بود. موارد زیر را بررسی کنید:', 'aban-v2'),
+				'running' => __('در حال پردازش دسته‌ها…', 'aban-v2'),
+				'finalizing' => __('در حال نهایی‌سازی…', 'aban-v2'),
+				'needInventoryAccount' => __('حساب موجودی (کالا) را انتخاب کنید.', 'aban-v2'),
+				'needEquity' => __('حساب حقوق صاحبان سهام را انتخاب کنید.', 'aban-v2'),
+				'needWarehouse' => __('انبار پیش‌فرض در تب فاکتور یا شناسه انبار در همین صفحه لازم است.', 'aban-v2'),
+				'needFiscalYear' => __('سال مالی جاری در آبان برای این کسب‌وکار در دسترس نیست. تب اتصال را باز کنید یا «بارگذاری حساب‌ها از آبان» را بزنید؛ در صورت نیاز مجوز سال مالی را به کلید API بدهید.', 'aban-v2'),
+				'needCurrency' => __('ارز فاکتور/سند را در تب فاکتور تنظیم کنید.', 'aban-v2'),
+				'genericFail' => __('عملیات ناموفق بود.', 'aban-v2'),
+				'requestFail' => __('خطا در ارتباط با سرور.', 'aban-v2'),
+				'taxYes' => __('بله — مالیات بر ارزش افزوده در بهای واحد لحاظ شود', 'aban-v2'),
+				'taxNo' => __('خیر — بهای واحد بدون مالیات (خالص)', 'aban-v2'),
+				'postYes' => __('بله، سند تراز افتتاحیه در آبان نهایی شود', 'aban-v2'),
+				'postNo' => __('خیر، فقط ذخیره شود (نهایی‌سازی بعداً در آبان)', 'aban-v2'),
+				'autoBalYes' => __('بله، اختلاف تراز به حساب حقوق صاحبان سهام بسته شود', 'aban-v2'),
+				'autoBalNo' => __('خیر، بستن خودکار غیرفعال', 'aban-v2'),
+				'done' => __('انجام شد.', 'aban-v2'),
+				'resumedHint' => __('ادامهٔ نشست', 'aban-v2'),
+				'previewLoading' => __('در حال محاسبهٔ پیش‌نمایش…', 'aban-v2'),
+				'previewTitle' => __('پیش‌نمایش اقلام', 'aban-v2'),
+				'previewTotal' => __('تعداد اقلام قابل ثبت', 'aban-v2'),
+				'previewBatches' => __('تخمین تعداد دسته با اندازهٔ فعلی', 'aban-v2'),
+				'previewPostedWarn' => __('تراز افتتاحیهٔ این سال در آبان قبلاً نهایی شده؛ ویرایش ممکن نیست.', 'aban-v2'),
+				'previewColProduct' => __('کالا', 'aban-v2'),
+				'previewColQty' => __('موجودی', 'aban-v2'),
+				'previewColCost' => __('بهای واحد', 'aban-v2'),
+				'previewColKind' => __('نوع', 'aban-v2'),
+				'copyLog' => __('کپی لاگ', 'aban-v2'),
+				'copyLogDone' => __('متن لاگ در حافظه کپی شد.', 'aban-v2'),
+				'copyLogEmpty' => __('لاگی برای کپی وجود ندارد.', 'aban-v2'),
+				'confirmPostDanger' => __('گزینهٔ «نهایی‌سازی سند» فعال است؛ سند تراز افتتاحیه در آبان قفل می‌شود. برای ادامه، عبارت زیر را دقیقاً در پنجرهٔ بعدی وارد کنید:', 'aban-v2'),
+				'confirmPostMismatch' => __('عبارت واردشده با مورد نیاز یکسان نیست؛ اجرا لغو شد.', 'aban-v2'),
+				'chkEnabled' => __('افزونهٔ آبان فعال است', 'aban-v2'),
+				'chkApiKey' => __('کلید API ذخیره شده است', 'aban-v2'),
+				'chkBusiness' => __('کسب‌وکار متصل است', 'aban-v2'),
+				'chkFiscalYear' => __('سال مالی جاری برای افزونه در دسترس است', 'aban-v2'),
+				'chkWarehouse' => __('انبار: پیش‌فرض تب فاکتور یا شناسهٔ انبار در همین فرم', 'aban-v2'),
+				'chkCurrency' => __('ارز سند (از تب فاکتور / آبان) قابل تشخیص است', 'aban-v2'),
+				'pendingBatch' => __('نشست نیمه‌تمام: %1$d از %2$d قلم پردازش شده؛ با «شروع ثبت…» ادامه دهید.', 'aban-v2'),
+				'pendingFinalize' => __('نشست نیمه‌تمام: دسته‌ها ذخیره شده‌اند؛ فقط نهایی‌سازی مانده. با «شروع ثبت…» ادامه دهید.', 'aban-v2'),
+				'cancelRun' => __('توقف امن پس از دستهٔ جاری', 'aban-v2'),
+				'cancelRunHint' => __('پردازش بعد از اتمام دستهٔ در حال اجرا قطع می‌شود؛ نشست ذخیره می‌ماند.', 'aban-v2'),
+				'cancelRequestSent' => __('درخواست توقف ثبت شد؛ تا پایان دستهٔ جاری صبر کنید.', 'aban-v2'),
+				'cancelRunFail' => __('ثبت درخواست توقف ناموفق بود.', 'aban-v2'),
+				'stoppedBetweenBatches' => __('پردازش متوقف شد؛ بعداً با «شروع ثبت» می‌توانید ادامه دهید.', 'aban-v2'),
 			),
 		);
 	}
@@ -2459,13 +2459,13 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_sync_product()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
 		$product_id = intval($_POST['product_id']);
 		$variation_id = isset($_POST['variation_id']) ? intval($_POST['variation_id']) : null;
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$result = $sync_service->sync_product($product_id, $variation_id);
 
 		wp_send_json($result);
@@ -2478,25 +2478,25 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_sync_products()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'aban-v2'),
 			));
 		}
 
-		$o = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$o = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$offset = isset($_POST['offset']) ? absint($_POST['offset']) : 0;
 		$batch = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 0;
 		if ($batch < 5 || $batch > 500) {
 			$batch = (int) $o['wc_product_parents_per_ajax'];
 		}
 
-		$published_total = Hesabix_V2_Product_Service::count_published_parent_products();
-		$id_slice = Hesabix_V2_Product_Service::get_published_parent_product_ids_slice($batch, $offset);
+		$published_total = Aban_V2_Product_Service::count_published_parent_products();
+		$id_slice = Aban_V2_Product_Service::get_published_parent_product_ids_slice($batch, $offset);
 
 		if (empty($id_slice)) {
 			wp_send_json(
@@ -2513,12 +2513,12 @@ class Hesabix_V2_Admin
 						'errors_preview' => array(),
 						'errors_total' => 0,
 					),
-					'message' => __('موردی در این بازه یافت نشد؛ به نظر می‌رسد همگام‌سازی به پایان رسیده است.', 'hesabix-v2'),
+					'message' => __('موردی در این بازه یافت نشد؛ به نظر می‌رسد همگام‌سازی به پایان رسیده است.', 'aban-v2'),
 				)
 			);
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$r = $sync_service->bulk_sync_products($id_slice);
 		$all_err = isset($r['errors']) && is_array($r['errors']) ? $r['errors'] : array();
 		$cap = (int) $o['errors_preview_cap'];
@@ -2540,7 +2540,7 @@ class Hesabix_V2_Admin
 				),
 				'message' => sprintf(
 					/* translators: %d: number of parent product posts in chunk */
-					__('مرحله انجام شد (%d محصول والد در این دسته پردازش شد).', 'hesabix-v2'),
+					__('مرحله انجام شد (%d محصول والد در این دسته پردازش شد).', 'aban-v2'),
 					count($id_slice)
 				),
 			)
@@ -2554,24 +2554,24 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_sync_wc_categories()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'aban-v2'),
 			));
 		}
 
-		$o = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$o = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$offset = isset($_POST['offset']) ? absint($_POST['offset']) : 0;
 		$batch = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 0;
 		if ($batch < 10 || $batch > 300) {
 			$batch = (int) $o['wc_categories_per_ajax'];
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$r = $sync_service->bulk_sync_wc_categories_chunk($offset, $batch);
 
 		if (empty($r['success'])) {
@@ -2607,31 +2607,31 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * AJAX: همگام‌سازی مشتریان (وکامرس → حسابیکس)، دسته‌ای با offset.
+	 * AJAX: همگام‌سازی مشتریان (وکامرس → آبان)، دسته‌ای با offset.
 	 *
 	 * @since 2.0.0
 	 */
 	public function ajax_sync_customers()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'aban-v2'),
 			));
 		}
 
-		$o = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$o = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$offset = isset($_POST['offset']) ? absint($_POST['offset']) : 0;
 		$batch = isset($_POST['batch_size']) ? absint($_POST['batch_size']) : 0;
 		if ($batch < 5 || $batch > 500) {
 			$batch = (int) $o['wc_customers_per_ajax'];
 		}
 
-		$customers_total = Hesabix_V2_Customer_Service::count_sync_customers();
-		$id_slice = Hesabix_V2_Customer_Service::get_sync_customer_ids_slice($batch, $offset);
+		$customers_total = Aban_V2_Customer_Service::count_sync_customers();
+		$id_slice = Aban_V2_Customer_Service::get_sync_customer_ids_slice($batch, $offset);
 
 		if (empty($id_slice)) {
 			wp_send_json(
@@ -2648,12 +2648,12 @@ class Hesabix_V2_Admin
 						'errors_preview' => array(),
 						'errors_total' => 0,
 					),
-					'message' => __('موردی در این بازه یافت نشد؛ به نظر می‌رسد همگام‌سازی به پایان رسیده است.', 'hesabix-v2'),
+					'message' => __('موردی در این بازه یافت نشد؛ به نظر می‌رسد همگام‌سازی به پایان رسیده است.', 'aban-v2'),
 				)
 			);
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$r = $sync_service->bulk_sync_customers($id_slice);
 		$all_err = isset($r['errors']) && is_array($r['errors']) ? $r['errors'] : array();
 		$cap = (int) $o['errors_preview_cap'];
@@ -2675,7 +2675,7 @@ class Hesabix_V2_Admin
 				),
 				'message' => sprintf(
 					/* translators: %d: customer user rows in chunk */
-					__('مرحله انجام شد (%d مشتری در این دسته پردازش شد).', 'hesabix-v2'),
+					__('مرحله انجام شد (%d مشتری در این دسته پردازش شد).', 'aban-v2'),
 					count($id_slice)
 				),
 			)
@@ -2683,34 +2683,34 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * AJAX: واردات اشخاص (مشتری‌سان) از حسابیکس به ووکامرس (مرحله‌ای با skip).
+	 * AJAX: واردات اشخاص (مشتری‌سان) از آبان به ووکامرس (مرحله‌ای با skip).
 	 *
 	 * @since 2.0.1
 	 */
-	public function ajax_import_customers_from_hesabix()
+	public function ajax_import_customers_from_aban()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'aban-v2'),
 			));
 		}
 
 		$create_missing = !empty($_POST['create_missing']);
-		$o = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$o = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$skip = isset($_POST['skip']) ? absint($_POST['skip']) : 0;
 		$take = (int) apply_filters(
-			'hesabix_v2_import_customers_page_size',
-			$o['hesabix_person_take']
+			'aban_v2_import_customers_page_size',
+			$o['aban_person_take']
 		);
 		$take = max(10, min(200, absint($take)));
-		$pages = (int) $o['hesabix_import_pages_per_ajax'];
+		$pages = (int) $o['aban_import_pages_per_ajax'];
 
-		$sync_service = new Hesabix_V2_Sync_Service();
-		$res = $sync_service->import_customers_from_hesabix_chunk($skip, $create_missing, $take, $pages);
+		$sync_service = new Aban_V2_Sync_Service();
+		$res = $sync_service->import_customers_from_aban_chunk($skip, $create_missing, $take, $pages);
 
 		wp_send_json($res);
 	}
@@ -2722,10 +2722,10 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_get_warehouses_and_banks()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$warehouses = array();
 		$banks = array();
 		$cash_registers = array();
@@ -2747,8 +2747,8 @@ class Hesabix_V2_Admin
 		} elseif (is_array($wh_res) && isset($wh_res['success']) && $wh_res['success'] === false) {
 			$errors[] = sprintf(
 				/* translators: %s: API error message */
-				__('انبارها: %s', 'hesabix-v2'),
-				isset($wh_res['message']) ? (string) $wh_res['message'] : __('خطای ناشناخته', 'hesabix-v2')
+				__('انبارها: %s', 'aban-v2'),
+				isset($wh_res['message']) ? (string) $wh_res['message'] : __('خطای ناشناخته', 'aban-v2')
 			);
 		}
 
@@ -2766,8 +2766,8 @@ class Hesabix_V2_Admin
 		} elseif (is_array($bank_res) && isset($bank_res['success']) && $bank_res['success'] === false) {
 			$errors[] = sprintf(
 				/* translators: %s: API error message */
-				__('حساب‌های بانکی: %s', 'hesabix-v2'),
-				isset($bank_res['message']) ? (string) $bank_res['message'] : __('خطای ناشناخته', 'hesabix-v2')
+				__('حساب‌های بانکی: %s', 'aban-v2'),
+				isset($bank_res['message']) ? (string) $bank_res['message'] : __('خطای ناشناخته', 'aban-v2')
 			);
 		}
 
@@ -2785,13 +2785,13 @@ class Hesabix_V2_Admin
 		} elseif (is_array($cash_res) && isset($cash_res['success']) && $cash_res['success'] === false) {
 			$errors[] = sprintf(
 				/* translators: %s: API error message */
-				__('صندوق‌ها: %s', 'hesabix-v2'),
-				isset($cash_res['message']) ? (string) $cash_res['message'] : __('خطای ناشناخته', 'hesabix-v2')
+				__('صندوق‌ها: %s', 'aban-v2'),
+				isset($cash_res['message']) ? (string) $cash_res['message'] : __('خطای ناشناخته', 'aban-v2')
 			);
 		}
 
 		$cur_res = $api->get_business_currencies();
-		$cur_rows = Hesabix_V2_Currency_Service::normalize_rows_from_api_response($cur_res);
+		$cur_rows = Aban_V2_Currency_Service::normalize_rows_from_api_response($cur_res);
 		foreach ($cur_rows as $row) {
 			$currencies[] = array(
 				'id' => (int) $row['id'],
@@ -2810,34 +2810,34 @@ class Hesabix_V2_Admin
 			$cash_ids[ (string) $c['id'] ] = true;
 		}
 
-		$saved_bank = trim((string) get_option('hesabix_v2_default_bank_id', ''));
-		$saved_cash = trim((string) get_option('hesabix_v2_default_cash_register_id', ''));
+		$saved_bank = trim((string) get_option('aban_v2_default_bank_id', ''));
+		$saved_cash = trim((string) get_option('aban_v2_default_cash_register_id', ''));
 		$cleared_defaults = array();
 
 		if ($saved_bank !== '' && empty($errors) && !isset($bank_ids[ $saved_bank ])) {
-			delete_option('hesabix_v2_default_bank_id');
+			delete_option('aban_v2_default_bank_id');
 			$cleared_defaults[] = 'bank';
 			$warnings[] = sprintf(
 				/* translators: %s: bank account id */
-				__('حساب بانکی پیش‌فرض ذخیره‌شده (#%s) در این کسب‌وکار یافت نشد و پاک شد. لطفاً حساب بانکی معتبر را دوباره انتخاب و ذخیره کنید.', 'hesabix-v2'),
+				__('حساب بانکی پیش‌فرض ذخیره‌شده (#%s) در این کسب‌وکار یافت نشد و پاک شد. لطفاً حساب بانکی معتبر را دوباره انتخاب و ذخیره کنید.', 'aban-v2'),
 				$saved_bank
 			);
 			$saved_bank = '';
 		}
 
 		if ($saved_cash !== '' && empty($errors) && !isset($cash_ids[ $saved_cash ])) {
-			delete_option('hesabix_v2_default_cash_register_id');
+			delete_option('aban_v2_default_cash_register_id');
 			$cleared_defaults[] = 'cash_register';
 			$warnings[] = sprintf(
 				/* translators: %s: cash register id */
-				__('صندوق پیش‌فرض ذخیره‌شده (#%s) در این کسب‌وکار یافت نشد و پاک شد. لطفاً صندوق معتبر را دوباره انتخاب و ذخیره کنید.', 'hesabix-v2'),
+				__('صندوق پیش‌فرض ذخیره‌شده (#%s) در این کسب‌وکار یافت نشد و پاک شد. لطفاً صندوق معتبر را دوباره انتخاب و ذخیره کنید.', 'aban-v2'),
 				$saved_cash
 			);
 			$saved_cash = '';
 		}
 
 		if (empty($banks) && empty($cash_registers) && empty($errors)) {
-			$warnings[] = __('هیچ حساب بانکی یا صندوقی در حسابیکس برای این کسب‌وکار تعریف نشده است. برای ثبت دریافت فاکتور، ابتدا در حسابیکس بانک یا صندوق بسازید.', 'hesabix-v2');
+			$warnings[] = __('هیچ حساب بانکی یا صندوقی در آبان برای این کسب‌وکار تعریف نشده است. برای ثبت دریافت فاکتور، ابتدا در آبان بانک یا صندوق بسازید.', 'aban-v2');
 		}
 
 		$message = '';
@@ -2863,51 +2863,51 @@ class Hesabix_V2_Admin
 	}
 
 	/**
-	 * AJAX: کشش موجودی حسابیکس → ووکامرس (هم‌اکنون)
+	 * AJAX: کشش موجودی آبان → ووکامرس (هم‌اکنون)
 	 *
 	 * @since 3.3.2
 	 */
 	public function ajax_pull_stock_now()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('ابتدا اتصال به حسابیکس را تکمیل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال به آبان را تکمیل کنید.', 'aban-v2'),
 			));
 		}
 
-		$result = Hesabix_V2_Stock_Pull_Service::execute_pull(array('source' => 'ajax'));
+		$result = Aban_V2_Stock_Pull_Service::execute_pull(array('source' => 'ajax'));
 
 		wp_send_json($result);
 	}
 
 	/**
-	 * AJAX: نمونه اختلاف موجودی WC و حسابیکس
+	 * AJAX: نمونه اختلاف موجودی WC و آبان
 	 *
 	 * @since 4.8.0
 	 */
 	public function ajax_stock_conflicts()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('ابتدا اتصال به حسابیکس را تکمیل کنید.', 'hesabix-v2'),
+				'message' => __('ابتدا اتصال به آبان را تکمیل کنید.', 'aban-v2'),
 			));
 		}
 
 		$limit = 25;
-		if (class_exists('Hesabix_V2_Inventory_Policy')) {
-			$o = Hesabix_V2_Inventory_Policy::get_options();
+		if (class_exists('Aban_V2_Inventory_Policy')) {
+			$o = Aban_V2_Inventory_Policy::get_options();
 			$limit = isset($o['conflict_sample_limit']) ? (int) $o['conflict_sample_limit'] : 25;
 		}
 
-		wp_send_json(Hesabix_V2_Stock_Pull_Service::detect_conflicts($limit));
+		wp_send_json(Aban_V2_Stock_Pull_Service::detect_conflicts($limit));
 	}
 
 	// ==================== Setup Wizard AJAX ====================
@@ -2919,43 +2919,43 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_setup_verify_api_key()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
 		$api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
 		if (empty($api_key)) {
-			wp_send_json(array('success' => false, 'message' => __('کلید API را وارد کنید.', 'hesabix-v2')));
+			wp_send_json(array('success' => false, 'message' => __('کلید API را وارد کنید.', 'aban-v2')));
 		}
 
 		// Update API base URL if provided
 		if (!empty($_POST['api_base_url'])) {
 			$url = esc_url_raw(trim(wp_unslash($_POST['api_base_url'])));
 			if (!empty($url)) {
-				update_option('hesabix_v2_api_base_url', rtrim($url, '/'));
+				update_option('aban_v2_api_base_url', rtrim($url, '/'));
 			}
 		}
 
 		// Temporarily set API key and verify via GET /auth/me (Authorization: Bearer sk_...)
-		update_option('hesabix_v2_api_key', $api_key);
-		$api = new Hesabix_V2_Api();
+		update_option('aban_v2_api_key', $api_key);
+		$api = new Aban_V2_Api();
 		$result = $api->get_me();
 
 		if (isset($result['success']) && $result['success']) {
 			// Remove key - will be saved again in ajax_setup_complete
-			delete_option('hesabix_v2_api_key');
+			delete_option('aban_v2_api_key');
 			wp_send_json(array('success' => true));
 		}
 
 		// Remove invalid key
-		delete_option('hesabix_v2_api_key');
+		delete_option('aban_v2_api_key');
 
 		$message = $result['message'] ?? '';
 		if (empty($message) && !empty($result['errors'])) {
 			$err = is_array($result['errors']) ? reset($result['errors']) : $result['errors'];
-			$message = is_string($err) ? $err : __('کلید API نامعتبر است.', 'hesabix-v2');
+			$message = is_string($err) ? $err : __('کلید API نامعتبر است.', 'aban-v2');
 		}
 		if (empty($message)) {
-			$message = __('کلید API نامعتبر است یا منقضی شده. لطفاً از پنل حسابیکس کلید جدید دریافت کنید.', 'hesabix-v2');
+			$message = __('کلید API نامعتبر است یا منقضی شده. لطفاً از پنل آبان کلید جدید دریافت کنید.', 'aban-v2');
 		}
 
 		wp_send_json(array('success' => false, 'message' => $message));
@@ -2968,15 +2968,15 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_setup_businesses()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
 		$api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
 		if (empty($api_key)) {
-			wp_send_json(array('success' => false, 'message' => __('کلید API را وارد کنید.', 'hesabix-v2')));
+			wp_send_json(array('success' => false, 'message' => __('کلید API را وارد کنید.', 'aban-v2')));
 		}
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$result = $api->get_businesses($api_key);
 
 		if (isset($result['success']) && $result['success']) {
@@ -2992,7 +2992,7 @@ class Hesabix_V2_Admin
 			wp_send_json(array('success' => true, 'businesses' => $list));
 		}
 
-		$message = $result['message'] ?? __('بارگذاری کسب‌وکارها ناموفق بود.', 'hesabix-v2');
+		$message = $result['message'] ?? __('بارگذاری کسب‌وکارها ناموفق بود.', 'aban-v2');
 		wp_send_json(array('success' => false, 'message' => $message));
 	}
 
@@ -3004,58 +3004,58 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_setup_complete()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
 		$api_key = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
 		$business_id = isset($_POST['business_id']) ? absint($_POST['business_id']) : 0;
 
 		if (empty($api_key)) {
-			wp_send_json(array('success' => false, 'message' => __('کلید API را وارد کنید.', 'hesabix-v2')));
+			wp_send_json(array('success' => false, 'message' => __('کلید API را وارد کنید.', 'aban-v2')));
 		}
 		if (!$business_id) {
-			wp_send_json(array('success' => false, 'message' => __('کسب‌وکار را انتخاب کنید.', 'hesabix-v2')));
+			wp_send_json(array('success' => false, 'message' => __('کسب‌وکار را انتخاب کنید.', 'aban-v2')));
 		}
 
 		// اگر قبلاً متصل بود یا نگاشت قدیمی مانده، قبل از اتصال جدید پاکسازی امن انجام شود.
-		if (class_exists('Hesabix_V2_Connection_Service', false)) {
-			Hesabix_V2_Connection_Service::disconnect_before_new_connection($business_id);
+		if (class_exists('Aban_V2_Connection_Service', false)) {
+			Aban_V2_Connection_Service::disconnect_before_new_connection($business_id);
 		}
 
-		update_option('hesabix_v2_api_key', $api_key);
-		update_option('hesabix_v2_business_id', $business_id);
-		$api = new Hesabix_V2_Api();
-		Hesabix_V2_Opening_Inventory_Service::sync_and_get_stored_fiscal_year_id($api);
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service')) {
-			Hesabix_V2_Order_Fiscal_Service::invalidate_bounds_cache();
+		update_option('aban_v2_api_key', $api_key);
+		update_option('aban_v2_business_id', $business_id);
+		$api = new Aban_V2_Api();
+		Aban_V2_Opening_Inventory_Service::sync_and_get_stored_fiscal_year_id($api);
+		if (class_exists('Aban_V2_Order_Fiscal_Service')) {
+			Aban_V2_Order_Fiscal_Service::invalidate_bounds_cache();
 		}
-		update_option('hesabix_v2_enabled', true);
-		update_option('hesabix_v2_setup_completed', true);
-		delete_transient('hesabix_v2_show_setup_wizard');
-		Hesabix_V2_Currency_Service::invalidate_list_cache();
+		update_option('aban_v2_enabled', true);
+		update_option('aban_v2_setup_completed', true);
+		delete_transient('aban_v2_show_setup_wizard');
+		Aban_V2_Currency_Service::invalidate_list_cache();
 
-		wp_send_json(array('success' => true, 'message' => __('راه‌اندازی با موفقیت انجام شد.', 'hesabix-v2')));
+		wp_send_json(array('success' => true, 'message' => __('راه‌اندازی با موفقیت انجام شد.', 'aban-v2')));
 	}
 
 	/**
-	 * AJAX: قطع اتصال امن از حسابیکس و پاکسازی لینک‌های محلی.
+	 * AJAX: قطع اتصال امن از آبان و پاکسازی لینک‌های محلی.
 	 *
 	 * @return void
 	 */
 	public function ajax_disconnect()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!class_exists('Hesabix_V2_Connection_Service', false)) {
+		if (!class_exists('Aban_V2_Connection_Service', false)) {
 			wp_send_json(array(
 				'success' => false,
-				'message' => __('سرویس قطع اتصال در دسترس نیست.', 'hesabix-v2'),
+				'message' => __('سرویس قطع اتصال در دسترس نیست.', 'aban-v2'),
 			));
 		}
 
 		$redirect_setup = !empty($_POST['redirect_to_setup']);
-		$result = Hesabix_V2_Connection_Service::disconnect(
+		$result = Aban_V2_Connection_Service::disconnect(
 			array(
 				'clear_remote_bridge' => true,
 				'show_setup_wizard'   => $redirect_setup,
@@ -3071,9 +3071,9 @@ class Hesabix_V2_Admin
 		);
 
 		if ($redirect_setup) {
-			$payload['redirect'] = admin_url('admin.php?page=hesabix-v2-setup');
+			$payload['redirect'] = admin_url('admin.php?page=aban-v2-setup');
 		} else {
-			$payload['redirect'] = admin_url('admin.php?page=hesabix-v2-settings&hesabix_disconnected=1');
+			$payload['redirect'] = admin_url('admin.php?page=aban-v2-settings&aban_disconnected=1');
 		}
 
 		wp_send_json($payload);
@@ -3086,22 +3086,22 @@ class Hesabix_V2_Admin
 	 */
 	public function ajax_bridge_generate_token()
 	{
-		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		check_ajax_referer('aban_v2_nonce', 'nonce');
 		$this->ajax_require_manage_wc();
 
-		if (!class_exists('Hesabix_V2_Bridge_Rest')) {
-			wp_send_json(array('success' => false, 'message' => __('کلاس پل REST بارگذاری نشده است.', 'hesabix-v2')));
+		if (!class_exists('Aban_V2_Bridge_Rest')) {
+			wp_send_json(array('success' => false, 'message' => __('کلاس پل REST بارگذاری نشده است.', 'aban-v2')));
 		}
 
 		$plain = wp_generate_password(48, false, false);
-		Hesabix_V2_Bridge_Rest::save_token_hash($plain);
+		Aban_V2_Bridge_Rest::save_token_hash($plain);
 
 		wp_send_json_success(
 			array(
 				'token'   => $plain,
 				'message' => __(
-					'توکن جدید ایجاد شد. آن را در حسابیکس ذخیره کنید؛ پس از بستن صفحه دیگر نمایش داده نمی‌شود.',
-					'hesabix-v2'
+					'توکن جدید ایجاد شد. آن را در آبان ذخیره کنید؛ پس از بستن صفحه دیگر نمایش داده نمی‌شود.',
+					'aban-v2'
 				),
 			)
 		);

@@ -37,11 +37,11 @@
 - اضافه شدن timeout اختصاصی برای streaming requests (10 دقیقه)
 
 **فایل‌های تغییر یافته:**
-- `hesabixUI/hesabix_ui/lib/core/api_client.dart`
+- `abanUI/aban_ui/lib/core/api_client.dart`
   - افزایش `connectTimeout` به 30 ثانیه
   - افزایش `receiveTimeout` به 5 دقیقه
   
-- `hesabixUI/hesabix_ui/lib/services/ai_service.dart`
+- `abanUI/aban_ui/lib/services/ai_service.dart`
   - اضافه شدن `receiveTimeout: Duration(minutes: 10)` برای streaming requests
 
 ### 3. بهبود Streaming ✅
@@ -57,7 +57,7 @@
 - `abanAPI/app/services/ai/ai_provider.py`
   - استفاده از `AsyncOpenAI` برای streaming
   
-- `hesabixUI/hesabix_ui/lib/services/ai_service.dart`
+- `abanUI/aban_ui/lib/services/ai_service.dart`
   - افزایش timeout برای streaming requests
 
 ### 4. بهینه‌سازی Function Calls ✅

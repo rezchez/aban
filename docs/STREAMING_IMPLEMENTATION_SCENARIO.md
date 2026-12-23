@@ -220,7 +220,7 @@ async def _stream_message(
 
 ### ۴.۱. اضافه کردن متد Streaming به AIService
 
-**فایل**: `hesabixUI/hesabix_ui/lib/services/ai_service.dart`
+**فایل**: `abanUI/aban_ui/lib/services/ai_service.dart`
 
 **متد جدید**: `sendMessageStream()`
 
@@ -268,7 +268,7 @@ Stream<String> _parseSSEStream(Stream<List<int>> stream) async* {
 
 ### ۵.۱. تغییر AIChatDialog برای Streaming
 
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/ai/ai_chat_dialog.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/ai/ai_chat_dialog.dart`
 
 **تغییرات اصلی**:
 

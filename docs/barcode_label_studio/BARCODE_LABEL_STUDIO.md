@@ -1,4 +1,4 @@
-# استودیوی طراحی و چاپ برچسب بارکد حسابیکس
+# استودیوی طراحی و چاپ برچسب بارکد آبان
 
 > **وضعیت سند:** زنده (Living Document) — پس از هر مرحله طراحی/پیاده‌سازی به‌روز می‌شود.  
 > **تاریخ ایجاد:** ۲۰۲۶-۰۸-۰۶  
@@ -26,7 +26,7 @@
 
 ## ۱) خلاصه اجرایی
 
-افزونهٔ **طراحی و چاپ برچسب بارکد** یک محصول کامل داخل حسابیکس است که:
+افزونهٔ **طراحی و چاپ برچسب بارکد** یک محصول کامل داخل آبان است که:
 
 1. محیط **استودیوی حرفه‌ای** با موس و کیبورد برای طراحی برچسب دارد.
 2. امکان تعریف **چند طرح** برای هر کسب‌وکار، انتخاب **طرح پیش‌فرض**، و **انتخاب طرح موقع چاپ** را می‌دهد.
@@ -38,13 +38,13 @@
 
 ---
 
-## ۲) وضعیت فعلی حسابیکس (مبنای کار)
+## ۲) وضعیت فعلی آبان (مبنای کار)
 
 ### موجود
 
 | بخش | مسیر/نکته |
 |-----|-----------|
-| چاپ برچسب ساده کالا | `hesabixUI/.../product_label_print_dialog.dart` — کلاینت PDF، بدون قالب ذخیره‌شونده |
+| چاپ برچسب ساده کالا | `abanUI/.../product_label_print_dialog.dart` — کلاینت PDF، بدون قالب ذخیره‌شونده |
 | ورود از کالاها | `products_page.dart` — چاپ بارکد عمومی و برچسب واحد یونیک |
 | مدل بارکد کالا | `general_barcodes` + بارکد/سریال `product_instances` |
 | الگوی افزونه | `marketplace_plugins_seed.py` + `BusinessPlugin` + `*PluginGate` |
@@ -313,7 +313,7 @@ Base: `/api/v1/barcode-labels/business/{business_id}`
 }
 ```
 
-پاسخ: `application/pdf` یا `{ file_token }` مطابق الگوی سایر PDFهای حسابیکس.
+پاسخ: `application/pdf` یا `{ file_token }` مطابق الگوی سایر PDFهای آبان.
 
 ### ۴.۵ موتور رندر
 
@@ -338,7 +338,7 @@ abanAPI/
   app/core/barcode_label_plugin_dependency.py
   adapters/db/seed_data/marketplace_plugins_seed.py  # افزودن seed
 
-hesabixUI/hesabix_ui/lib/
+abanUI/aban_ui/lib/
   services/barcode_label_service.dart
   models/barcode_label/
     label_design_v1.dart
@@ -751,10 +751,10 @@ D2 roll printer profiles + product form button
 
 ## ۱۲) ارجاعات کدبیس
 
-- `hesabixUI/hesabix_ui/lib/widgets/product/product_label_print_dialog.dart`
-- `hesabixUI/hesabix_ui/lib/pages/business/products_page.dart`
-- `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_canvas.dart`
-- `hesabixUI/hesabix_ui/lib/pages/business/report_template_studio_page.dart`
+- `abanUI/aban_ui/lib/widgets/product/product_label_print_dialog.dart`
+- `abanUI/aban_ui/lib/pages/business/products_page.dart`
+- `abanUI/aban_ui/lib/widgets/workflow/workflow_canvas.dart`
+- `abanUI/aban_ui/lib/pages/business/report_template_studio_page.dart`
 - `abanAPI/adapters/db/models/report_template.py`
 - `abanAPI/adapters/db/seed_data/marketplace_plugins_seed.py`
 - `abanAPI/app/services/warehouse_postal_label_service.py`

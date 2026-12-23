@@ -1,11 +1,11 @@
 (function ($) {
 	'use strict';
 
-	var cfg = window.HESABIX_V2_UPD || null;
+	var cfg = window.ABAN_V2_UPD || null;
 	var lastDashboard = null;
 
 	function tryParseBootstrap() {
-		var el = document.getElementById('hesabix-v2-upd-initial-state');
+		var el = document.getElementById('aban-v2-upd-initial-state');
 		if (!el || !el.textContent) {
 			return;
 		}
@@ -68,12 +68,12 @@
 
 	function applyState(d) {
 		lastDashboard = d;
-		var $cur = $('#hesabix-v2-upd-current');
-		var $rem = $('#hesabix-v2-upd-remote');
-		var $sum = $('#hesabix-v2-upd-summary');
-		var $req = $('#hesabix-v2-upd-requires');
-		var $src = $('#hesabix-v2-upd-source');
-		var $inst = $('#hesabix-v2-upd-install');
+		var $cur = $('#aban-v2-upd-current');
+		var $rem = $('#aban-v2-upd-remote');
+		var $sum = $('#aban-v2-upd-summary');
+		var $req = $('#aban-v2-upd-requires');
+		var $src = $('#aban-v2-upd-source');
+		var $inst = $('#aban-v2-upd-install');
 
 		if (!$cur.length) {
 			return;
@@ -105,8 +105,8 @@
 	}
 
 	function setRefreshing(busy) {
-		var $btn = $('#hesabix-v2-upd-refresh');
-		var $inl = $('#hesabix-v2-upd-inline-status');
+		var $btn = $('#aban-v2-upd-refresh');
+		var $inl = $('#aban-v2-upd-inline-status');
 		if (!$btn.length) {
 			return;
 		}
@@ -117,13 +117,13 @@
 	}
 
 	function doneRefresh() {
-		$('#hesabix-v2-upd-refresh').prop('disabled', false);
+		$('#aban-v2-upd-refresh').prop('disabled', false);
 	}
 
 	function setInstalling(busy) {
-		var $inst = $('#hesabix-v2-upd-install');
-		var $ref = $('#hesabix-v2-upd-refresh');
-		var $inl = $('#hesabix-v2-upd-inline-status');
+		var $inst = $('#aban-v2-upd-install');
+		var $ref = $('#aban-v2-upd-refresh');
+		var $inl = $('#aban-v2-upd-inline-status');
 		if (!$inst.length) {
 			return;
 		}
@@ -140,7 +140,7 @@
 	}
 
 	$(document).ready(function () {
-		if (!$('#hesabix-v2-upd-current').length) {
+		if (!$('#aban-v2-upd-current').length) {
 			return;
 		}
 
@@ -149,11 +149,11 @@
 		strings.remoteShort = strings.remoteShort || '—';
 		strings.genericError = strings.genericError || 'Error';
 
-		$('#hesabix-v2-upd-refresh').on('click', function () {
+		$('#aban-v2-upd-refresh').on('click', function () {
 			setRefreshing(true);
 			ajaxPost(cfg.actions.check, { refresh: '1' })
 				.done(function (res) {
-					var $inl = $('#hesabix-v2-upd-inline-status');
+					var $inl = $('#aban-v2-upd-inline-status');
 					if (!res || !res.success || !res.data) {
 						var mf = strings.genericError;
 						if (res && res.data && res.data.message) {
@@ -174,19 +174,19 @@
 					) {
 						msg = String(xhr.responseJSON.data.message);
 					}
-					$('#hesabix-v2-upd-inline-status').text(msg);
+					$('#aban-v2-upd-inline-status').text(msg);
 				})
 				.always(function () {
 					doneRefresh();
 				});
 		});
 
-		$('#hesabix-v2-upd-install').on('click', function () {
+		$('#aban-v2-upd-install').on('click', function () {
 			if ($(this).prop('disabled')) {
 				return;
 			}
 			setInstalling(true);
-			var $inl = $('#hesabix-v2-upd-inline-status');
+			var $inl = $('#aban-v2-upd-inline-status');
 			ajaxPost(cfg.actions.install)
 				.done(function (res) {
 					if (!res) {

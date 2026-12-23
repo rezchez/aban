@@ -1,6 +1,6 @@
 [Unit]
-Description=Hesabix RQ Worker (Background Jobs)
-Documentation=https://hesabix.com/docs/rq-worker
+Description=Aban RQ Worker (Background Jobs)
+Documentation=https://aban.com/docs/rq-worker
 After=network.target redis.service postgresql.service
 Wants=redis.service
 
@@ -8,16 +8,16 @@ Wants=redis.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/opt/hesabix/app/abanAPI
+WorkingDirectory=/opt/aban/app/abanAPI
 
 # Environment
 Environment="PYTHONUNBUFFERED=1"
 Environment="TZ=UTC"
-Environment="PYTHONPATH=/opt/hesabix/app/abanAPI"
-Environment="PATH=/opt/hesabix/app/abanAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/opt/aban/app/abanAPI"
+Environment="PATH=/opt/aban/app/abanAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
 
 # اجرای Worker
-ExecStart=/opt/hesabix/app/abanAPI/.venv/bin/python /opt/hesabix/app/abanAPI/rq_worker.py
+ExecStart=/opt/aban/app/abanAPI/.venv/bin/python /opt/aban/app/abanAPI/rq_worker.py
 
 # خروج عادی (مثلاً Redis غیرفعال) نباید باعث ری‌استارت شود
 Restart=on-failure
@@ -28,7 +28,7 @@ StartLimitBurst=3
 # Logging
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=hesabix-rq-worker
+SyslogIdentifier=aban-rq-worker
 
 # Security
 NoNewPrivileges=true

@@ -116,7 +116,7 @@ POST /business/{business_id}/tax-workspace/remove-batch
 
 #### Frontend (Flutter)
 
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/business/tax_workspace_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/business/tax_workspace_page.dart`
 
 **قابلیت‌های پیاده‌سازی شده**:
 - ✅ نمایش لیست فاکتورهای کارپوشه

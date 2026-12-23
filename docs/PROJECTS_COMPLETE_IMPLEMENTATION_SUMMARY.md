@@ -117,7 +117,7 @@ abanAPI/
 
 #### 🆕 فایل‌های جدید (6 فایل)
 ```
-hesabixUI/hesabix_ui/lib/
+abanUI/aban_ui/lib/
 ├── models/
 │   └── ✅ project_model.dart                        (165 خط)
 ├── services/
@@ -133,7 +133,7 @@ hesabixUI/hesabix_ui/lib/
 
 #### ♻️ فایل‌های تغییر یافته (1 فایل)
 ```
-hesabixUI/hesabix_ui/lib/
+abanUI/aban_ui/lib/
 └── pages/
     └── business/
         └── ♻️ invoices_list_page.dart               (+15 خط)
@@ -265,7 +265,7 @@ alembic upgrade head
 
 ### 2. ری‌استارت سرویس
 ```bash
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 # یا
 ./run_local.sh
 ```
@@ -295,7 +295,7 @@ curl -X POST "http://localhost:8000/api/v1/businesses/1/reports/pnl-period" \
 
 ### 4. تست Frontend
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter run -d chrome
 # یا
 ./build_web.sh
@@ -576,7 +576,7 @@ POST /api/v1/businesses/1/reports/pnl-period
 ### لاگ‌های مهم:
 ```bash
 # Backend logs
-tail -f /var/log/hesabix-api.log | grep -i project
+tail -f /var/log/aban-api.log | grep -i project
 
 # Migration logs
 alembic history

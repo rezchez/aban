@@ -1,8 +1,8 @@
 <?php
 /**
- * فرم ورود/ثبت‌نام — طرح hesabix2
+ * فرم ورود/ثبت‌نام — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 
 <?php if ( ! is_user_logged_in() ) : ?>
-	<div class="ap-login hesabix2-ap-login mt-6 p-6 ap-filters-bar rounded-2xl">
+	<div class="ap-login aban2-ap-login mt-6 p-6 ap-filters-bar rounded-2xl">
 		<p class="text-slate-600 text-sm mb-4"><?php esc_html_e( 'برای ثبت پاسخ یا پرسیدن سوال وارد شوید.', 'anspress-question-answer' ); ?></p>
 		<?php do_action( 'wordpress_social_login' ); ?>
 		<div class="ap-login-buttons flex flex-wrap items-center gap-3">

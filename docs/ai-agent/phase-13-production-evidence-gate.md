@@ -65,7 +65,7 @@ Salt = `indexed-retrieval-v1`. مستقل از Adaptive (`adaptive-k-v1`). تغ�
 | Control | Authorized set → Phase 6 Ranker → K=48/128 |
 | Experiment | Authorized set → Indexed N=100 → همان Ranker → همان K |
 
-شناسه‌ها لاگ نمی‌شوند. Kill switch بدون restart کد: `HESABIX_INDEXED_CANDIDATE_KILL=1` → همان tenant/user به Control برمی‌گردد.
+شناسه‌ها لاگ نمی‌شوند. Kill switch بدون restart کد: `ABAN_INDEXED_CANDIDATE_KILL=1` → همان tenant/user به Control برمی‌گردد.
 
 ---
 
@@ -232,10 +232,10 @@ Control p99 vs Experiment p99
 ## 10. Kill Switch
 
 ```text
-HESABIX_INDEXED_CANDIDATE_KILL=1
+ABAN_INDEXED_CANDIDATE_KILL=1
 ```
 
-یا `HESABIX_INDEXED_CANDIDATE_RETRIEVAL=0`. Adaptive K / Hybrid / Schema را عوض نمی‌کند. بدون restart غیرضروری: assignment در هر درخواست خوانده می‌شود.
+یا `ABAN_INDEXED_CANDIDATE_RETRIEVAL=0`. Adaptive K / Hybrid / Schema را عوض نمی‌کند. بدون restart غیرضروری: assignment در هر درخواست خوانده می‌شود.
 
 ```text
 canary active → kill switch → requests become control
@@ -291,7 +291,7 @@ Assignment از شناسه استفاده می‌کند ولی آن‌ها را 
 | Security | clean (0 bypass in this process) |
 | p50 / p95 / p99 | null |
 | Index health | manifest vs postings (offline-observable) |
-| Kill switch | armed (`HESABIX_INDEXED_CANDIDATE_KILL=1` works) |
+| Kill switch | armed (`ABAN_INDEXED_CANDIDATE_KILL=1` works) |
 | Current rollout | **5%** |
 | Promotion | **HOLD** |
 | Adaptive K | **OFF** |

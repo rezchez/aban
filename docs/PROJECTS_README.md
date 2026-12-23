@@ -6,7 +6,7 @@
 ```bash
 cd /var/www/ark/abanAPI
 alembic upgrade head
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 ```
 
 ### گام 2: تست در مرورگر

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../models/warranty_models.dart';
 import '../../core/date_utils.dart';
 import '../../core/calendar_controller.dart';
@@ -76,21 +76,21 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                       context,
                       theme,
                       t.warrantyGeneratedAt,
-                      HesabixDateUtils.formatDateTime(warrantyCode.generatedAt, calendarController.isJalali),
+                      AbanDateUtils.formatDateTime(warrantyCode.generatedAt, calendarController.isJalali),
                     ),
                     if (warrantyCode.activatedAt != null)
                       _buildInfoRow(
                         context,
                         theme,
                         t.warrantyActivatedAt,
-                        HesabixDateUtils.formatDateTime(warrantyCode.activatedAt!, calendarController.isJalali),
+                        AbanDateUtils.formatDateTime(warrantyCode.activatedAt!, calendarController.isJalali),
                       ),
                     if (warrantyCode.expiresAt != null)
                       _buildInfoRow(
                         context,
                         theme,
                         t.warrantyExpiresAt,
-                        HesabixDateUtils.formatDateTime(warrantyCode.expiresAt!, calendarController.isJalali),
+                        AbanDateUtils.formatDateTime(warrantyCode.expiresAt!, calendarController.isJalali),
                       ),
                     _buildInfoRow(
                       context,

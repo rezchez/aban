@@ -1,13 +1,13 @@
 Imports System.Threading
 
-Friend Class HesabixConnectPanel
+Friend Class AbanConnectPanel
     Inherits UserControl
 
     Public Event SelectionChanged As EventHandler
     Public Event RequestCreateBusiness As EventHandler
 
     Private ReadOnly _session As MigrationSession
-    Private ReadOnly _api As HesabixApiClient
+    Private ReadOnly _api As AbanApiClient
 
     Private _fldBaseUrl As ModernTextField
     Private _segments As SegmentedControl
@@ -34,7 +34,7 @@ Friend Class HesabixConnectPanel
     Private _isBusy As Boolean
     Private _currentCaptchaId As String = ""
 
-    Public Sub New(session As MigrationSession, api As HesabixApiClient)
+    Public Sub New(session As MigrationSession, api As AbanApiClient)
         _session = session
         _api = api
 
@@ -44,7 +44,7 @@ Friend Class HesabixConnectPanel
         Dock = DockStyle.Fill
 
         Dim header = PageHeader.Create(
-            "اتصال به حسابیکس",
+            "اتصال به آبان",
             "وارد شوید، سپس کسب‌وکار مقصد را برای مهاجرت انتخاب کنید.")
 
         _formCard = CreateFormCard()
@@ -177,7 +177,7 @@ Friend Class HesabixConnectPanel
 
         Dim hint As New Label() With {
             .AutoSize = True,
-            .Text = "کلید را از بخش کلیدهای API در پروفایل حسابیکس کپی کنید.",
+            .Text = "کلید را از بخش کلیدهای API در پروفایل آبان کپی کنید.",
             .ForeColor = AppTheme.TextMuted,
             .Font = AppTheme.FontStep,
             .RightToLeft = RightToLeft.Yes,
@@ -275,7 +275,7 @@ Friend Class HesabixConnectPanel
         _fldApiKey.Text = If(_session.ApiKey, "")
         RefreshAuthUi()
         RenderBusinesses()
-        If Not _session.IsHesabixConnected Then
+        If Not _session.IsAbanConnected Then
             BeginLoadCaptcha()
         End If
     End Sub
@@ -291,13 +291,13 @@ Friend Class HesabixConnectPanel
         _btnConnectKey.Enabled = Not busy
         _btnRefreshCaptcha.Enabled = Not busy
         _btnDisconnect.Enabled = Not busy
-        _btnNewBusiness.Enabled = (Not busy) AndAlso _session.IsHesabixConnected
-        _fldBaseUrl.Enabled = Not busy AndAlso Not _session.IsHesabixConnected
-        _fldApiKey.Enabled = Not busy AndAlso Not _session.IsHesabixConnected
-        _fldIdentifier.Enabled = Not busy AndAlso Not _session.IsHesabixConnected
-        _fldPassword.Enabled = Not busy AndAlso Not _session.IsHesabixConnected
-        _fldCaptcha.Enabled = Not busy AndAlso Not _session.IsHesabixConnected
-        _segments.Enabled = Not busy AndAlso Not _session.IsHesabixConnected
+        _btnNewBusiness.Enabled = (Not busy) AndAlso _session.IsAbanConnected
+        _fldBaseUrl.Enabled = Not busy AndAlso Not _session.IsAbanConnected
+        _fldApiKey.Enabled = Not busy AndAlso Not _session.IsAbanConnected
+        _fldIdentifier.Enabled = Not busy AndAlso Not _session.IsAbanConnected
+        _fldPassword.Enabled = Not busy AndAlso Not _session.IsAbanConnected
+        _fldCaptcha.Enabled = Not busy AndAlso Not _session.IsAbanConnected
+        _segments.Enabled = Not busy AndAlso Not _session.IsAbanConnected
     End Sub
 
     Private Sub BeginLoadCaptcha()
@@ -305,7 +305,7 @@ Friend Class HesabixConnectPanel
     End Sub
 
     Private Async Function LoadCaptchaAsync() As Task
-        If _isBusy OrElse _session.IsHesabixConnected Then Return
+        If _isBusy OrElse _session.IsAbanConnected Then Return
         Dim baseUrl = _fldBaseUrl.Text.Trim()
         If String.IsNullOrWhiteSpace(baseUrl) Then Return
 
@@ -381,7 +381,7 @@ Friend Class HesabixConnectPanel
                     _session.ApiKey = login.ApiKey
                     _session.CurrentUser = user
                     _session.Businesses = businesses
-                    _session.ResetHesabixSelection()
+                    _session.ResetAbanSelection()
                 End Function,
                 Sub(b) SetBusy(b, "در حال ورود..."),
                 _cts.Token).ConfigureAwait(True)
@@ -390,7 +390,7 @@ Friend Class HesabixConnectPanel
             RenderBusinesses()
             RaiseEvent SelectionChanged(Me, EventArgs.Empty)
         Catch ex As Exception
-            _session.ClearHesabixAuth()
+            _session.ClearAbanAuth()
             _api.ClearApiKey()
             RefreshAuthUi()
             RenderBusinesses()
@@ -399,7 +399,7 @@ Friend Class HesabixConnectPanel
             AsyncUi.ShowError(Me, "خطا در ورود", ex)
         End Try
 
-        If Not _session.IsHesabixConnected Then
+        If Not _session.IsAbanConnected Then
             Await LoadCaptchaAsync().ConfigureAwait(True)
         End If
     End Sub
@@ -429,7 +429,7 @@ Friend Class HesabixConnectPanel
                     _session.ApiKey = apiKey
                     _session.CurrentUser = user
                     _session.Businesses = businesses
-                    _session.ResetHesabixSelection()
+                    _session.ResetAbanSelection()
                 End Function,
                 Sub(b) SetBusy(b, "در حال احراز هویت..."),
                 _cts.Token).ConfigureAwait(True)
@@ -438,7 +438,7 @@ Friend Class HesabixConnectPanel
             RenderBusinesses()
             RaiseEvent SelectionChanged(Me, EventArgs.Empty)
         Catch ex As Exception
-            _session.ClearHesabixAuth()
+            _session.ClearAbanAuth()
             _api.ClearApiKey()
             RefreshAuthUi()
             RenderBusinesses()
@@ -450,7 +450,7 @@ Friend Class HesabixConnectPanel
 
     Private Sub OnDisconnectClick(sender As Object, e As EventArgs)
         CancelPending()
-        _session.ClearHesabixAuth()
+        _session.ClearAbanAuth()
         _api.ClearApiKey()
         _fldApiKey.Text = ""
         _fldPassword.Text = ""
@@ -477,7 +477,7 @@ Friend Class HesabixConnectPanel
     End Sub
 
     Private Sub RefreshAuthUi()
-        Dim connected = _session.IsHesabixConnected
+        Dim connected = _session.IsAbanConnected
         _fldBaseUrl.Enabled = Not connected AndAlso Not _isBusy
         _segments.Enabled = Not connected AndAlso Not _isBusy
         _btnDisconnect.Visible = connected
@@ -502,7 +502,7 @@ Friend Class HesabixConnectPanel
             End If
         Next
 
-        If Not _session.IsHesabixConnected Then
+        If Not _session.IsAbanConnected Then
             _empty.Configure("پس از ورود", "لیست کسب‌وکارها اینجا نمایش داده می‌شود.")
             _empty.Visible = True
             _empty.BringToFront()
@@ -544,7 +544,7 @@ Friend Class HesabixConnectPanel
         Next
     End Sub
 
-    Private Function CreateBusinessCard(biz As HesabixBusiness) As Panel
+    Private Function CreateBusinessCard(biz As AbanBusiness) As Panel
         Dim selected = _session.SelectedBusiness IsNot Nothing AndAlso _session.SelectedBusiness.Id = biz.Id
         Dim card As New Panel() With {
             .Size = New Size(250, 104),
@@ -624,7 +624,7 @@ Friend Class HesabixConnectPanel
     End Function
 
     Public Async Function RefreshBusinessListAsync() As Task
-        If Not _session.IsHesabixConnected Then Return
+        If Not _session.IsAbanConnected Then Return
         CancelPending()
         _cts = New CancellationTokenSource()
         Try

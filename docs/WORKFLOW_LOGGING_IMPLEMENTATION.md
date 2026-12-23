@@ -371,7 +371,7 @@ logger.info(
 
 **جستجو در لاگ‌ها:**
 ```bash
-grep "correlation_id.*a1b2c3d4" /var/log/hesabix-api.log
+grep "correlation_id.*a1b2c3d4" /var/log/aban-api.log
 ```
 
 ---
@@ -468,7 +468,7 @@ LOGGING = {
     'handlers': {
         'file': {
             'class': 'logging.handlers.RotatingFileHandler',
-            'filename': '/var/log/hesabix-workflows.log',
+            'filename': '/var/log/aban-workflows.log',
             'maxBytes': 104857600,  # 100MB
             'backupCount': 10,
             'formatter': 'json'
@@ -600,6 +600,6 @@ def test_alert_system():
 
 **نسخه:** 1.0.0  
 **تاریخ:** 2025-12-04  
-**نویسنده:** Hesabix Development Team
+**نویسنده:** Aban Development Team
 
 

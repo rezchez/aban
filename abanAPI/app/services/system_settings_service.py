@@ -124,7 +124,7 @@ REDIS_CONFIG_PASSWORD = "redis_config_password"
 
 _SUPPORT_TICKETS_DISABLED_FALLBACK_MESSAGE_FA = "سیستم تیکت‌های پشتیبانی موقتاً غیرفعال است."
 MAX_SUPPORT_TICKETS_DISABLED_MESSAGE_LEN = 8192
-_LEGACY_API_IMPORT_DISABLED_FALLBACK_MESSAGE_FA = "انتقال از حسابیکس قبلی موقتاً غیرفعال است."
+_LEGACY_API_IMPORT_DISABLED_FALLBACK_MESSAGE_FA = "انتقال از آبان قبلی موقتاً غیرفعال است."
 MAX_LEGACY_API_IMPORT_DISABLED_MESSAGE_LEN = 8192
 
 
@@ -167,7 +167,7 @@ def support_tickets_public_config_dict(db: Session) -> Dict[str, Any]:
 
 
 def is_legacy_api_import_enabled(db: Session) -> bool:
-	"""انتقال از حسابیکس قبلی (API)؛ پیش‌فرض روشن تا استقرارهای موجود قطع نشوند."""
+	"""انتقال از آبان قبلی (API)؛ پیش‌فرض روشن تا استقرارهای موجود قطع نشوند."""
 	raw = _get_setting_bool(db, SYSTEM_CONFIG_LEGACY_API_IMPORT_ENABLED)
 	return True if raw is None else raw
 
@@ -1290,7 +1290,7 @@ def set_system_configuration(
 		if len(text) > MAX_LEGACY_API_IMPORT_DISABLED_MESSAGE_LEN:
 			raise ApiError(
 				"LEGACY_IMPORT_MESSAGE_TOO_LONG",
-				f"پیام غیرفعال‌سازی انتقال از حسابیکس قبلی حداکثر {MAX_LEGACY_API_IMPORT_DISABLED_MESSAGE_LEN} کاراکتر است",
+				f"پیام غیرفعال‌سازی انتقال از آبان قبلی حداکثر {MAX_LEGACY_API_IMPORT_DISABLED_MESSAGE_LEN} کاراکتر است",
 				http_status=400,
 			)
 		_upsert_setting_string(db, SYSTEM_CONFIG_LEGACY_API_IMPORT_DISABLED_MESSAGE, text)

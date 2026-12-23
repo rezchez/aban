@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/response_template.dart';
-import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
-import 'package:hesabix_ui/widgets/support/ticket_attachment_picker.dart';
-import 'package:hesabix_ui/models/support_models.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/response_template.dart';
+import 'package:aban_ui/widgets/support/support_semantic_colors.dart';
+import 'package:aban_ui/widgets/support/ticket_attachment_picker.dart';
+import 'package:aban_ui/models/support_models.dart';
 
 enum TicketComposeMode { publicReply, internalNote }
 

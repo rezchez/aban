@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/theme/brand_logo.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/theme/brand_logo.dart';
 
 /// پنل برند سمت چپ (دسکتاپ) — storytelling و trust signals.
 class AuthBrandPanel extends StatelessWidget {

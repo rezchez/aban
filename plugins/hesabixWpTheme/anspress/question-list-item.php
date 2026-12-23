@@ -1,8 +1,8 @@
 <?php
 /**
- * آیتم هر سوال در لیست — طرح hesabix2
+ * آیتم هر سوال در لیست — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -24,7 +24,7 @@ $content       = get_the_content();
 $excerpt       = wp_trim_words( wp_strip_all_tags( $content ), 50, '...' );
 ?>
 
-<article id="question-<?php the_ID(); ?>" <?php post_class( 'ap-question-item hesabix2-ap-item ap-card-qa bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden group relative ' . ( $is_solved ? 'ap-card-qa--solved' : '' ) ); ?> itemtype="https://schema.org/Question" itemscope>
+<article id="question-<?php the_ID(); ?>" <?php post_class( 'ap-question-item aban2-ap-item ap-card-qa bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden group relative ' . ( $is_solved ? 'ap-card-qa--solved' : '' ) ); ?> itemtype="https://schema.org/Question" itemscope>
 	<div class="p-4 sm:p-5">
 		<div class="flex flex-col sm:flex-row gap-4">
 			<div class="flex-1 min-w-0 <?php echo $is_private ? 'sm:ps-14' : ''; ?>">
@@ -70,7 +70,7 @@ $excerpt       = wp_trim_words( wp_strip_all_tags( $content ), 50, '...' );
 			</div>
 
 			<!-- باکس آمار -->
-			<div class="hesabix2-ap-item-stats flex sm:flex-col gap-4 sm:w-24 flex-shrink-0">
+			<div class="aban2-ap-item-stats flex sm:flex-col gap-4 sm:w-24 flex-shrink-0">
 				<?php if ( ! ap_opt( 'disable_voting_on_question' ) ) : ?>
 					<div class="flex items-center gap-2 sm:flex-col sm:gap-1">
 						<span class="text-xl font-bold tabular-nums <?php echo ap_votes_net() > 0 ? 'text-success-500' : ( ap_votes_net() < 0 ? 'text-red-500' : 'text-slate-600' ); ?>">

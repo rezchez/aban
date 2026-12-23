@@ -10,7 +10,7 @@
 
 ### 1. اجرای اسکریپت خودکار
 ```bash
-cd /home/babak/hesabix
+cd /home/babak/aban
 ./setup_flutter_mirror.sh
 ```
 
@@ -60,7 +60,7 @@ echo $FLUTTER_STORAGE_BASE_URL
 
 ### 2. تست دسترسی به پکیج‌ها
 ```bash
-cd hesabixUI/hesabix_ui
+cd abanUI/aban_ui
 flutter pub get
 ```
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
-import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as date_utils;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/widgets/support/sla_indicator.dart';
+import 'package:aban_ui/widgets/support/support_semantic_colors.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// Dense inbox row for operator ticket lists (Zendesk/Gmail-style, ~52–64px).
 class OperatorTicketListItem extends StatelessWidget {
@@ -40,7 +40,7 @@ class OperatorTicketListItem extends StatelessWidget {
     if (diff.isNegative) return l10n.justNow;
     if (diff.inDays > 0) {
       final isJalali = calendarController?.isJalali ?? true;
-      return date_utils.HesabixDateUtils.formatForDisplay(local, isJalali);
+      return date_utils.AbanDateUtils.formatForDisplay(local, isJalali);
     }
     if (diff.inHours > 0) return l10n.hoursAgo('${diff.inHours}');
     if (diff.inMinutes > 0) return l10n.minutesAgo('${diff.inMinutes}');
@@ -130,7 +130,7 @@ class OperatorTicketListItem extends StatelessWidget {
       if (sub.endsAt != null) {
         final isJalali = calendarController?.isJalali ?? true;
         parts.add(
-          'تا ${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}',
+          'تا ${date_utils.AbanDateUtils.formatForDisplay(sub.endsAt!, isJalali)}',
         );
       }
       return parts.join(' · ');

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-const String softphoneCallChannelId = 'hesabix_softphone_incoming';
+const String softphoneCallChannelId = 'aban_softphone_incoming';
 const String softphoneCallChannelName = 'تماس ورودی Softphone';
 const String softphoneCallChannelDescription =
     'اعلان تمام‌صفحه تماس ورودی وقتی Softphone آنلاین است';
@@ -57,7 +57,7 @@ class SoftphoneIncomingNotifications {
     _softphoneActionHandler = onAction;
     if (_initialized) return;
 
-    const androidInit = AndroidInitializationSettings('@drawable/ic_stat_hesabix');
+    const androidInit = AndroidInitializationSettings('@drawable/ic_stat_aban');
     await _plugin.initialize(
       settings: const InitializationSettings(android: androidInit),
       onDidReceiveNotificationResponse: (response) {
@@ -136,7 +136,7 @@ class SoftphoneIncomingNotifications {
         playSound: true,
         enableVibration: true,
         ticker: title,
-        icon: '@drawable/ic_stat_hesabix',
+        icon: '@drawable/ic_stat_aban',
         actions: <AndroidNotificationAction>[
           const AndroidNotificationAction(
             softphoneActionAnswer,

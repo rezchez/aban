@@ -3389,7 +3389,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get adminStorageFtpDirectoryHint =>
-      'پوشهٔ روی سرور برای فایل‌ها (مثلاً /hesabix_files)';
+      'پوشهٔ روی سرور برای فایل‌ها (مثلاً /aban_files)';
 
   @override
   String get adminStorageLocalBasePath => 'مسیر پایه';
@@ -12484,7 +12484,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get settingsServiceLogsDescription =>
-      'مشاهده لاگ سرویس‌های hesabix-api، hesabix-rq-worker و hesabix-notification-moderation و مدیریت سرویس‌ها';
+      'مشاهده لاگ سرویس‌های aban-api، aban-rq-worker و aban-notification-moderation و مدیریت سرویس‌ها';
 
   @override
   String get settingsBusinessActivityLogs => 'لاگ کسب و کارها';
@@ -16374,7 +16374,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get woocommerceColumnOrderType => 'نوع سفارش';
 
   @override
-  String get woocommerceColumnHesabixId => 'شناسه در آبان';
+  String get woocommerceColumnAbanId => 'شناسه در آبان';
 
   @override
   String get woocommerceColumnSyncStatus => 'وضعیت همگام‌سازی';
@@ -16556,7 +16556,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get woocommerceControlRefreshTooltip => 'به‌روزرسانی همهٔ بخش‌ها';
 
   @override
-  String get woocommerceControlStatsTitle => 'آمار نگاشت (جدول hesabix_v2)';
+  String get woocommerceControlStatsTitle => 'آمار نگاشت (جدول aban_v2)';
 
   @override
   String get woocommerceControlPluginTitle => 'نسخهٔ افزونه و به‌روزرسانی';
@@ -17666,7 +17666,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String crmWebChatEmbedSnippet(String base, String publicKey) {
-    return '// پایه API: $base\n// مرحله ۱: POST /api/v1/public/crm-chat/conversations/start\n// بدنه JSON باید public_key \"$publicKey\" و first_name و last_name و email و phone و page_url را داشته باشد.\n// مرحله ۲: با visitor_token و conversation_id به POST /api/v1/public/crm-chat/messages پیام بفرستید.\n// جزئیات: مستندات CRM_WEB_CHAT در مخزن Hesabix';
+    return '// پایه API: $base\n// مرحله ۱: POST /api/v1/public/crm-chat/conversations/start\n// بدنه JSON باید public_key \"$publicKey\" و first_name و last_name و email و phone و page_url را داشته باشد.\n// مرحله ۲: با visitor_token و conversation_id به POST /api/v1/public/crm-chat/messages پیام بفرستید.\n// جزئیات: مستندات CRM_WEB_CHAT در مخزن Aban';
   }
 
   @override

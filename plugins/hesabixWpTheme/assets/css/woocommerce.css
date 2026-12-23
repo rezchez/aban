@@ -1,5 +1,5 @@
 /**
- * Hesabix2 × WooCommerce — ظاهر یکپارچه، RTL-first
+ * Aban2 × WooCommerce — ظاهر یکپارچه، RTL-first
  * بدون stylesheet پیش‌فرض افزونه (woocommerce_enqueue_styles خالی شده است).
  */
 
@@ -11,37 +11,37 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.hesabix-wc__shell {
+.aban-wc__shell {
 	max-width: min(90rem, calc(100% - 2rem));
 	margin-inline: auto;
 	padding-block: clamp(1.25rem, 4vw, 2rem);
 }
 
-.hesabix-wc--wrapped-page .hesabix-wc__shell--narrow {
+.aban-wc--wrapped-page .aban-wc__shell--narrow {
 	max-width: min(72rem, calc(100% - 2rem));
 	margin-inline: auto;
 	padding-inline: clamp(0.75rem, 4vw, 1.5rem);
 	padding-block: clamp(1rem, 3vw, 2rem);
 }
 
-.hesabix-wc__card {
+.aban-wc__card {
 	overflow: clip;
 	box-shadow: var(--shadow-md, 0 10px 15px -3px rgba(15, 23, 42, 0.08));
 }
 
-.hesabix-wc__card--page-shell .hesabix-wc__shortcode-shell {
+.aban-wc__card--page-shell .aban-wc__shortcode-shell {
 	max-width: 100%;
 	min-width: 0;
 }
 
-.hesabix-wc__grid {
+.aban-wc__grid {
 	display: grid;
 	gap: clamp(1.25rem, 3vw, 2rem);
 	align-items: flex-start;
 }
 
 @media (max-width: 1023px) {
-	.hesabix-wc__grid--with-sidebar .hesabix-wc__sidebar .hesabix-wc__sidebar-inner {
+	.aban-wc__grid--with-sidebar .aban-wc__sidebar .aban-wc__sidebar-inner {
 		border-inline-start: 0;
 		padding-inline-start: 0;
 		border-block-start: 1px solid var(--slate-200);
@@ -50,22 +50,22 @@
 }
 
 @media (min-width: 1024px) {
-	.hesabix-wc__grid--solo {
+	.aban-wc__grid--solo {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
 	/* LTR: محتوای اصلی | کنار */
-	html:not([dir="rtl"]) .hesabix-wc__grid--with-sidebar {
+	html:not([dir="rtl"]) .aban-wc__grid--with-sidebar {
 		grid-template-columns: minmax(0, 1fr) clamp(16.5rem, 24vw, 20rem);
 	}
 
 	/* RTL: کنار باریک در شروعٔ متن (= سمت راست صفحه) | محتوای اَز */
-	html[dir="rtl"] .hesabix-wc__grid--with-sidebar {
+	html[dir="rtl"] .aban-wc__grid--with-sidebar {
 		grid-template-columns: clamp(16.5rem, 24vw, 20rem) minmax(0, 1fr);
 	}
 }
 
-.hesabix-wc__sidebar-inner {
+.aban-wc__sidebar-inner {
 	position: sticky;
 	top: clamp(7rem, 12vh, 8.5rem);
 	background: linear-gradient(
@@ -82,26 +82,26 @@
 }
 
 @media (min-width: 1024px) {
-	html:not([dir="rtl"]) .hesabix-wc__sidebar-inner {
+	html:not([dir="rtl"]) .aban-wc__sidebar-inner {
 		border-inline-start: 3px solid var(--brand-200);
 		padding-inline-start: clamp(1rem, 2vw, 1.125rem);
 	}
 
-	html[dir="rtl"] .hesabix-wc__sidebar-inner {
+	html[dir="rtl"] .aban-wc__sidebar-inner {
 		border-inline-end: 3px solid var(--brand-200);
 		padding-inline-end: clamp(1rem, 2vw, 1.125rem);
 	}
 }
 
-.hesabix-wc-widget {
+.aban-wc-widget {
 	margin-block-end: 1.125rem;
 }
 
-.hesabix-wc-widget:last-child {
+.aban-wc-widget:last-child {
 	margin-block-end: 0;
 }
 
-.hesabix-wc-widget__title {
+.aban-wc-widget__title {
 	font-size: 0.8125rem;
 	font-weight: 700;
 	letter-spacing: 0.06em;
@@ -111,31 +111,31 @@
 }
 
 /* نان‌ریزه */
-.hesabix-wc-breadcrumb-nav {
+.aban-wc-breadcrumb-nav {
 	margin-block-end: 1.125rem;
 }
 
-.hesabix-wc-breadcrumb__trail {
+.aban-wc-breadcrumb__trail {
 	font-size: 0.8125rem;
 	color: var(--slate-500);
 	line-height: 1.6;
 	word-break: break-word;
 }
 
-.hesabix-wc-breadcrumb__trail a {
+.aban-wc-breadcrumb__trail a {
 	color: var(--slate-500);
 	text-decoration: none !important;
 	transition: color 0.2s ease;
 	border-radius: 0.35rem;
 }
 
-.hesabix-wc-breadcrumb__trail a:hover,
-.hesabix-wc-breadcrumb__trail a:focus-visible {
+.aban-wc-breadcrumb__trail a:hover,
+.aban-wc-breadcrumb__trail a:focus-visible {
 	color: var(--brand-600);
 	outline-offset: 2px;
 }
 
-.hesabix-wc-bc-sep {
+.aban-wc-bc-sep {
 	margin-inline: 0.5rem;
 	color: var(--slate-300);
 	font-weight: 400;
@@ -208,45 +208,45 @@
 
 /* ——— ریتم عمومی فروشگاه (فاصله بین بلوک‌های ووکامرس) ——— */
 
-.hesabix-wc__main .hesabix-wc__card,
-.hesabix-wc--wrapped-page .hesabix-wc__card--page-shell {
+.aban-wc__main .aban-wc__card,
+.aban-wc--wrapped-page .aban-wc__card--page-shell {
 	padding: clamp(1.35rem, 3.5vw, 2.35rem) !important;
 }
 
-.hesabix-woocommerce .woocommerce-before-shop-loop {
+.aban-woocommerce .woocommerce-before-shop-loop {
 	margin-block-end: 1.25rem !important;
 }
 
-.hesabix-woocommerce .woocommerce-products-header {
+.aban-woocommerce .woocommerce-products-header {
 	margin-block-end: clamp(1rem, 2.5vw, 1.5rem);
 }
 
-.hesabix-woocommerce .woocommerce-products-header .page-title,
-.hesabix-woocommerce .woocommerce-products-header .woocommerce-products-header__title {
+.aban-woocommerce .woocommerce-products-header .page-title,
+.aban-woocommerce .woocommerce-products-header .woocommerce-products-header__title {
 	margin-block-end: 0.5rem !important;
 }
 
-.hesabix-woocommerce .woocommerce .term-description,
-.hesabix-woocommerce .woocommerce-archive-description {
+.aban-woocommerce .woocommerce .term-description,
+.aban-woocommerce .woocommerce-archive-description {
 	margin-block-start: 0.5rem;
 	margin-block-end: 0;
 }
 
 /* ——— آرشیو فروشگاه (چیدمان بازار / فروشگاه آنلاین حرفه‌ای) ——— */
 
-body.hesabix-wc-shop-archive .page-wrap.hesabix-wc,
-body.hesabix-wc-shop-archive .hesabix-wc.page-wrap {
+body.aban-wc-shop-archive .page-wrap.aban-wc,
+body.aban-wc-shop-archive .aban-wc.page-wrap {
 	background: linear-gradient(180deg, #e8edf3 0%, #eef2f7 35%, #f3f6fa 100%);
 }
 
-body.hesabix-wc-shop-archive .hesabix-wc__main .hesabix-wc__card {
+body.aban-wc-shop-archive .aban-wc__main .aban-wc__card {
 	background: transparent;
 	box-shadow: none;
 	padding: clamp(0.35rem, 1.5vw, 0.75rem) 0 !important;
 	overflow: visible;
 }
 
-body.hesabix-wc-shop-archive .woocommerce-breadcrumb {
+body.aban-wc-shop-archive .woocommerce-breadcrumb {
 	background: #fff;
 	padding: 0.65rem 1rem;
 	border-radius: var(--radius-lg);
@@ -255,7 +255,7 @@ body.hesabix-wc-shop-archive .woocommerce-breadcrumb {
 	margin-block-end: 1rem;
 }
 
-body.hesabix-wc-shop-archive .woocommerce-products-header {
+body.aban-wc-shop-archive .woocommerce-products-header {
 	background: #fff;
 	padding: 1.15rem 1.25rem;
 	border-radius: var(--radius-xl);
@@ -264,7 +264,7 @@ body.hesabix-wc-shop-archive .woocommerce-products-header {
 	margin-block-end: 1.25rem;
 }
 
-body.hesabix-wc-shop-archive .woocommerce-before-shop-loop {
+body.aban-wc-shop-archive .woocommerce-before-shop-loop {
 	background: #fff;
 	padding: 0.9rem 1.1rem;
 	border-radius: var(--radius-xl);
@@ -274,14 +274,14 @@ body.hesabix-wc-shop-archive .woocommerce-before-shop-loop {
 	gap: 0.75rem 1rem;
 }
 
-body.hesabix-wc-shop-archive ul.products > li.product {
+body.aban-wc-shop-archive ul.products > li.product {
 	border-radius: 1rem;
 	border: 1px solid rgba(15, 23, 42, 0.08);
 	box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 	padding-bottom: 0.35rem;
 }
 
-body.hesabix-wc-shop-archive ul.products > li.product .woocommerce-loop-product__title {
+body.aban-wc-shop-archive ul.products > li.product .woocommerce-loop-product__title {
 	min-height: 2.7rem;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -292,7 +292,7 @@ body.hesabix-wc-shop-archive ul.products > li.product .woocommerce-loop-product_
 	margin-block-start: 1rem !important;
 }
 
-body.hesabix-wc-shop-archive ul.products li.product .price {
+body.aban-wc-shop-archive ul.products li.product .price {
 	color: #da1f35 !important;
 	font-size: 1.0625rem !important;
 	font-weight: 800 !important;
@@ -301,42 +301,42 @@ body.hesabix-wc-shop-archive ul.products li.product .price {
 	margin-block-end: 0.85rem !important;
 }
 
-body.hesabix-wc-shop-archive ul.products li.product .price del {
+body.aban-wc-shop-archive ul.products li.product .price del {
 	color: var(--slate-400) !important;
 	font-weight: 600 !important;
 	font-size: 0.8125rem !important;
 	opacity: 0.95;
 }
 
-body.hesabix-wc-shop-archive ul.products > li.product .add_to_cart_button {
+body.aban-wc-shop-archive ul.products > li.product .add_to_cart_button {
 	margin-inline: 1rem !important;
 	margin-block-end: 1.05rem !important;
 	border-radius: 0.65rem !important;
 }
 
-body.hesabix-wc-shop-archive .hesabix-wc__sidebar-inner {
+body.aban-wc-shop-archive .aban-wc__sidebar-inner {
 	border: 1px solid rgba(15, 23, 42, 0.07);
 	box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
 }
 
-.hesabix-woocommerce ul.products {
+.aban-woocommerce ul.products {
 	margin-block-start: 0.5rem !important;
 }
 
 /* فاصلهٔ ویجت‌های سایدبار فروشگاه */
-.hesabix-wc__sidebar-inner .hesabix-wc-widget {
+.aban-wc__sidebar-inner .aban-wc-widget {
 	margin-block-end: 1.35rem;
 	padding-block-end: 1.25rem;
 	border-block-end: 1px solid var(--slate-100);
 }
 
-.hesabix-wc__sidebar-inner .hesabix-wc-widget:last-child {
+.aban-wc__sidebar-inner .aban-wc-widget:last-child {
 	margin-block-end: 0;
 	padding-block-end: 0;
 	border-block-end: none;
 }
 
-.hesabix-wc-widget__title {
+.aban-wc-widget__title {
 	margin-block-end: 0.85rem !important;
 }
 
@@ -380,7 +380,7 @@ body.hesabix-wc-shop-archive .hesabix-wc__sidebar-inner {
 
 /* ——— شبکهٔ محصولات ——— (همهٔ columns-* و بدون وابستگی به فقط ۳/۴) */
 
-.hesabix-woocommerce ul.products {
+.aban-woocommerce ul.products {
 	display: grid !important;
 	gap: clamp(1rem, 2.2vw, 1.5rem);
 	margin-block: 0 1rem !important;
@@ -390,33 +390,33 @@ body.hesabix-wc-shop-archive .hesabix-wc__sidebar-inner {
 }
 
 @media (min-width: 480px) {
-	.hesabix-woocommerce ul.products {
+	.aban-woocommerce ul.products {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
 
 @media (min-width: 900px) {
-	.hesabix-woocommerce ul.products.columns-1 {
+	.aban-woocommerce ul.products.columns-1 {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.hesabix-woocommerce ul.products.columns-2 {
+	.aban-woocommerce ul.products.columns-2 {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.hesabix-woocommerce ul.products.columns-3 {
+	.aban-woocommerce ul.products.columns-3 {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 
-	.hesabix-woocommerce ul.products.columns-4 {
+	.aban-woocommerce ul.products.columns-4 {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
-	.hesabix-woocommerce ul.products.columns-5 {
+	.aban-woocommerce ul.products.columns-5 {
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
 
-	.hesabix-woocommerce ul.products.columns-6 {
+	.aban-woocommerce ul.products.columns-6 {
 		grid-template-columns: repeat(6, minmax(0, 1fr));
 	}
 }
@@ -742,7 +742,7 @@ html[dir="rtl"] .single-product div.product .onsale {
 	}
 }
 
-body.hesabix-wc-shop-archive .woocommerce-before-shop-loop:not(:empty) {
+body.aban-wc-shop-archive .woocommerce-before-shop-loop:not(:empty) {
 	padding: 0.9rem 1.1rem !important;
 	margin-block-end: 1.35rem !important;
 	border-block-end: none;
@@ -755,7 +755,7 @@ body.hesabix-wc-shop-archive .woocommerce-before-shop-loop:not(:empty) {
 
 /* ——— تک‌محصول ——— */
 
-.single-product .hesabix-wc__card {
+.single-product .aban-wc__card {
 	padding-inline: clamp(1.25rem, 3vw, 2rem);
 	padding-block-end: clamp(1rem, 2vw, 1.75rem);
 }
@@ -1535,12 +1535,12 @@ body.woocommerce-account form.woocommerce-address-form .form-row {
 	border-radius: var(--radius) !important;
 }
 
-.hesabix-wc-header-cart {
+.aban-wc-header-cart {
 	position: relative;
 	justify-content: center;
 }
 
-body .hesabix-wc-header-cart__badge--count {
+body .aban-wc-header-cart__badge--count {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -1560,7 +1560,7 @@ body .hesabix-wc-header-cart__badge--count {
 	z-index: 1;
 }
 
-.hesabix-wc-mini-cart__trigger .hesabix-wc-header-cart__counts {
+.aban-wc-mini-cart__trigger .aban-wc-header-cart__counts {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -1569,7 +1569,7 @@ body .hesabix-wc-header-cart__badge--count {
 	vertical-align: middle;
 }
 
-.hesabix-wc-mobile-cart .hesabix-wc-header-cart__badge--count {
+.aban-wc-mobile-cart .aban-wc-header-cart__badge--count {
 	position: static;
 }
 
@@ -1584,12 +1584,12 @@ body .hesabix-wc-header-cart__badge--count {
 /**
  * دو بلوک «سبد» پشت‌سرهم (مثلاً به‌خاطر رندر دوبارهٔ محتوا) — فقط اولی را نشان می‌دهیم.
  */
-body.hesabix-wc-cart .hesabix-wc__shortcode-shell .wp-block-woocommerce-cart ~ .wp-block-woocommerce-cart {
+body.aban-wc-cart .aban-wc__shortcode-shell .wp-block-woocommerce-cart ~ .wp-block-woocommerce-cart {
 	display: none !important;
 }
 
-body.hesabix-wc-cart .hesabix-wc--wrapped-page .wp-block-woocommerce-cart,
-body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkout {
+body.aban-wc-cart .aban-wc--wrapped-page .wp-block-woocommerce-cart,
+body.aban-wc-checkout .aban-wc--wrapped-page .wp-block-woocommerce-checkout {
 	padding-block: 0.25rem;
 }
 
@@ -1718,11 +1718,11 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
    مینی‌سبد هدر — موقعیت، انیمیشن، لیست (سازگار با mini-cart.php ووکامرس ۱۰)
    ------------------------------------------------------------------------- */
 
-.hesabix-wc-mini-cart-wrap {
+.aban-wc-mini-cart-wrap {
 	isolation: isolate;
 }
 
-.hesabix-wc-mini-cart-panel {
+.aban-wc-mini-cart-panel {
 	position: absolute;
 	top: calc(100% + 0.375rem);
 	inset-inline-end: 0;
@@ -1747,40 +1747,40 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.hesabix-wc-mini-cart-panel {
+	.aban-wc-mini-cart-panel {
 		transition-duration: 0.01ms;
 		transform: none;
 	}
 }
 
-.hesabix-wc-mini-cart-wrap.is-open .hesabix-wc-mini-cart-panel {
+.aban-wc-mini-cart-wrap.is-open .aban-wc-mini-cart-panel {
 	opacity: 1;
 	visibility: visible;
 	pointer-events: auto;
 	transform: translateY(0);
 }
 
-.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__head {
+.aban-wc-mini-cart-panel .aban-wc-mini-cart-panel__head {
 	padding-inline: 1.1rem !important;
 	padding-block: 0.9rem 1rem !important;
 }
 
-.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__body {
+.aban-wc-mini-cart-panel .aban-wc-mini-cart-panel__body {
 	padding-inline: 1rem !important;
 	padding-block: 0.75rem 1.05rem !important;
 }
 
-.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__foot {
+.aban-wc-mini-cart-panel .aban-wc-mini-cart-panel__foot {
 	padding: 1rem 1rem 1.1rem !important;
 	gap: 0.7rem !important;
 }
 
-.hesabix-wc-mini-cart__trigger:focus-visible {
+.aban-wc-mini-cart__trigger:focus-visible {
 	outline: 2px solid var(--brand-500);
 	outline-offset: 2px;
 }
 
-.hesabix-wc-mini-cart-panel__pill--empty {
+.aban-wc-mini-cart-panel__pill--empty {
 	min-width: 2.5rem;
 	min-height: 1.5rem;
 	border-radius: 999px;
@@ -1788,17 +1788,17 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	border: 1px dashed var(--slate-200);
 }
 
-.hesabix-wc-mini-cart__frag--inner {
+.aban-wc-mini-cart__frag--inner {
 	min-height: 2.5rem;
 }
 
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart {
 	margin: 0;
 	padding: 0;
 	background: transparent;
 }
 
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list {
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1807,7 +1807,7 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	gap: 0.5rem;
 }
 
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list li.mini_cart_item {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list li.mini_cart_item {
 	position: relative;
 	margin: 0;
 	padding: 0.75rem 0.6rem 0.75rem 0.75rem;
@@ -1818,12 +1818,12 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list li.mini_cart_item:hover {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list li.mini_cart_item:hover {
 	border-color: var(--brand-200);
 	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item a.remove.remove_from_cart_button {
+.aban-wc-mini-cart-panel__body .mini_cart_item a.remove.remove_from_cart_button {
 	position: absolute;
 	top: 0.45rem;
 	inset-inline-end: 0.45rem;
@@ -1847,12 +1847,12 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	transition: background 0.14s ease, color 0.14s ease;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item a.remove.remove_from_cart_button:hover {
+.aban-wc-mini-cart-panel__body .mini_cart_item a.remove.remove_from_cart_button:hover {
 	color: #dc2626 !important;
 	background: rgba(239, 68, 68, 0.09);
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove) {
+.aban-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove) {
 	display: flex;
 	align-items: flex-start;
 	gap: 0.65rem;
@@ -1866,11 +1866,11 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	word-break: break-word;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove):hover {
+.aban-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove):hover {
 	color: var(--brand-600) !important;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove) img {
+.aban-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove) img {
 	flex: 0 0 3rem;
 	width: 3rem !important;
 	height: auto !important;
@@ -1885,7 +1885,7 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	vertical-align: top;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item dl.variation {
+.aban-wc-mini-cart-panel__body .mini_cart_item dl.variation {
 	margin: 0.35rem 0 0;
 	padding: 0;
 	display: grid;
@@ -1896,20 +1896,20 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	clear: both;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item dl.variation dt {
+.aban-wc-mini-cart-panel__body .mini_cart_item dl.variation dt {
 	clear: none;
 	float: none;
 	margin: 0;
 	font-weight: 600;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item dl.variation dd {
+.aban-wc-mini-cart-panel__body .mini_cart_item dl.variation dd {
 	margin: 0;
 	padding: 0;
 	word-break: break-word;
 }
 
-.hesabix-wc-mini-cart-panel__body .mini_cart_item span.quantity {
+.aban-wc-mini-cart-panel__body .mini_cart_item span.quantity {
 	display: inline-flex !important;
 	flex-wrap: wrap;
 	align-items: center;
@@ -1926,7 +1926,7 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 }
 
 /* اگر ورودی شمارنده جای متنٔ «۳ × قیمت» استفاده شود */
-.hesabix-wc-mini-cart-panel__body .mini_cart_item span.quantity .qty {
+.aban-wc-mini-cart-panel__body .mini_cart_item span.quantity .qty {
 	width: auto;
 	min-width: 2.65rem !important;
 	min-height: 1.875rem !important;
@@ -1941,7 +1941,7 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 }
 
 /* جمع جزء — ساختار: <strong>برچسب</strong> + مبلغ */
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .total {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart .total {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
@@ -1957,14 +1957,14 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 	background: transparent;
 }
 
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .total strong {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart .total strong {
 	flex: 1 1 auto;
 	font-weight: 800;
 	color: var(--slate-600);
 	min-width: fit-content;
 }
 
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart__empty-message {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart__empty-message {
 	margin: 1rem 0 !important;
 	padding: 1.15rem !important;
 	text-align: center;
@@ -1979,19 +1979,19 @@ body.hesabix-wc-checkout .hesabix-wc--wrapped-page .wp-block-woocommerce-checkou
 }
 
 /* دکمه‌های پیش‌فرض زیر مجموع پنهان — فوتِ پنل دکمه دارد */
-.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart__buttons {
+.aban-wc-mini-cart-panel__body .woocommerce-mini-cart__buttons {
 	display: none !important;
 }
 
-.hesabix-wc-mini-cart-panel__foot a {
+.aban-wc-mini-cart-panel__foot a {
 	word-break: break-word;
 }
 
-.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__foot {
+.aban-wc-mini-cart-panel .aban-wc-mini-cart-panel__foot {
 	flex-shrink: 0;
 }
 
-.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__body {
+.aban-wc-mini-cart-panel .aban-wc-mini-cart-panel__body {
 	flex: 1 1 auto;
 	min-height: 0;
 }

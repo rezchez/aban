@@ -127,7 +127,7 @@ class BusinessSettingsContext {
   }
 
   bool get canAccessWooCommerce {
-    if (!canJoinSettings || !pluginActive('woocommerce_hesabix')) return false;
+    if (!canJoinSettings || !pluginActive('woocommerce_aban')) return false;
     if (isOwner) return true;
     return authStore.hasBusinessPermission('woocommerce', 'view') ||
         authStore.hasBusinessPermission('woocommerce', 'manage');

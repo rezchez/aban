@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/auth_store.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// ویجت برای نمایش اطلاعات دسترسی‌های کاربر
 class PermissionInfoWidget extends StatelessWidget {

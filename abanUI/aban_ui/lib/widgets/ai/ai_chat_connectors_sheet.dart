@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart' show SnackBarHelper;
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart' show SnackBarHelper;
 
 Future<void> showAIChatConnectorsSheet({
   required BuildContext context,

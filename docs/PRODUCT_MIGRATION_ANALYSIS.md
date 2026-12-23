@@ -1,12 +1,12 @@
-# تحلیل انتقال کالا و خدمات از hesabixOld به hesabixpy
+# تحلیل انتقال کالا و خدمات از abanOld به abanpy
 
 ## خلاصه اجرایی
 
-این سند تحلیل نحوه انتقال کالا و خدمات (commodities/products) از دیتابیس قدیمی (`hesabixOld`) به دیتابیس جدید (`hesabixpy`) را ارائه می‌دهد.
+این سند تحلیل نحوه انتقال کالا و خدمات (commodities/products) از دیتابیس قدیمی (`abanOld`) به دیتابیس جدید (`abanpy`) را ارائه می‌دهد.
 
 ## وضعیت فعلی
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 
 #### جدول `commodity`
 - **تعداد کالا/خدمات**: 213,565
@@ -61,7 +61,7 @@
   - `name`: نام واحد (مثل "عدد", "کیلوگرم", "لیتر")
   - `float_number`: تعداد اعشار
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 
 #### جدول `products`
 - **تعداد کالا/خدمات فعلی**: 3,453
@@ -271,7 +271,7 @@ def get_or_create_category(
 ```python
 def create_unit_mapping() -> Dict[int, str]:
     """ایجاد mapping بین unit_id و unit name"""
-    query = text("SELECT id, name FROM hesabixOld.commodity_unit")
+    query = text("SELECT id, name FROM abanOld.commodity_unit")
     results = old_db.execute(query).fetchall()
     
     mapping = {}
@@ -332,10 +332,10 @@ def convert_taxable(without_tax: int | None) -> tuple[bool, bool]:
 **SQL برای انتخاب**:
 ```sql
 SELECT c.*
-FROM hesabixOld.commodity c
+FROM abanOld.commodity c
 INNER JOIN business_id_mapping m ON c.bid_id = m.old_business_id
 WHERE NOT EXISTS (
-    SELECT 1 FROM hesabixpy.products new
+    SELECT 1 FROM abanpy.products new
     WHERE new.business_id = m.new_business_id
       AND new.code = c.code
 )

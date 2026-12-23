@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.business_user_quick_links import BusinessUserQuickLink
 
-# کاتالوگ Presetها: id یکتا — route_name مطابق go_router name در hesabix_ui
+# کاتالوگ Presetها: id یکتا — route_name مطابق go_router name در aban_ui
 QUICK_LINK_PRESETS: List[Dict[str, Any]] = [
 	{
 		"id": "new_invoice",

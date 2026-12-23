@@ -1,16 +1,16 @@
 <?php
 /**
- * پردازشگر صف همگام‌سازی (جدول wp_hesabix_v2_queue).
+ * پردازشگر صف همگام‌سازی (جدول wp_aban_v2_queue).
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Queue_Service
+class Aban_V2_Queue_Service
 {
 	const MAX_ATTEMPTS = 5;
 
@@ -25,10 +25,10 @@ class Hesabix_V2_Queue_Service
 	 */
 	public static function get_batch_size()
 	{
-		$sync = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		$n = isset($sync['queue_items_per_cron_run']) ? (int) $sync['queue_items_per_cron_run'] : self::DEFAULT_ITEMS_PER_RUN;
 
-		return (int) apply_filters('hesabix_v2_queue_batch_size', max(1, min(500, $n)));
+		return (int) apply_filters('aban_v2_queue_batch_size', max(1, min(500, $n)));
 	}
 
 	/**
@@ -38,7 +38,7 @@ class Hesabix_V2_Queue_Service
 	 */
 	public static function process_due()
 	{
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			return;
 		}
 
@@ -49,13 +49,13 @@ class Hesabix_V2_Queue_Service
 			@set_time_limit(0);
 		}
 
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync(new Hesabix_V2_Api(), null);
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync(new Aban_V2_Api(), null);
 		if (!$gate['ok']) {
 			return;
 		}
 
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_queue';
+		$table = $wpdb->prefix . 'aban_v2_queue';
 		$limit = self::get_batch_size();
 
 		$rows = $wpdb->get_results(
@@ -71,7 +71,7 @@ class Hesabix_V2_Queue_Service
 			return;
 		}
 
-		$sync = new Hesabix_V2_Sync_Service();
+		$sync = new Aban_V2_Sync_Service();
 
 		foreach ($rows as $row) {
 			$id = (int) $row['id'];
@@ -110,10 +110,10 @@ class Hesabix_V2_Queue_Service
 						$res = $sync->sync_customer((int) $row['entity_id']);
 						break;
 					case 'order':
-						if (class_exists('Hesabix_V2_Order_Sync_Meta') && Hesabix_V2_Order_Sync_Meta::is_pause_auto_sync((int) $row['entity_id'])) {
+						if (class_exists('Aban_V2_Order_Sync_Meta') && Aban_V2_Order_Sync_Meta::is_pause_auto_sync((int) $row['entity_id'])) {
 							$res = array(
 								'success' => true,
-								'message' => __('رد شده — همگام‌سازی خودکار برای این سفارش متوقف است.', 'hesabix-v2'),
+								'message' => __('رد شده — همگام‌سازی خودکار برای این سفارش متوقف است.', 'aban-v2'),
 								'skipped_pause' => true,
 							);
 						} else {
@@ -123,7 +123,7 @@ class Hesabix_V2_Queue_Service
 					default:
 						$res = array(
 							'success' => false,
-							'message' => __('نوع موجودیت صف نامعتبر است.', 'hesabix-v2'),
+							'message' => __('نوع موجودیت صف نامعتبر است.', 'aban-v2'),
 						);
 				}
 
@@ -159,7 +159,7 @@ class Hesabix_V2_Queue_Service
 					array(
 						'status' => $status,
 						'attempts' => $attempts,
-						'error_message' => $msg !== '' ? $msg : __('همگام‌سازی ناموفق', 'hesabix-v2'),
+						'error_message' => $msg !== '' ? $msg : __('همگام‌سازی ناموفق', 'aban-v2'),
 						'updated_at' => current_time('mysql'),
 					),
 					array('id' => $id),
@@ -183,7 +183,7 @@ class Hesabix_V2_Queue_Service
 	public static function enqueue($entity_type, $entity_id, $action, $payload = null, $priority = 5)
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_queue';
+		$table = $wpdb->prefix . 'aban_v2_queue';
 
 		$entity_id = (int) $entity_id;
 		if ($entity_id < 1 || $entity_type === '') {
@@ -233,7 +233,7 @@ class Hesabix_V2_Queue_Service
 	public static function cancel_pending_for_order($order_id)
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_queue';
+		$table = $wpdb->prefix . 'aban_v2_queue';
 		$order_id = (int) $order_id;
 		if ($order_id < 1) {
 			return 0;

@@ -2,12 +2,12 @@
 set -e
 
 # ==============================================================================
-# Hesabix Native (No Docker) Setup Script for Ubuntu
-# اسکریپت نصب و راه‌اندازی بومی حسابیکس بدون داکر روی اوبونتو
+# Aban Native (No Docker) Setup Script for Ubuntu
+# اسکریپت نصب و راه‌اندازی بومی آبان بدون داکر روی اوبونتو
 # ==============================================================================
 
 echo "=========================================================="
-echo "    Hesabix Native Setup (بدون داکر)                      "
+echo "    Aban Native Setup (بدون داکر)                      "
 echo "=========================================================="
 
 if [ "$EUID" -ne 0 ]; then
@@ -31,38 +31,38 @@ apt install -y postgresql postgresql-contrib libpq-dev \
 echo "۲. فعال‌سازی و راه‌اندازی سرویس PostgreSQL..."
 systemctl enable --now postgresql
 
-echo "۳. پیکربندی کاربر و پایگاه‌داده حسابیکس..."
+echo "۳. پیکربندی کاربر و پایگاه‌داده آبان..."
 sudo -u postgres psql <<'SQL'
 DO $do$
 BEGIN
-  IF NOT EXISTS (SELECT FROM pg_user WHERE usename = 'hesabix') THEN
-    CREATE USER hesabix WITH PASSWORD 'root' SUPERUSER;
+  IF NOT EXISTS (SELECT FROM pg_user WHERE usename = 'aban') THEN
+    CREATE USER aban WITH PASSWORD 'root' SUPERUSER;
   ELSE
-    ALTER USER hesabix WITH PASSWORD 'root' SUPERUSER;
+    ALTER USER aban WITH PASSWORD 'root' SUPERUSER;
   END IF;
 END
 $do$;
 SQL
 
-sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname = 'hesabix'" | grep -q 1 || \
-  sudo -u postgres psql -c "CREATE DATABASE hesabix OWNER hesabix;"
+sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname = 'aban'" | grep -q 1 || \
+  sudo -u postgres psql -c "CREATE DATABASE aban OWNER aban;"
 
-sudo -u postgres psql -d hesabix -c "GRANT ALL ON SCHEMA public TO hesabix;" || true
+sudo -u postgres psql -d aban -c "GRANT ALL ON SCHEMA public TO aban;" || true
 
 echo "۴. تنظیم فایل .env بک‌اند..."
 cat > "$API_DIR/.env" <<'EOF'
-APP_NAME=Hesabix API
+APP_NAME=Aban API
 ENVIRONMENT=development
 DEBUG=true
 API_V1_PREFIX=/api/v1
 APP_VERSION=0.1.0
 
 # Database Settings
-DB_USER=hesabix
+DB_USER=aban
 DB_PASSWORD=root
 DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=hesabix
+DB_NAME=aban
 SQLALCHEMY_ECHO=false
 DB_POOL_SIZE=10
 DB_MAX_OVERFLOW=10

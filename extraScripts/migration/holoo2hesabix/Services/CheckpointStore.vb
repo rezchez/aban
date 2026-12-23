@@ -32,7 +32,7 @@ Friend Class CheckpointStore
     Private ReadOnly _path As String
 
     Public Sub New(businessId As Integer, holooDatabase As String)
-        Dim dir = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holoo2Hesabix", "checkpoints")
+        Dim dir = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holoo2Aban", "checkpoints")
         IO.Directory.CreateDirectory(dir)
         Dim safeDb = If(holooDatabase, "db").Replace("\"c, "_"c).Replace("/"c, "_"c).Replace(":"c, "_"c)
         _path = IO.Path.Combine(dir, "biz" & businessId.ToString() & "_" & safeDb & ".json")

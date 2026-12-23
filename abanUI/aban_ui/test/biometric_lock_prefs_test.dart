@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/core/biometric_lock_prefs.dart';
+import 'package:aban_ui/core/biometric_lock_prefs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

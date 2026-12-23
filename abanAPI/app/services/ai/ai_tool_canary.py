@@ -161,15 +161,15 @@ def _env_bool(name: str) -> Optional[bool]:
 def indexed_kill_switch_on() -> bool:
     """Stop indexed canary without changing Adaptive K / Hybrid / Schema.
 
-    Env `HESABIX_INDEXED_CANDIDATE_KILL=1` or
-    `HESABIX_INDEXED_CANDIDATE_RETRIEVAL=0` wins over in-code percent.
+    Env `ABAN_INDEXED_CANDIDATE_KILL=1` or
+    `ABAN_INDEXED_CANDIDATE_RETRIEVAL=0` wins over in-code percent.
     """
     if INDEXED_CANDIDATE_KILL_SWITCH:
         return True
-    explicit_kill = _env_bool("HESABIX_INDEXED_CANDIDATE_KILL")
+    explicit_kill = _env_bool("ABAN_INDEXED_CANDIDATE_KILL")
     if explicit_kill is True:
         return True
-    retrieval = _env_bool("HESABIX_INDEXED_CANDIDATE_RETRIEVAL")
+    retrieval = _env_bool("ABAN_INDEXED_CANDIDATE_RETRIEVAL")
     if retrieval is False:
         return True
     return False
@@ -178,7 +178,7 @@ def indexed_kill_switch_on() -> bool:
 def indexed_runtime_percent(explicit: Optional[int] = None) -> int:
     if explicit is not None:
         return clamp_rollout_percent(explicit)
-    env_pct = os.getenv("HESABIX_INDEXED_CANDIDATE_ROLLOUT_PERCENT")
+    env_pct = os.getenv("ABAN_INDEXED_CANDIDATE_ROLLOUT_PERCENT")
     if env_pct is not None and str(env_pct).strip() != "":
         return clamp_rollout_percent(env_pct)
     return clamp_rollout_percent(INDEXED_CANDIDATE_ROLLOUT_PERCENT)
@@ -186,7 +186,7 @@ def indexed_runtime_percent(explicit: Optional[int] = None) -> int:
 
 def indexed_channel_hold_set() -> frozenset:
     held = {str(c).strip() for c in INDEXED_CANDIDATE_CHANNEL_HOLD if str(c).strip()}
-    raw = os.getenv("HESABIX_INDEXED_CANDIDATE_CHANNEL_HOLD") or ""
+    raw = os.getenv("ABAN_INDEXED_CANDIDATE_CHANNEL_HOLD") or ""
     for part in raw.split(","):
         name = part.strip()
         if name:
@@ -220,7 +220,7 @@ def resolve_indexed_assignment(
             channel_held=False,
         )
     runtime_flag = INDEXED_CANDIDATE_RETRIEVAL if global_flag is None else bool(global_flag)
-    env_flag = _env_bool("HESABIX_INDEXED_CANDIDATE_RETRIEVAL")
+    env_flag = _env_bool("ABAN_INDEXED_CANDIDATE_RETRIEVAL")
     if env_flag is True:
         runtime_flag = True
     pct = indexed_runtime_percent(percent)

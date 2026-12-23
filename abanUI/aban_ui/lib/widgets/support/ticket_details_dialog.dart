@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/widgets/support/ticket_detail_view.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/widgets/support/ticket_detail_view.dart';
 
 export 'ticket_detail_view.dart' show TicketDetailView, TicketDetailDisplayMode;
 

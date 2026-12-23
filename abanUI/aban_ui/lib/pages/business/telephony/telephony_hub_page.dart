@@ -96,7 +96,7 @@ class _TelephonyHubPageState extends State<TelephonyHubPage> {
                   children: [
                     Row(
                       children: [
-                        HesabixBackButton(businessId: widget.businessId),
+                        AbanBackButton(businessId: widget.businessId),
                         Icon(Icons.phone_in_talk_rounded, color: scheme.primary, size: 28),
                         const SizedBox(width: 10),
                         Expanded(
@@ -379,7 +379,7 @@ class _TelephonyCallsPageState extends State<TelephonyCallsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تاریخچه تماس‌ها'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: Column(
         children: [
@@ -830,7 +830,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تنظیمات مرکز تماس'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addPbx,
@@ -898,7 +898,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
                         'پس از نصب Connector، روی سرور تلفن:\n'
                         '• pip install -r requirements-softphone.txt\n'
                         '• MEDIA_TUNNEL_ENABLED=1 و AUDIOSOCKET_PORT=9092 در .env\n'
-                        '• hesabix-pbx restart\n'
+                        '• aban-pbx restart\n'
                         'سپس نگاشت کاربر را Relay کنید و از صفحه Softphone آنلاین شوید.',
                         style: TextStyle(height: 1.45),
                       ),
@@ -930,14 +930,14 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
                       const SizedBox(height: 6),
                       Text(
                         BrandConfig.rebrand(
-                          'این دستور کانکتور را از مخزن آبان نصب می‌کند و دستور hesabix-pbx را می‌سازد. '
+                          'این دستور کانکتور را از مخزن آبان نصب می‌کند و دستور aban-pbx را می‌سازد. '
                           'در ویزارد فقط کلید API (پروفایل ← کلیدهای API) را وارد کنید؛ کسب‌وکار و مرکز تلفن را از لیست انتخاب می‌کنید.',
                         ),
                         style: const TextStyle(height: 1.4),
                       ),
                       const SizedBox(height: 10),
                       SelectableText(
-                        'curl -fsSL https://source.hesabix.ir/hesabix/arc/raw/branch/master/extraScripts/HesabixTelephonyConnector/install.sh | sudo bash',
+                        'curl -fsSL https://source.hesabix.ir/aban/arc/raw/branch/master/extraScripts/AbanTelephonyConnector/install.sh | sudo bash',
                         style: const TextStyle(fontFamily: 'monospace', fontSize: 12, height: 1.35),
                       ),
                       const SizedBox(height: 10),
@@ -948,7 +948,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
                           OutlinedButton.icon(
                             onPressed: () async {
                               const cmd =
-                                  'curl -fsSL https://source.hesabix.ir/hesabix/arc/raw/branch/master/extraScripts/HesabixTelephonyConnector/install.sh | sudo bash';
+                                  'curl -fsSL https://source.hesabix.ir/aban/arc/raw/branch/master/extraScripts/AbanTelephonyConnector/install.sh | sudo bash';
                               await Clipboard.setData(const ClipboardData(text: cmd));
                               if (mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -961,7 +961,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
                           ),
                           TextButton(
                             onPressed: () async {
-                              const help = 'hesabix-pbx status\nhesabix-pbx test\nhesabix-pbx update\nhesabix-pbx restart\nhesabix-pbx configure\nhesabix-pbx logs';
+                              const help = 'aban-pbx status\naban-pbx test\naban-pbx update\naban-pbx restart\naban-pbx configure\naban-pbx logs';
                               await Clipboard.setData(const ClipboardData(text: help));
                               if (mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -975,7 +975,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'بعد از نصب: hesabix-pbx test  ·  به‌روزرسانی: hesabix-pbx update',
+                        'بعد از نصب: aban-pbx test  ·  به‌روزرسانی: aban-pbx update',
                         style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
                       ),
                     ],

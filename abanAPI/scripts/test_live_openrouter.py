@@ -12,8 +12,8 @@ print("Sending test request to OpenRouter (model=deepseek/deepseek-chat:free)...
 try:
     response = provider.chat_completion(
         messages=[
-            {"role": "system", "content": "You are Hesabix AI accounting assistant. Reply in Persian concisely in 1 sentence."},
-            {"role": "user", "content": "سلام، آماده اجرای عملیات حسابداری در حسابیکس هستی؟"}
+            {"role": "system", "content": "You are Aban AI accounting assistant. Reply in Persian concisely in 1 sentence."},
+            {"role": "user", "content": "سلام، آماده اجرای عملیات حسابداری در آبان هستی؟"}
         ],
         model="deepseek/deepseek-chat:free",
         max_tokens=200,

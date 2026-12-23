@@ -4388,7 +4388,7 @@ async def export_trial_balance_report_pdf(
         else:
             preferred_stack = "Arial, sans-serif"
         injected_style = (
-            "<style id=\"hesabix-font-inject\">"
+            "<style id=\"aban-font-inject\">"
             + (font_face_css or "")
             + f"\nhtml, body, body * {{ font-family: {preferred_stack} !important; }}\n"
             + "</style>"
@@ -4406,7 +4406,7 @@ async def export_trial_balance_report_pdf(
             "trial_balance_export_pdf: resolved_html=%s head_tag=%s injected_style=%s rtl_in_html=%s font_face_css_len=%s",
             bool(resolved_html),
             ("</head>" in html_content),
-            ("hesabix-font-inject" in html_content),
+            ("aban-font-inject" in html_content),
             ('dir="rtl"' in html_content) or ("dir='rtl'" in html_content),
             len(font_face_css or ""),
         )
@@ -5025,7 +5025,16 @@ async def export_general_ledger_report_pdf(
         truncated_warning = f"تعداد سطرها از سقف {max_pdf_records:,} بیشتر بود و فقط {max_pdf_records:,} سطر اول در PDF درج شد."
     result["items"] = items
 
-    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    req_lang = str(body.get("lang") or body.get("locale") or request.headers.get("X-Locale") or "").strip().lower()
+    if req_lang.startswith("en"):
+        locale = "en"
+    elif req_lang.startswith("fa"):
+        locale = "fa"
+    else:
+        header_locale = negotiate_locale(request.headers.get("Accept-Language"))
+        calendar_hdr = (request.headers.get("X-Calendar-Type") or "jalali").lower()
+        # برای گزارش‌های فارسی/جلالی پیش‌فرض خروجی چاپی فارسی و راست‌به‌چپ است
+        locale = "fa" if (header_locale == "fa" or calendar_hdr in ("jalali", "persian", "shamsi")) else "en"
     is_fa = locale == "fa"
     calendar_type = getattr(request.state, "calendar_type", None) or (
         "jalali"
@@ -6457,7 +6466,7 @@ async def export_accounts_review_report_pdf(
     try:
         force_fa = is_fa or ('dir="rtl"' in table_html) or ("dir='rtl'" in table_html)
         preferred_stack = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if force_fa else "Arial, sans-serif"
-        injected = "<style id=\"hesabix-font-inject\">" + (font_face_css or "") + f"\nhtml, body, body * {{ font-family: {preferred_stack} !important; }}\n</style>"
+        injected = "<style id=\"aban-font-inject\">" + (font_face_css or "") + f"\nhtml, body, body * {{ font-family: {preferred_stack} !important; }}\n</style>"
         if "</head>" in table_html:
             table_html = table_html.replace("</head>", injected + "</head>")
         else:

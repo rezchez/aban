@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# hesabix-pbx — نصب و مدیریت Hesabix Telephony Connector روی Issabel/Asterisk
-# استفاده: hesabix-pbx <command>
+# aban-pbx — نصب و مدیریت Aban Telephony Connector روی Issabel/Asterisk
+# استفاده: aban-pbx <command>
 set -euo pipefail
 
 VERSION="1.3.1"
-INSTALL_DIR="${HESABIX_PBX_DIR:-/opt/HesabixTelephonyConnector}"
+INSTALL_DIR="${ABAN_PBX_DIR:-/opt/AbanTelephonyConnector}"
 ENV_FILE="${INSTALL_DIR}/.env"
-SERVICE_NAME="hesabix-telephony-connector"
+SERVICE_NAME="aban-telephony-connector"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
-BIN_LINK="/usr/local/bin/hesabix-pbx"
+BIN_LINK="/usr/local/bin/aban-pbx"
 # مفسر پایتون کانکتور (باید ≥3.8 باشد؛ روی Issabel/Rocky8 پیش‌فرض سیستم 3.6 است)
-PYTHON_BIN="${HESABIX_PYTHON:-}"
+PYTHON_BIN="${ABAN_PYTHON:-}"
 PYTHON_BIN_FILE="${INSTALL_DIR}/.python-bin"
 MIN_PYTHON_MAJOR=3
 MIN_PYTHON_MINOR=8
 
-REPO_URL="${HESABIX_PBX_REPO:-https://source.hesabix.ir/hesabix/arc.git}"
-REPO_BRANCH="${HESABIX_PBX_BRANCH:-master}"
-RAW_BASE="${HESABIX_PBX_RAW_BASE:-https://source.hesabix.ir/hesabix/arc/raw/branch/${REPO_BRANCH}/extraScripts/HesabixTelephonyConnector}"
-CONN_REL_PATH="extraScripts/HesabixTelephonyConnector"
+REPO_URL="${ABAN_PBX_REPO:-https://source.hesabix.ir/aban/arc.git}"
+REPO_BRANCH="${ABAN_PBX_BRANCH:-master}"
+RAW_BASE="${ABAN_PBX_RAW_BASE:-https://source.hesabix.ir/aban/arc/raw/branch/${REPO_BRANCH}/extraScripts/AbanTelephonyConnector}"
+CONN_REL_PATH="extraScripts/AbanTelephonyConnector"
 
-# پیش‌فرض آدرس API حسابیکس (قابل بازنویسی با متغیر محیطی قبل از ویزارد)
-HESABIX_DEFAULT_API_URL="https://hsxn.hesabix.ir"
+# پیش‌فرض آدرس API آبان (قابل بازنویسی با متغیر محیطی قبل از ویزارد)
+ABAN_DEFAULT_API_URL="https://hsxn.hesabix.ir"
 
 # تشخیص توزیع (با detect_os پر می‌شود)
 OS_ID=""
@@ -36,14 +36,14 @@ CONNECTOR_FILES=(
   "app/main.py"
   "app/media_audiosocket.py"
   "app/media_tunnel.py"
-  "bin/hesabix-pbx"
+  "bin/aban-pbx"
   "config.example.env"
   "requirements-softphone.txt"
   "README.md"
   "VERSION"
-  "systemd/hesabix-telephony-connector.service"
+  "systemd/aban-telephony-connector.service"
   "install.sh"
-  "dialplan/hesabix-softphone-relay.conf.sample"
+  "dialplan/aban-softphone-relay.conf.sample"
 )
 
 # ─── helpers ────────────────────────────────────────────────────────────────
@@ -64,9 +64,9 @@ die()  { err "$*"; exit 1; }
 need_root() {
   if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
     if have sudo; then
-      die "این دستور را با root اجرا کنید: sudo hesabix-pbx $*"
+      die "این دستور را با root اجرا کنید: sudo aban-pbx $*"
     fi
-    die "این دستور را با کاربر root اجرا کنید (sudo در این سیستم نیست): hesabix-pbx $*"
+    die "این دستور را با کاربر root اجرا کنید (sudo در این سیستم نیست): aban-pbx $*"
   fi
 }
 
@@ -91,7 +91,7 @@ py_version_str() {
 find_suitable_python() {
   local c p
   for c in \
-    "${HESABIX_PYTHON:-}" \
+    "${ABAN_PYTHON:-}" \
     python3.12 python3.11 python3.10 python3.9 python3.8 \
     /usr/bin/python3.12 /usr/bin/python3.11 /usr/bin/python3.10 \
     /usr/bin/python3.9 /usr/bin/python3.8 \
@@ -203,7 +203,7 @@ ensure_python_runtime() {
   warn "پایتون ≥${MIN_PYTHON_MAJOR}.${MIN_PYTHON_MINOR} پیدا نشد (روی Issabel/Rocky8 اغلب فقط 3.6 است)."
   if [[ -z "$PKG_MGR" ]] || ! have "$PKG_MGR"; then
     die "نمی‌توان پایتون جدید نصب کرد — مدیر بسته نیست.
-دستی نصب کنید، سپس دوباره: hesabix-pbx update
+دستی نصب کنید، سپس دوباره: aban-pbx update
   RHEL/Rocky/Issabel:  dnf install -y python39 python39-pip
   Debian/Ubuntu:       apt-get install -y python3.9"
   fi
@@ -232,7 +232,7 @@ ensure_python_runtime() {
   die "پس از نصب، هنوز پایتون ≥${MIN_PYTHON_MAJOR}.${MIN_PYTHON_MINOR} در سیستم نیست.
 روی Issabel/Rocky 8:
   dnf install -y python39 python39-pip
-  hesabix-pbx update
+  aban-pbx update
 سپس سرویس با همین مفسر اجرا می‌شود (نه python3.6 سیستم)."
 }
 
@@ -437,7 +437,7 @@ download() {
 fetch_via_git() {
   # مسیر temp را فوری در trap می‌گنجانیم تا با set -u بعد از خروج تابع unbound نشود
   local tmp src env_bak=""
-  tmp="$(mktemp -d /tmp/hesabix-pbx.XXXXXX)"
+  tmp="$(mktemp -d /tmp/aban-pbx.XXXXXX)"
   # shellcheck disable=SC2064
   trap "rm -rf '${tmp}'" RETURN
 
@@ -527,23 +527,23 @@ sync_connector() {
 }
 
 install_cli() {
-  local src="$INSTALL_DIR/bin/hesabix-pbx"
+  local src="$INSTALL_DIR/bin/aban-pbx"
   [[ -f "$src" ]] || die "فایل CLI پیدا نشد: $src"
   chmod +x "$src" "$INSTALL_DIR/install.sh" 2>/dev/null || true
   chmod +x "$INSTALL_DIR/app/main.py" 2>/dev/null || true
   ln -sfn "$src" "$BIN_LINK"
-  ok "دستور سیستم‌عامل آماده است: hesabix-pbx"
+  ok "دستور سیستم‌عامل آماده است: aban-pbx"
 }
 
 install_systemd() {
-  local unit_src="$INSTALL_DIR/systemd/hesabix-telephony-connector.service"
+  local unit_src="$INSTALL_DIR/systemd/aban-telephony-connector.service"
   [[ -f "$unit_src" ]] || die "فایل systemd پیدا نشد."
 
   load_python_bin || ensure_python_runtime
   [[ -n "${PYTHON_BIN:-}" ]] || die "مفسر پایتون برای سرویس مشخص نشد."
 
   # بازنویسی مسیرها مطابق INSTALL_DIR و مفسر ≥3.8
-  sed -e "s|/opt/HesabixTelephonyConnector|${INSTALL_DIR}|g" \
+  sed -e "s|/opt/AbanTelephonyConnector|${INSTALL_DIR}|g" \
       -e "s|WorkingDirectory=.*|WorkingDirectory=${INSTALL_DIR}|g" \
       -e "s|EnvironmentFile=.*|EnvironmentFile=${ENV_FILE}|g" \
       -e "s|^ExecStart=.*|ExecStart=${PYTHON_BIN} ${INSTALL_DIR}/app/main.py|g" \
@@ -613,7 +613,7 @@ ensure_softphone_python_deps() {
 }
 
 ensure_softphone_env_keys() {
-  [[ -f "$ENV_FILE" ]] || die "فایل .env نیست. اول: hesabix-pbx configure"
+  [[ -f "$ENV_FILE" ]] || die "فایل .env نیست. اول: aban-pbx configure"
   load_python_bin || ensure_python_runtime
   log "همگام‌سازی کلیدهای Softphone در .env …"
   "$PYTHON_BIN" - "$ENV_FILE" <<'PY'
@@ -644,7 +644,7 @@ missing = [k for k in defaults if k not in keys_present]
 if missing:
     if out and out[-1].strip() != "":
         out.append("")
-    out.append("# Softphone Media Relay (auto by hesabix-pbx softphone-setup)")
+    out.append("# Softphone Media Relay (auto by aban-pbx softphone-setup)")
     for k in missing:
         out.append(f"{k}={defaults[k]}")
 
@@ -673,17 +673,17 @@ verify_softphone_ready() {
   if [[ -f "$INSTALL_DIR/app/media_tunnel.py" && -f "$INSTALL_DIR/app/media_audiosocket.py" ]]; then
     ok "ماژول‌های Softphone در $INSTALL_DIR/app موجودند."
   else
-    warn "فایل‌های media_*.py پیدا نشد — ابتدا hesabix-pbx update بزنید."
+    warn "فایل‌های media_*.py پیدا نشد — ابتدا aban-pbx update بزنید."
   fi
-  if [[ -f "$INSTALL_DIR/dialplan/hesabix-softphone-relay.conf.sample" ]]; then
-    ok "نمونه دیال‌پلن: $INSTALL_DIR/dialplan/hesabix-softphone-relay.conf.sample"
+  if [[ -f "$INSTALL_DIR/dialplan/aban-softphone-relay.conf.sample" ]]; then
+    ok "نمونه دیال‌پلن: $INSTALL_DIR/dialplan/aban-softphone-relay.conf.sample"
   fi
   return 0
 }
 
 cmd_softphone_setup() {
   need_root softphone-setup
-  [[ -d "$INSTALL_DIR" ]] || die "نصب پیدا نشد. اول: hesabix-pbx install یا hesabix-pbx update"
+  [[ -d "$INSTALL_DIR" ]] || die "نصب پیدا نشد. اول: aban-pbx install یا aban-pbx update"
   ensure_prerequisites
 
   log "راه‌اندازی خودکار Softphone Media Relay…"
@@ -712,17 +712,17 @@ cmd_softphone_setup() {
 
   echo
   ok "Softphone Relay آماده شد."
-  echo "  بعدی در حسابیکس:"
+  echo "  بعدی در آبان:"
   echo "    ۱) تنظیمات مرکز تماس → نگاشت کاربر → حالت Relay"
   echo "    ۲) صفحه Softphone → آنلاین شدن"
   echo "  لاگ:"
-  echo "    hesabix-pbx logs"
-  echo "    hesabix-pbx follow"
+  echo "    aban-pbx logs"
+  echo "    aban-pbx follow"
   echo
   cmd_status
 }
 
-# ─── Hesabix API helpers (ویزارد تعاملی) ─────────────────────────────────────
+# ─── Aban API helpers (ویزارد تعاملی) ─────────────────────────────────────
 
 api_request_json() {
   # api_request_json METHOD URL API_KEY [JSON_BODY]
@@ -730,13 +730,13 @@ api_request_json() {
   local method="$1" url="$2" api_key="$3" body="${4:-}"
   API_HTTP_CODE="0"
   load_python_bin || ensure_python_runtime
-  HESABIX_API_KEY="$api_key" HESABIX_HTTP_METHOD="$method" HESABIX_HTTP_URL="$url" HESABIX_HTTP_BODY="$body" \
+  ABAN_API_KEY="$api_key" ABAN_HTTP_METHOD="$method" ABAN_HTTP_URL="$url" ABAN_HTTP_BODY="$body" \
   "$PYTHON_BIN" - <<'PY'
 import json, os, sys, urllib.error, urllib.request
-method = os.environ["HESABIX_HTTP_METHOD"].upper()
-url = os.environ["HESABIX_HTTP_URL"]
-key = os.environ["HESABIX_API_KEY"]
-body = os.environ.get("HESABIX_HTTP_BODY") or ""
+method = os.environ["ABAN_HTTP_METHOD"].upper()
+url = os.environ["ABAN_HTTP_URL"]
+key = os.environ["ABAN_API_KEY"]
+body = os.environ.get("ABAN_HTTP_BODY") or ""
 data = body.encode("utf-8") if body else None
 req = urllib.request.Request(
     url,
@@ -746,7 +746,7 @@ req = urllib.request.Request(
         "Authorization": f"ApiKey {key}",
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "User-Agent": "hesabix-pbx/1.3",
+        "User-Agent": "aban-pbx/1.3",
     },
 )
 try:
@@ -770,10 +770,10 @@ api_extract() {
   # api_extract JSON PYTHON_EXPR → چاپ نتیجه
   local json="$1" expr="$2"
   load_python_bin || ensure_python_runtime
-  HESABIX_JSON="$json" HESABIX_EXPR="$expr" "$PYTHON_BIN" - <<'PY'
+  ABAN_JSON="$json" ABAN_EXPR="$expr" "$PYTHON_BIN" - <<'PY'
 import json, os, sys
-data = json.loads(os.environ["HESABIX_JSON"] or "{}")
-expr = os.environ["HESABIX_EXPR"]
+data = json.loads(os.environ["ABAN_JSON"] or "{}")
+expr = os.environ["ABAN_EXPR"]
 try:
     val = eval(expr, {"data": data, "json": json})  # noqa: S307 — ورودی خودمان
 except Exception as e:
@@ -796,32 +796,32 @@ cmd_configure() {
   load_python_bin || ensure_python_runtime
 
   echo
-  echo -e "${c_bold}پیکربندی اتصال حسابیکس ↔ Issabel/Asterisk${c_reset}"
-  echo "۱) در حسابیکس بروید به: پروفایل ← کلیدهای API و یک کلید بسازید/کپی کنید"
+  echo -e "${c_bold}پیکربندی اتصال آبان ↔ Issabel/Asterisk${c_reset}"
+  echo "۱) در آبان بروید به: پروفایل ← کلیدهای API و یک کلید بسازید/کپی کنید"
   echo "۲) اینجا وارد کنید؛ کسب‌وکار و مرکز تلفن را از لیست انتخاب می‌کنید"
-  echo "آدرس API پیش‌فرض: ${HESABIX_DEFAULT_API_URL}"
+  echo "آدرس API پیش‌فرض: ${ABAN_DEFAULT_API_URL}"
   echo
 
-  local env_override_api="${HESABIX_API_URL:-}"
-  local cur_api="" cur_bid="" cur_pid="" cur_token="" cur_ami_host="127.0.0.1" cur_ami_port="5038" cur_ami_user="hesabix" cur_ami_secret=""
+  local env_override_api="${ABAN_API_URL:-}"
+  local cur_api="" cur_bid="" cur_pid="" cur_token="" cur_ami_host="127.0.0.1" cur_ami_port="5038" cur_ami_user="aban" cur_ami_secret=""
   if [[ -f "$ENV_FILE" ]]; then
     # shellcheck disable=SC1090
     source "$ENV_FILE" || true
-    cur_api="${HESABIX_API_URL:-}"
-    cur_bid="${HESABIX_BUSINESS_ID:-}"
-    cur_pid="${HESABIX_PBX_ID:-}"
-    cur_token="${HESABIX_CONNECTOR_TOKEN:-}"
+    cur_api="${ABAN_API_URL:-}"
+    cur_bid="${ABAN_BUSINESS_ID:-}"
+    cur_pid="${ABAN_PBX_ID:-}"
+    cur_token="${ABAN_CONNECTOR_TOKEN:-}"
     cur_ami_host="${AMI_HOST:-127.0.0.1}"
     cur_ami_port="${AMI_PORT:-5038}"
-    cur_ami_user="${AMI_USER:-hesabix}"
+    cur_ami_user="${AMI_USER:-aban}"
     cur_ami_secret="${AMI_SECRET:-}"
   fi
-  cur_api="${cur_api:-${env_override_api:-$HESABIX_DEFAULT_API_URL}}"
+  cur_api="${cur_api:-${env_override_api:-$ABAN_DEFAULT_API_URL}}"
 
   local api user_key
-  api="$(prompt "آدرس API حسابیکس" "$cur_api")"
+  api="$(prompt "آدرس API آبان" "$cur_api")"
   api="${api%/}"
-  user_key="$(prompt_secret "کلید API حسابیکس (از پروفایل)" "")"
+  user_key="$(prompt_secret "کلید API آبان (از پروفایل)" "")"
   [[ -n "$api" && -n "$user_key" ]] || die "آدرس API و کلید API الزامی است."
 
   log "در حال دریافت لیست کسب‌وکارها…"
@@ -844,9 +844,9 @@ cmd_configure() {
 
   local biz_json
   # normalize items
-  biz_json="$(HESABIX_JSON="$biz_raw" "$PYTHON_BIN" - <<'PY'
+  biz_json="$(ABAN_JSON="$biz_raw" "$PYTHON_BIN" - <<'PY'
 import json, os
-root = json.loads(os.environ["HESABIX_JSON"])
+root = json.loads(os.environ["ABAN_JSON"])
 payload = root.get("data", root)
 items = payload.get("items") if isinstance(payload, dict) else payload
 if not isinstance(items, list):
@@ -856,7 +856,7 @@ PY
 )"
 
   local biz_count
-  biz_count="$(HESABIX_JSON="$biz_json" "$PYTHON_BIN" -c 'import json,os; print(len(json.loads(os.environ["HESABIX_JSON"])))')"
+  biz_count="$(ABAN_JSON="$biz_json" "$PYTHON_BIN" -c 'import json,os; print(len(json.loads(os.environ["ABAN_JSON"])))')"
   if [[ "$biz_count" -eq 0 ]]; then
     die "هیچ کسب‌وکاری برای این کاربر پیدا نشد."
   fi
@@ -864,10 +864,10 @@ PY
   local -a biz_labels=()
   local i label
   for ((i = 0; i < biz_count; i++)); do
-    label="$(HESABIX_JSON="$biz_json" HESABIX_I="$i" "$PYTHON_BIN" - <<'PY'
+    label="$(ABAN_JSON="$biz_json" ABAN_I="$i" "$PYTHON_BIN" - <<'PY'
 import json, os
-items = json.loads(os.environ["HESABIX_JSON"])
-b = items[int(os.environ["HESABIX_I"])]
+items = json.loads(os.environ["ABAN_JSON"])
+b = items[int(os.environ["ABAN_I"])]
 print(f"{b.get('name') or 'بدون‌نام'}  (ID: {b.get('id')})")
 PY
 )"
@@ -878,10 +878,10 @@ PY
   # پیش‌فرض روی کسب‌وکار قبلی اگر در لیست باشد
   local default_biz="1"
   if [[ -n "$cur_bid" ]]; then
-    default_biz="$(HESABIX_JSON="$biz_json" HESABIX_BID="$cur_bid" "$PYTHON_BIN" - <<'PY'
+    default_biz="$(ABAN_JSON="$biz_json" ABAN_BID="$cur_bid" "$PYTHON_BIN" - <<'PY'
 import json, os
-items = json.loads(os.environ["HESABIX_JSON"])
-want = str(os.environ.get("HESABIX_BID") or "")
+items = json.loads(os.environ["ABAN_JSON"])
+want = str(os.environ.get("ABAN_BID") or "")
 for i, b in enumerate(items):
     if str(b.get("id")) == want:
         print(i + 1)
@@ -899,8 +899,8 @@ PY
   biz_choice="$(prompt "شماره کسب‌وکار" "$default_biz")"
   [[ "$biz_choice" =~ ^[0-9]+$ ]] && (( biz_choice >= 1 && biz_choice <= biz_count )) \
     || die "انتخاب کسب‌وکار نامعتبر است."
-  biz_id="$(HESABIX_JSON="$biz_json" HESABIX_I="$((biz_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["HESABIX_JSON"])[int(os.environ["HESABIX_I"])]["id"])')"
-  biz_name="$(HESABIX_JSON="$biz_json" HESABIX_I="$((biz_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["HESABIX_JSON"])[int(os.environ["HESABIX_I"])].get("name") or "")')"
+  biz_id="$(ABAN_JSON="$biz_json" ABAN_I="$((biz_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["ABAN_JSON"])[int(os.environ["ABAN_I"])]["id"])')"
+  biz_name="$(ABAN_JSON="$biz_json" ABAN_I="$((biz_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["ABAN_JSON"])[int(os.environ["ABAN_I"])].get("name") or "")')"
   ok "کسب‌وکار انتخاب شد: $biz_name (#$biz_id)"
 
   log "دریافت مراکز تلفن…"
@@ -914,7 +914,7 @@ PY
 
   if [[ "$pbx_code" == "403" ]]; then
     err "افزونه تلفن برای این کسب‌وکار فعال نیست یا مجوز ندارید (HTTP 403)."
-    echo "در حسابیکس: مارکت‌پلیس ← اتصال به استریسک و ایزابل را فعال کنید."
+    echo "در آبان: مارکت‌پلیس ← اتصال به استریسک و ایزابل را فعال کنید."
     exit 1
   fi
   if [[ "$pbx_code" != "200" ]]; then
@@ -923,15 +923,15 @@ PY
     exit 1
   fi
 
-  pbx_json="$(HESABIX_JSON="$pbx_raw" "$PYTHON_BIN" - <<'PY'
+  pbx_json="$(ABAN_JSON="$pbx_raw" "$PYTHON_BIN" - <<'PY'
 import json, os
-root = json.loads(os.environ["HESABIX_JSON"])
+root = json.loads(os.environ["ABAN_JSON"])
 payload = root.get("data", root)
 items = payload.get("items") if isinstance(payload, dict) else []
 print(json.dumps(items if isinstance(items, list) else [], ensure_ascii=False))
 PY
 )"
-  pbx_count="$(HESABIX_JSON="$pbx_json" "$PYTHON_BIN" -c 'import json,os; print(len(json.loads(os.environ["HESABIX_JSON"])))')"
+  pbx_count="$(ABAN_JSON="$pbx_json" "$PYTHON_BIN" -c 'import json,os; print(len(json.loads(os.environ["ABAN_JSON"])))')"
 
   local pbx_id="" token="" pbx_name=""
   local create_new="N"
@@ -942,9 +942,9 @@ PY
   else
     local -a pbx_labels=()
     for ((i = 0; i < pbx_count; i++)); do
-      label="$(HESABIX_JSON="$pbx_json" HESABIX_I="$i" "$PYTHON_BIN" - <<'PY'
+      label="$(ABAN_JSON="$pbx_json" ABAN_I="$i" "$PYTHON_BIN" - <<'PY'
 import json, os
-p = json.loads(os.environ["HESABIX_JSON"])[int(os.environ["HESABIX_I"])]
+p = json.loads(os.environ["ABAN_JSON"])[int(os.environ["ABAN_I"])]
 print(f"{p.get('name') or 'PBX'}  (ID: {p.get('id')}) · وضعیت: {p.get('status') or '—'} · توکن: {p.get('connector_token_prefix') or ''}…")
 PY
 )"
@@ -958,10 +958,10 @@ PY
     done
     local pbx_choice default_pbx="1"
     if [[ -n "$cur_pid" ]]; then
-      default_pbx="$(HESABIX_JSON="$pbx_json" HESABIX_PID="$cur_pid" "$PYTHON_BIN" - <<'PY'
+      default_pbx="$(ABAN_JSON="$pbx_json" ABAN_PID="$cur_pid" "$PYTHON_BIN" - <<'PY'
 import json, os
-items = json.loads(os.environ["HESABIX_JSON"])
-want = str(os.environ.get("HESABIX_PID") or "")
+items = json.loads(os.environ["ABAN_JSON"])
+want = str(os.environ.get("ABAN_PID") or "")
 for i, p in enumerate(items):
     if str(p.get("id")) == want:
         print(i + 1)
@@ -976,8 +976,8 @@ PY
     if (( pbx_choice == pbx_count + 1 )); then
       create_new="Y"
     elif (( pbx_choice >= 1 && pbx_choice <= pbx_count )); then
-      pbx_id="$(HESABIX_JSON="$pbx_json" HESABIX_I="$((pbx_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["HESABIX_JSON"])[int(os.environ["HESABIX_I"])]["id"])')"
-      pbx_name="$(HESABIX_JSON="$pbx_json" HESABIX_I="$((pbx_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["HESABIX_JSON"])[int(os.environ["HESABIX_I"])].get("name") or "")')"
+      pbx_id="$(ABAN_JSON="$pbx_json" ABAN_I="$((pbx_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["ABAN_JSON"])[int(os.environ["ABAN_I"])]["id"])')"
+      pbx_name="$(ABAN_JSON="$pbx_json" ABAN_I="$((pbx_choice - 1))" "$PYTHON_BIN" -c 'import json,os; print(json.loads(os.environ["ABAN_JSON"])[int(os.environ["ABAN_I"])].get("name") or "")')"
       ok "مرکز تلفن: $pbx_name (#$pbx_id)"
     else
       die "انتخاب مرکز تلفن نامعتبر است."
@@ -990,15 +990,15 @@ PY
     log "ایجاد مرکز تلفن…"
     tmp_http="$(mktemp)"; tmp_body="$(mktemp)"
     api_request_json POST "${api}/api/v1/telephony/business/${biz_id}/pbx" "$user_key" \
-      "$(HESABIX_N="$new_name" "$PYTHON_BIN" -c 'import json,os; print(json.dumps({"name":os.environ["HESABIX_N"],"pbx_type":"issabel"},ensure_ascii=False))')" \
+      "$(ABAN_N="$new_name" "$PYTHON_BIN" -c 'import json,os; print(json.dumps({"name":os.environ["ABAN_N"],"pbx_type":"issabel"},ensure_ascii=False))')" \
       >"$tmp_body" 2>"$tmp_http" || true
     local create_code create_raw
     create_code="$(tr -d '[:space:]' < "$tmp_http")"
     create_raw="$(cat "$tmp_body")"
     rm -f "$tmp_http" "$tmp_body"
     [[ "$create_code" == "200" ]] || die "ایجاد PBX ناموفق (HTTP ${create_code}). $(api_extract "$create_raw" "data.get('error',{}).get('message') or ''")"
-    pbx_id="$(HESABIX_JSON="$create_raw" "$PYTHON_BIN" -c 'import json,os; d=json.loads(os.environ["HESABIX_JSON"]).get("data",{}); print(d.get("id") or "")')"
-    token="$(HESABIX_JSON="$create_raw" "$PYTHON_BIN" -c 'import json,os; d=json.loads(os.environ["HESABIX_JSON"]).get("data",{}); print(d.get("connector_token") or "")')"
+    pbx_id="$(ABAN_JSON="$create_raw" "$PYTHON_BIN" -c 'import json,os; d=json.loads(os.environ["ABAN_JSON"]).get("data",{}); print(d.get("id") or "")')"
+    token="$(ABAN_JSON="$create_raw" "$PYTHON_BIN" -c 'import json,os; d=json.loads(os.environ["ABAN_JSON"]).get("data",{}); print(d.get("connector_token") or "")')"
     pbx_name="$new_name"
     [[ -n "$pbx_id" && -n "$token" ]] || die "پاسخ ایجاد PBX ناقص بود."
     ok "مرکز تلفن ساخته شد (#$pbx_id) و توکن Connector دریافت شد."
@@ -1022,7 +1022,7 @@ PY
       rot_raw="$(cat "$tmp_body")"
       rm -f "$tmp_http" "$tmp_body"
       [[ "$rot_code" == "200" ]] || die "صدور توکن ناموفق (HTTP ${rot_code}). مجوز telephony.manage لازم است."
-      token="$(HESABIX_JSON="$rot_raw" "$PYTHON_BIN" -c 'import json,os; d=json.loads(os.environ["HESABIX_JSON"]).get("data",{}); print(d.get("connector_token") or "")')"
+      token="$(ABAN_JSON="$rot_raw" "$PYTHON_BIN" -c 'import json,os; d=json.loads(os.environ["ABAN_JSON"]).get("data",{}); print(d.get("connector_token") or "")')"
       [[ -n "$token" ]] || die "توکن در پاسخ نبود."
       ok "توکن Connector جدید دریافت شد."
     fi
@@ -1043,12 +1043,12 @@ PY
   # مقادیر را برای EnvironmentFile systemd با کوتیشن امن می‌نویسیم
   qenv() { "$PYTHON_BIN" -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1"; }
   cat > "$ENV_FILE" <<EOF
-# generated by hesabix-pbx $(date -u +%Y-%m-%dT%H:%M:%SZ)
+# generated by aban-pbx $(date -u +%Y-%m-%dT%H:%M:%SZ)
 # business_id=${biz_id} pbx_id=${pbx_id}
-HESABIX_API_URL=$(qenv "$api")
-HESABIX_BUSINESS_ID=$(qenv "$biz_id")
-HESABIX_PBX_ID=$(qenv "$pbx_id")
-HESABIX_CONNECTOR_TOKEN=$(qenv "$token")
+ABAN_API_URL=$(qenv "$api")
+ABAN_BUSINESS_ID=$(qenv "$biz_id")
+ABAN_PBX_ID=$(qenv "$pbx_id")
+ABAN_CONNECTOR_TOKEN=$(qenv "$token")
 AMI_HOST=$(qenv "$ami_host")
 AMI_PORT=$(qenv "$ami_port")
 AMI_USER=$(qenv "$ami_user")
@@ -1078,7 +1078,7 @@ enable_ami_general() {
   [[ -f "$conf" ]] || { warn "فایل $conf نیست."; return 1; }
   load_python_bin || ensure_python_runtime
 
-  cp -a "$conf" "${conf}.bak.hesabix-enable-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
+  cp -a "$conf" "${conf}.bak.aban-enable-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
 
   "$PYTHON_BIN" - "$conf" "$port" "$bind" <<'PY'
 import re, sys
@@ -1128,7 +1128,7 @@ setup_ami_user() {
 
   local conf=""
   if [[ -d /etc/asterisk/manager.d ]]; then
-    conf="/etc/asterisk/manager.d/hesabix.conf"
+    conf="/etc/asterisk/manager.d/aban.conf"
   elif [[ -f /etc/asterisk/manager_custom.conf ]]; then
     conf="/etc/asterisk/manager_custom.conf"
   else
@@ -1142,7 +1142,7 @@ setup_ami_user() {
     if ! grep -q "^\[${user}\]" "$conf" 2>/dev/null; then
       target="$main_conf"
     fi
-    cp -a "$target" "${target}.bak.hesabix-user-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
+    cp -a "$target" "${target}.bak.aban-user-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
     "$PYTHON_BIN" - "$target" "$user" "$secret" <<'PY'
 import re, sys
 path, user, secret = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -1165,11 +1165,11 @@ print(f"updated [{user}] in {path}")
 PY
     ok "کاربر AMI [$user] به‌روز شد ($target)."
   else
-    cp -a "$conf" "${conf}.bak.hesabix-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
+    cp -a "$conf" "${conf}.bak.aban-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
     mkdir -p "$(dirname "$conf")"
     cat >> "$conf" <<EOF
 
-; --- Hesabix Telephony Connector ($(date +%Y-%m-%d)) ---
+; --- Aban Telephony Connector ($(date +%Y-%m-%d)) ---
 [${user}]
 secret = ${secret}
 deny = 0.0.0.0/0.0.0.0
@@ -1225,7 +1225,7 @@ EOF
 
 cmd_start() {
   need_root start
-  [[ -f "$ENV_FILE" ]] || die "ابتدا پیکربندی کنید: hesabix-pbx configure"
+  [[ -f "$ENV_FILE" ]] || die "ابتدا پیکربندی کنید: aban-pbx configure"
   [[ -f "$SERVICE_FILE" ]] || install_systemd
   systemctl start "$SERVICE_NAME"
   ok "سرویس شروع شد."
@@ -1240,7 +1240,7 @@ cmd_stop() {
 
 cmd_restart() {
   need_root restart
-  [[ -f "$ENV_FILE" ]] || die "ابتدا پیکربندی کنید: hesabix-pbx configure"
+  [[ -f "$ENV_FILE" ]] || die "ابتدا پیکربندی کنید: aban-pbx configure"
   [[ -f "$SERVICE_FILE" ]] || install_systemd
   systemctl restart "$SERVICE_NAME"
   ok "سرویس ری‌استارت شد."
@@ -1249,7 +1249,7 @@ cmd_restart() {
 }
 
 cmd_status() {
-  echo -e "${c_bold}وضعیت Hesabix PBX Connector${c_reset}"
+  echo -e "${c_bold}وضعیت Aban PBX Connector${c_reset}"
   echo "نصب:     $INSTALL_DIR"
   if [[ -f "$INSTALL_DIR/VERSION" ]]; then
     echo "نسخه:     $(tr -d '\n' < "$INSTALL_DIR/VERSION")"
@@ -1267,17 +1267,17 @@ cmd_status() {
   if load_python_bin 2>/dev/null; then
     echo "Python:   $PYTHON_BIN ($(py_version_str "$PYTHON_BIN"))"
   else
-    warn "Python ≥${MIN_PYTHON_MAJOR}.${MIN_PYTHON_MINOR} پیدا نشد — hesabix-pbx update"
+    warn "Python ≥${MIN_PYTHON_MAJOR}.${MIN_PYTHON_MINOR} پیدا نشد — aban-pbx update"
   fi
   if [[ -f "$ENV_FILE" ]]; then
     # shellcheck disable=SC1090
     source "$ENV_FILE" || true
-    echo "API:      ${HESABIX_API_URL:-—}"
-    echo "Business: ${HESABIX_BUSINESS_ID:-—}"
-    echo "PBX ID:   ${HESABIX_PBX_ID:-—}"
+    echo "API:      ${ABAN_API_URL:-—}"
+    echo "Business: ${ABAN_BUSINESS_ID:-—}"
+    echo "PBX ID:   ${ABAN_PBX_ID:-—}"
     echo "AMI:      ${AMI_USER:-—}@${AMI_HOST:-—}:${AMI_PORT:-—}"
   else
-    warn "فایل .env وجود ندارد — hesabix-pbx configure"
+    warn "فایل .env وجود ندارد — aban-pbx configure"
   fi
   echo
   if have systemctl && [[ -f "$SERVICE_FILE" ]]; then
@@ -1303,7 +1303,7 @@ cmd_follow() {
 # ─── test ───────────────────────────────────────────────────────────────────
 
 cmd_test() {
-  [[ -f "$ENV_FILE" ]] || die "ابتدا: hesabix-pbx configure"
+  [[ -f "$ENV_FILE" ]] || die "ابتدا: aban-pbx configure"
   load_python_bin || ensure_python_runtime
   set -a
   # shellcheck disable=SC1090
@@ -1318,7 +1318,7 @@ port = int(os.environ.get("AMI_PORT", "5038"))
 user = os.environ.get("AMI_USER") or ""
 secret = os.environ.get("AMI_SECRET") or ""
 if not user or not secret:
-    print("AMI_USER/AMI_SECRET در محیط نیست. .env را بررسی کنید:", os.environ.get("HESABIX_PBX_ENV", "/opt/HesabixTelephonyConnector/.env"))
+    print("AMI_USER/AMI_SECRET در محیط نیست. .env را بررسی کنید:", os.environ.get("ABAN_PBX_ENV", "/opt/AbanTelephonyConnector/.env"))
     sys.exit(1)
 try:
     s = socket.create_connection((host, port), timeout=5)
@@ -1346,15 +1346,15 @@ PY
   ok "AMI پذیرفته شد."
 
   echo
-  echo -e "${c_bold}۲) تست Heartbeat حسابیکس${c_reset}"
+  echo -e "${c_bold}۲) تست Heartbeat آبان${c_reset}"
   "$PYTHON_BIN" - <<'PY' || die "تست API ناموفق"
 import json, os, sys, urllib.request, urllib.error
-base = (os.environ.get("HESABIX_API_URL") or "").rstrip("/")
-token = os.environ.get("HESABIX_CONNECTOR_TOKEN") or ""
-bid = os.environ.get("HESABIX_BUSINESS_ID") or ""
-pid = os.environ.get("HESABIX_PBX_ID") or ""
+base = (os.environ.get("ABAN_API_URL") or "").rstrip("/")
+token = os.environ.get("ABAN_CONNECTOR_TOKEN") or ""
+bid = os.environ.get("ABAN_BUSINESS_ID") or ""
+pid = os.environ.get("ABAN_PBX_ID") or ""
 if not all([base, token, bid, pid]):
-    print("متغیرهای Hesabix ناقص است")
+    print("متغیرهای Aban ناقص است")
     sys.exit(1)
 url = f"{base}/api/v1/telephony/connector/heartbeat"
 body = json.dumps({"status": "ok", "connector_version": "cli-test"}).encode()
@@ -1364,8 +1364,8 @@ req = urllib.request.Request(
     headers={
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-Hesabix-Business-Id": str(bid),
-        "X-Hesabix-Pbx-Id": str(pid),
+        "X-Aban-Business-Id": str(bid),
+        "X-Aban-Pbx-Id": str(pid),
     },
     method="POST",
 )
@@ -1381,22 +1381,22 @@ except urllib.error.HTTPError as e:
 except Exception as e:
     print("API error:", e)
     sys.exit(1)
-print("Hesabix heartbeat OK")
+print("Aban heartbeat OK")
 PY
-  ok "اتصال به حسابیکس برقرار است."
+  ok "اتصال به آبان برقرار است."
   echo
   ok "هر دو تست موفق بودند. در UI وضعیت مرکز تلفن باید online شود."
 }
 
 cmd_fix_ami() {
   need_root fix-ami
-  [[ -f "$ENV_FILE" ]] || die "ابتدا: hesabix-pbx configure"
+  [[ -f "$ENV_FILE" ]] || die "ابتدا: aban-pbx configure"
   set -a
   # shellcheck disable=SC1090
   source "$ENV_FILE"
   set +a
-  local user="${AMI_USER:-hesabix}" secret="${AMI_SECRET:-}"
-  [[ -n "$secret" ]] || die "AMI_SECRET در .env خالی است — hesabix-pbx configure"
+  local user="${AMI_USER:-aban}" secret="${AMI_SECRET:-}"
+  [[ -n "$secret" ]] || die "AMI_SECRET در .env خالی است — aban-pbx configure"
   setup_ami_user "$user" "$secret"
   systemctl restart "$SERVICE_NAME" || true
   sleep 1
@@ -1407,18 +1407,18 @@ cmd_add_extension() {
   need_root add-extension
   local ext="${1:-}"
   [[ -n "$ext" ]] || ext="$(prompt "شماره داخلی" "500")"
-  [[ -f "$ENV_FILE" ]] || die "ابتدا: hesabix-pbx configure"
+  [[ -f "$ENV_FILE" ]] || die "ابتدا: aban-pbx configure"
   set -a
   # shellcheck disable=SC1090
   source "$ENV_FILE"
   set +a
-  local api="${HESABIX_API_URL%/}" bid="${HESABIX_BUSINESS_ID}" pid="${HESABIX_PBX_ID}"
+  local api="${ABAN_API_URL%/}" bid="${ABAN_BUSINESS_ID}" pid="${ABAN_PBX_ID}"
   local user_key display
-  user_key="$(prompt_secret "کلید API حسابیکس (پروفایل)" "")"
+  user_key="$(prompt_secret "کلید API آبان (پروفایل)" "")"
   display="$(prompt "نام نمایشی داخلی" "داخلی $ext")"
   [[ -n "$user_key" ]] || die "کلید API لازم است."
 
-  log "ثبت داخلی $ext در حسابیکس…"
+  log "ثبت داخلی $ext در آبان…"
   local tmp_http tmp_body code raw
   tmp_http="$(mktemp)"; tmp_body="$(mktemp)"
   api_request_json POST "${api}/api/v1/telephony/business/${bid}/extensions" "$user_key" \
@@ -1428,7 +1428,7 @@ cmd_add_extension() {
   raw="$(cat "$tmp_body")"
   rm -f "$tmp_http" "$tmp_body"
   [[ "$code" == "200" ]] || die "ثبت داخلی ناموفق (HTTP $code). $raw"
-  ok "داخلی $ext در حسابیکس ثبت شد."
+  ok "داخلی $ext در آبان ثبت شد."
   echo
   warn "اگر این داخلی روی خود Issabel/Asterisk هنوز وجود ندارد، از پنل Issabel (PBX → Extensions) هم بسازید تا تلفن واقعی زنگ بخورد."
 }
@@ -1437,7 +1437,7 @@ cmd_add_extension() {
 cmd_install() {
   need_root install
   echo
-  echo -e "${c_bold}نصب Hesabix Telephony Connector${c_reset}"
+  echo -e "${c_bold}نصب Aban Telephony Connector${c_reset}"
   echo "مسیر نصب: $INSTALL_DIR"
   echo
 
@@ -1450,7 +1450,7 @@ cmd_install() {
   if [[ ! -f "$ENV_FILE" ]]; then
     cmd_configure
   else
-    warn ".env موجود است — برای تغییر: hesabix-pbx configure"
+    warn ".env موجود است — برای تغییر: aban-pbx configure"
   fi
 
   systemctl restart "$SERVICE_NAME" || systemctl start "$SERVICE_NAME"
@@ -1458,17 +1458,17 @@ cmd_install() {
   ok "نصب کامل شد."
   echo
   echo "دستورات مفید:"
-  echo "  hesabix-pbx status"
-  echo "  hesabix-pbx test"
-  echo "  hesabix-pbx logs"
-  echo "  hesabix-pbx update"
+  echo "  aban-pbx status"
+  echo "  aban-pbx test"
+  echo "  aban-pbx logs"
+  echo "  aban-pbx update"
   echo
   cmd_status
 }
 
 cmd_update() {
   need_root update
-  [[ -d "$INSTALL_DIR" ]] || die "نصب پیدا نشد. اول: hesabix-pbx install"
+  [[ -d "$INSTALL_DIR" ]] || die "نصب پیدا نشد. اول: aban-pbx install"
   ensure_prerequisites
   log "به‌روزرسانی کانکتور از مخزن…"
   sync_connector
@@ -1478,7 +1478,7 @@ cmd_update() {
   if ensure_softphone_python_deps; then
     ok "وابستگی Softphone (websocket-client) آماده است."
   else
-    warn "نصب websocket-client ناموفق بود. بعداً بزنید: hesabix-pbx softphone-setup"
+    warn "نصب websocket-client ناموفق بود. بعداً بزنید: aban-pbx softphone-setup"
   fi
   if [[ -f "$ENV_FILE" ]]; then
     ensure_softphone_env_keys
@@ -1519,7 +1519,7 @@ cmd_uninstall() {
 
 cmd_help() {
   cat <<EOF
-${c_bold}hesabix-pbx${c_reset} v${VERSION} — مدیریت اتصال حسابیکس به Issabel/Asterisk
+${c_bold}aban-pbx${c_reset} v${VERSION} — مدیریت اتصال آبان به Issabel/Asterisk
 
 ${c_bold}نصب اول (با root):${c_reset}
   # اگر sudo دارید:
@@ -1528,28 +1528,28 @@ ${c_bold}نصب اول (با root):${c_reset}
   curl -fsSL ${RAW_BASE}/install.sh | bash
 
 ${c_bold}دستورات:${c_reset}
-  hesabix-pbx install       نصب کامل (پیش‌نیاز + دانلود + پیکربندی + سرویس)
-  hesabix-pbx update        به‌روزرسانی از مخزن حسابیکس (+ وابستگی Softphone)
-  hesabix-pbx softphone-setup  نصب خودکار Softphone Relay (websocket-client + .env + restart)
-  hesabix-pbx reinstall     نصب مجدد (حفظ .env)
-  hesabix-pbx configure     ویزارد پیکربندی / تغییر توکن، AMI و آدرس API
-  hesabix-pbx start         شروع سرویس
-  hesabix-pbx stop          توقف سرویس
-  hesabix-pbx restart       ری‌استارت
-  hesabix-pbx status        وضعیت اتصال و سرویس
-  hesabix-pbx test          تست AMI + Heartbeat حسابیکس
-  hesabix-pbx fix-ami       ساخت/تعمیر کاربر AMI در manager.conf
-  hesabix-pbx add-extension ثبت داخلی در حسابیکس (مثلاً 500)
-  hesabix-pbx logs [N]      آخرین لاگ‌ها (پیش‌فرض ۸۰ خط)
-  hesabix-pbx follow        دنبال کردن زنده لاگ
-  hesabix-pbx uninstall     حذف سرویس
-  hesabix-pbx help          همین راهنما
+  aban-pbx install       نصب کامل (پیش‌نیاز + دانلود + پیکربندی + سرویس)
+  aban-pbx update        به‌روزرسانی از مخزن آبان (+ وابستگی Softphone)
+  aban-pbx softphone-setup  نصب خودکار Softphone Relay (websocket-client + .env + restart)
+  aban-pbx reinstall     نصب مجدد (حفظ .env)
+  aban-pbx configure     ویزارد پیکربندی / تغییر توکن، AMI و آدرس API
+  aban-pbx start         شروع سرویس
+  aban-pbx stop          توقف سرویس
+  aban-pbx restart       ری‌استارت
+  aban-pbx status        وضعیت اتصال و سرویس
+  aban-pbx test          تست AMI + Heartbeat آبان
+  aban-pbx fix-ami       ساخت/تعمیر کاربر AMI در manager.conf
+  aban-pbx add-extension ثبت داخلی در آبان (مثلاً 500)
+  aban-pbx logs [N]      آخرین لاگ‌ها (پیش‌فرض ۸۰ خط)
+  aban-pbx follow        دنبال کردن زنده لاگ
+  aban-pbx uninstall     حذف سرویس
+  aban-pbx help          همین راهنما
 
 ${c_bold}متغیرهای اختیاری:${c_reset}
-  HESABIX_PBX_DIR=/opt/HesabixTelephonyConnector
-  HESABIX_PBX_REPO=${REPO_URL}
-  HESABIX_PBX_BRANCH=${REPO_BRANCH}
-  HESABIX_API_URL=${HESABIX_DEFAULT_API_URL}   # پیش‌فرض ویزارد پیکربندی
+  ABAN_PBX_DIR=/opt/AbanTelephonyConnector
+  ABAN_PBX_REPO=${REPO_URL}
+  ABAN_PBX_BRANCH=${REPO_BRANCH}
+  ABAN_API_URL=${ABAN_DEFAULT_API_URL}   # پیش‌فرض ویزارد پیکربندی
 
 ${c_bold}توزیع‌های پشتیبانی‌شده:${c_reset}
   Debian / Ubuntu (apt-get) — بدون نیاز به sudo اگر با root اجرا شود
@@ -1557,7 +1557,7 @@ ${c_bold}توزیع‌های پشتیبانی‌شده:${c_reset}
   نیازمندی: Python ≥3.8 (روی Issabel/Rocky8 در صورت نبود، python39 خودکار نصب می‌شود)
 
 مخزن:
-  https://source.hesabix.ir/hesabix/arc/src/branch/master/extraScripts/HesabixTelephonyConnector
+  https://source.hesabix.ir/aban/arc/src/branch/master/extraScripts/AbanTelephonyConnector
 EOF
 }
 
@@ -1584,7 +1584,7 @@ main() {
     follow|tail) cmd_follow "$@" ;;
     uninstall|remove) cmd_uninstall "$@" ;;
     help|-h|--help) cmd_help ;;
-    version|-V|--version) echo "hesabix-pbx $VERSION" ;;
+    version|-V|--version) echo "aban-pbx $VERSION" ;;
     *)
       err "دستور ناشناخته: $cmd"
       echo

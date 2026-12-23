@@ -69,7 +69,7 @@ async def handle_telegram_message(
 		return service.send_main_menu(user_context)
 	elif text == "/help":
 		logger.info(f"Handling /help command for chat_id={chat_id}")
-		help_text = """🤖 دستیار هوش مصنوعی Hesabix
+		help_text = """🤖 دستیار هوش مصنوعی Aban
 
 دستورات:
 /menu - نمایش منوی اصلی

@@ -284,7 +284,7 @@ python scripts/extract_workflow_translations.py
 ### مرحله 4: بازسازی Flutter
 
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter pub run build_runner build --delete-conflicting-outputs
 ```
 
@@ -344,7 +344,7 @@ abanAPI/
 ### Frontend:
 
 ```
-hesabixUI/hesabix_ui/
+abanUI/aban_ui/
 ├── lib/
 │   ├── services/
 │   │   └── workflow_translation_service.dart  ← سرویس ترجمه

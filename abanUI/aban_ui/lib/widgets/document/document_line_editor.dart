@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/models/account_model.dart';
-import 'package:hesabix_ui/models/document_model.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
-import 'package:hesabix_ui/widgets/document/detail_selector_widget.dart';
-import 'package:hesabix_ui/constants/frequent_description_scope.dart';
-import 'package:hesabix_ui/widgets/inputs/frequent_description_text_field.dart';
-import 'package:hesabix_ui/widgets/invoice/account_tree_combobox_widget.dart';
+import 'package:aban_ui/models/account_model.dart';
+import 'package:aban_ui/models/document_model.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/widgets/document/detail_selector_widget.dart';
+import 'package:aban_ui/constants/frequent_description_scope.dart';
+import 'package:aban_ui/widgets/inputs/frequent_description_text_field.dart';
+import 'package:aban_ui/widgets/invoice/account_tree_combobox_widget.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 int _documentLineUidSeq = 0;
 String _newDocumentLineUid() => '${DateTime.now().microsecondsSinceEpoch}_${_documentLineUidSeq++}';

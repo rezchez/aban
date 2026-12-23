@@ -23,12 +23,12 @@ from app.services.legacy_import.mappers import normalize_server_url
 logger = logging.getLogger(__name__)
 
 LEGACY_ACCPRO_REQUIRED_MESSAGE = (
-    "برای انجام این کار، افزونه «حسابداری پیشرفته» را در نسخه قدیم حسابیکس فعال یا تمدید کنید."
+    "برای انجام این کار، افزونه «حسابداری پیشرفته» را در نسخه قدیم آبان فعال یا تمدید کنید."
 )
 
 
 def legacy_response_indicates_accpro_required(body: str) -> bool:
-    """True when legacy Hesabix v1 rejected the call due to inactive accpro plugin."""
+    """True when legacy Aban v1 rejected the call due to inactive accpro plugin."""
     text = (body or "").strip()
     if not text:
         return False
@@ -48,7 +48,7 @@ def _raise_accpro_required(*, context: str, legacy_message: str | None = None) -
 
 
 class LegacyApiClient:
-    """HTTP client for Hesabix v1 (legacy) REST API."""
+    """HTTP client for Aban v1 (legacy) REST API."""
 
     def __init__(
         self,
@@ -84,7 +84,7 @@ class LegacyApiClient:
             "Api-Key": self.api_key,
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "HesabixV2-LegacyImport/1.0",
+            "User-Agent": "AbanV2-LegacyImport/1.0",
         }
 
     def _client(self) -> httpx.Client:
@@ -109,7 +109,7 @@ class LegacyApiClient:
             # به‌معنای انقضای نشست کاربر فعلی می‌گیرد و به صفحه ورود می‌فرستد.
             raise ApiError(
                 "LEGACY_API_UNAUTHORIZED",
-                "کلید API نسخه قدیم نامعتبر است یا دسترسی ندارد. لطفاً کلید را در حسابیکس قبلی بررسی کنید.",
+                "کلید API نسخه قدیم نامعتبر است یا دسترسی ندارد. لطفاً کلید را در آبان قبلی بررسی کنید.",
                 http_status=400,
                 details={"context": context, "status": response.status_code},
             )

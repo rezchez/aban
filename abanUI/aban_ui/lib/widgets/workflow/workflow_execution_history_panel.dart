@@ -9,7 +9,7 @@ import 'workflow_timeline_dialog.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../utils/workflow_log_clipboard.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 
 /// Panel برای نمایش تاریخچه اجرای workflow

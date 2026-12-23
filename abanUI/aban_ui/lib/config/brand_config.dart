@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 /// نام نمایشی محصول در بیلد وب و اندروید — از `--dart-define` تزریق می‌شود.
 class BrandConfig {
@@ -61,16 +61,16 @@ class BrandConfig {
     return languageCode.toLowerCase().startsWith('fa') ? 'آبان' : 'Aban';
   }
 
-  /// جایگزینی «حسابیکس / Hesabix» با نام برند آبان.
+  /// جایگزینی «آبان / Aban» با نام برند آبان.
   static String rebrand(String input, {String languageCode = 'fa'}) {
     final name = resolve(languageCode: languageCode, fallback: 'آبان');
     return input
-        .replaceAll('حسابیکس', name)
+        .replaceAll('آبان', name)
         .replaceAll('حساب‌یکس', name)
-        .replaceAll('Hesabix', name);
+        .replaceAll('Aban', name);
   }
 
-  /// جایگزینی نام محصول در متن‌های l10n که «حسابیکس / Hesabix» دارند.
+  /// جایگزینی نام محصول در متن‌های l10n که «آبان / Aban» دارند.
   static String rebrandText(AppLocalizations l10n, String input) {
     final code = l10n.localeName;
     return rebrand(input, languageCode: code.isNotEmpty ? code : 'fa');

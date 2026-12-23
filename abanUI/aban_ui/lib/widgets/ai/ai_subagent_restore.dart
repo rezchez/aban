@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
 
 class AIChatSubagentSummary {
   final String subagentId;

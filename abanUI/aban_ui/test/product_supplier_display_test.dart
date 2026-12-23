@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/utils/product_supplier_display.dart';
+import 'package:aban_ui/utils/product_supplier_display.dart';
 
 void main() {
   group('product supplier display', () {

@@ -84,7 +84,7 @@ python3 -c "import jdatetime; print('jdatetime imported successfully')"
 
 ### Frontend
 ```bash
-cd hesabixUI/hesabix_ui
+cd abanUI/aban_ui
 flutter analyze
 flutter run
 ```

@@ -50,7 +50,7 @@ python -m py_compile adapters/api/v1/workflows.py
 
 # 4. ری‌استارت API
 # اگر از systemd استفاده می‌کنید:
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 
 # یا اگر از Docker استفاده می‌کنید:
 docker-compose restart api
@@ -59,7 +59,7 @@ docker-compose restart api
 sudo pkill -HUP gunicorn
 
 # 5. بررسی لاگ‌ها
-sudo journalctl -u hesabix-api -f
+sudo journalctl -u aban-api -f
 # یا
 docker-compose logs -f api
 ```
@@ -68,7 +68,7 @@ docker-compose logs -f api
 
 ```bash
 # 1. رفتن به پوشه UI
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 
 # 2. بررسی syntax
 flutter analyze lib/widgets/workflow/workflow_node_config_dialog.dart
@@ -157,7 +157,7 @@ curl -X GET "http://localhost:8000/api/v1/workflows/metadata/actions?lang=fa" \
 **Debug:**
 ```bash
 # بررسی لاگ‌های API
-tail -f /var/log/hesabix/api.log | grep -i workflow
+tail -f /var/log/aban/api.log | grep -i workflow
 ```
 
 ### مشکل 2: ترجمه‌ها نمایش داده نمی‌شوند
@@ -233,7 +233,7 @@ git checkout HEAD~1 app/services/workflow/workflow_trigger_service.py
 git checkout HEAD~1 app/services/workflow/workflow_engine.py
 
 # ری‌استارت
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 ```
 
 #### Frontend:

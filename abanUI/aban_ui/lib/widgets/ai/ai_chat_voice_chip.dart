@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/ai_voice_models.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/ai_voice_models.dart';
 
 /// انتخاب فشردهٔ موتور STT یا صدای TTS داخل composer.
 class AIChatVoicePickChip extends StatelessWidget {

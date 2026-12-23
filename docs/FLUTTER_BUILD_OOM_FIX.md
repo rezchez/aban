@@ -79,7 +79,7 @@ df -h
 
 3. **پاک کردن Cache**: در صورت نیاز، می‌توانید cache را پاک کنید:
    ```bash
-   cd /var/www/ark/hesabixUI/hesabix_ui
+   cd /var/www/ark/abanUI/aban_ui
    flutter clean
    flutter pub get
    ```

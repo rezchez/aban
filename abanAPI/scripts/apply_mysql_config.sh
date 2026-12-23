@@ -16,7 +16,7 @@ echo -e "${GREEN}🚀 شروع اعمال تنظیمات MySQL Phase 1...${NC}"
 DB_HOST="${DB_HOST:-localhost}"
 DB_PORT="${DB_PORT:-3306}"
 DB_USER="${DB_USER:-root}"
-DB_NAME="${DB_NAME:-hesabix}"
+DB_NAME="${DB_NAME:-aban}"
 
 # دریافت رمز عبور
 if [ -z "$DB_PASSWORD" ]; then
@@ -118,23 +118,23 @@ fi
 if [ -n "$MYSQL_CNF_PATH" ]; then
     echo -e "${GREEN}   فایل کانفیگ پیدا شد: ${MYSQL_CNF_PATH}${NC}"
     
-    # بررسی اینکه آیا تنظیمات Hesabix قبلاً اضافه شده است
-    if grep -q "# Hesabix Phase 1 Optimization" "$MYSQL_CNF_PATH" 2>/dev/null; then
-        echo -e "${YELLOW}   ⚠️  تنظیمات Hesabix قبلاً در فایل کانفیگ موجود است${NC}"
+    # بررسی اینکه آیا تنظیمات Aban قبلاً اضافه شده است
+    if grep -q "# Aban Phase 1 Optimization" "$MYSQL_CNF_PATH" 2>/dev/null; then
+        echo -e "${YELLOW}   ⚠️  تنظیمات Aban قبلاً در فایل کانفیگ موجود است${NC}"
         read -p "   آیا می‌خواهید دوباره اضافه شود؟ (y/n): " -n 1 -r
         echo
         if [[ ! $REPLY =~ ^[Yy]$ ]]; then
             echo -e "${GREEN}   ✅ تنظیمات موجود حفظ شد${NC}"
         else
             # حذف بخش قبلی
-            sed -i '/# Hesabix Phase 1 Optimization/,/# End Hesabix Phase 1 Optimization/d' "$MYSQL_CNF_PATH"
+            sed -i '/# Aban Phase 1 Optimization/,/# End Aban Phase 1 Optimization/d' "$MYSQL_CNF_PATH"
             echo -e "${YELLOW}   تنظیمات قدیمی حذف شد${NC}"
         fi
     fi
     
     # بررسی اینکه آیا باید تنظیمات را اضافه کنیم
-    if ! grep -q "# Hesabix Phase 1 Optimization" "$MYSQL_CNF_PATH" 2>/dev/null; then
-        echo -e "${YELLOW}   اضافه کردن تنظیمات Hesabix به فایل کانفیگ...${NC}"
+    if ! grep -q "# Aban Phase 1 Optimization" "$MYSQL_CNF_PATH" 2>/dev/null; then
+        echo -e "${YELLOW}   اضافه کردن تنظیمات Aban به فایل کانفیگ...${NC}"
         
         # ایجاد backup
         sudo cp "$MYSQL_CNF_PATH" "${MYSQL_CNF_PATH}.backup.$(date +%Y%m%d_%H%M%S)"
@@ -143,7 +143,7 @@ if [ -n "$MYSQL_CNF_PATH" ]; then
         # اضافه کردن تنظیمات
         cat >> "$MYSQL_CNF_PATH" << 'EOF'
 
-# Hesabix Phase 1 Optimization - Database Scalability
+# Aban Phase 1 Optimization - Database Scalability
 [mysqld]
 # Connection Settings
 max_connections = 2000
@@ -184,7 +184,7 @@ max_allowed_packet = 64M
 thread_cache_size = 50
 thread_stack = 256K
 
-# End Hesabix Phase 1 Optimization
+# End Aban Phase 1 Optimization
 EOF
         
         echo -e "${GREEN}   ✅ تنظیمات به فایل کانفیگ اضافه شد${NC}"
@@ -197,7 +197,7 @@ else
     echo -e "${YELLOW}   ⚠️  فایل کانفیگ MySQL پیدا نشد${NC}"
     echo -e "${YELLOW}   فایل mysql.conf در دایرکتوری abanAPI ایجاد شده است${NC}"
     echo -e "${YELLOW}   لطفاً آن را به مسیر مناسب کپی کنید:${NC}"
-    echo -e "${YELLOW}      sudo cp abanAPI/mysql.conf /etc/mysql/conf.d/hesabix-optimization.cnf${NC}"
+    echo -e "${YELLOW}      sudo cp abanAPI/mysql.conf /etc/mysql/conf.d/aban-optimization.cnf${NC}"
 fi
 
 # ============================================

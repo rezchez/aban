@@ -1,11 +1,11 @@
 <?php
 /**
- * وضعیت لایسنس افزونهٔ ووکامرس حسابیکس در بازار افزونه‌ها.
+ * وضعیت لایسنس افزونهٔ ووکامرس آبان در بازار افزونه‌ها.
  *
  * لایسنس marketplace با توکن پل WordPress یکی نیست؛ هر دو جداگانه بررسی می‌شوند.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  * @since      4.9.0
  */
 
@@ -13,21 +13,21 @@ if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Marketplace_License
+class Aban_V2_Marketplace_License
 {
-	const PLUGIN_CODE = 'woocommerce_hesabix';
+	const PLUGIN_CODE = 'woocommerce_aban';
 
 	/** @var string option کش وضعیت */
-	const OPT_STATUS = 'hesabix_v2_marketplace_woo_status';
+	const OPT_STATUS = 'aban_v2_marketplace_woo_status';
 
 	/** @var string transient TTL برای جلوگیری از درخواست مکرر */
-	const TRANSIENT_KEY = 'hesabix_v2_mp_woo_license_ok';
+	const TRANSIENT_KEY = 'aban_v2_mp_woo_license_ok';
 
 	/** @var int ثانیه — ۲۴ ساعت */
 	const CACHE_TTL = 86400;
 
 	/** @var string user meta برای پنهان‌سازی موقت بنر */
-	const USER_META_DISMISS = 'hesabix_v2_dismiss_mp_banner_until';
+	const USER_META_DISMISS = 'aban_v2_dismiss_mp_banner_until';
 
 	/**
 	 * وضعیت لایسنس (با کش).
@@ -94,19 +94,19 @@ class Hesabix_V2_Marketplace_License
 			'bridge_ready' => $bridge_ready,
 		);
 
-		if (!get_option('hesabix_v2_api_key') || !get_option('hesabix_v2_business_id')) {
-			$base['error'] = __('اتصال API پیکربندی نشده است.', 'hesabix-v2');
+		if (!get_option('aban_v2_api_key') || !get_option('aban_v2_business_id')) {
+			$base['error'] = __('اتصال API پیکربندی نشده است.', 'aban-v2');
 			update_option(self::OPT_STATUS, $base, false);
 			return $base;
 		}
 
 		try {
-			$api = new Hesabix_V2_Api();
+			$api = new Aban_V2_Api();
 			$res = $api->get_business_marketplace_plugins();
 			if (empty($res['success'])) {
 				$base['error'] = isset($res['message'])
 					? (string) $res['message']
-					: __('بررسی لایسنس بازار افزونه ناموفق بود.', 'hesabix-v2');
+					: __('بررسی لایسنس بازار افزونه ناموفق بود.', 'aban-v2');
 				update_option(self::OPT_STATUS, $base, false);
 				return $base;
 			}
@@ -156,13 +156,13 @@ class Hesabix_V2_Marketplace_License
 	}
 
 	/**
-	 * لینک بازار افزونه در پنل حسابیکس.
+	 * لینک بازار افزونه در پنل آبان.
 	 *
 	 * @return string
 	 */
 	public static function marketplace_url()
 	{
-		$bid = (int) get_option('hesabix_v2_business_id', 0);
+		$bid = (int) get_option('aban_v2_business_id', 0);
 		$path = $bid > 0
 			? sprintf('https://app.hesabix.ir/business/%d/plugin-marketplace', $bid)
 			: 'https://app.hesabix.ir/';
@@ -173,7 +173,7 @@ class Hesabix_V2_Marketplace_License
 		 * @param string $path
 		 * @param int    $bid
 		 */
-		return (string) apply_filters('hesabix_v2_marketplace_plugin_url', $path, $bid);
+		return (string) apply_filters('aban_v2_marketplace_plugin_url', $path, $bid);
 	}
 
 	/**
@@ -216,7 +216,7 @@ class Hesabix_V2_Marketplace_License
 		if (!current_user_can('manage_woocommerce')) {
 			return;
 		}
-		if (!get_option('hesabix_v2_api_key')) {
+		if (!get_option('aban_v2_api_key')) {
 			return;
 		}
 
@@ -237,66 +237,66 @@ class Hesabix_V2_Marketplace_License
 		$url = self::marketplace_url();
 		$trial_hint = '';
 		if (!empty($status['is_trial']) && !empty($status['expired'])) {
-			$trial_hint = __('دوره آزمایشی شما به پایان رسیده است.', 'hesabix-v2');
+			$trial_hint = __('دوره آزمایشی شما به پایان رسیده است.', 'aban-v2');
 		} elseif (!empty($status['expired'])) {
-			$trial_hint = __('لایسنس افزونه ووکامرس منقضی شده است.', 'hesabix-v2');
+			$trial_hint = __('لایسنس افزونه ووکامرس منقضی شده است.', 'aban-v2');
 		}
 
 		?>
-		<div class="hesabix-v2-mp-banner" role="region" aria-label="<?php esc_attr_e('بازار افزونه حسابیکس', 'hesabix-v2'); ?>">
-			<div class="hesabix-v2-mp-banner__glow" aria-hidden="true"></div>
-			<div class="hesabix-v2-mp-banner__content">
-				<div class="hesabix-v2-mp-banner__copy">
-					<p class="hesabix-v2-mp-banner__eyebrow"><?php esc_html_e('بازار افزونه‌های حسابیکس', 'hesabix-v2'); ?></p>
-					<h2 class="hesabix-v2-mp-banner__title">
-						<?php esc_html_e('افزونهٔ رسمی ووکامرس حسابیکس را فعال کنید', 'hesabix-v2'); ?>
+		<div class="aban-v2-mp-banner" role="region" aria-label="<?php esc_attr_e('بازار افزونه آبان', 'aban-v2'); ?>">
+			<div class="aban-v2-mp-banner__glow" aria-hidden="true"></div>
+			<div class="aban-v2-mp-banner__content">
+				<div class="aban-v2-mp-banner__copy">
+					<p class="aban-v2-mp-banner__eyebrow"><?php esc_html_e('بازار افزونه‌های آبان', 'aban-v2'); ?></p>
+					<h2 class="aban-v2-mp-banner__title">
+						<?php esc_html_e('افزونهٔ رسمی ووکامرس آبان را فعال کنید', 'aban-v2'); ?>
 					</h2>
-					<p class="hesabix-v2-mp-banner__text">
+					<p class="aban-v2-mp-banner__text">
 						<?php
 						esc_html_e(
-							'با فعال‌سازی لایسنس، همگام‌سازی دوطرفه موجودی، کنترل از پنل حسابیکس و امکانات پیشرفتهٔ فروشگاه در دسترس قرار می‌گیرد. این افزونهٔ وردپرس (ArcWOC) لایسنس را جایگزین نمی‌کند.',
-							'hesabix-v2'
+							'با فعال‌سازی لایسنس، همگام‌سازی دوطرفه موجودی، کنترل از پنل آبان و امکانات پیشرفتهٔ فروشگاه در دسترس قرار می‌گیرد. این افزونهٔ وردپرس (ArcWOC) لایسنس را جایگزین نمی‌کند.',
+							'aban-v2'
 						);
 						?>
 					</p>
 					<?php if ($trial_hint !== '') : ?>
-						<p class="hesabix-v2-mp-banner__alert"><?php echo esc_html($trial_hint); ?></p>
+						<p class="aban-v2-mp-banner__alert"><?php echo esc_html($trial_hint); ?></p>
 					<?php endif; ?>
 					<?php if (!empty($status['error'])) : ?>
-						<p class="hesabix-v2-mp-banner__alert hesabix-v2-mp-banner__alert--soft">
+						<p class="aban-v2-mp-banner__alert aban-v2-mp-banner__alert--soft">
 							<?php
 							echo esc_html(
 								sprintf(
 									/* translators: %s: API error */
-									__('وضعیت لایسنس بررسی نشد: %s', 'hesabix-v2'),
+									__('وضعیت لایسنس بررسی نشد: %s', 'aban-v2'),
 									(string) $status['error']
 								)
 							);
 							?>
 						</p>
 					<?php endif; ?>
-					<div class="hesabix-v2-mp-banner__actions">
-						<a class="hesabix-v2-mp-banner__cta" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
-							<?php esc_html_e('فعال‌سازی در حسابیکس', 'hesabix-v2'); ?>
+					<div class="aban-v2-mp-banner__actions">
+						<a class="aban-v2-mp-banner__cta" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
+							<?php esc_html_e('فعال‌سازی در آبان', 'aban-v2'); ?>
 						</a>
-						<button type="button" class="hesabix-v2-mp-banner__refresh" id="hesabix-v2-mp-refresh-license">
-							<?php esc_html_e('بررسی مجدد لایسنس', 'hesabix-v2'); ?>
+						<button type="button" class="aban-v2-mp-banner__refresh" id="aban-v2-mp-refresh-license">
+							<?php esc_html_e('بررسی مجدد لایسنس', 'aban-v2'); ?>
 						</button>
-						<button type="button" class="hesabix-v2-mp-banner__dismiss" id="hesabix-v2-mp-dismiss-banner">
-							<?php esc_html_e('فعلاً نه', 'hesabix-v2'); ?>
+						<button type="button" class="aban-v2-mp-banner__dismiss" id="aban-v2-mp-dismiss-banner">
+							<?php esc_html_e('فعلاً نه', 'aban-v2'); ?>
 						</button>
 					</div>
 				</div>
-				<div class="hesabix-v2-mp-banner__aside" aria-hidden="true">
-					<div class="hesabix-v2-mp-banner__mark">
+				<div class="aban-v2-mp-banner__aside" aria-hidden="true">
+					<div class="aban-v2-mp-banner__mark">
 						<span>Woo</span>
 						<span>×</span>
 						<span>Hx</span>
 					</div>
-					<ul class="hesabix-v2-mp-banner__perks">
-						<li><?php esc_html_e('موجودی دوطرفه', 'hesabix-v2'); ?></li>
-						<li><?php esc_html_e('کنترل از پنل', 'hesabix-v2'); ?></li>
-						<li><?php esc_html_e('پشتیبانی رسمی', 'hesabix-v2'); ?></li>
+					<ul class="aban-v2-mp-banner__perks">
+						<li><?php esc_html_e('موجودی دوطرفه', 'aban-v2'); ?></li>
+						<li><?php esc_html_e('کنترل از پنل', 'aban-v2'); ?></li>
+						<li><?php esc_html_e('پشتیبانی رسمی', 'aban-v2'); ?></li>
 					</ul>
 				</div>
 			</div>
@@ -309,13 +309,13 @@ class Hesabix_V2_Marketplace_License
 	 */
 	private static function render_bridge_notice()
 	{
-		$settings = admin_url('admin.php?page=hesabix-v2-settings');
+		$settings = admin_url('admin.php?page=aban-v2-settings');
 		?>
-		<div class="hesabix-v2-bridge-hint notice notice-info is-dismissible">
+		<div class="aban-v2-bridge-hint notice notice-info is-dismissible">
 			<p>
-				<strong><?php esc_html_e('لایسنس ووکامرس فعال است.', 'hesabix-v2'); ?></strong>
-				<?php esc_html_e('برای دریافت دستورات از پنل حسابیکس (مثل پوش موجودی)، پل اتصال وردپرس را در تنظیمات فعال و توکن بسازید.', 'hesabix-v2'); ?>
-				<a href="<?php echo esc_url($settings); ?>"><?php esc_html_e('رفتن به تنظیمات پل', 'hesabix-v2'); ?></a>
+				<strong><?php esc_html_e('لایسنس ووکامرس فعال است.', 'aban-v2'); ?></strong>
+				<?php esc_html_e('برای دریافت دستورات از پنل آبان (مثل پوش موجودی)، پل اتصال وردپرس را در تنظیمات فعال و توکن بسازید.', 'aban-v2'); ?>
+				<a href="<?php echo esc_url($settings); ?>"><?php esc_html_e('رفتن به تنظیمات پل', 'aban-v2'); ?></a>
 			</p>
 		</div>
 		<?php
@@ -326,11 +326,11 @@ class Hesabix_V2_Marketplace_License
 	 */
 	public static function is_bridge_ready()
 	{
-		if (!class_exists('Hesabix_V2_Bridge_Rest', false)) {
+		if (!class_exists('Aban_V2_Bridge_Rest', false)) {
 			return false;
 		}
-		$enabled = (bool) get_option(Hesabix_V2_Bridge_Rest::OPT_ENABLED);
-		$token = (string) get_option(Hesabix_V2_Bridge_Rest::OPT_TOKEN_HASH, '');
+		$enabled = (bool) get_option(Aban_V2_Bridge_Rest::OPT_ENABLED);
+		$token = (string) get_option(Aban_V2_Bridge_Rest::OPT_TOKEN_HASH, '');
 		return $enabled && $token !== '';
 	}
 

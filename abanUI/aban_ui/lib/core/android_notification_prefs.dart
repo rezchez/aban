@@ -19,7 +19,7 @@ class AndroidNotificationPrefs {
   static const int defaultAccentColor = 0xFF0F4C81; // classic blue (catalog default)
 
   /// آخرین primary تم سراسری — وقتی کاربر رنگ نوتیف را دستی تنظیم نکرده باشد.
-  static const String themePrimaryFallbackKey = 'hesabix_theme_primary_argb';
+  static const String themePrimaryFallbackKey = 'aban_theme_primary_argb';
 
   static Future<void> syncThemePrimaryFallback(int argb) async {
     final p = await SharedPreferences.getInstance();

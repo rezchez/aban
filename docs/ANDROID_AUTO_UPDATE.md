@@ -3,7 +3,7 @@
 ## هدف
 
 کاربران APK خارج از مارکت، هنگام انتشار نسخهٔ جدید در
-[ریلیزهای مخزن](https://source.hesabix.ir/hesabix/arc/releases) اعلان بگیرند،
+[ریلیزهای مخزن](https://source.hesabix.ir/aban/arc/releases) اعلان بگیرند،
 APK را دانلود کنند و نصب را آغاز کنند. **وب تحت تأثیر قرار نمی‌گیرد**
 (مسیر `version.json` / `web/index.html` دست‌نخورده می‌ماند).
 
@@ -57,7 +57,7 @@ flutter build apk --build-name=70.9.911 --build-number=70009911
 
 ## API مصرف‌شده
 
-- `GET https://source.hesabix.ir/api/v1/repos/hesabix/arc/releases/latest`
+- `GET https://source.hesabix.ir/api/v1/repos/aban/arc/releases/latest`
 - دانلود از `assets[].browser_download_url`
 
 ## نکات امنیتی / عملیاتی

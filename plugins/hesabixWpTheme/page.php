@@ -1,8 +1,8 @@
 <?php
 /**
- * قالب نمایش برگه (صفحه) — استایل مشابه قالب Hesabix
+ * قالب نمایش برگه (صفحه) — استایل مشابه قالب Aban
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 get_header();
@@ -12,18 +12,18 @@ get_header();
 	$plain = get_post_meta(get_the_ID(), 'plain', true);
 ?>
 
-	<?php if ( function_exists( 'hesabix2_wc_is_secondary_page_layout' ) && hesabix2_wc_is_secondary_page_layout() ) : ?>
-		<div class="hesabix-wc page-wrap woocommerce hesabix-wc--wrapped-page">
+	<?php if ( function_exists( 'aban2_wc_is_secondary_page_layout' ) && aban2_wc_is_secondary_page_layout() ) : ?>
+		<div class="aban-wc page-wrap woocommerce aban-wc--wrapped-page">
 			<div class="page-outer">
-				<div class="hesabix-wc__shell hesabix-wc__shell--narrow">
-					<?php woocommerce_breadcrumb( hesabix2_wc_breadcrumb_args() ); ?>
-					<div class="page-card hesabix-wc__card hesabix-wc__card--page-shell">
-						<div class="page-content hesabix-wc__shortcode-shell">
+				<div class="aban-wc__shell aban-wc__shell--narrow">
+					<?php woocommerce_breadcrumb( aban2_wc_breadcrumb_args() ); ?>
+					<div class="page-card aban-wc__card aban-wc__card--page-shell">
+						<div class="page-content aban-wc__shortcode-shell">
 							<?php the_content(); ?>
 							<?php
 							wp_link_pages(
 								array(
-									'before'      => '<nav class="page-pagination hesabix-wc-pagination" aria-label="' . esc_attr__( 'صفحات', 'hesabix2' ) . '"><p class="page-pagination__label">' . esc_html__( 'صفحات:', 'hesabix2' ) . '</p><ul class="page-pagination__list">',
+									'before'      => '<nav class="page-pagination aban-wc-pagination" aria-label="' . esc_attr__( 'صفحات', 'aban2' ) . '"><p class="page-pagination__label">' . esc_html__( 'صفحات:', 'aban2' ) . '</p><ul class="page-pagination__list">',
 									'after'       => '</ul></nav>',
 									'link_before' => '<span>',
 									'link_after'  => '</span>',
@@ -61,7 +61,7 @@ get_header();
 
 						<?php
 						wp_link_pages(array(
-							'before'      => '<nav class="page-pagination" aria-label="' . esc_attr__( 'صفحات', 'hesabix2' ) . '"><p class="page-pagination__label">' . esc_html__( 'صفحات:', 'hesabix2' ) . '</p><ul class="page-pagination__list">',
+							'before'      => '<nav class="page-pagination" aria-label="' . esc_attr__( 'صفحات', 'aban2' ) . '"><p class="page-pagination__label">' . esc_html__( 'صفحات:', 'aban2' ) . '</p><ul class="page-pagination__list">',
 							'after'       => '</ul></nav>',
 							'link_before' => '<span>',
 							'link_after'  => '</span>',
@@ -81,7 +81,7 @@ get_header();
 			<section class="page-children">
 				<div class="page-outer">
 					<div class="page-inner">
-						<h2 class="page-children__title"><?php esc_html_e( 'زیرصفحات', 'hesabix2' ); ?></h2>
+						<h2 class="page-children__title"><?php esc_html_e( 'زیرصفحات', 'aban2' ); ?></h2>
 						<ul class="page-children__list">
 							<?php foreach ($children as $child) : ?>
 								<li>

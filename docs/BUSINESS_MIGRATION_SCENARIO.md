@@ -1,12 +1,12 @@
-# سناریوی انتقال کسب و کارها از hesabixOld به hesabixpy
+# سناریوی انتقال کسب و کارها از abanOld به abanpy
 
 ## خلاصه اجرایی
 
-این سند سناریوی کامل انتقال کسب و کارها (businesses) از دیتابیس قدیمی (`hesabixOld`) به دیتابیس جدید (`hesabixpy`) را ارائه می‌دهد. تمرکز اصلی بر روی نحوه انتقال کسب و کارها و نگاشت صحیح owner_id به کاربران منتقل شده است.
+این سند سناریوی کامل انتقال کسب و کارها (businesses) از دیتابیس قدیمی (`abanOld`) به دیتابیس جدید (`abanpy`) را ارائه می‌دهد. تمرکز اصلی بر روی نحوه انتقال کسب و کارها و نگاشت صحیح owner_id به کاربران منتقل شده است.
 
 ## وضعیت فعلی
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 - **جدول**: `business`
 - **تعداد کسب و کارها**: 4,473 کسب و کار
 - **فیلدهای کلیدی**:
@@ -30,7 +30,7 @@
   - `wesite`: وب‌سایت (با typo)
   - و فیلدهای تنظیمات دیگر...
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 - **جدول**: `businesses`
 - **تعداد کسب و کارهای فعلی**: 63 کسب و کار
 - **فیلدهای کلیدی**:
@@ -88,29 +88,29 @@
 #### 1.1 بررسی داده‌های قدیمی
 ```sql
 -- بررسی کسب و کارها با owner_id معتبر
-SELECT COUNT(*) FROM hesabixOld.business WHERE owner_id IS NOT NULL;
+SELECT COUNT(*) FROM abanOld.business WHERE owner_id IS NOT NULL;
 
 -- بررسی کسب و کارها با owner_id که در دیتابیس جدید وجود دارد
 SELECT COUNT(*) 
-FROM hesabixOld.business old
-INNER JOIN hesabixpy.users new ON old.owner_id = (
+FROM abanOld.business old
+INNER JOIN abanpy.users new ON old.owner_id = (
     SELECT old_user.id 
-    FROM hesabixOld.user old_user
-    INNER JOIN hesabixpy.users new_user ON old_user.email = new_user.email
+    FROM abanOld.user old_user
+    INNER JOIN abanpy.users new_user ON old_user.email = new_user.email
     WHERE old_user.id = old.owner_id
     LIMIT 1
 );
 
 -- بررسی توزیع type
 SELECT type, COUNT(*) as cnt 
-FROM hesabixOld.business 
+FROM abanOld.business 
 WHERE type IS NOT NULL 
 GROUP BY type 
 ORDER BY cnt DESC;
 
 -- بررسی توزیع field
 SELECT field, COUNT(*) as cnt 
-FROM hesabixOld.business 
+FROM abanOld.business 
 WHERE field IS NOT NULL 
 GROUP BY field 
 ORDER BY cnt DESC 
@@ -124,8 +124,8 @@ CREATE TEMPORARY TABLE user_id_mapping AS
 SELECT 
     old.id as old_user_id,
     new.id as new_user_id
-FROM hesabixOld.user old
-INNER JOIN hesabixpy.users new ON (
+FROM abanOld.user old
+INNER JOIN abanpy.users new ON (
     old.email = new.email OR 
     (old.mobile IS NOT NULL AND new.mobile IS NOT NULL AND old.mobile = new.mobile)
 )
@@ -232,8 +232,8 @@ CREATE TEMPORARY TABLE user_id_mapping AS
 SELECT 
     old.id as old_user_id,
     new.id as new_user_id
-FROM hesabixOld.user old
-INNER JOIN hesabixpy.users new ON (
+FROM abanOld.user old
+INNER JOIN abanpy.users new ON (
     (old.email IS NOT NULL AND new.email IS NOT NULL AND old.email = new.email) OR
     (old.mobile IS NOT NULL AND new.mobile IS NOT NULL AND old.mobile = new.mobile)
 )
@@ -252,11 +252,11 @@ WHERE old.active = 1;
 **SQL برای انتخاب کسب و کارها**:
 ```sql
 SELECT b.*
-FROM hesabixOld.business b
+FROM abanOld.business b
 INNER JOIN user_id_mapping m ON b.owner_id = m.old_user_id
 WHERE b.owner_id IS NOT NULL
   AND NOT EXISTS (
-    SELECT 1 FROM hesabixpy.businesses new
+    SELECT 1 FROM abanpy.businesses new
     WHERE new.owner_id = m.new_user_id
       AND new.name = b.name
   )
@@ -344,8 +344,8 @@ python scripts/migrate_businesses_from_old_db.py [OPTIONS]
 - `--batch-size`: تعداد کسب و کارها در هر batch (پیش‌فرض: 100)
 - `--start-id`: شروع از شناسه خاص
 - `--limit`: محدود کردن تعداد کسب و کارها
-- `--old-db`: نام دیتابیس قدیمی (پیش‌فرض: hesabixOld)
-- `--new-db`: نام دیتابیس جدید (پیش‌فرض: hesabixpy)
+- `--old-db`: نام دیتابیس قدیمی (پیش‌فرض: abanOld)
+- `--new-db`: نام دیتابیس جدید (پیش‌فرض: abanpy)
 - `--db-user`: نام کاربری دیتابیس (پیش‌فرض: root)
 - `--db-password`: رمز عبور دیتابیس (پیش‌فرض: 136431)
 - `--db-host`: آدرس دیتابیس (پیش‌فرض: localhost)
@@ -404,8 +404,8 @@ python scripts/migrate_businesses_from_old_db.py [OPTIONS]
 #### 7.1 آماده‌سازی
 
 1. **پشتیبان‌گیری**:
-   - پشتیبان از دیتابیس `hesabixpy`
-   - پشتیبان از دیتابیس `hesabixOld`
+   - پشتیبان از دیتابیس `abanpy`
+   - پشتیبان از دیتابیس `abanOld`
 
 2. **تست در محیط staging**:
    - اجرای کامل در محیط تست

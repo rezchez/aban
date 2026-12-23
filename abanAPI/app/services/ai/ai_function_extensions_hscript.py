@@ -113,7 +113,7 @@ def register_hscript_ai_functions(registry: "AIFunctionRegistry") -> None:
 	registry.register(
 		AIFunction(
 			name="hscript_search_docs",
-			description="جستجو در مستندات زبان گزارش‌نویسی HScript حسابیکس بر اساس موضوع کاربر.",
+			description="جستجو در مستندات زبان گزارش‌نویسی HScript آبان بر اساس موضوع کاربر.",
 			parameters_schema={
 				"type": "object",
 				"properties": {
@@ -191,7 +191,7 @@ def register_hscript_ai_functions(registry: "AIFunctionRegistry") -> None:
 	registry.register(
 		AIFunction(
 			name="hscript_language_guide",
-			description="راهنمای فشرده زبان HScript برای تولید اسکریپت گزارش سفارشی حسابیکس.",
+			description="راهنمای فشرده زبان HScript برای تولید اسکریپت گزارش سفارشی آبان.",
 			parameters_schema={"type": "object", "properties": {}, "required": []},
 			handler=create_handler(hscript_language_guide_handler),
 			allowed_roles=common_roles,

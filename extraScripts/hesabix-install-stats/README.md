@@ -1,27 +1,27 @@
-# Hesabix Install Stats (WordPress)
+# Aban Install Stats (WordPress)
 
-افزونهٔ مرکزی برای دریافت و گزارش آمار نصب/به‌روزرسانی سرورهای Hesabix.  
+افزونهٔ مرکزی برای دریافت و گزارش آمار نصب/به‌روزرسانی سرورهای Aban.  
 **فقط روی سایت رسمی `hesabix.ir` نصب و فعال شود** (نه روی سرور مشتری).
 
 ## نصب روی hesabix.ir
 
-1. پوشهٔ `hesabix-install-stats` را در `wp-content/plugins/` کپی کنید.
-2. از **افزونه‌ها** آن را فعال کنید (جداول `wp_hesabix_install_instances` و `wp_hesabix_install_events` ساخته می‌شوند).
+1. پوشهٔ `aban-install-stats` را در `wp-content/plugins/` کپی کنید.
+2. از **افزونه‌ها** آن را فعال کنید (جداول `wp_aban_install_instances` و `wp_aban_install_events` ساخته می‌شوند).
 3. منوی **آمار نصب** در پیشخوان ظاهر می‌شود.
-4. در **تنظیمات** توکن ingest را با مقدار استفاده‌شده در اسکریپت‌ها هم‌تراز نگه دارید (پیش‌فرض: `hesabix-stats-ingest-v1`).
+4. در **تنظیمات** توکن ingest را با مقدار استفاده‌شده در اسکریپت‌ها هم‌تراز نگه دارید (پیش‌فرض: `aban-stats-ingest-v1`).
 
 ## Endpoint
 
 | مسیر | روش | توضیح |
 |------|-----|--------|
-| `/wp-json/hesabix-stats/v1/event` | POST | دریافت رویداد |
-| `/wp-json/hesabix-stats/v1/health` | GET | سلامت سرویس |
+| `/wp-json/aban-stats/v1/event` | POST | دریافت رویداد |
+| `/wp-json/aban-stats/v1/health` | GET | سلامت سرویس |
 
 هدر لازم:
 
 ```http
 Content-Type: application/json
-X-Hesabix-Stats-Token: hesabix-stats-ingest-v1
+X-Aban-Stats-Token: aban-stats-ingest-v1
 ```
 
 ### نمونهٔ بدنه
@@ -48,8 +48,8 @@ X-Hesabix-Stats-Token: hesabix-stats-ingest-v1
   "ssl_ui": true,
   "install_pgadmin": false,
   "install_voice": false,
-  "pip_mirror": "hesabix",
-  "flutter_mirror": "hesabix",
+  "pip_mirror": "aban",
+  "flutter_mirror": "aban",
   "script": "deploy",
   "hostname": "srv1"
 }
@@ -59,10 +59,10 @@ X-Hesabix-Stats-Token: hesabix-stats-ingest-v1
 
 ## فرستنده در مخزن اصلی
 
-- `scripts/hesabix_telemetry.sh`
+- `scripts/aban_telemetry.sh`
 - فراخوانی از `deploy.sh` (پس از نصب موفق) و `update.sh` (پس از به‌روزرسانی موفق)
-- خاموش کردن: `HESABIX_TELEMETRY=0`
-- شناسه پایدار: `INSTALL_ID` در `/opt/hesabix/.deploy_env`
+- خاموش کردن: `ABAN_TELEMETRY=0`
+- شناسه پایدار: `INSTALL_ID` در `/opt/aban/.deploy_env`
 
 ## گزارش‌های پیش‌بینی‌شده در پنل
 
@@ -82,7 +82,7 @@ X-Hesabix-Stats-Token: hesabix-stats-ingest-v1
 - Rate limit بر اساس IP (۳۰ درخواست / دقیقه برای `/event`)
 - اعتبارسنجی `install_id` (UUID)، دامنه، و schema
 - بدون ذخیرهٔ رمز دیتابیس، JWT، یا دادهٔ کسب‌وکار
-- توکن ingest قابل چرخش از پنل (پس از چرخش، سرورها باید `HESABIX_STATS_TOKEN` بگیرند)
+- توکن ingest قابل چرخش از پنل (پس از چرخش، سرورها باید `ABAN_STATS_TOKEN` بگیرند)
 
 ## نیازمندی‌ها
 

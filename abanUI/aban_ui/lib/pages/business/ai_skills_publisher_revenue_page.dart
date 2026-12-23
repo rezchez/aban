@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/services/wallet_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_design.dart';
-import 'package:hesabix_ui/widgets/ai/ai_empty_state.dart';
-import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/services/wallet_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_design.dart';
+import 'package:aban_ui/widgets/ai/ai_empty_state.dart';
+import 'package:aban_ui/widgets/business_subpage_back_leading.dart';
 
 /// داشبورد درآمد ناشر مهارت‌های AI
 class AISkillsPublisherRevenuePage extends StatefulWidget {
@@ -83,7 +83,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
     return Scaffold(
       appBar: AppBar(
         title: const Text('درآمد مهارت‌های AI'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
         ],

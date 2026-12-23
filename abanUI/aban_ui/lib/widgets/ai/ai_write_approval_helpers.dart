@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/models/ai_models.dart';
+import 'package:aban_ui/models/ai_models.dart';
 
 /// استخراج عملیات در انتظار تأیید از function_results یک پیام.
 List<Map<String, dynamic>> extractPendingApprovalOpsFromResults(

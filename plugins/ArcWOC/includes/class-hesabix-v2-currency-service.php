@@ -2,15 +2,15 @@
 /**
  * ارز فاکتور، فهرست ارزهای کسب‌وکار، تطبیق با ووکامرس، تبدیل تومان→ریال.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Currency_Service
+class Aban_V2_Currency_Service
 {
 	/**
 	 * کش لیست ارزهای کسب‌وکار (ثانیه).
@@ -24,7 +24,7 @@ class Hesabix_V2_Currency_Service
 	 */
 	private static function list_transient_key()
 	{
-		return 'hesabix_v2_bc_' . (int) get_option('hesabix_v2_business_id');
+		return 'aban_v2_bc_' . (int) get_option('aban_v2_business_id');
 	}
 
 	/**
@@ -90,10 +90,10 @@ class Hesabix_V2_Currency_Service
 	/**
 	 * دریافت لیست ارزهای کسب‌وکار (با کش).
 	 *
-	 * @param Hesabix_V2_Api|null $api
+	 * @param Aban_V2_Api|null $api
 	 * @return array<int, array{id:int,code:string,title:string,name:string,is_default:bool}>
 	 */
-	public static function get_business_currency_rows(Hesabix_V2_Api $api = null)
+	public static function get_business_currency_rows(Aban_V2_Api $api = null)
 	{
 		$key = self::list_transient_key();
 		$cached = get_transient($key);
@@ -101,7 +101,7 @@ class Hesabix_V2_Currency_Service
 			return $cached;
 		}
 
-		$api = $api ?: new Hesabix_V2_Api();
+		$api = $api ?: new Aban_V2_Api();
 		$res = $api->get_business_currencies();
 		$rows = self::normalize_rows_from_api_response($res);
 		if (!empty($rows)) {
@@ -114,17 +114,17 @@ class Hesabix_V2_Currency_Service
 	/**
 	 * ارز انتخاب‌شده در تنظیمات افزونه یا پیش‌فرض کسب‌وکار.
 	 *
-	 * @param Hesabix_V2_Api|null $api
+	 * @param Aban_V2_Api|null $api
 	 * @return array{id:int,code:string,title:string,name:string,is_default:bool}|null
 	 */
-	public static function resolve_invoice_currency_row(Hesabix_V2_Api $api = null)
+	public static function resolve_invoice_currency_row(Aban_V2_Api $api = null)
 	{
 		$rows = self::get_business_currency_rows($api);
 		if (empty($rows)) {
 			return null;
 		}
 
-		$opt = (int) get_option('hesabix_v2_currency_id', 0);
+		$opt = (int) get_option('aban_v2_currency_id', 0);
 		if ($opt > 0) {
 			foreach ($rows as $r) {
 				if ((int) $r['id'] === $opt) {
@@ -147,17 +147,17 @@ class Hesabix_V2_Currency_Service
 	/**
 	 * شناسهٔ ارز برای فاکتور.
 	 *
-	 * @param Hesabix_V2_Api|null $api
+	 * @param Aban_V2_Api|null $api
 	 * @return int
 	 */
-	public static function resolve_invoice_currency_id(Hesabix_V2_Api $api = null)
+	public static function resolve_invoice_currency_id(Aban_V2_Api $api = null)
 	{
 		$row = self::resolve_invoice_currency_row($api);
 		if ($row) {
 			return (int) $row['id'];
 		}
 
-		$fallback = (int) get_option('hesabix_v2_currency_id', 0);
+		$fallback = (int) get_option('aban_v2_currency_id', 0);
 
 		return $fallback > 0 ? $fallback : 1;
 	}
@@ -190,15 +190,15 @@ class Hesabix_V2_Currency_Service
 	public static function wc_code_is_toman($code)
 	{
 		$c = strtoupper(trim((string) $code));
-		$tomans = apply_filters('hesabix_v2_wc_toman_currency_codes', array('IRT', 'TMN'));
+		$tomans = apply_filters('aban_v2_wc_toman_currency_codes', array('IRT', 'TMN'));
 
 		return in_array($c, array_map('strtoupper', (array) $tomans), true);
 	}
 
 	/**
-	 * قالب‌بندی مبلغ در واحد ارز حسابیکس (نه لزوماً ارز ووکامرس).
+	 * قالب‌بندی مبلغ در واحد ارز آبان (نه لزوماً ارز ووکامرس).
 	 *
-	 * سود فاکتور همیشه به ارز سند حسابیکس است؛ اگر با wc_price و ارز فروشگاه
+	 * سود فاکتور همیشه به ارز سند آبان است؛ اگر با wc_price و ارز فروشگاه
 	 * (مثلاً IRT/تومان) فرمت شود، عدد ریالی با برچسب تومان دیده می‌شود.
 	 *
 	 * @param float       $amount
@@ -206,7 +206,7 @@ class Hesabix_V2_Currency_Service
 	 * @param string|null $currency_title مثلاً ریال ایران
 	 * @return string
 	 */
-	public static function format_hesabix_money($amount, $currency_code = null, $currency_title = null)
+	public static function format_aban_money($amount, $currency_code = null, $currency_title = null)
 	{
 		$amount = (float) $amount;
 		$code = strtoupper(trim((string) $currency_code));
@@ -215,7 +215,7 @@ class Hesabix_V2_Currency_Service
 
 		if ($code === 'IRR' || $code === 'RIAL') {
 			/* translators: %s: amount in Iranian Rial */
-			return sprintf(__('%s ریال', 'hesabix-v2'), $formatted);
+			return sprintf(__('%s ریال', 'aban-v2'), $formatted);
 		}
 
 		if ($title !== '') {
@@ -243,7 +243,7 @@ class Hesabix_V2_Currency_Service
 		// fallback: ارز پیش‌فرض فاکتور از تنظیمات افزونه
 		$row = self::resolve_invoice_currency_row();
 		if ($row) {
-			return self::format_hesabix_money(
+			return self::format_aban_money(
 				$amount,
 				isset($row['code']) ? (string) $row['code'] : '',
 				isset($row['title']) ? (string) $row['title'] : ''
@@ -254,20 +254,20 @@ class Hesabix_V2_Currency_Service
 	}
 
 	/**
-	 * ارزیابی هم‌خوانی ارز ووکامرس با ارز فاکتور حسابیکس و ضریب تبدیل مبلغ.
+	 * ارزیابی هم‌خوانی ارز ووکامرس با ارز فاکتور آبان و ضریب تبدیل مبلغ.
 	 *
-	 * @param Hesabix_V2_Api|null $api
+	 * @param Aban_V2_Api|null $api
 	 * @param string|null         $wc_currency_override
 	 * @return array{ok:bool,factor:float,currency_id:int,message:string,currency_blocked?:bool}
 	 */
-	public static function evaluate_currency_sync(Hesabix_V2_Api $api = null, $wc_currency_override = null)
+	public static function evaluate_currency_sync(Aban_V2_Api $api = null, $wc_currency_override = null)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
+		if (!get_option('aban_v2_enabled')) {
 			return array(
 				'ok' => false,
 				'factor' => 1.0,
 				'currency_id' => 0,
-				'message' => __('همگام‌سازی حسابیکس غیرفعال است.', 'hesabix-v2'),
+				'message' => __('همگام‌سازی آبان غیرفعال است.', 'aban-v2'),
 				'currency_blocked' => true,
 			);
 		}
@@ -278,12 +278,12 @@ class Hesabix_V2_Currency_Service
 				'ok' => false,
 				'factor' => 1.0,
 				'currency_id' => 0,
-				'message' => __('ارز فروشگاه ووکامرس مشخص نیست؛ ابتدا واحد پول فروشگاه را تنظیم کنید.', 'hesabix-v2'),
+				'message' => __('ارز فروشگاه ووکامرس مشخص نیست؛ ابتدا واحد پول فروشگاه را تنظیم کنید.', 'aban-v2'),
 				'currency_blocked' => true,
 			);
 		}
 
-		$api = $api ?: new Hesabix_V2_Api();
+		$api = $api ?: new Aban_V2_Api();
 		$row = self::resolve_invoice_currency_row($api);
 		if (!$row) {
 			return array(
@@ -291,8 +291,8 @@ class Hesabix_V2_Currency_Service
 				'factor' => 1.0,
 				'currency_id' => 0,
 				'message' => __(
-					'لیست ارزهای کسب‌وکار از حسابیکس دریافت نشد یا ارز انتخاب‌شده در افزونه دیگر برای این کسب‌وکار فعال نیست. تنظیمات «ارز فاکتور» را بررسی کنید.',
-					'hesabix-v2'
+					'لیست ارزهای کسب‌وکار از آبان دریافت نشد یا ارز انتخاب‌شده در افزونه دیگر برای این کسب‌وکار فعال نیست. تنظیمات «ارز فاکتور» را بررسی کنید.',
+					'aban-v2'
 				),
 				'currency_blocked' => true,
 			);
@@ -325,10 +325,10 @@ class Hesabix_V2_Currency_Service
 			'factor' => 1.0,
 			'currency_id' => (int) $row['id'],
 			'message' => sprintf(
-				/* translators: 1: WooCommerce currency code, 2: Hesabix currency code */
+				/* translators: 1: WooCommerce currency code, 2: Aban currency code */
 				__(
-					'ارز فروشگاه ووکامرس (%1$s) با ارز فاکتور انتخاب‌شده در حسابیکس (%2$s — %3$s) هم‌خوان نیست. تا یکسان کردن ارزها یا استفاده از «تومان» در ووکامرس و «ریال (IRR)» در حسابیکس، همگام‌سازی متوقف می‌ماند.',
-					'hesabix-v2'
+					'ارز فروشگاه ووکامرس (%1$s) با ارز فاکتور انتخاب‌شده در آبان (%2$s — %3$s) هم‌خوان نیست. تا یکسان کردن ارزها یا استفاده از «تومان» در ووکامرس و «ریال (IRR)» در آبان، همگام‌سازی متوقف می‌ماند.',
+					'aban-v2'
 				),
 				$wc,
 				$hx_code,

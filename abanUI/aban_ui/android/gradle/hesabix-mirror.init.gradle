@@ -1,8 +1,8 @@
 // Injects mirror repos into pluginManagement and flutter_tools composite builds.
-// Loaded via: gradlew --init-script gradle/hesabix-mirror.init.gradle
+// Loaded via: gradlew --init-script gradle/aban-mirror.init.gradle
 
 def mirrorBase =
-    System.getenv("HESABIX_GRADLE_MIRROR") ?: System.getProperty("hesabix.gradle.mirror")
+    System.getenv("ABAN_GRADLE_MIRROR") ?: System.getProperty("aban.gradle.mirror")
 if (mirrorBase == null || mirrorBase.trim().isEmpty()) {
     mirrorBase = "https://maven.myket.ir"
 }

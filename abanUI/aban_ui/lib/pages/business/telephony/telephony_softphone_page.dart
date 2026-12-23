@@ -128,7 +128,7 @@ class _TelephonySoftphonePageState extends State<TelephonySoftphonePage> {
             children: [
               Row(
                 children: [
-                  HesabixBackButton(businessId: widget.businessId),
+                  AbanBackButton(businessId: widget.businessId),
                   Container(
                     width: 72,
                     height: 72,

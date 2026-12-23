@@ -1,43 +1,43 @@
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/aban_back.dart';
 import 'package:flutter/material.dart';
 import 'package:shamsi_date/shamsi_date.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
-import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/models/account_model.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/product_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/bank_account_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/cash_register_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/petty_cash_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/account_tree_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/check_combobox_widget.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/fiscal_year_controller.dart';
-import 'package:hesabix_ui/services/business_dashboard_service.dart';
-import 'package:hesabix_ui/services/currency_service.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/services/product_service.dart';
-import 'package:hesabix_ui/services/bank_account_service.dart';
-import 'package:hesabix_ui/services/cash_register_service.dart';
-import 'package:hesabix_ui/services/petty_cash_service.dart';
-import 'package:hesabix_ui/services/account_service.dart';
-import 'package:hesabix_ui/services/check_service.dart';
-import 'package:hesabix_ui/services/warehouse_service.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/data_table/helpers/data_table_utils.dart';
+import 'package:aban_ui/services/list_filter_preferences_service.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/models/account_model.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/product_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/bank_account_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/cash_register_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/petty_cash_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/account_tree_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/check_combobox_widget.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/fiscal_year_controller.dart';
+import 'package:aban_ui/services/business_dashboard_service.dart';
+import 'package:aban_ui/services/currency_service.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/services/product_service.dart';
+import 'package:aban_ui/services/bank_account_service.dart';
+import 'package:aban_ui/services/cash_register_service.dart';
+import 'package:aban_ui/services/petty_cash_service.dart';
+import 'package:aban_ui/services/account_service.dart';
+import 'package:aban_ui/services/check_service.dart';
+import 'package:aban_ui/services/warehouse_service.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/widgets/document/document_details_dialog.dart';
+import 'package:aban_ui/widgets/document/document_details_dialog.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class KardexPage extends StatefulWidget {
   final int businessId;
@@ -451,7 +451,7 @@ class _KardexPageState extends State<KardexPage> {
           );
         }
         if (selectedFy != null && selectedFy['start_date'] != null) {
-          from = HesabixDateUtils.parseApiDate(selectedFy['start_date']);
+          from = AbanDateUtils.parseApiDate(selectedFy['start_date']);
         } else {
           if (isJalali) {
             final j = Jalali.fromDateTime(now);
@@ -477,10 +477,10 @@ class _KardexPageState extends State<KardexPage> {
         }
         if (selectedFy != null) {
           if (selectedFy['start_date'] != null) {
-            from = HesabixDateUtils.parseApiDate(selectedFy['start_date']);
+            from = AbanDateUtils.parseApiDate(selectedFy['start_date']);
           }
           if (selectedFy['end_date'] != null) {
-            to = HesabixDateUtils.parseApiDate(selectedFy['end_date']);
+            to = AbanDateUtils.parseApiDate(selectedFy['end_date']);
           }
         }
         break;
@@ -499,7 +499,7 @@ class _KardexPageState extends State<KardexPage> {
 
   Map<String, dynamic> _additionalParams() {
     String? fmt(DateTime? d) =>
-        d == null ? null : HesabixDateUtils.formatForApiDate(d);
+        d == null ? null : AbanDateUtils.formatForApiDate(d);
     var personIds = _selectedPersons.map((p) => p.id).whereType<int>().toList();
     if (personIds.isEmpty && _initialPersonIds.isNotEmpty) {
       personIds = List<int>.from(_initialPersonIds);
@@ -629,7 +629,7 @@ class _KardexPageState extends State<KardexPage> {
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
-            return HesabixDateUtils.formatApiDateForDisplay(
+            return AbanDateUtils.formatApiDateForDisplay(
               m['document_date'] ?? m['document_date_formatted'],
               widget.calendarController.isJalali,
               rawValue: m['document_date_raw'],
@@ -1327,7 +1327,7 @@ class _KardexPageState extends State<KardexPage> {
       ..._selectedChecks.map((c) => _buildCompactChip('${t.accountTypeCheck}: ${c.number.isNotEmpty ? c.number : '#${c.id}'}')),
       if (_fromDate != null || _toDate != null)
         _buildCompactChip(
-          'تاریخ: ${_fromDate != null ? HesabixDateUtils.formatForDisplay(_fromDate!, widget.calendarController.isJalali) : '...'} تا ${_toDate != null ? HesabixDateUtils.formatForDisplay(_toDate!, widget.calendarController.isJalali) : '...'}',
+          'تاریخ: ${_fromDate != null ? AbanDateUtils.formatForDisplay(_fromDate!, widget.calendarController.isJalali) : '...'} تا ${_toDate != null ? AbanDateUtils.formatForDisplay(_toDate!, widget.calendarController.isJalali) : '...'}',
         ),
       if (_selectedFiscalYearId != null)
         _buildCompactChip(
@@ -1464,8 +1464,8 @@ class _KardexPageState extends State<KardexPage> {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (shouldShowHesabixBackButton())
-                        HesabixBackButton(businessId: widget.businessId),
+                      if (shouldShowAbanBackButton())
+                        AbanBackButton(businessId: widget.businessId),
                       filterToggleBtn,
                       actionsGroup,
                     ],
@@ -1484,8 +1484,8 @@ class _KardexPageState extends State<KardexPage> {
 
             return Row(
               children: [
-                if (shouldShowHesabixBackButton()) ...[
-                  HesabixBackButton(businessId: widget.businessId),
+                if (shouldShowAbanBackButton()) ...[
+                  AbanBackButton(businessId: widget.businessId),
                   const SizedBox(width: 8),
                 ],
                 filterToggleBtn,
@@ -1516,8 +1516,8 @@ class _KardexPageState extends State<KardexPage> {
           children: [
             Row(
               children: [
-                if (shouldShowHesabixBackButton()) ...[
-                  HesabixBackButton(businessId: widget.businessId),
+                if (shouldShowAbanBackButton()) ...[
+                  AbanBackButton(businessId: widget.businessId),
                   const SizedBox(width: 8),
                 ],
                 const Icon(Icons.filter_alt, size: 20),

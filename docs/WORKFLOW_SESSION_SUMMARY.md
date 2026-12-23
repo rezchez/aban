@@ -303,14 +303,14 @@ python -m py_compile app/services/workflow/i18n/workflow_translations.py
 python -m py_compile adapters/api/v1/workflows.py
 
 # ری‌استارت
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 # یا
 docker-compose restart api
 ```
 
 ### 2. Frontend:
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 
 # بررسی syntax
 flutter analyze lib/services/workflow_translation_service.dart

@@ -19,7 +19,7 @@ from adapters.db.models.document_line import DocumentLine
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("import_service")
 
-EXCEL_PATH = "/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/tafzili_kol_servise.xlsx"
+EXCEL_PATH = "/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/tafzili_kol_servise.xlsx"
 OWNER_ID = 4924
 
 def parse_jalali_to_gregorian(d_str: str) -> date:

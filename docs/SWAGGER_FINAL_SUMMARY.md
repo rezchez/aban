@@ -319,11 +319,11 @@ API شما حالا:
 
 پشتیبانی:
 - ✉️ Email: support@hesabix.ir
-- 💬 تلگرام: @hesabix_support
+- 💬 تلگرام: @aban_support
 - 🌐 وبسایت: https://hesabix.ir
 
 ---
 
-**Made with ❤️ for Hesabix Developers**
+**Made with ❤️ for Aban Developers**
 
 

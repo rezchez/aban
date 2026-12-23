@@ -1,32 +1,32 @@
 <?php
 /**
- * تشخیص و پاک‌سازی امن کالاهای یتیم «والد متغیر به‌عنوان ساده» در حسابیکس.
+ * تشخیص و پاک‌سازی امن کالاهای یتیم «والد متغیر به‌عنوان ساده» در آبان.
  *
  * @since      4.7.2
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Orphan_Product_Service
+class Aban_V2_Orphan_Product_Service
 {
-	const OPTION_REGISTRY = 'hesabix_v2_orphan_parent_products';
+	const OPTION_REGISTRY = 'aban_v2_orphan_parent_products';
 	const TIER_HIGH = 'high';
 	const TIER_MEDIUM = 'medium';
 
-	/** @var Hesabix_V2_Api */
+	/** @var Aban_V2_Api */
 	private $api;
 
-	/** @var Hesabix_V2_DB_Service */
+	/** @var Aban_V2_DB_Service */
 	private $db;
 
 	public function __construct()
 	{
-		$this->api = new Hesabix_V2_Api();
-		$this->db = new Hesabix_V2_DB_Service();
+		$this->api = new Aban_V2_Api();
+		$this->db = new Aban_V2_DB_Service();
 	}
 
 	/**
@@ -34,19 +34,19 @@ class Hesabix_V2_Orphan_Product_Service
 	 *
 	 * @return int[]
 	 */
-	public static function protected_hesabix_ids()
+	public static function protected_aban_ids()
 	{
 		$ids = array(
-			(int) get_option('hesabix_v2_shipping_product_id', 0),
-			(int) get_option('hesabix_v2_fee_product_id', 0),
+			(int) get_option('aban_v2_shipping_product_id', 0),
+			(int) get_option('aban_v2_fee_product_id', 0),
 		);
 
 		/**
-		 * شناسه‌های حسابیکس که از پاک‌سازی یتیم‌ها مستثنی هستند.
+		 * شناسه‌های آبان که از پاک‌سازی یتیم‌ها مستثنی هستند.
 		 *
 		 * @param int[] $ids
 		 */
-		$filtered = apply_filters('hesabix_v2_orphan_protected_hesabix_ids', $ids);
+		$filtered = apply_filters('aban_v2_orphan_protected_aban_ids', $ids);
 		if (!is_array($filtered)) {
 			$filtered = $ids;
 		}
@@ -70,23 +70,23 @@ class Hesabix_V2_Orphan_Product_Service
 	 */
 	public static function register(array $row)
 	{
-		$hesabix_id = isset($row['hesabix_id']) ? absint($row['hesabix_id']) : 0;
-		if ($hesabix_id < 1) {
+		$aban_id = isset($row['aban_id']) ? absint($row['aban_id']) : 0;
+		if ($aban_id < 1) {
 			return;
 		}
 
-		if (in_array($hesabix_id, self::protected_hesabix_ids(), true)) {
+		if (in_array($aban_id, self::protected_aban_ids(), true)) {
 			return;
 		}
 
 		$registry = self::get_registry();
-		$existing = isset($registry[ $hesabix_id ]) && is_array($registry[ $hesabix_id ])
-			? $registry[ $hesabix_id ]
+		$existing = isset($registry[ $aban_id ]) && is_array($registry[ $aban_id ])
+			? $registry[ $aban_id ]
 			: array();
 
-		$registry[ $hesabix_id ] = array_merge(
+		$registry[ $aban_id ] = array_merge(
 			array(
-				'hesabix_id' => $hesabix_id,
+				'aban_id' => $aban_id,
 				'wc_parent_id' => 0,
 				'parent_name' => '',
 				'source' => 'manual',
@@ -99,16 +99,16 @@ class Hesabix_V2_Orphan_Product_Service
 			$existing,
 			$row,
 			array(
-				'hesabix_id' => $hesabix_id,
+				'aban_id' => $aban_id,
 				'updated_at' => current_time('mysql'),
 			)
 		);
 
 		// اگر قبلاً حذف شده، دوباره pending نشود مگر صریحاً خواسته شود
 		if (!empty($existing['status']) && $existing['status'] === 'deleted' && empty($row['force_reopen'])) {
-			$registry[ $hesabix_id ]['status'] = 'deleted';
+			$registry[ $aban_id ]['status'] = 'deleted';
 		} elseif (empty($row['status'])) {
-			$registry[ $hesabix_id ]['status'] = 'pending';
+			$registry[ $aban_id ]['status'] = 'pending';
 		}
 
 		self::save_registry($registry);
@@ -129,11 +129,11 @@ class Hesabix_V2_Orphan_Product_Service
 			if (!is_array($row)) {
 				continue;
 			}
-			$id = isset($row['hesabix_id']) ? absint($row['hesabix_id']) : absint($key);
+			$id = isset($row['aban_id']) ? absint($row['aban_id']) : absint($key);
 			if ($id < 1) {
 				continue;
 			}
-			$row['hesabix_id'] = $id;
+			$row['aban_id'] = $id;
 			$out[ $id ] = $row;
 		}
 
@@ -158,10 +158,10 @@ class Hesabix_V2_Orphan_Product_Service
 	public function scan_candidates(array $args = array())
 	{
 		$include_heuristics = !empty($args['include_name_heuristics']);
-		$protected = array_fill_keys(self::protected_hesabix_ids(), true);
+		$protected = array_fill_keys(self::protected_aban_ids(), true);
 		$mappings = $this->db->get_all_product_mappings();
 
-		$mapped_hesabix = array();
+		$mapped_aban = array();
 		$parent_null_by_wc = array();
 		$variation_parents = array();
 
@@ -169,14 +169,14 @@ class Hesabix_V2_Orphan_Product_Service
 			if (!is_array($m)) {
 				continue;
 			}
-			$hid = isset($m['hesabix_id']) ? absint($m['hesabix_id']) : 0;
+			$hid = isset($m['aban_id']) ? absint($m['aban_id']) : 0;
 			$wc_id = isset($m['wc_id']) ? absint($m['wc_id']) : 0;
 			$wc_parent = array_key_exists('wc_parent_id', $m) && $m['wc_parent_id'] !== null && $m['wc_parent_id'] !== ''
 				? absint($m['wc_parent_id'])
 				: null;
 
 			if ($hid > 0) {
-				$mapped_hesabix[ $hid ] = true;
+				$mapped_aban[ $hid ] = true;
 			}
 
 			if ($wc_parent === null || $wc_parent === 0) {
@@ -192,8 +192,8 @@ class Hesabix_V2_Orphan_Product_Service
 		$registry = self::get_registry();
 
 		// سطح بالا: نگاشت والد با wc_parent_id خالی روی محصول متغیر WC
-		foreach ($parent_null_by_wc as $wc_parent_id => $hesabix_id) {
-			if (isset($protected[ $hesabix_id ])) {
+		foreach ($parent_null_by_wc as $wc_parent_id => $aban_id) {
+			if (isset($protected[ $aban_id ])) {
 				continue;
 			}
 
@@ -203,14 +203,14 @@ class Hesabix_V2_Orphan_Product_Service
 			}
 
 			$row = $this->build_candidate_row(
-				$hesabix_id,
+				$aban_id,
 				$wc_parent_id,
 				$product->get_title(),
 				self::TIER_HIGH,
 				'mapping',
-				__('نگاشت والد متغیر به‌عنوان محصول ساده', 'hesabix-v2')
+				__('نگاشت والد متغیر به‌عنوان محصول ساده', 'aban-v2')
 			);
-			$candidates[ $hesabix_id ] = $row;
+			$candidates[ $aban_id ] = $row;
 			self::register(array_merge($row, array('status' => 'pending')));
 		}
 
@@ -226,8 +226,8 @@ class Hesabix_V2_Orphan_Product_Service
 				continue;
 			}
 
-			// اگر این hesabix_id هنوز نگاشت معتبری دارد (غیر از همان والد یتیم)، رد کن
-			if (isset($mapped_hesabix[ $hid ])) {
+			// اگر این aban_id هنوز نگاشت معتبری دارد (غیر از همان والد یتیم)، رد کن
+			if (isset($mapped_aban[ $hid ])) {
 				$still_parent_orphan = false;
 				$wc_pid = isset($row['wc_parent_id']) ? absint($row['wc_parent_id']) : 0;
 				if ($wc_pid > 0 && isset($parent_null_by_wc[ $wc_pid ]) && (int) $parent_null_by_wc[ $wc_pid ] === $hid) {
@@ -256,15 +256,15 @@ class Hesabix_V2_Orphan_Product_Service
 				$parent_name,
 				isset($row['tier']) ? (string) $row['tier'] : self::TIER_HIGH,
 				isset($row['source']) ? (string) $row['source'] : 'registry',
-				__('ثبت‌شده در رجیستری یتیم‌ها (نگاشت محلی قبلاً پاک شده)', 'hesabix-v2')
+				__('ثبت‌شده در رجیستری یتیم‌ها (نگاشت محلی قبلاً پاک شده)', 'aban-v2')
 			);
 			$cand['status'] = $status;
 			$candidates[ $hid ] = $cand;
 		}
 
-		// سطح متوسط (اختیاری): نام دقیق والد متغیر در حسابیکس بدون نگاشت محلی
+		// سطح متوسط (اختیاری): نام دقیق والد متغیر در آبان بدون نگاشت محلی
 		if ($include_heuristics) {
-			$heuristic = $this->detect_name_heuristics($mapped_hesabix, $variation_parents, $protected, $candidates);
+			$heuristic = $this->detect_name_heuristics($mapped_aban, $variation_parents, $protected, $candidates);
 			foreach ($heuristic as $hid => $row) {
 				$candidates[ $hid ] = $row;
 				self::register(array_merge($row, array('status' => 'pending', 'force_reopen' => true)));
@@ -301,11 +301,11 @@ class Hesabix_V2_Orphan_Product_Service
 				if ($ta !== $tb) {
 					return $ta - $tb;
 				}
-				return ((int) ($a['hesabix_id'] ?? 0)) - ((int) ($b['hesabix_id'] ?? 0));
+				return ((int) ($a['aban_id'] ?? 0)) - ((int) ($b['aban_id'] ?? 0));
 			}
 		);
 
-		Hesabix_V2_Log_Service::info(
+		Aban_V2_Log_Service::info(
 			'Orphan parent products scan completed',
 			array(
 				'entity_type' => 'product',
@@ -320,7 +320,7 @@ class Hesabix_V2_Orphan_Product_Service
 			'counts' => $counts,
 			'message' => sprintf(
 				/* translators: %d candidate count */
-				__('اسکن انجام شد: %d کاندیدا یافت شد.', 'hesabix-v2'),
+				__('اسکن انجام شد: %d کاندیدا یافت شد.', 'aban-v2'),
 				count($list)
 			),
 		);
@@ -329,11 +329,11 @@ class Hesabix_V2_Orphan_Product_Service
 	/**
 	 * پاک‌سازی دسته‌ای کاندیداها.
 	 *
-	 * @param int[] $hesabix_ids
+	 * @param int[] $aban_ids
 	 * @param array{dry_run?:bool,deactivate_if_used?:bool,allow_medium?:bool} $args
 	 * @return array{success:bool,results:array,summary:array,message:string}
 	 */
-	public function cleanup_batch(array $hesabix_ids, array $args = array())
+	public function cleanup_batch(array $aban_ids, array $args = array())
 	{
 		$dry_run = !empty($args['dry_run']);
 		$deactivate_if_used = !isset($args['deactivate_if_used']) || !empty($args['deactivate_if_used']);
@@ -349,7 +349,7 @@ class Hesabix_V2_Orphan_Product_Service
 			'dry_run_in_use' => 0,
 		);
 
-		$ids = array_values(array_unique(array_filter(array_map('absint', $hesabix_ids))));
+		$ids = array_values(array_unique(array_filter(array_map('absint', $aban_ids))));
 		foreach ($ids as $hid) {
 			$one = $this->cleanup_one(
 				$hid,
@@ -386,7 +386,7 @@ class Hesabix_V2_Orphan_Product_Service
 		if ($dry_run) {
 			$message = sprintf(
 				/* translators: 1: deletable 2: in use 3: skipped/errors */
-				__('پیش‌نمایش: %1$d قابل حذف، %2$d در استفاده، %3$d رد/خطا.', 'hesabix-v2'),
+				__('پیش‌نمایش: %1$d قابل حذف، %2$d در استفاده، %3$d رد/خطا.', 'aban-v2'),
 				$summary['dry_run_deletable'],
 				$summary['dry_run_in_use'],
 				$summary['skipped'] + $summary['errors']
@@ -394,7 +394,7 @@ class Hesabix_V2_Orphan_Product_Service
 		} else {
 			$message = sprintf(
 				/* translators: 1: deleted 2: deactivated 3: skipped 4: errors */
-				__('پاک‌سازی: %1$d حذف، %2$d غیرفعال، %3$d رد، %4$d خطا.', 'hesabix-v2'),
+				__('پاک‌سازی: %1$d حذف، %2$d غیرفعال، %3$d رد، %4$d خطا.', 'aban-v2'),
 				$summary['deleted'],
 				$summary['deactivated'],
 				$summary['skipped'],
@@ -414,19 +414,19 @@ class Hesabix_V2_Orphan_Product_Service
 	/**
 	 * پاک‌سازی یک کالا.
 	 *
-	 * @param int   $hesabix_id
+	 * @param int   $aban_id
 	 * @param array $args
 	 * @return array<string, mixed>
 	 */
-	public function cleanup_one($hesabix_id, array $args = array())
+	public function cleanup_one($aban_id, array $args = array())
 	{
-		$hesabix_id = absint($hesabix_id);
+		$aban_id = absint($aban_id);
 		$dry_run = !empty($args['dry_run']);
 		$deactivate_if_used = !isset($args['deactivate_if_used']) || !empty($args['deactivate_if_used']);
 		$allow_medium = !empty($args['allow_medium']);
 
 		$base = array(
-			'hesabix_id' => $hesabix_id,
+			'aban_id' => $aban_id,
 			'success' => false,
 			'action' => 'error',
 			'message' => '',
@@ -437,23 +437,23 @@ class Hesabix_V2_Orphan_Product_Service
 			'parent_name' => '',
 		);
 
-		if ($hesabix_id < 1) {
-			$base['message'] = __('شناسهٔ کالا نامعتبر است.', 'hesabix-v2');
+		if ($aban_id < 1) {
+			$base['message'] = __('شناسهٔ کالا نامعتبر است.', 'aban-v2');
 			return $base;
 		}
 
-		if (in_array($hesabix_id, self::protected_hesabix_ids(), true)) {
+		if (in_array($aban_id, self::protected_aban_ids(), true)) {
 			$base['action'] = 'skipped';
 			$base['success'] = true;
-			$base['message'] = __('این کالا محافظت‌شده است (حمل‌ونقل/کارمزد) و پاک‌سازی نمی‌شود.', 'hesabix-v2');
+			$base['message'] = __('این کالا محافظت‌شده است (حمل‌ونقل/کارمزد) و پاک‌سازی نمی‌شود.', 'aban-v2');
 			return $base;
 		}
 
-		$validation = $this->validate_candidate($hesabix_id, $allow_medium);
+		$validation = $this->validate_candidate($aban_id, $allow_medium);
 		if (empty($validation['ok'])) {
 			$base['action'] = 'skipped';
 			$base['success'] = true;
-			$base['message'] = isset($validation['message']) ? (string) $validation['message'] : __('کاندیدای معتبر نیست.', 'hesabix-v2');
+			$base['message'] = isset($validation['message']) ? (string) $validation['message'] : __('کاندیدای معتبر نیست.', 'aban-v2');
 			$base['tier'] = isset($validation['tier']) ? (string) $validation['tier'] : self::TIER_HIGH;
 			return $base;
 		}
@@ -462,7 +462,7 @@ class Hesabix_V2_Orphan_Product_Service
 		$base['wc_parent_id'] = (int) $validation['wc_parent_id'];
 		$base['parent_name'] = (string) $validation['parent_name'];
 
-		$usage = $this->check_usage($hesabix_id);
+		$usage = $this->check_usage($aban_id);
 		$base['document_types'] = isset($usage['document_types']) && is_array($usage['document_types'])
 			? $usage['document_types']
 			: array();
@@ -470,17 +470,17 @@ class Hesabix_V2_Orphan_Product_Service
 		$base['usage_source'] = isset($usage['source']) ? (string) $usage['source'] : '';
 
 		if (!empty($usage['not_found'])) {
-			$this->update_registry_status($hesabix_id, 'deleted', __('کالا در حسابیکس یافت نشد؛ از رجیستری حذف شد.', 'hesabix-v2'));
-			$this->db->delete_parent_only_product_mapping_by_hesabix_id($hesabix_id);
+			$this->update_registry_status($aban_id, 'deleted', __('کالا در آبان یافت نشد؛ از رجیستری حذف شد.', 'aban-v2'));
+			$this->db->delete_parent_only_product_mapping_by_aban_id($aban_id);
 			$base['success'] = true;
 			$base['action'] = 'deleted';
-			$base['message'] = __('کالا در حسابیکس وجود ندارد؛ نگاشت/رجیستری پاک شد.', 'hesabix-v2');
+			$base['message'] = __('کالا در آبان وجود ندارد؛ نگاشت/رجیستری پاک شد.', 'aban-v2');
 			return $base;
 		}
 
 		if (!empty($usage['error']) && $usage['can_delete'] === null) {
-			$base['message'] = isset($usage['message']) ? (string) $usage['message'] : __('خطا در بررسی استفاده کالا.', 'hesabix-v2');
-			$this->update_registry_status($hesabix_id, 'error', $base['message'], $base['document_types']);
+			$base['message'] = isset($usage['message']) ? (string) $usage['message'] : __('خطا در بررسی استفاده کالا.', 'aban-v2');
+			$this->update_registry_status($aban_id, 'error', $base['message'], $base['document_types']);
 			return $base;
 		}
 
@@ -490,20 +490,20 @@ class Hesabix_V2_Orphan_Product_Service
 				$base['action'] = 'uncertain';
 				$base['message'] = isset($usage['message'])
 					? (string) $usage['message']
-					: __('وضعیت استفاده نامشخص است (API قدیمی). در پاک‌سازی واقعی گارد حذف اعمال می‌شود.', 'hesabix-v2');
+					: __('وضعیت استفاده نامشخص است (API قدیمی). در پاک‌سازی واقعی گارد حذف اعمال می‌شود.', 'aban-v2');
 				return $base;
 			}
 			if (!empty($usage['can_delete'])) {
 				$base['success'] = true;
 				$base['action'] = 'would_delete';
-				$base['message'] = __('قابل حذف: در فاکتور/سند/انبار استفاده نشده است.', 'hesabix-v2');
+				$base['message'] = __('قابل حذف: در فاکتور/سند/انبار استفاده نشده است.', 'aban-v2');
 			} else {
-				$types = !empty($base['document_types']) ? implode('، ', $base['document_types']) : __('نامشخص', 'hesabix-v2');
+				$types = !empty($base['document_types']) ? implode('، ', $base['document_types']) : __('نامشخص', 'aban-v2');
 				$base['success'] = true;
 				$base['action'] = $deactivate_if_used ? 'would_deactivate' : 'in_use';
 				$base['message'] = sprintf(
 					/* translators: %s document types */
-					__('در استفاده است (%s) — حذف نمی‌شود؛ در پاک‌سازی واقعی غیرفعال می‌شود.', 'hesabix-v2'),
+					__('در استفاده است (%s) — حذف نمی‌شود؛ در پاک‌سازی واقعی غیرفعال می‌شود.', 'aban-v2'),
 					$types
 				);
 			}
@@ -511,26 +511,26 @@ class Hesabix_V2_Orphan_Product_Service
 		}
 
 		if (!empty($usage['can_delete'])) {
-			$del = $this->api->delete_product($hesabix_id);
+			$del = $this->api->delete_product($aban_id);
 			if (!empty($del['success'])) {
-				$this->db->delete_parent_only_product_mapping_by_hesabix_id($hesabix_id);
+				$this->db->delete_parent_only_product_mapping_by_aban_id($aban_id);
 				// اگر هنوز نگاشت روی wc_parent با این id باشد
 				if (!empty($validation['wc_parent_id'])) {
 					$m = $this->db->get_mapping('product', (int) $validation['wc_parent_id'], null);
-					if ($m && (int) $m['hesabix_id'] === $hesabix_id) {
+					if ($m && (int) $m['aban_id'] === $aban_id) {
 						$this->db->delete_parent_only_product_mapping((int) $validation['wc_parent_id']);
 					}
 				}
-				$this->update_registry_status($hesabix_id, 'deleted', __('حذف شد.', 'hesabix-v2'));
+				$this->update_registry_status($aban_id, 'deleted', __('حذف شد.', 'aban-v2'));
 				$base['success'] = true;
 				$base['action'] = 'deleted';
-				$base['message'] = __('کالای یتیم با موفقیت از حسابیکس حذف شد.', 'hesabix-v2');
+				$base['message'] = __('کالای یتیم با موفقیت از آبان حذف شد.', 'aban-v2');
 
-				Hesabix_V2_Log_Service::info(
+				Aban_V2_Log_Service::info(
 					'Orphan parent product deleted',
 					array(
 						'entity_type' => 'product',
-						'hesabix_id' => $hesabix_id,
+						'aban_id' => $aban_id,
 						'wc_parent_id' => (int) $validation['wc_parent_id'],
 					)
 				);
@@ -539,15 +539,15 @@ class Hesabix_V2_Orphan_Product_Service
 			}
 
 			// حذف شکست خورد — شاید همزمان استفاده شده
-			$msg = isset($del['message']) ? (string) $del['message'] : __('حذف ناموفق بود.', 'hesabix-v2');
+			$msg = isset($del['message']) ? (string) $del['message'] : __('حذف ناموفق بود.', 'aban-v2');
 			$looks_in_use = (false !== strpos($msg, 'اسناد مرتبط') || false !== strpos($msg, 'استفاده'));
 
 			if ($looks_in_use && $deactivate_if_used) {
-				return $this->deactivate_orphan($hesabix_id, $validation, $base, $msg);
+				return $this->deactivate_orphan($aban_id, $validation, $base, $msg);
 			}
 
 			$base['message'] = $msg;
-			$this->update_registry_status($hesabix_id, 'error', $msg);
+			$this->update_registry_status($aban_id, 'error', $msg);
 			return $base;
 		}
 
@@ -555,32 +555,32 @@ class Hesabix_V2_Orphan_Product_Service
 		if ($deactivate_if_used) {
 			$types = !empty($base['document_types']) ? implode('، ', $base['document_types']) : '';
 			return $this->deactivate_orphan(
-				$hesabix_id,
+				$aban_id,
 				$validation,
 				$base,
 				$types !== ''
-					? sprintf(__('در استفاده: %s', 'hesabix-v2'), $types)
-					: __('در اسناد مرتبط استفاده شده است.', 'hesabix-v2')
+					? sprintf(__('در استفاده: %s', 'aban-v2'), $types)
+					: __('در اسناد مرتبط استفاده شده است.', 'aban-v2')
 			);
 		}
 
 		$base['success'] = true;
 		$base['action'] = 'skipped';
-		$base['message'] = __('کالا در استفاده است و حذف/غیرفعال‌سازی انجام نشد.', 'hesabix-v2');
-		$this->update_registry_status($hesabix_id, 'skipped', $base['message'], $base['document_types']);
+		$base['message'] = __('کالا در استفاده است و حذف/غیرفعال‌سازی انجام نشد.', 'aban-v2');
+		$this->update_registry_status($aban_id, 'skipped', $base['message'], $base['document_types']);
 		return $base;
 	}
 
 	/**
-	 * بررسی استفاده کالا در حسابیکس.
+	 * بررسی استفاده کالا در آبان.
 	 *
-	 * @param int $hesabix_id
+	 * @param int $aban_id
 	 * @return array{can_delete:?bool,is_used:?bool,document_types:array,source:string,error?:bool,not_found?:bool,message?:string}
 	 */
-	public function check_usage($hesabix_id)
+	public function check_usage($aban_id)
 	{
-		$hesabix_id = absint($hesabix_id);
-		$res = $this->api->check_product_usage($hesabix_id);
+		$aban_id = absint($aban_id);
+		$res = $this->api->check_product_usage($aban_id);
 
 		if (!empty($res['success']) && is_array($res['data'])) {
 			$data = $res['data'];
@@ -611,7 +611,7 @@ class Hesabix_V2_Orphan_Product_Service
 		}
 
 		// سرور قدیمی بدون usage-check: وجود کالا را چک کن
-		$get = $this->api->get_product($hesabix_id);
+		$get = $this->api->get_product($aban_id);
 		if (empty($get['success'])) {
 			$gmsg = isset($get['message']) ? (string) $get['message'] : '';
 			$gstatus = isset($get['status_code']) ? (int) $get['status_code'] : 0;
@@ -632,7 +632,7 @@ class Hesabix_V2_Orphan_Product_Service
 				'document_types' => array(),
 				'source' => 'error',
 				'error' => true,
-				'message' => $msg !== '' ? $msg : ($gmsg !== '' ? $gmsg : __('خطا در بررسی کالا.', 'hesabix-v2')),
+				'message' => $msg !== '' ? $msg : ($gmsg !== '' ? $gmsg : __('خطا در بررسی کالا.', 'aban-v2')),
 			);
 		}
 
@@ -643,12 +643,12 @@ class Hesabix_V2_Orphan_Product_Service
 			'document_types' => array(),
 			'source' => 'fallback_probe_delete',
 			'uncertain' => true,
-			'message' => __('endpoint بررسی استفاده در دسترس نیست؛ حذف توسط گارد سرور کنترل می‌شود.', 'hesabix-v2'),
+			'message' => __('endpoint بررسی استفاده در دسترس نیست؛ حذف توسط گارد سرور کنترل می‌شود.', 'aban-v2'),
 		);
 	}
 
 	/**
-	 * @param int    $hesabix_id
+	 * @param int    $aban_id
 	 * @param int    $wc_parent_id
 	 * @param string $parent_name
 	 * @param string $tier
@@ -656,10 +656,10 @@ class Hesabix_V2_Orphan_Product_Service
 	 * @param string $reason
 	 * @return array<string, mixed>
 	 */
-	private function build_candidate_row($hesabix_id, $wc_parent_id, $parent_name, $tier, $source, $reason)
+	private function build_candidate_row($aban_id, $wc_parent_id, $parent_name, $tier, $source, $reason)
 	{
 		return array(
-			'hesabix_id' => (int) $hesabix_id,
+			'aban_id' => (int) $aban_id,
 			'wc_parent_id' => (int) $wc_parent_id,
 			'parent_name' => (string) $parent_name,
 			'tier' => $tier === self::TIER_MEDIUM ? self::TIER_MEDIUM : self::TIER_HIGH,
@@ -671,13 +671,13 @@ class Hesabix_V2_Orphan_Product_Service
 	}
 
 	/**
-	 * @param array<int,bool> $mapped_hesabix
+	 * @param array<int,bool> $mapped_aban
 	 * @param array<int,bool> $variation_parents
 	 * @param array<int,bool> $protected
 	 * @param array<int,array> $already
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function detect_name_heuristics(array $mapped_hesabix, array $variation_parents, array $protected, array $already)
+	private function detect_name_heuristics(array $mapped_aban, array $variation_parents, array $protected, array $already)
 	{
 		$found = array();
 
@@ -727,7 +727,7 @@ class Hesabix_V2_Orphan_Product_Service
 				if ($hid < 1 || $name === '') {
 					continue;
 				}
-				if (isset($protected[ $hid ]) || isset($mapped_hesabix[ $hid ]) || isset($already[ $hid ]) || isset($found[ $hid ])) {
+				if (isset($protected[ $hid ]) || isset($mapped_aban[ $hid ]) || isset($already[ $hid ]) || isset($found[ $hid ])) {
 					continue;
 				}
 				if ($this->normalize_name($name) !== $this->normalize_name($title)) {
@@ -740,7 +740,7 @@ class Hesabix_V2_Orphan_Product_Service
 					$title,
 					self::TIER_MEDIUM,
 					'name_heuristic',
-					__('نام دقیق برابر عنوان والد متغیر و بدون نگاشت محلی (نیاز به تأیید)', 'hesabix-v2')
+					__('نام دقیق برابر عنوان والد متغیر و بدون نگاشت محلی (نیاز به تأیید)', 'aban-v2')
 				);
 			}
 		}
@@ -760,21 +760,21 @@ class Hesabix_V2_Orphan_Product_Service
 	}
 
 	/**
-	 * @param int  $hesabix_id
+	 * @param int  $aban_id
 	 * @param bool $allow_medium
 	 * @return array{ok:bool,message?:string,tier?:string,wc_parent_id?:int,parent_name?:string}
 	 */
-	private function validate_candidate($hesabix_id, $allow_medium)
+	private function validate_candidate($aban_id, $allow_medium)
 	{
 		$registry = self::get_registry();
-		$row = isset($registry[ $hesabix_id ]) ? $registry[ $hesabix_id ] : null;
+		$row = isset($registry[ $aban_id ]) ? $registry[ $aban_id ] : null;
 
 		$mappings = $this->db->get_all_product_mappings();
 		$parent_null_match = null;
 		$used_elsewhere = false;
 
 		foreach ($mappings as $m) {
-			if (!is_array($m) || (int) ($m['hesabix_id'] ?? 0) !== $hesabix_id) {
+			if (!is_array($m) || (int) ($m['aban_id'] ?? 0) !== $aban_id) {
 				continue;
 			}
 			$wc_id = absint($m['wc_id'] ?? 0);
@@ -801,7 +801,7 @@ class Hesabix_V2_Orphan_Product_Service
 		if ($used_elsewhere && !$parent_null_match) {
 			return array(
 				'ok' => false,
-				'message' => __('این شناسه هنوز نگاشت معتبر دارد و یتیم محسوب نمی‌شود.', 'hesabix-v2'),
+				'message' => __('این شناسه هنوز نگاشت معتبر دارد و یتیم محسوب نمی‌شود.', 'aban-v2'),
 			);
 		}
 
@@ -819,7 +819,7 @@ class Hesabix_V2_Orphan_Product_Service
 			if ($tier === self::TIER_MEDIUM && !$allow_medium) {
 				return array(
 					'ok' => false,
-					'message' => __('کاندیدای سطح متوسط فقط با تأیید صریح پاک‌سازی می‌شود.', 'hesabix-v2'),
+					'message' => __('کاندیدای سطح متوسط فقط با تأیید صریح پاک‌سازی می‌شود.', 'aban-v2'),
 					'tier' => self::TIER_MEDIUM,
 				);
 			}
@@ -828,7 +828,7 @@ class Hesabix_V2_Orphan_Product_Service
 			if ($status === 'deleted') {
 				return array(
 					'ok' => false,
-					'message' => __('این مورد قبلاً حذف شده است.', 'hesabix-v2'),
+					'message' => __('این مورد قبلاً حذف شده است.', 'aban-v2'),
 				);
 			}
 
@@ -842,21 +842,21 @@ class Hesabix_V2_Orphan_Product_Service
 
 		return array(
 			'ok' => false,
-			'message' => __('کاندیدا در اسکن/رجیستری یافت نشد. ابتدا اسکن کنید.', 'hesabix-v2'),
+			'message' => __('کاندیدا در اسکن/رجیستری یافت نشد. ابتدا اسکن کنید.', 'aban-v2'),
 		);
 	}
 
 	/**
-	 * @param int                  $hesabix_id
+	 * @param int                  $aban_id
 	 * @param array<string,mixed>  $validation
 	 * @param array<string,mixed>  $base
 	 * @param string               $reason
 	 * @return array<string, mixed>
 	 */
-	private function deactivate_orphan($hesabix_id, array $validation, array $base, $reason)
+	private function deactivate_orphan($aban_id, array $validation, array $base, $reason)
 	{
 		$upd = $this->api->update_product(
-			$hesabix_id,
+			$aban_id,
 			array(
 				'is_active' => false,
 			)
@@ -866,28 +866,28 @@ class Hesabix_V2_Orphan_Product_Service
 			// نگاشت محلی والد را قطع کن تا دوباره لینک نشود
 			if (!empty($validation['wc_parent_id'])) {
 				$m = $this->db->get_mapping('product', (int) $validation['wc_parent_id'], null);
-				if ($m && (int) $m['hesabix_id'] === $hesabix_id) {
+				if ($m && (int) $m['aban_id'] === $aban_id) {
 					$this->db->delete_parent_only_product_mapping((int) $validation['wc_parent_id']);
 				}
 			}
-			$this->db->delete_parent_only_product_mapping_by_hesabix_id($hesabix_id);
+			$this->db->delete_parent_only_product_mapping_by_aban_id($aban_id);
 
 			$msg = sprintf(
 				/* translators: %s reason */
-				__('غیرفعال شد (حذف نشد): %s', 'hesabix-v2'),
+				__('غیرفعال شد (حذف نشد): %s', 'aban-v2'),
 				$reason
 			);
-			$this->update_registry_status($hesabix_id, 'deactivated', $msg, isset($base['document_types']) ? $base['document_types'] : array());
+			$this->update_registry_status($aban_id, 'deactivated', $msg, isset($base['document_types']) ? $base['document_types'] : array());
 
 			$base['success'] = true;
 			$base['action'] = 'deactivated';
 			$base['message'] = $msg;
 
-			Hesabix_V2_Log_Service::info(
+			Aban_V2_Log_Service::info(
 				'Orphan parent product deactivated',
 				array(
 					'entity_type' => 'product',
-					'hesabix_id' => $hesabix_id,
+					'aban_id' => $aban_id,
 					'wc_parent_id' => (int) ($validation['wc_parent_id'] ?? 0),
 					'reason' => $reason,
 				)
@@ -898,34 +898,34 @@ class Hesabix_V2_Orphan_Product_Service
 
 		$base['message'] = isset($upd['message'])
 			? (string) $upd['message']
-			: __('غیرفعال‌سازی ناموفق بود.', 'hesabix-v2');
-		$this->update_registry_status($hesabix_id, 'error', $base['message']);
+			: __('غیرفعال‌سازی ناموفق بود.', 'aban-v2');
+		$this->update_registry_status($aban_id, 'error', $base['message']);
 		return $base;
 	}
 
 	/**
-	 * @param int         $hesabix_id
+	 * @param int         $aban_id
 	 * @param string      $status
 	 * @param string      $message
 	 * @param array       $document_types
 	 * @return void
 	 */
-	private function update_registry_status($hesabix_id, $status, $message = '', array $document_types = array())
+	private function update_registry_status($aban_id, $status, $message = '', array $document_types = array())
 	{
 		$registry = self::get_registry();
-		if (!isset($registry[ $hesabix_id ]) || !is_array($registry[ $hesabix_id ])) {
-			$registry[ $hesabix_id ] = array(
-				'hesabix_id' => $hesabix_id,
+		if (!isset($registry[ $aban_id ]) || !is_array($registry[ $aban_id ])) {
+			$registry[ $aban_id ] = array(
+				'aban_id' => $aban_id,
 				'tier' => self::TIER_HIGH,
 				'source' => 'cleanup',
 			);
 		}
 
-		$registry[ $hesabix_id ]['status'] = $status;
-		$registry[ $hesabix_id ]['last_message'] = $message;
-		$registry[ $hesabix_id ]['updated_at'] = current_time('mysql');
+		$registry[ $aban_id ]['status'] = $status;
+		$registry[ $aban_id ]['last_message'] = $message;
+		$registry[ $aban_id ]['updated_at'] = current_time('mysql');
 		if (!empty($document_types)) {
-			$registry[ $hesabix_id ]['document_types'] = $document_types;
+			$registry[ $aban_id ]['document_types'] = $document_types;
 		}
 
 		self::save_registry($registry);

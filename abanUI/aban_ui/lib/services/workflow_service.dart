@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
 
 class WorkflowService {
   final ApiClient _apiClient;

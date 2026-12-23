@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/backup_service.dart';
-import 'package:hesabix_ui/services/business_ftp_backup_service.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/backup_service.dart';
+import 'package:aban_ui/services/business_ftp_backup_service.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import '../../../utils/job_status_utils.dart';
 import '../../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 import 'api_sync_dialog.dart';
 import '../../../widgets/backup/messenger_sync_dialog.dart';
 
@@ -310,7 +310,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'اتصال مستقیم به API سایر نرم‌افزارها (شامل حسابیکس) جهت دریافت و بروزرسانی خودکار اشخاص، کالاها، حساب‌ها و اسناد در آبان',
+                          'اتصال مستقیم به API سایر نرم‌افزارها (شامل آبان) جهت دریافت و بروزرسانی خودکار اشخاص، کالاها، حساب‌ها و اسناد در آبان',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
                         ),
                       ],

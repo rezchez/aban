@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/widgets/support/operator_inbox_list.dart';
+import 'package:aban_ui/widgets/support/operator_inbox_list.dart';
 
 /// Slim command palette focused on power actions (open by ID, bulk ops, views).
 class OperatorCommandPalette extends StatefulWidget {

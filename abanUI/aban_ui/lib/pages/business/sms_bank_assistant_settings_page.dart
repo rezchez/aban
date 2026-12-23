@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
+import 'package:aban_ui/utils/number_formatters.dart' show formatWithThousands;
 
 import '../../core/android_sms_bank_platform.dart';
 import '../../core/api_client.dart';
@@ -241,7 +241,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
       return Scaffold(
         appBar: AppBar(
           title: const Text('دستیار پیامک بانکی'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(
           child: Padding(
@@ -258,7 +258,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     return Scaffold(
       appBar: AppBar(
         title: const Text('دستیار پیامک بانکی'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (_saving)
             const Padding(

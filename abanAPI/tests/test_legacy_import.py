@@ -1,4 +1,4 @@
-"""Tests for legacy Hesabix v1 API import helpers."""
+"""Tests for legacy Aban v1 API import helpers."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def test_format_legacy_validation_error_economic_id_too_long():
     msg = format_legacy_validation_error(exc_info.value, stage="ایجاد کسب‌وکار")
     assert "شناسه اقتصادی" in msg
     assert "50" in msg
-    assert "حسابیکس قبلی" in msg
+    assert "آبان قبلی" in msg
     assert "errors.pydantic.dev" not in msg
     assert "string_too_long" not in msg
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/customer_model.dart';
-import 'package:hesabix_ui/models/invoice_line_item.dart';
-import 'package:hesabix_ui/models/quick_sales_parked_sale.dart';
+import 'package:aban_ui/models/customer_model.dart';
+import 'package:aban_ui/models/invoice_line_item.dart';
+import 'package:aban_ui/models/quick_sales_parked_sale.dart';
 
 void main() {
   test('parked sale round-trips cart, customer and totals', () {

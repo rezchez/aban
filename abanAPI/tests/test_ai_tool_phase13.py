@@ -113,13 +113,13 @@ def test_kill_switch_turns_canary_into_control_without_restart(monkeypatch):
     live = resolve_indexed_assignment(business_id=bid, user_id=1)
     assert live.enabled is True
     assert live.arm == "experiment"
-    monkeypatch.setenv("HESABIX_INDEXED_CANDIDATE_KILL", "1")
+    monkeypatch.setenv("ABAN_INDEXED_CANDIDATE_KILL", "1")
     assert indexed_kill_switch_on() is True
     killed = resolve_indexed_assignment(business_id=bid, user_id=1)
     assert killed.enabled is False
     assert killed.arm == "control"
     assert killed.killed is True
-    monkeypatch.delenv("HESABIX_INDEXED_CANDIDATE_KILL")
+    monkeypatch.delenv("ABAN_INDEXED_CANDIDATE_KILL")
     restored = resolve_indexed_assignment(business_id=bid, user_id=1)
     assert restored.enabled is True
 

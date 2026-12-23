@@ -64,7 +64,7 @@ val resolvedNdkVersion: String? = run {
         val best = pickNewestNdk(complete)
         if (best != null) {
             logger.lifecycle(
-                "Hesabix: preferred NDK '$pNdk' not under Sdk/ndk (or incomplete); " +
+                "Aban: preferred NDK '$pNdk' not under Sdk/ndk (or incomplete); " +
                     "using newest local kit with source.properties: $best",
             )
             return@run best
@@ -74,9 +74,9 @@ val resolvedNdkVersion: String? = run {
 }
 
 android {
-    namespace = "ir.hsxn.hesabix_ui"
+    namespace = "ir.hsxn.aban_ui"
     compileSdk = 36
-    // Hesabix: pure Dart/Kotlin app without native C++ compilation; keep ndkVersion unset
+    // Aban: pure Dart/Kotlin app without native C++ compilation; keep ndkVersion unset
     // if (resolvedNdkVersion != null) {
     //     ndkVersion = resolvedNdkVersion
     // }

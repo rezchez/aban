@@ -83,7 +83,7 @@ except Exception as e:
 ### 1. ری‌استارت سرور API:
 ```bash
 # اگر از systemd استفاده می‌کنید:
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 
 # یا اگر از Docker استفاده می‌کنید:
 docker-compose restart api
@@ -99,7 +99,7 @@ docker-compose restart api
 ### 3. بررسی لاگ‌ها:
 ```bash
 # بررسی لاگ‌های API
-tail -f /var/log/hesabix/api.log | grep -i workflow
+tail -f /var/log/aban/api.log | grep -i workflow
 
 # یا اگر از Docker استفاده می‌کنید:
 docker-compose logs -f api | grep -i workflow

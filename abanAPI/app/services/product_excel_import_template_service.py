@@ -188,7 +188,7 @@ def _write_header_row(ws: Worksheet, headers: Sequence[str], fills: Sequence[Pat
         cell.border = border
         help_text = (helps[col - 1] or "").strip()
         if help_text:
-            cell.comment = Comment(help_text, "Hesabix")
+            cell.comment = Comment(help_text, "Aban")
     ws.row_dimensions[1].height = 28
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = f"A1:{get_column_letter(len(headers))}1"

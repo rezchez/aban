@@ -1,8 +1,8 @@
 <?php
 /**
- * قالب صفحه ثبت‌نام (عضویت) — طرح Hesabix2
+ * قالب صفحه ثبت‌نام (عضویت) — طرح Aban2
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if (!defined('ABSPATH')) {
@@ -22,9 +22,9 @@ if (!get_option('users_can_register')) {
 $error   = '';
 $success = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hesabix2_register_nonce'])) {
-    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['hesabix2_register_nonce'])), 'hesabix2_register')) {
-        $error = __('خطا در اعتبارسنجی. لطفاً دوباره تلاش کنید.', 'hesabix2');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aban2_register_nonce'])) {
+    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aban2_register_nonce'])), 'aban2_register')) {
+        $error = __('خطا در اعتبارسنجی. لطفاً دوباره تلاش کنید.', 'aban2');
     } else {
         $user_login = isset($_POST['user_login']) ? sanitize_user(wp_unslash($_POST['user_login']), true) : '';
         $email      = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
@@ -33,17 +33,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hesabix2_register_non
         $display    = isset($_POST['display_name']) ? sanitize_text_field(wp_unslash($_POST['display_name'])) : '';
 
         if (empty($user_login) || empty($email) || empty($password)) {
-            $error = __('تمام فیلدهای ضروری را پر کنید.', 'hesabix2');
+            $error = __('تمام فیلدهای ضروری را پر کنید.', 'aban2');
         } elseif (!is_email($email)) {
-            $error = __('ایمیل معتبر نیست.', 'hesabix2');
+            $error = __('ایمیل معتبر نیست.', 'aban2');
         } elseif (strlen($password) < 6) {
-            $error = __('کلمه عبور باید حداقل ۶ کاراکتر باشد.', 'hesabix2');
+            $error = __('کلمه عبور باید حداقل ۶ کاراکتر باشد.', 'aban2');
         } elseif ($password !== $password2) {
-            $error = __('کلمه‌های عبور یکسان نیستند.', 'hesabix2');
+            $error = __('کلمه‌های عبور یکسان نیستند.', 'aban2');
         } elseif (username_exists($user_login)) {
-            $error = __('این نام کاربری قبلاً ثبت شده است.', 'hesabix2');
+            $error = __('این نام کاربری قبلاً ثبت شده است.', 'aban2');
         } elseif (email_exists($email)) {
-            $error = __('این ایمیل قبلاً ثبت شده است.', 'hesabix2');
+            $error = __('این ایمیل قبلاً ثبت شده است.', 'aban2');
         } else {
             $user_id = wp_create_user($user_login, $password, $email);
             if (is_wp_error($user_id)) {
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hesabix2_register_non
                 if ($display) {
                     wp_update_user(array('ID' => $user_id, 'display_name' => $display));
                 }
-                $success = __('ثبت‌نام با موفقیت انجام شد. اکنون می‌توانید وارد شوید.', 'hesabix2');
+                $success = __('ثبت‌نام با موفقیت انجام شد. اکنون می‌توانید وارد شوید.', 'aban2');
             }
         }
     }
@@ -111,7 +111,7 @@ get_header();
                 <?php else : ?>
 
                 <form method="post" action="<?php echo esc_url(get_permalink()); ?>" class="auth-form" novalidate>
-                    <?php wp_nonce_field('hesabix2_register', 'hesabix2_register_nonce'); ?>
+                    <?php wp_nonce_field('aban2_register', 'aban2_register_nonce'); ?>
 
                     <div class="auth-field">
                         <label for="display_name" class="auth-label">نام نمایشی</label>

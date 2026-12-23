@@ -13,7 +13,7 @@ Friend Class BaseDataTransferService
 
     Public Async Function RunAsync(
         session As MigrationSession,
-        api As HesabixApiClient,
+        api As AbanApiClient,
         selectedModules As IEnumerable(Of MigrationModule),
         currencyId As Integer,
         Optional resetCheckpoint As Boolean = False,
@@ -51,7 +51,7 @@ Friend Class BaseDataTransferService
         Return store.FilePath
     End Function
 
-    Private Async Function TransferWarehouses(session As MigrationSession, api As HesabixApiClient, businessId As Integer, cp As TransferCheckpoint, store As CheckpointStore, ct As CancellationToken) As Task
+    Private Async Function TransferWarehouses(session As MigrationSession, api As AbanApiClient, businessId As Integer, cp As TransferCheckpoint, store As CheckpointStore, ct As CancellationToken) As Task
         Dim key = MigrationModule.Warehouses.ToString()
         Dim modCp = cp.EnsureModule(key)
         If modCp.Completed Then
@@ -94,7 +94,7 @@ Friend Class BaseDataTransferService
                 modCp.Failed.Remove(row.Key)
                 existing(codeKey) = id
                 RaiseProgress("انبارها", i, rows.Count, "ایجاد شد: " & row.Name)
-            Catch ex As HesabixApiException When String.Equals(ex.ErrorCode, "DUPLICATE_WAREHOUSE_CODE", StringComparison.OrdinalIgnoreCase)
+            Catch ex As AbanApiException When String.Equals(ex.ErrorCode, "DUPLICATE_WAREHOUSE_CODE", StringComparison.OrdinalIgnoreCase)
                 duplicateWh = True
                 createErr = ex
             Catch ex As Exception
@@ -123,7 +123,7 @@ Friend Class BaseDataTransferService
         store.Save(cp)
     End Function
 
-    Private Shared Async Function TryLinkWarehouse(api As HesabixApiClient, businessId As Integer, code As String, ct As CancellationToken) As Task(Of Integer)
+    Private Shared Async Function TryLinkWarehouse(api As AbanApiClient, businessId As Integer, code As String, ct As CancellationToken) As Task(Of Integer)
         Try
             Dim map = Await api.ListWarehousesAsync(businessId, ct).ConfigureAwait(False)
             Dim id As Integer
@@ -133,7 +133,7 @@ Friend Class BaseDataTransferService
         Return 0
     End Function
 
-    Private Async Function TransferPersons(session As MigrationSession, api As HesabixApiClient, businessId As Integer, cp As TransferCheckpoint, store As CheckpointStore, skipOpeningBalances As Boolean, ct As CancellationToken) As Task
+    Private Async Function TransferPersons(session As MigrationSession, api As AbanApiClient, businessId As Integer, cp As TransferCheckpoint, store As CheckpointStore, skipOpeningBalances As Boolean, ct As CancellationToken) As Task
         Dim key = MigrationModule.Persons.ToString()
         Dim modCp = cp.EnsureModule(key)
         If modCp.Completed Then
@@ -402,7 +402,7 @@ Friend Class BaseDataTransferService
         Return payload
     End Function
 
-    Private Async Function TransferBanks(session As MigrationSession, api As HesabixApiClient, businessId As Integer, currencyId As Integer, cp As TransferCheckpoint, store As CheckpointStore, ct As CancellationToken) As Task
+    Private Async Function TransferBanks(session As MigrationSession, api As AbanApiClient, businessId As Integer, currencyId As Integer, cp As TransferCheckpoint, store As CheckpointStore, ct As CancellationToken) As Task
         Dim key = MigrationModule.BankAccounts.ToString()
         Dim modCp = cp.EnsureModule(key)
         If modCp.Completed Then
@@ -444,7 +444,7 @@ Friend Class BaseDataTransferService
         store.Save(cp)
     End Function
 
-    Private Async Function TransferCash(session As MigrationSession, api As HesabixApiClient, businessId As Integer, currencyId As Integer, isRegister As Boolean, cp As TransferCheckpoint, store As CheckpointStore, ct As CancellationToken) As Task
+    Private Async Function TransferCash(session As MigrationSession, api As AbanApiClient, businessId As Integer, currencyId As Integer, isRegister As Boolean, cp As TransferCheckpoint, store As CheckpointStore, ct As CancellationToken) As Task
         Dim modKey = If(isRegister, MigrationModule.CashRegisters, MigrationModule.PettyCash).ToString()
         Dim title = If(isRegister, "صندوق", "تنخواه")
         Dim modCp = cp.EnsureModule(modKey)
@@ -488,7 +488,7 @@ Friend Class BaseDataTransferService
         store.Save(cp)
     End Function
 
-    Private Async Function TransferProducts(session As MigrationSession, api As HesabixApiClient, businessId As Integer, warehouseMap As ModuleCheckpoint, cp As TransferCheckpoint, store As CheckpointStore, skipOpeningBalances As Boolean, ct As CancellationToken) As Task
+    Private Async Function TransferProducts(session As MigrationSession, api As AbanApiClient, businessId As Integer, warehouseMap As ModuleCheckpoint, cp As TransferCheckpoint, store As CheckpointStore, skipOpeningBalances As Boolean, ct As CancellationToken) As Task
         Dim key = MigrationModule.Products.ToString()
         Dim modCp = cp.EnsureModule(key)
         If modCp.Completed Then

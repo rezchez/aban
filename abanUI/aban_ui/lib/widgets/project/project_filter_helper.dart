@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/widgets/project/project_selector_widget.dart';
 
 /// Helper widget برای افزودن فیلتر پروژه به صفحات
 class ProjectFilterWidget extends StatelessWidget {

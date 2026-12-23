@@ -9,7 +9,7 @@
 ### ✅ موارد موجود
 
 1. **صفحه فعال‌سازی وجود دارد**:
-   - فایل: `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart`
+   - فایل: `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart`
    - صفحه کاملاً پیاده‌سازی شده و آماده استفاده است
    - شامل فرم کامل برای ورود اطلاعات فعال‌سازی
 

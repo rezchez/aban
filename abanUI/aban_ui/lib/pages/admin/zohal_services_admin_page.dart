@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/zohal_service.dart';
 import '../../services/currency_service.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 class ZohalServicesAdminPage extends StatefulWidget {
   const ZohalServicesAdminPage({super.key});

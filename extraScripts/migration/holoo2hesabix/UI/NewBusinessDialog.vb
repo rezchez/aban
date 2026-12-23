@@ -3,7 +3,7 @@ Imports System.Threading
 Friend Class NewBusinessDialog
     Inherits Form
 
-    Private ReadOnly _api As HesabixApiClient
+    Private ReadOnly _api As AbanApiClient
     Private ReadOnly _session As MigrationSession
 
     Private ReadOnly _fldName As ModernTextField
@@ -16,9 +16,9 @@ Friend Class NewBusinessDialog
     Private ReadOnly _statusBanner As ContextBanner
     Private _cts As CancellationTokenSource
 
-    Public Property CreatedBusiness As HesabixBusiness
+    Public Property CreatedBusiness As AbanBusiness
 
-    Public Sub New(session As MigrationSession, api As HesabixApiClient)
+    Public Sub New(session As MigrationSession, api As AbanApiClient)
         _session = session
         _api = api
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
-import 'package:hesabix_ui/widgets/zohal/common/zohal_field_labels.dart';
+import 'package:aban_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
+import 'package:aban_ui/widgets/zohal/common/zohal_field_labels.dart';
 
 /// ویجت فرم ورودی برای تبدیل فارسی به فینگلیش
 class PersianToFinglishWidget extends ZohalInquiryFormWidget {

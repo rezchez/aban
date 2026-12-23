@@ -1,4 +1,4 @@
-package ir.hsxn.hesabix_ui.smsbank
+package ir.hsxn.aban_ui.smsbank
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,16 +8,16 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import ir.hsxn.hesabix_ui.MainActivity
-import ir.hsxn.hesabix_ui.R
+import ir.hsxn.aban_ui.MainActivity
+import ir.hsxn.aban_ui.R
 import org.json.JSONObject
 import java.text.NumberFormat
 import java.util.Locale
 
 object SmsBankNotifier {
-    const val CHANNEL_ID = "hesabix_sms_bank_v1"
-    const val ACTION_OPEN = "ir.hsxn.hesabix_ui.SMS_BANK_OPEN"
-    const val ACTION_DISMISS = "ir.hsxn.hesabix_ui.SMS_BANK_DISMISS"
+    const val CHANNEL_ID = "aban_sms_bank_v1"
+    const val ACTION_OPEN = "ir.hsxn.aban_ui.SMS_BANK_OPEN"
+    const val ACTION_DISMISS = "ir.hsxn.aban_ui.SMS_BANK_DISMISS"
     const val EXTRA_EVENT_ID = "sms_bank_event_id"
     const val EXTRA_ACTION = "sms_bank_action"
 
@@ -64,7 +64,7 @@ object SmsBankNotifier {
         if (bizName.isNotEmpty()) body += " · $bizName"
         else if (needsChoice) body += " · چند کسب‌وکار محتمل"
 
-        // Do not set intent.data — Flutter GoRouter would map hesabix://sms-bank/capture
+        // Do not set intent.data — Flutter GoRouter would map aban://sms-bank/capture
         // to /capture (no route → 404). Event id is delivered via EXTRA_EVENT_ID.
         val openIntent = Intent(context, MainActivity::class.java).apply {
             action = ACTION_OPEN
@@ -93,7 +93,7 @@ object SmsBankNotifier {
         val notifId = (eventId.hashCode() and 0x7fffffff)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_hesabix)
+            .setSmallIcon(R.drawable.ic_stat_aban)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

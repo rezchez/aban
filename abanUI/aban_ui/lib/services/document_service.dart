@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/models/document_model.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/models/document_model.dart';
 import 'document_policy_guard.dart';
 
 /// سرویس مدیریت اسناد حسابداری

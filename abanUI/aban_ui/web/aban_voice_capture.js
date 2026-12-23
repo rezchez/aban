@@ -57,7 +57,7 @@
     mode = 'webm';
   }
 
-  globalThis.HesabixVoiceCapture = {
+  globalThis.AbanVoiceCapture = {
     supportsWebmOpus,
     async start(ctx, targetRate, onPcmFrame, onWebmChunk) {
       await this.stop();

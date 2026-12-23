@@ -13,7 +13,7 @@ class PayrollCalendarUtils {
     String fallback = '-',
     dynamic rawValue,
   }) {
-    return HesabixDateUtils.formatApiDateForDisplay(
+    return AbanDateUtils.formatApiDateForDisplay(
       value,
       isJalali,
       fallback: fallback,
@@ -27,7 +27,7 @@ class PayrollCalendarUtils {
     bool isJalali, {
     String fallback = '-',
   }) {
-    return HesabixDateUtils.formatApiDateForDisplay(
+    return AbanDateUtils.formatApiDateForDisplay(
       row[key],
       isJalali,
       fallback: fallback,

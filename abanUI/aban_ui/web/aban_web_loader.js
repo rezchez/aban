@@ -1,5 +1,5 @@
 /**
- * Hesabix Web — Initial loader UI (i18n, theme, progress, slow-load extras).
+ * Aban Web — Initial loader UI (i18n, theme, progress, slow-load extras).
  */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
   }
 
   function readBrandEarly() {
-    var raw = storageGetEarly('hesabix_theme_brand');
+    var raw = storageGetEarly('aban_theme_brand');
     if (raw == null || raw === '') return null;
     var parsed = parseStoredEarly(raw);
     var s = String(parsed != null ? parsed : raw).trim();
@@ -116,7 +116,7 @@
 
   function readLocaleFromStorage() {
     var keys = [
-      'hesabix_locale',
+      'aban_locale',
       'flutter.app_locale_code',
       'flutter.String.app_locale_code',
     ];
@@ -130,7 +130,7 @@
   }
 
   function readBrandFromStorage() {
-    var keys = ['hesabix_theme_brand'];
+    var keys = ['aban_theme_brand'];
     for (var i = 0; i < keys.length; i++) {
       var raw = storageGet(keys[i]);
       if (raw == null || raw === '') continue;
@@ -168,7 +168,7 @@
   }
 
   function readThemeModeFromStorage() {
-    var keys = ['hesabix_theme_mode', 'flutter.theme_mode'];
+    var keys = ['aban_theme_mode', 'flutter.theme_mode'];
     for (var i = 0; i < keys.length; i++) {
       var raw = storageGet(keys[i]);
       if (raw == null || raw === '') continue;
@@ -356,7 +356,7 @@
     }, 420);
   }
 
-  window.__hesabixLoaderUI = {
+  window.__abanLoaderUI = {
     setLoadingPhase: applyLoadingPhase,
     setDownloadProgress: setDownloadProgress,
     setInitProgress: setInitProgress,
@@ -368,7 +368,7 @@
     detectLocale: detectLocale,
   };
 
-  window.__hesabixSignalAppReady = function () {
+  window.__abanSignalAppReady = function () {
     setStatusKey('statusDone');
     setInitProgress(100, 8, 8, 'statusDone');
     hideLoadingScreen();
@@ -399,7 +399,7 @@
   setTimeout(function () {
     var screen = document.getElementById('flutter-loading-screen');
     if (screen && !screen.classList.contains('hidden') && !appReadySignaled) {
-      console.warn('[Hesabix] Loader fallback timeout');
+      console.warn('[Aban] Loader fallback timeout');
       hideLoadingScreen();
     }
   }, 120000);

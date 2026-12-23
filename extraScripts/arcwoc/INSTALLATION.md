@@ -1,4 +1,4 @@
-# 📘 راهنمای نصب و راه‌اندازی Hesabix V2
+# 📘 راهنمای نصب و راه‌اندازی Aban V2
 
 ## 📋 پیش‌نیازها
 
@@ -8,7 +8,7 @@
 - ✅ ووکامرس نسخه 6.0 یا بالاتر
 - ✅ PHP نسخه 7.4 یا بالاتر
 - ✅ حساب کاربری فعال در [hesabix.ir](https://hesabix.ir)
-- ✅ حداقل یک کسب‌وکار ایجاد شده در حسابیکس
+- ✅ حداقل یک کسب‌وکار ایجاد شده در آبان
 
 ---
 
@@ -16,7 +16,7 @@
 
 ### روش 1: آپلود از طریق وردپرس
 
-1. پوشه `hesabixwcplugin-v2` را به صورت ZIP فشرده کنید
+1. پوشه `abanwcplugin-v2` را به صورت ZIP فشرده کنید
 2. وارد پنل مدیریت وردپرس شوید
 3. به **افزونه‌ها > افزودن** بروید
 4. روی **آپلود افزونه** کلیک کنید
@@ -27,8 +27,8 @@
 
 ```bash
 cd /var/www/your-site/wp-content/plugins/
-cp -r /path/to/hesabixwcplugin-v2 .
-chown -R www-data:www-data hesabixwcplugin-v2
+cp -r /path/to/abanwcplugin-v2 .
+chown -R www-data:www-data abanwcplugin-v2
 ```
 
 سپس از پنل مدیریت وردپرس، افزونه را فعال کنید.
@@ -39,7 +39,7 @@ chown -R www-data:www-data hesabixwcplugin-v2
 
 پس از فعال‌سازی، به طور خودکار به **Setup Wizard** هدایت می‌شوید.
 
-### قدم 1: ورود به حساب حسابیکس
+### قدم 1: ورود به حساب آبان
 
 ```
 📧 ایمیل: your-email@example.com
@@ -100,7 +100,7 @@ chown -R www-data:www-data hesabixwcplugin-v2
 
 ```php
 // روش 1: از طریق Setup Wizard (توصیه می‌شود)
-// روش 2: دستی از پنل حسابیکس
+// روش 2: دستی از پنل آبان
 
 // ورود به hesabix.ir
 // Settings → API Keys → Create New Key
@@ -109,15 +109,15 @@ chown -R www-data:www-data hesabixwcplugin-v2
 ### 2. ذخیره تنظیمات در دیتابیس
 
 ```php
-update_option('hesabix_v2_api_key', 'hsx_your_api_key_here');
-update_option('hesabix_v2_business_id', 123);
-update_option('hesabix_v2_fiscal_year_id', 10);
-update_option('hesabix_v2_enabled', true);
+update_option('aban_v2_api_key', 'hsx_your_api_key_here');
+update_option('aban_v2_business_id', 123);
+update_option('aban_v2_fiscal_year_id', 10);
+update_option('aban_v2_enabled', true);
 ```
 
 ### 3. تست اتصال
 
-به **حسابیکس V2 > داشبورد** بروید و روی **تست اتصال** کلیک کنید.
+به **آبان V2 > داشبورد** بروید و روی **تست اتصال** کلیک کنید.
 
 ---
 
@@ -126,7 +126,7 @@ update_option('hesabix_v2_enabled', true);
 ### همگام‌سازی محصولات
 
 ```
-حسابیکس V2 > همگام‌سازی > همگام‌سازی همه محصولات
+آبان V2 > همگام‌سازی > همگام‌سازی همه محصولات
 ```
 
 این عملیات:
@@ -140,7 +140,7 @@ update_option('hesabix_v2_enabled', true);
 ### همگام‌سازی مشتریان
 
 ```
-حسابیکس V2 > همگام‌سازی > همگام‌سازی همه مشتریان
+آبان V2 > همگام‌سازی > همگام‌سازی همه مشتریان
 ```
 
 **زمان تخمینی:** ~1 ثانیه برای هر مشتری
@@ -161,7 +161,7 @@ update_option('hesabix_v2_enabled', true);
 ### داشبورد
 
 ```
-حسابیکس V2 > داشبورد
+آبان V2 > داشبورد
 ```
 
 نمایش می‌دهد:
@@ -173,7 +173,7 @@ update_option('hesabix_v2_enabled', true);
 ### لاگ‌ها
 
 ```
-حسابیکس V2 > لاگ‌ها
+آبان V2 > لاگ‌ها
 ```
 
 نمایش می‌دهد:
@@ -189,35 +189,35 @@ update_option('hesabix_v2_enabled', true);
 ### هنگام اضافه کردن محصول جدید
 
 1. محصول را در ووکامرس ایجاد کنید
-2. **خودکار**: محصول در حسابیکس ایجاد می‌شود
-3. در صفحه ویرایش محصول، کد حسابیکس نمایش داده می‌شود
+2. **خودکار**: محصول در آبان ایجاد می‌شود
+3. در صفحه ویرایش محصول، کد آبان نمایش داده می‌شود
 
 ### هنگام ثبت سفارش جدید
 
 1. مشتری سفارش ثبت می‌کند
 2. **خودکار**: 
-   - مشتری در حسابیکس ایجاد می‌شود (اگر وجود نداشته باشد)
-   - فاکتور فروش در حسابیکس ایجاد می‌شود
+   - مشتری در آبان ایجاد می‌شود (اگر وجود نداشته باشد)
+   - فاکتور فروش در آبان ایجاد می‌شود
 3. شماره فاکتور به سفارش اضافه می‌شود
 
-### مشاهده فاکتور در حسابیکس
+### مشاهده فاکتور در آبان
 
 ```
 وردپرس: سفارش #1234
          ↓
-حسابیکس: فاکتور فروش #5678
+آبان: فاکتور فروش #5678
 ```
 
 در صفحه سفارش، یادداشتی اضافه می‌شود:
 ```
-فاکتور در حسابیکس ایجاد شد. شناسه: 5678
+فاکتور در آبان ایجاد شد. شناسه: 5678
 ```
 
 ---
 
 ## 🔄 مایگریشن از نسخه قدیمی
 
-اگر نسخه قدیمی (`hesabixwcplugin`) نصب دارید:
+اگر نسخه قدیمی (`abanwcplugin`) نصب دارید:
 
 ### مرحله 1: نصب نسخه جدید
 
@@ -227,7 +227,7 @@ update_option('hesabix_v2_enabled', true);
 ### مرحله 2: اجرای ابزار مایگریشن
 
 ```
-حسابیکس V2 > مایگریشن > شروع مایگریشن
+آبان V2 > مایگریشن > شروع مایگریشن
 ```
 
 این ابزار:
@@ -240,14 +240,14 @@ update_option('hesabix_v2_enabled', true);
 
 - چند محصول را ویرایش کنید
 - چند سفارش تست ثبت کنید
-- بررسی کنید که در حسابیکس درست ثبت می‌شوند
+- بررسی کنید که در آبان درست ثبت می‌شوند
 
 ### مرحله 4: غیرفعال‌سازی نسخه قدیمی
 
 وقتی مطمئن شدید همه چیز درست کار می‌کند:
 
 ```
-افزونه‌ها > Hesabix: WooCommerce (قدیمی) > غیرفعال
+افزونه‌ها > Aban: WooCommerce (قدیمی) > غیرفعال
 ```
 
 **⚠️ توجه:** نسخه قدیمی را حذف نکنید! فقط غیرفعال کنید.
@@ -276,7 +276,7 @@ tail -f /var/www/your-site/wp-content/debug.log
 4. فعال کردن Debug Mode و بررسی لاگ‌ها
 
 ```php
-update_option('hesabix_v2_debug_mode', true);
+update_option('aban_v2_debug_mode', true);
 ```
 
 ### مشکل: محصولات همگام نمی‌شوند
@@ -301,7 +301,7 @@ update_option('hesabix_v2_debug_mode', true);
 ### مشاهده Mappings
 
 ```sql
-SELECT * FROM wp_hesabix_v2 
+SELECT * FROM wp_aban_v2 
 WHERE entity_type = 'product' 
 LIMIT 10;
 ```
@@ -311,13 +311,13 @@ LIMIT 10;
 ```php
 // Clear all mappings (احتیاط!)
 global $wpdb;
-$wpdb->query("TRUNCATE TABLE {$wpdb->prefix}hesabix_v2");
+$wpdb->query("TRUNCATE TABLE {$wpdb->prefix}aban_v2");
 ```
 
 ### Export لاگ‌ها
 
 ```
-حسابیکس V2 > لاگ‌ها > دانلود لاگ امروز
+آبان V2 > لاگ‌ها > دانلود لاگ امروز
 ```
 
 ---
@@ -329,21 +329,21 @@ $wpdb->query("TRUNCATE TABLE {$wpdb->prefix}hesabix_v2");
 API Key در دیتابیس وردپرس ذخیره می‌شود:
 
 ```
-wp_options.option_name = 'hesabix_v2_api_key'
+wp_options.option_name = 'aban_v2_api_key'
 ```
 
 **توصیه‌های امنیتی:**
 1. ✅ دسترسی به دیتابیس را محدود کنید
 2. ✅ از SSL استفاده کنید
 3. ✅ Backup منظم بگیرید
-4. ✅ IP Whitelist تنظیم کنید (در حسابیکس)
+4. ✅ IP Whitelist تنظیم کنید (در آبان)
 
 ### محافظت از لاگ‌ها
 
 لاگ‌ها در مسیر زیر ذخیره می‌شوند:
 
 ```
-wp-content/uploads/hesabix-v2-logs/
+wp-content/uploads/aban-v2-logs/
 ```
 
 این پوشه با `.htaccess` محافظت شده و قابل دسترسی مستقیم نیست.
@@ -365,7 +365,7 @@ wp-content/uploads/hesabix-v2-logs/
 ```php
 // Activator به طور خودکار دیتابیس را به‌روزرسانی می‌کند
 // در صورت نیاز، دستی:
-Hesabix_V2_Activator::activate();
+Aban_V2_Activator::activate();
 ```
 
 ---
@@ -393,7 +393,7 @@ Hesabix_V2_Activator::activate();
 
 - 🌐 وب‌سایت: [hesabix.ir/support](https://hesabix.ir/support)
 - 📧 ایمیل: support@hesabix.ir
-- 📱 تلگرام: @HesabixSupport
+- 📱 تلگرام: @AbanSupport
 
 ---
 
@@ -413,7 +413,7 @@ Hesabix_V2_Activator::activate();
 - [ ] اتصال تست شد (موفق بود)
 - [ ] یک محصول تست همگام شد
 - [ ] یک سفارش تست ثبت شد
-- [ ] فاکتور در حسابیکس ایجاد شد
+- [ ] فاکتور در آبان ایجاد شد
 - [ ] لاگ‌ها بررسی شدند
 - [ ] تنظیمات همگام‌سازی خودکار فعال شد
 

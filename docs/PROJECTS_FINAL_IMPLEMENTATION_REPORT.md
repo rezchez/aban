@@ -208,7 +208,7 @@ alembic upgrade head
 
 ### 2. Restart
 ```bash
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 # یا
 ./run_local.sh
 ```
@@ -486,7 +486,7 @@ stats = get_project_statistics(db, project_id=1)
 ### Frontend: استفاده از Widget
 ```dart
 // در هر صفحه‌ای که نیاز به فیلتر پروژه دارید
-import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
+import 'package:aban_ui/widgets/project/project_selector_widget.dart';
 
 int? _selectedProjectId;
 

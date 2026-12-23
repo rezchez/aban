@@ -34,8 +34,8 @@
 2. **psycopg2-binary** (قبلاً نصب شده است)
 
 ### تنظیمات پیش‌فرض:
-- **MySQL**: 185.8.172.57:3306/hesabixpy (root/136431)
-- **PostgreSQL**: localhost:5432/hesabix (hesabix/@@babaK24055)
+- **MySQL**: 185.8.172.57:3306/abanpy (root/136431)
+- **PostgreSQL**: localhost:5432/aban (aban/@@babaK24055)
 
 ## 🚀 نحوه اجرا
 
@@ -47,7 +47,7 @@
 
 2. Backup از PostgreSQL:
    ```bash
-   pg_dump -U hesabix -d hesabix -h localhost -F c -f backup_before_migration.dump
+   pg_dump -U aban -d aban -h localhost -F c -f backup_before_migration.dump
    ```
 
 ### اجرای migration:

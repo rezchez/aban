@@ -90,7 +90,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
 
   void _registerViewFactory() {
     final vt =
-        'hesabix-web-barcode-${identityHashCode(this)}-${DateTime.now().microsecondsSinceEpoch}';
+        'aban-web-barcode-${identityHashCode(this)}-${DateTime.now().microsecondsSinceEpoch}';
     _viewType = vt;
     ui_web.platformViewRegistry.registerViewFactory(vt, (int viewId) {
       final video = web.HTMLVideoElement();

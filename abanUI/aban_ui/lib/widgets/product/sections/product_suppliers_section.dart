@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../../models/person_model.dart';
 import '../../../models/person_social_platforms.dart';
@@ -9,7 +9,7 @@ import '../../../services/person_service.dart';
 import '../../../utils/responsive_helper.dart';
 import '../../../utils/snackbar_helper.dart';
 import '../../invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ProductSuppliersSection extends StatefulWidget {
   final int businessId;

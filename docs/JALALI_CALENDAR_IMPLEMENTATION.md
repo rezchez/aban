@@ -1,4 +1,4 @@
-# راهنمای پیاده‌سازی تقویم شمسی در Hesabix
+# راهنمای پیاده‌سازی تقویم شمسی در Aban
 
 ## ✅ پیاده‌سازی کامل شده
 
@@ -20,22 +20,22 @@
 
 ### 🎨 Frontend (Flutter)
 
-#### 1. **Jalali Converter** (`/hesabixUI/hesabix_ui/lib/core/jalali_converter.dart`)
+#### 1. **Jalali Converter** (`/abanUI/aban_ui/lib/core/jalali_converter.dart`)
 - الگوریتم‌های دقیق تبدیل تاریخ
 - پشتیبانی کامل از تقویم شمسی
 - نام ماه‌ها و روزهای هفته فارسی
 
-#### 2. **Jalali DatePicker** (`/hesabixUI/hesabix_ui/lib/widgets/jalali_date_picker.dart`)
+#### 2. **Jalali DatePicker** (`/abanUI/aban_ui/lib/widgets/jalali_date_picker.dart`)
 - DatePicker سفارشی برای تقویم شمسی
 - UI کامل با نام ماه‌ها و روزهای فارسی
 - ناوبری ماه و سال
 
-#### 3. **Calendar Controller** (`/hesabixUI/hesabix_ui/lib/core/calendar_controller.dart`)
+#### 3. **Calendar Controller** (`/abanUI/aban_ui/lib/core/calendar_controller.dart`)
 - مدیریت حالت تقویم (شمسی/میلادی)
 - ذخیره تنظیمات کاربر
 - همگام‌سازی با API
 
-#### 4. **Calendar Switcher** (`/hesabixUI/hesabix_ui/lib/widgets/calendar_switcher.dart`)
+#### 4. **Calendar Switcher** (`/abanUI/aban_ui/lib/widgets/calendar_switcher.dart`)
 - ویجت تعویض تقویم
 - طراحی مشابه Language Switcher
 - پشتیبانی چندزبانه
@@ -137,7 +137,7 @@ formatted_date = CalendarConverter.format_datetime(
 
 ```bash
 # تست Frontend
-cd hesabixUI/hesabix_ui
+cd abanUI/aban_ui
 flutter analyze
 flutter build web
 
@@ -176,4 +176,4 @@ enum CalendarType { gregorian, jalali, hijri } // اضافه کردن تقویم
 
 ## 🎉 نتیجه
 
-تقویم شمسی به صورت کامل و دقیق در پروژه Hesabix پیاده‌سازی شده است. کاربران می‌توانند بین تقویم میلادی و شمسی جابجا شوند و تمام تاریخ‌ها بر اساس تقویم انتخابی نمایش داده می‌شوند.
+تقویم شمسی به صورت کامل و دقیق در پروژه Aban پیاده‌سازی شده است. کاربران می‌توانند بین تقویم میلادی و شمسی جابجا شوند و تمام تاریخ‌ها بر اساس تقویم انتخابی نمایش داده می‌شوند.

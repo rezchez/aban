@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/admin_currencies_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/admin_currencies_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 
 /// مدیریت ارزهای سیستم: اعشار، گرد کردن، افزودن و حذف (با شرایط).
 class CurrenciesAdminPage extends StatefulWidget {

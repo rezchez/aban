@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/utils/customer_quick_entry.dart';
+import 'package:aban_ui/utils/customer_quick_entry.dart';
 
 void main() {
   group('customer quick entry parser', () {

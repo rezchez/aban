@@ -59,7 +59,7 @@ ADAPTIVE_K_MIN_LIVE_SAMPLES = 500
 HYBRID_TOOL_DISCOVERY = False
 # Derived inverted index → candidate N → existing ranker.
 # False = not 100%. Percent canary is independent. Set False + percent 0, or
-# HESABIX_INDEXED_CANDIDATE_KILL=1, to stop canary without touching Adaptive K.
+# ABAN_INDEXED_CANDIDATE_KILL=1, to stop canary without touching Adaptive K.
 INDEXED_CANDIDATE_RETRIEVAL = False
 # First live canary. Allowed: 0, 5, 10, 25, 50, 100. Does not enable Adaptive K.
 INDEXED_CANDIDATE_ROLLOUT_PERCENT = 5
@@ -71,7 +71,7 @@ CANDIDATE_RETRIEVAL_N = 100
 # Canary: empty / weak / inconsistent index → full authorized ranker, never fail open.
 INDEXED_CANDIDATE_FALLBACK = True
 # Channel names forced to control without killing the whole canary. Empty = none.
-# Runtime: HESABIX_INDEXED_CANDIDATE_CHANNEL_HOLD=ticket,crm
+# Runtime: ABAN_INDEXED_CANDIDATE_CHANNEL_HOLD=ticket,crm
 INDEXED_CANDIDATE_CHANNEL_HOLD: tuple = ()
 # Optional ANN candidate generator. Never replaces keyword retrieval.
 VECTOR_CANDIDATE_RETRIEVAL = False
@@ -95,7 +95,7 @@ PROVIDERS_WITH_FORCED_TOOLS = frozenset({"openai", "anthropic"})
 # بافر SSE برای Last-Event-ID — حافظه + Redis در صورت فعال بودن
 SSE_EVENT_BUFFER_MAX = 400
 SSE_EVENT_BUFFER_TTL_SEC = 15 * 60
-SSE_EVENT_REDIS_KEY_PREFIX = "hesabix:ai:sse:"
+SSE_EVENT_REDIS_KEY_PREFIX = "aban:ai:sse:"
 SSE_SCHEMA_VERSION = 1
 # اگر producer روی این worker نباشد، RUNNING تازه یعنی هنوز زنده است
 LIVE_RUN_STALE_SEC = 180

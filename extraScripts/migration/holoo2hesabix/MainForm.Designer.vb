@@ -28,7 +28,7 @@ Partial Class MainForm
         Me.RightToLeftLayout = True
         Me.ShowIcon = True
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
-        Me.Text = "Holoo2Hesabix — انتقال اطلاعات از هلو به حسابیکس"
+        Me.Text = "Holoo2Aban — انتقال اطلاعات از هلو به آبان"
         Me.ResumeLayout(False)
     End Sub
 

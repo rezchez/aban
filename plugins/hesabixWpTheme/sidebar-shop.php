@@ -2,15 +2,15 @@
 /**
  * نوار کناری ویجت فروشگاه (فراخوان از WooCommerce یا قالب).
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! is_active_sidebar( 'hesabix2-shop-sidebar' ) ) {
+if ( ! is_active_sidebar( 'aban2-shop-sidebar' ) ) {
 	return;
 }
 
-dynamic_sidebar( 'hesabix2-shop-sidebar' );
+dynamic_sidebar( 'aban2-shop-sidebar' );

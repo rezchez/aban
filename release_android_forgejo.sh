@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Publish the current Android APK as a Forgejo release for hesabix/arc.
+# Publish the current Android APK as a Forgejo release for aban/arc.
 #
-# Version is read from hesabixUI/hesabix_ui/pubspec.yaml (MAJOR.MINOR.PATCH).
+# Version is read from abanUI/aban_ui/pubspec.yaml (MAJOR.MINOR.PATCH).
 # Tag, release name, and asset name follow ANDROID_AUTO_UPDATE.md:
 #   tag:        70.11.123
 #   asset:      app-release.70.11.123.apk
@@ -21,10 +21,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$SCRIPT_DIR"
 
-DEFAULT_PUBSPEC="hesabixUI/hesabix_ui/pubspec.yaml"
-DEFAULT_APK="hesabixUI/hesabix_ui/build/app/outputs/flutter-apk/app-release.apk"
+DEFAULT_PUBSPEC="abanUI/aban_ui/pubspec.yaml"
+DEFAULT_APK="abanUI/aban_ui/build/app/outputs/flutter-apk/app-release.apk"
 DEFAULT_API_BASE="https://source.hesabix.ir/api/v1"
-DEFAULT_OWNER="hesabix"
+DEFAULT_OWNER="aban"
 DEFAULT_REPO="arc"
 DEFAULT_TARGET="master"
 
@@ -160,7 +160,7 @@ fi
 
 ASSET_NAME="app-release.${VERSION_NAME}.apk"
 BODY="${BODY:-- انتشار نسخه اندروید ${VERSION_NAME}
-- به‌روزرسانی از ریلیزهای رسمی حسابیکس}"
+- به‌روزرسانی از ریلیزهای رسمی آبان}"
 
 if [[ -n "$TOKEN" ]]; then
   AUTH_ARGS=(-H "Authorization: token ${TOKEN}")

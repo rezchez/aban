@@ -9,13 +9,13 @@
 
 > به‌روزرسانی پیاده‌سازی: فاز ۰ و ۱ کامل شده؛ فازهای ۲ (ضبط/گزارش/CRM عمیق)، ۳ (داشبورد زنده/کنترل تماس)، ۴ (DLQ/متریک) و اسکفولد فاز ۵ (Softphone) در کد پیاده شده‌اند. **هسته Softphone Media Relay (فاز ۵/سند جدا) از ۱۴۰۵/۰۵/۱۵ در حال پیاده‌سازی است** — جزئیات و چک‌لیست: `TELEPHONY_SOFTPHONE_MEDIA_RELAY_EXECUTION_SCENARIO.md`.
 
-این سند مرجع واحد برای پیاده‌سازی افزونه تلفنی حسابیکس است. هر فاز باید فقط بر اساس همین سند و چک‌لیست پذیرش همان فاز انجام شود.
+این سند مرجع واحد برای پیاده‌سازی افزونه تلفنی آبان است. هر فاز باید فقط بر اساس همین سند و چک‌لیست پذیرش همان فاز انجام شود.
 
 ---
 
 ## ۰. خلاصه اجرایی
 
-حسابیکس امروز CRM، اشخاص، مانده حساب، فعالیت نوع `call`، اعلان WebSocket، مارکت‌پلیس افزونه و چندسکویی Flutter (وب / اندروید / iOS / دسکتاپ) دارد، اما **هیچ لایه CTI/Asterisk ندارد**.
+آبان امروز CRM، اشخاص، مانده حساب، فعالیت نوع `call`، اعلان WebSocket، مارکت‌پلیس افزونه و چندسکویی Flutter (وب / اندروید / iOS / دسکتاپ) دارد، اما **هیچ لایه CTI/Asterisk ندارد**.
 
 افزونه باید:
 
@@ -33,7 +33,7 @@
 |--------|--------|
 | تماس از CRM در MVP | Click-to-Call با AMI Originate (نه Softphone) |
 | Softphone WebRTC | فقط فاز ۵ (اختیاری) |
-| نصب روی ایزابل | الزامی — Hesabix Telephony Connector |
+| نصب روی ایزابل | الزامی — Aban Telephony Connector |
 | تاریخچه تماس | جدول first-class `telephony_calls` + Activity اختیاری |
 | تیکت از تماس | در MVP = وظیفه/فعالیت CRM؛ ماژول تیکت کسب‌وکار خارج از scope |
 | ضبط مکالمه | لینک/پروکسی از PBX + آپلود اختیاری به `file_storage` |
@@ -45,7 +45,7 @@
 
 ### ۱.۱ هدف
 
-ارائه یک افزونه مارکت‌پلیس که کسب‌وکار بتواند مرکز تلفن Issabel/Asterisk خود را به حسابیکس وصل کند و اپراتورها بتوانند تماس را ببینند، بگیرند، ثبت کنند و با پرونده مشتری ادامه دهند — روی وب، موبایل و دسکتاپ.
+ارائه یک افزونه مارکت‌پلیس که کسب‌وکار بتواند مرکز تلفن Issabel/Asterisk خود را به آبان وصل کند و اپراتورها بتوانند تماس را ببینند، بگیرند، ثبت کنند و با پرونده مشتری ادامه دهند — روی وب، موبایل و دسکتاپ.
 
 ### ۱.۲ داخل محدوده (In Scope)
 
@@ -61,7 +61,7 @@
 
 - جایگزینی کامل Issabel (IVR builder، مدیریت کامل dialplan)
 - ماژول تیکت پشتیبانی کسب‌وکار جدید (تا وقتی جداگانه تعریف نشود)
-- تماس ویدیویی / تماس AI voice موجود حسابیکس
+- تماس ویدیویی / تماس AI voice موجود آبان
 - یکپارچگی با PBXهای غیر Asterisk-family (مثل ۳CX، FreePBX جدا — مگر سازگاری AMI حفظ شود)
 - ضبط مکالمه قانونی/قضاوت حقوقی (مسئولیت پیکربندی با مشتری است)
 
@@ -108,13 +108,13 @@
                                 │ REST + WebSocket (/ws/notifications
                                 │  + /ws/telephony اختیاری)
 ┌───────────────────────────────┴─────────────────────────────────┐
-│                     Hesabix API (FastAPI)                        │
+│                     Aban API (FastAPI)                        │
 │  telephony_* routers · plugin gate · phone normalizer            │
 │  CRM / Person / Balance / Check / FileStorage / Workflow hooks   │
 └───────────────────────────────▲─────────────────────────────────┘
                                 │ HTTPS Webhook + Command API
 ┌───────────────────────────────┴─────────────────────────────────┐
-│              Hesabix Telephony Connector (on Issabel)            │
+│              Aban Telephony Connector (on Issabel)            │
 │  AMI listener · event mapper · CDR poll · recording index        │
 │  command executor (Originate/Hangup/Transfer/Hold)               │
 └───────────────────────────────▲─────────────────────────────────┘
@@ -195,7 +195,7 @@
 
 ### ۴.۳ `telephony_user_extensions`
 
-نگاشت کاربر حسابیکس ↔ داخلی در یک کسب‌وکار.
+نگاشت کاربر آبان ↔ داخلی در یک کسب‌وکار.
 
 | فیلد | نوع | توضیح |
 |------|-----|--------|
@@ -355,13 +355,13 @@
 
 ---
 
-## ۶. پروتکل Connector ↔ Hesabix
+## ۶. پروتکل Connector ↔ Aban
 
 ### ۶.۱ احراز هویت
 
 - هنگام ساخت PBX در UI: توکن یک‌بارمصرف نمایش داده می‌شود؛ فقط hash ذخیره می‌شود.
 - Header: `Authorization: Bearer <connector_token>`
-- همچنین `X-Hesabix-Business-Id` و `X-Hesabix-Pbx-Id` برای دفاع در عمق
+- همچنین `X-Aban-Business-Id` و `X-Aban-Pbx-Id` برای دفاع در عمق
 
 ### ۶.۲ Heartbeat
 
@@ -414,7 +414,7 @@
 
 پردازش باید idempotent بر اساس `(pbx_id, event_id)` یا `(pbx_id, uniqueid, type)`.
 
-### ۶.۴ دستورات از Hesabix به Connector
+### ۶.۴ دستورات از Aban به Connector
 
 Connector یا:
 
@@ -449,25 +449,25 @@ Connector یا:
 - فقط HTTPS outbound از PBX
 - توکن قابل rotate از UI
 - Rate limit روی endpoints کانکتور
-- عدم پذیرش raw AMI از اینترنت به Hesabix
+- عدم پذیرش raw AMI از اینترنت به Aban
 
 ### ۶.۶ پکیج نصب Connector
 
 مسیر پیشنهادی ریپو:
 
-`extraScripts/HesabixTelephonyConnector/`
+`extraScripts/AbanTelephonyConnector/`
 
 شامل:
 
 - سرویس systemd
-- فایل config (`hesabix-url`, `token`, `ami-host`, `ami-user`, `ami-secret`)
+- فایل config (`aban-url`, `token`, `ami-host`, `ami-user`, `ami-secret`)
 - اسکریپت نصب Issabel (CentOS/Rocky متداول)
 - README فارسی نصب
 - قابلیت dry-run تست AMI
 
 ---
 
-## ۷. API حسابیکس (قرارداد اجرایی)
+## ۷. API آبان (قرارداد اجرایی)
 
 پایه: `/api/v1/telephony/...`  
 همه endpointهای کاربری با:
@@ -583,7 +583,7 @@ Payload نمونه Screen Pop:
 
 ---
 
-## ۹. یکپارچگی با حسابیکس
+## ۹. یکپارچگی با آبان
 
 ### ۹.۱ CRM
 
@@ -639,11 +639,11 @@ Actions پیشنهادی: ایجاد وظیفه، ارسال اعلان، ایج
    - ظاهر شدن Pop با slide + fade
    - pulse ملایم وضعیت «زنگ می‌خورد»
    - انتقال وضعیت تماس در Phone Bar (idle → ringing → in-call)
-6. **تایپوگرافی:** هم‌خوان با سیستم فونت حسابیکس (ایران‌یکان/فونت فعلی اپ) — از Inter/Roboto/Arial استفاده نشود اگر اپ فونت برند دارد.
+6. **تایپوگرافی:** هم‌خوان با سیستم فونت آبان (ایران‌یکان/فونت فعلی اپ) — از Inter/Roboto/Arial استفاده نشود اگر اپ فونت برند دارد.
 7. **رنگ:** متغیرهای اختصاصی telephony در تم موجود؛ از تم بنفش پیش‌فرض AI و پس‌زمینه کرم کلیشه‌ای پرهیز شود. پیشنهاد:
    - Idle: سبز ملایم وضعیت
    - Ringing: کهربایی/نارنجی هشدار
-   - In-call: آبی عملیاتی حسابیکس (یا primary موجود)
+   - In-call: آبی عملیاتی آبان (یا primary موجود)
    - Missed: قرمز سیستمی موجود
 8. **Dense on desktop, focused on mobile:** دسکتاپ اطلاعات بیشتر؛ موبایل فقط تصمیم‌های فوری.
 
@@ -841,7 +841,7 @@ abanAPI/
 ### ۱۱.۲ Frontend
 
 ```
-hesabixUI/hesabix_ui/lib/
+abanUI/aban_ui/lib/
   pages/business/telephony/
     telephony_shell_bar.dart
     telephony_dialer_sheet.dart
@@ -867,7 +867,7 @@ hesabixUI/hesabix_ui/lib/
 ### ۱۱.۳ Connector
 
 ```
-extraScripts/HesabixTelephonyConnector/
+extraScripts/AbanTelephonyConnector/
   README.md
   install.sh
   config.example.env
@@ -875,10 +875,10 @@ extraScripts/HesabixTelephonyConnector/
     main.py
     ami_client.py
     event_mapper.py
-    hesabix_client.py
+    aban_client.py
     commands.py
     recordings.py
-  systemd/hesabix-telephony-connector.service
+  systemd/aban-telephony-connector.service
 ```
 
 ---
@@ -932,7 +932,7 @@ extraScripts/HesabixTelephonyConnector/
 - originate
 - heartbeat
 - نصب‌نامه Issabel
-- صف محلی retry اگر Hesabix در دسترس نبود
+- صف محلی retry اگر Aban در دسترس نبود
 
 #### ۱.C Flutter UI
 
@@ -1099,7 +1099,7 @@ extraScripts/HesabixTelephonyConnector/
 1. توکن Connector فقط hash در DB
 2. ضبط مکالمه فقط با permission
 3. URL ضبط زمان‌دار یا stream احراز‌هویت‌شده — لینک عمومی خام ممنوع
-4. AMI credential فقط روی سرور مشتری (Connector)، نه در کلود حسابیکس
+4. AMI credential فقط روی سرور مشتری (Connector)، نه در کلود آبان
 5. Audit برای listen recording و control commands
 6. حداقل داده در WS (بدون ارسال کامل تاریخچه مالی در خود event اگر سنگین است؛ client می‌تواند context را fetch کند — یا نسخه خلاصه)
 

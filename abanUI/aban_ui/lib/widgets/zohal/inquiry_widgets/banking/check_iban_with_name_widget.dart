@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
-import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
-import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
-import 'package:hesabix_ui/widgets/zohal/common/zohal_field_labels.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
+import 'package:aban_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
+import 'package:aban_ui/widgets/zohal/common/zohal_validators.dart';
+import 'package:aban_ui/widgets/zohal/common/zohal_input_formatters.dart';
+import 'package:aban_ui/widgets/zohal/common/zohal_field_labels.dart';
+import 'package:aban_ui/utils/number_normalizer.dart';
 
 /// ویجت فرم ورودی برای تطابق شبا و نام صاحب حساب
 class CheckIbanWithNameWidget extends ZohalInquiryFormWidget {

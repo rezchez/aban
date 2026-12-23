@@ -5,7 +5,7 @@
 # upstream: میرور لیارا https://package-mirror.liara.ir/repository/pypi/
 # مسیر کلاینت: /simple/... و /packages/... (مثل PyPI) → به /repository/pypi/... روی لیارا نگاشت می‌شود.
 #
-# X-Forwarded-For/X-Real-IP به upstream نمی‌رود (هم‌راستا با سایر آینه‌های hesabix؛ سیاست Runflare دیگر اعمال نیست).
+# X-Forwarded-For/X-Real-IP به upstream نمی‌رود (هم‌راستا با سایر آینه‌های aban؛ سیاست Runflare دیگر اعمال نیست).
 
     location ^~ /packages/ {
         limit_req zone=pypi_req burst=100 nodelay;

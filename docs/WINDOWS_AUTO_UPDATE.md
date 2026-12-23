@@ -3,7 +3,7 @@
 ## هدف
 
 کاربران دسکتاپ ویندوز، هنگام انتشار نسخهٔ جدید در
-[ریلیزهای مخزن](https://source.hesabix.ir/hesabix/arc/releases) اعلان بگیرند،
+[ریلیزهای مخزن](https://source.hesabix.ir/aban/arc/releases) اعلان بگیرند،
 بستهٔ نصب (MSI/Setup) را دانلود کنند و نصب‌کننده را اجرا کنند.
 
 **وب و اندروید تحت تأثیر قرار نمی‌گیرند.** ماژول فقط وقتی
@@ -19,7 +19,7 @@
 |------|--------|
 | منبع حقیقت | تگ ریلیز Forgejo (`tag_name`) = `MAJOR.MINOR.PATCH` |
 | نسخه نصب‌شده | `PackageInfo.version` از Flutter / `pubspec.yaml` |
-| asset ویندوز | ترجیح: `hesabix-windows.<version>.msi` سپس هر `.msi`، سپس setup-like `.exe` |
+| asset ویندوز | ترجیح: `aban-windows.<version>.msi` سپس هر `.msi`، سپس setup-like `.exe` |
 | ریلیز فقط اندروید | اگر تگ جدیدتر باشد ولی asset ویندوز نباشد → برای ویندوز «به‌روز» (بدون اعلان) |
 
 ## سناریوی کاربر
@@ -33,7 +33,7 @@
 
 ## API
 
-- `GET https://source.hesabix.ir/api/v1/repos/hesabix/arc/releases/latest`
+- `GET https://source.hesabix.ir/api/v1/repos/aban/arc/releases/latest`
 - دانلود از `assets[].browser_download_url` (فقط assetهای ویندوز)
 
 ## پایپ‌لاین بیلد و انتشار
@@ -46,7 +46,7 @@
 .\build_windows.ps1 -Mode release -Clean
 
 # 3) ساخت MSI با Advanced Installer (با امضای دیجیتال در صورت تنظیم گواهی)
-$env:WIN_CODESIGN_PFX='C:\secrets\hesabix-codesign.pfx'
+$env:WIN_CODESIGN_PFX='C:\secrets\aban-codesign.pfx'
 $env:WIN_CODESIGN_PASSWORD='...'
 .\build_windows_installer.ps1 -RequireSign
 
@@ -71,4 +71,4 @@ $env:FORGEJO_TOKEN='...'
 
 - MSI و فایل‌های داخل بسته باید با **گواهی Code Signing معتبر (OV/EV)** امضا شوند؛ در غیر این صورت SmartScreen یا سیاست سازمانی نصب را مسدود می‌کند. جزئیات: `installer/windows/README.md#code-signing`
 - برای جایگزینی فایل‌های در حال اجرا، اپ پس از شروع نصب‌کننده بسته می‌شود (UAC ممکن است ظاهر شود).
-- ریلیز مشترک با اندروید: یک تگ، چند asset (`app-release.*.apk` + `hesabix-windows.*.msi`).
+- ریلیز مشترک با اندروید: یک تگ، چند asset (`app-release.*.apk` + `aban-windows.*.msi`).

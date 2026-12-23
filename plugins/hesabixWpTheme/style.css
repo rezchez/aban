@@ -1,18 +1,18 @@
 /*
-Theme Name: Hesabix2
+Theme Name: Aban2
 Theme URI: https://hesabix.ir
-Author: Hesabix Team
+Author: Aban Team
 Author URI: https://hesabix.ir
-Description: قالب معرفی حسابیکس — پلتفرم جامع مدیریت کسب‌وکار با هوش مصنوعی (مالی، CRM، عملیات، باشگاه، چت، ورک‌فلو). مناسب سایت محصول و مستندات.
+Description: قالب معرفی آبان — پلتفرم جامع مدیریت کسب‌وکار با هوش مصنوعی (مالی، CRM، عملیات، باشگاه، چت، ورک‌فلو). مناسب سایت محصول و مستندات.
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.0
 Version: 0.1
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Text Domain: hesabix2
+Text Domain: aban2
 
-Hesabix2 — قالب وردپرس برای معرفی محصول حسابیکس و محتوای مرتبط با پلتفرم
+Aban2 — قالب وردپرس برای معرفی محصول آبان و محتوای مرتبط با پلتفرم
 */
 
 /* تنظیمات پایه */
@@ -179,14 +179,14 @@ Hesabix2 — قالب وردپرس برای معرفی محصول حسابیکس
 
 /* آمار کنار هر ردیف لیست سوال — مرز بین محتوای کارت و اعدادِ رأی/پاسخ (جهت‌نشان) */
 @media (min-width: 640px) {
-    .hesabix2-ap-item-stats {
+    .aban2-ap-item-stats {
         border-inline-start: 1px solid var(--slate-100);
         padding-inline-start: 1rem;
     }
 }
 
 /* صفحه‌بندی استاندارد AnsPress داخل لفافٔ قالب */
-.hesabix2-ap-pagination-wrap .ap-pagination {
+.aban2-ap-pagination-wrap .ap-pagination {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -560,38 +560,38 @@ header nav a:focus {
 }
 
 /* منوی موبایل - دراور از راست، تاچ‌فرندلی */
-.hesabix-mobile-menu {
+.aban-mobile-menu {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition: opacity 0.25s ease, visibility 0.25s ease;
 }
-.hesabix-mobile-menu.is-open {
+.aban-mobile-menu.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
-.hesabix-mobile-backdrop {
+.aban-mobile-backdrop {
     opacity: 0;
     transition: opacity 0.25s ease;
 }
-.hesabix-mobile-menu.is-open .hesabix-mobile-backdrop {
+.aban-mobile-menu.is-open .aban-mobile-backdrop {
     opacity: 1;
 }
-.hesabix-mobile-drawer {
+.aban-mobile-drawer {
     transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform;
 }
-.hesabix-mobile-menu.is-open .hesabix-mobile-drawer {
+.aban-mobile-menu.is-open .aban-mobile-drawer {
     transform: translateX(0);
 }
-body.hesabix-menu-open {
+body.aban-menu-open {
     overflow: hidden !important;
 }
 
 .nav-mobile-list,
-.hesabix-mobile-menu nav ul {
+.aban-mobile-menu nav ul {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -600,10 +600,10 @@ body.hesabix-menu-open {
     padding: 0;
 }
 .nav-mobile-list li,
-.hesabix-mobile-menu nav ul li { margin: 0; }
+.aban-mobile-menu nav ul li { margin: 0; }
 .nav-mobile-list a,
-.hesabix-mobile-menu nav ul li a,
-.hesabix-mobile-link {
+.aban-mobile-menu nav ul li a,
+.aban-mobile-link {
     display: flex;
     align-items: center;
     min-height: 48px;
@@ -616,10 +616,10 @@ body.hesabix-menu-open {
 }
 .nav-mobile-list a:hover,
 .nav-mobile-list a:focus,
-.hesabix-mobile-menu nav ul li a:hover,
-.hesabix-mobile-menu nav ul li a:focus,
-.hesabix-mobile-link:hover,
-.hesabix-mobile-link:focus {
+.aban-mobile-menu nav ul li a:hover,
+.aban-mobile-menu nav ul li a:focus,
+.aban-mobile-link:hover,
+.aban-mobile-link:focus {
     color: var(--primary);
     background: #e0f2fe;
 }
@@ -984,7 +984,7 @@ body.hesabix-menu-open {
 .blog-pagination .page-numbers:hover,
 .blog-pagination .page-numbers.current { background: #f1f5f9; color: #0f172a; }
 
-/* لیست وبلاگ - طرح کارتی (الهام از Hesabix) */
+/* لیست وبلاگ - طرح کارتی (الهام از Aban) */
 .blog-hero-title { text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
 .blog-hero-desc { text-shadow: 0 1px 1px rgba(0,0,0,0.05); }
 .blog-card-glow {
@@ -1130,7 +1130,7 @@ body.hesabix-menu-open {
     .page-title { font-size: 2.5rem; }
 }
 
-/* برگه — استایل مشابه Hesabix (کارت روی پس‌زمینه خاکستری) */
+/* برگه — استایل مشابه Aban (کارت روی پس‌زمینه خاکستری) */
 .page-wrap {
     min-height: 70vh;
     background-color: var(--slate-50);
@@ -1879,52 +1879,52 @@ body.is-wedocs .wedocs-outer { padding-top: 1.5rem; padding-bottom: 3rem; }
 .wedocs-shortcode-wrap ul.wedocs-doc-sections ul.children li { margin: 0.25rem 0; }
 
 /* صفحه نخست — لوگوی حامیان (خاکستری تا هاور) */
-.hesabix2-sponsor-logo {
+.aban2-sponsor-logo {
     filter: grayscale(100%);
     opacity: 0.72;
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
-.hesabix2-sponsor-card:hover .hesabix2-sponsor-logo {
+.aban2-sponsor-card:hover .aban2-sponsor-logo {
     filter: grayscale(0%);
     opacity: 1;
 }
 
 /* دکمهٔ خطی روی پس‌زمینه تیره (صفحه نخست — بخش متن‌باز) */
-.hesabix2-btn-outline-on-dark {
+.aban2-btn-outline-on-dark {
     border: 2px solid rgba(255, 255, 255, 0.35);
 }
-.hesabix2-btn-outline-on-dark:hover {
+.aban2-btn-outline-on-dark:hover {
     background-color: rgba(255, 255, 255, 0.08);
 }
 
 /* دکمهٔ پررنگ تلگرام (کلاس‌های Tailwind arbitrary گاهی در خروجی تم نیستند یا با a سراسری می‌خورند) */
-.hesabix2-telegram-cta,
-.hesabix2-telegram-cta:visited {
+.aban2-telegram-cta,
+.aban2-telegram-cta:visited {
     background-color: #0088cc !important;
     color: #ffffff !important;
     box-shadow: 0 4px 14px rgba(0, 136, 204, 0.35);
 }
-.hesabix2-telegram-cta:hover,
-.hesabix2-telegram-cta:focus-visible {
+.aban2-telegram-cta:hover,
+.aban2-telegram-cta:focus-visible {
     background-color: #0077b3 !important;
     color: #ffffff !important;
     opacity: 1;
     filter: brightness(1.02);
 }
-.hesabix2-telegram-cta svg {
+.aban2-telegram-cta svg {
     color: inherit;
     fill: currentColor;
 }
 
 /* دکمهٔ افزونهٔ چت وردپرس (چت وب) — رنگ بنفش قطعی */
-.hesabix2-chat-wp-cta,
-.hesabix2-chat-wp-cta:visited {
+.aban2-chat-wp-cta,
+.aban2-chat-wp-cta:visited {
     background-color: #7c3aed !important;
     color: #ffffff !important;
     box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
 }
-.hesabix2-chat-wp-cta:hover,
-.hesabix2-chat-wp-cta:focus-visible {
+.aban2-chat-wp-cta:hover,
+.aban2-chat-wp-cta:focus-visible {
     background-color: #6d28d9 !important;
     color: #ffffff !important;
     opacity: 1;
@@ -1932,14 +1932,14 @@ body.is-wedocs .wedocs-outer { padding-top: 1.5rem; padding-bottom: 3rem; }
 }
 
 /* دکمهٔ انتشار افزونهٔ ووکامرس — آبی برند قطعی */
-.hesabix2-wc-plugin-cta,
-.hesabix2-wc-plugin-cta:visited {
+.aban2-wc-plugin-cta,
+.aban2-wc-plugin-cta:visited {
     background-color: #0ea5e9 !important;
     color: #ffffff !important;
     box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
 }
-.hesabix2-wc-plugin-cta:hover,
-.hesabix2-wc-plugin-cta:focus-visible {
+.aban2-wc-plugin-cta:hover,
+.aban2-wc-plugin-cta:focus-visible {
     background-color: #0284c7 !important;
     color: #ffffff !important;
     opacity: 1;
@@ -1947,76 +1947,76 @@ body.is-wedocs .wedocs-outer { padding-top: 1.5rem; padding-bottom: 3rem; }
 }
 
 /* لینک تلگرام به‌صورت ملایم (صفحه تماس و …) */
-.hesabix2-telegram-link,
-.hesabix2-telegram-link:visited {
+.aban2-telegram-link,
+.aban2-telegram-link:visited {
     background-color: rgba(0, 136, 204, 0.12) !important;
     color: #006699 !important;
 }
-.hesabix2-telegram-link:hover,
-.hesabix2-telegram-link:focus-visible {
+.aban2-telegram-link:hover,
+.aban2-telegram-link:focus-visible {
     background-color: rgba(0, 136, 204, 0.2) !important;
     color: #005580 !important;
 }
-.hesabix2-telegram-link svg {
+.aban2-telegram-link svg {
     fill: currentColor;
 }
 
 /* پیام‌رسان بله */
-.hesabix2-bale-cta,
-.hesabix2-bale-cta:visited {
+.aban2-bale-cta,
+.aban2-bale-cta:visited {
     background-color: #2abb5c !important;
     color: #ffffff !important;
     box-shadow: 0 4px 14px rgba(42, 187, 92, 0.35);
 }
-.hesabix2-bale-cta:hover,
-.hesabix2-bale-cta:focus-visible {
+.aban2-bale-cta:hover,
+.aban2-bale-cta:focus-visible {
     color: #ffffff !important;
     filter: brightness(1.06);
 }
-.hesabix2-bale-link {
+.aban2-bale-link {
     background-color: rgba(42, 187, 92, 0.12);
     color: #1d8f47;
 }
-.hesabix2-bale-link:hover {
+.aban2-bale-link:hover {
     background-color: rgba(42, 187, 92, 0.22);
 }
 
 /* کارت «هوش مصنوعی» در صفحه نخست */
-.hesabix2-ai-feature-icon {
+.aban2-ai-feature-icon {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.2) 0%, rgba(124, 58, 237, 0.2) 100%);
     color: #0369a1;
 }
-.hesabix2-ai-feature-card:hover {
+.aban2-ai-feature-card:hover {
     border-color: rgba(14, 165, 233, 0.45) !important;
 }
-.hesabix2-ai-feature-card:hover .hesabix2-ai-feature-icon {
+.aban2-ai-feature-card:hover .aban2-ai-feature-icon {
     color: #7c3aed;
 }
 
 /* بخش کانال تلگرام / بله — کنتراست قطعی (جلوگیری از متن نامرئی روی پس‌زمینه روشن) */
-.hesabix2-channels-section {
+.aban2-channels-section {
     background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
 }
-.hesabix2-channels-inner {
+.aban2-channels-inner {
     color: #0f172a;
 }
-.hesabix2-channels-title {
+.aban2-channels-title {
     color: #0f172a !important;
 }
-.hesabix2-channels-desc {
+.aban2-channels-desc {
     color: #475569 !important;
 }
 
 /* آیکن کنار تیتر سکشن‌ها */
-.hesabix2-section-icon svg {
+.aban2-section-icon svg {
     flex-shrink: 0;
 }
 
 /* تصاویر / ویدیوهای متحرک صفحه نخست (اتوماسیون، ورک‌فلو، AI) — محدودیت ارتفاع برای تعادل با گرید کارت‌ها */
-.hesabix2-motion-frame {
+.aban2-motion-frame {
     contain: layout;
 }
-.hesabix2-motion-media {
+.aban2-motion-media {
     display: block;
     width: auto;
     max-width: 100%;
@@ -2026,16 +2026,16 @@ body.is-wedocs .wedocs-outer { padding-top: 1.5rem; padding-bottom: 3rem; }
     object-fit: contain;
 }
 @media (min-width: 640px) {
-    .hesabix2-motion-media {
+    .aban2-motion-media {
         max-height: 13rem;
     }
 }
 @media (min-width: 1024px) {
-    .hesabix2-motion-media {
+    .aban2-motion-media {
         max-height: 14rem;
     }
 }
-.hesabix2-motion-card:hover {
+.aban2-motion-card:hover {
     border-color: rgba(14, 165, 233, 0.35);
     box-shadow: 0 10px 40px -15px rgba(15, 23, 42, 0.12);
 }

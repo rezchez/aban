@@ -20,7 +20,7 @@ def test_resolve_legacy_expense_account_by_name():
 	)
 	from app.services.legacy_sql.sql_dump_reader import load_legacy_sql_dump
 
-	data = load_legacy_sql_dump("/opt/hesabix/app/oldsimpleDatabase.sql")
+	data = load_legacy_sql_dump("/opt/aban/app/oldsimpleDatabase.sql")
 	ref_index = build_ref_id_index(data.rows("hesabdari_table"))
 	with get_db_session() as db:
 		resolver = LegacySqlAccountResolver(db, business_id=1, ref_index=ref_index)

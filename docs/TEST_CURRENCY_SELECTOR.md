@@ -21,7 +21,7 @@
 
 ### 2. Frontend Code - ✅ صحیح
 
-فایل: `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
+فایل: `abanUI/aban_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
 
 **بررسی ui_type:**
 ```dart
@@ -82,7 +82,7 @@ bool _loadingCurrencies = false;
 
 ### 3. Service Method - ✅ صحیح
 
-فایل: `hesabixUI/hesabix_ui/lib/services/workflow_service.dart`
+فایل: `abanUI/aban_ui/lib/services/workflow_service.dart`
 
 ```dart
 Future<List<Map<String, dynamic>>> getBusinessCurrencies({
@@ -111,7 +111,7 @@ Future<List<Map<String, dynamic>>> getBusinessCurrencies({
 ### 1. **Cache مرورگر:**
 ```bash
 # پاک کردن cache
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter clean
 flutter pub get
 flutter build web --release
@@ -193,7 +193,7 @@ Cmd + Shift + R (Mac)
 
 ### گزینه 2: Build کامل جدید
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter clean
 rm -rf build/
 flutter pub get

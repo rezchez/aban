@@ -16,7 +16,7 @@ import 'windows_update_models.dart';
 /// releases never trigger a Windows update prompt.
 class WindowsUpdateService {
   static const forgejoApiBase = 'https://source.hesabix.ir/api/v1';
-  static const owner = 'hesabix';
+  static const owner = 'aban';
   static const repo = 'arc';
 
   final Dio _dio;
@@ -30,7 +30,7 @@ class WindowsUpdateService {
                 receiveTimeout: const Duration(minutes: 45),
                 headers: const {
                   'Accept': 'application/json',
-                  'User-Agent': 'HesabixWindowsUpdate/1.0',
+                  'User-Agent': 'AbanWindowsUpdate/1.0',
                 },
               ),
             );
@@ -177,13 +177,13 @@ class WindowsUpdateService {
     );
   }
 
-  /// Prefer `hesabix-windows*.msi`, then any `.msi`, then setup-like `.exe`.
+  /// Prefer `aban-windows*.msi`, then any `.msi`, then setup-like `.exe`.
   static bool _looksLikeWindowsInstaller(String name) {
     final lower = name.toLowerCase();
     if (lower.endsWith('.apk')) return false;
     if (lower.endsWith('.msi')) return true;
     if (!lower.endsWith('.exe')) return false;
-    return lower.contains('hesabix-windows') ||
+    return lower.contains('aban-windows') ||
         lower.contains('setup') ||
         lower.contains('installer') ||
         lower.contains('install');
@@ -191,9 +191,9 @@ class WindowsUpdateService {
 
   static int _assetRank(WindowsReleaseAsset a) {
     final lower = a.name.toLowerCase();
-    if (lower.contains('hesabix-windows') && lower.endsWith('.msi')) return 0;
+    if (lower.contains('aban-windows') && lower.endsWith('.msi')) return 0;
     if (lower.endsWith('.msi')) return 1;
-    if (lower.contains('hesabix-windows') && lower.endsWith('.exe')) return 2;
+    if (lower.contains('aban-windows') && lower.endsWith('.exe')) return 2;
     if (lower.endsWith('.exe')) return 3;
     return 9;
   }

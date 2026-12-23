@@ -76,7 +76,7 @@ echo نصب با موفقیت انجام شد!
 echo.
 echo برای استفاده از Flutter، یک Command Prompt یا PowerShell جدید باز کنید
 echo یا دستورات زیر را اجرا کنید:
-echo   cd hesabixUI\hesabix_ui
+echo   cd abanUI\aban_ui
 echo   flutter pub get
 echo   flutter build windows
 echo ========================================

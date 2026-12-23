@@ -12,7 +12,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import 'label_pdf_preview_embed.dart';
 import 'product_label_pdf_text.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 /// یک واحد کالای یونیک (یا تجمیع چند کالا) برای چاپ برچسب بارکد / QR.
 class ProductLabelPrintItem {
@@ -166,7 +166,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
   }
 
   Future<Uint8List> _buildPdfUnsafe(PdfPageFormat format) async {
-    // همان خانوادهٔ فونت خروجی PDF فاکتور (قالب‌های HTML / Hesabix API)
+    // همان خانوادهٔ فونت خروجی PDF فاکتور (قالب‌های HTML / Aban API)
     pw.Font? fontRegular;
     pw.Font? fontBold;
     try {

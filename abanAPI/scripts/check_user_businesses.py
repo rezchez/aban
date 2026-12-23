@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-اسکریپت بررسی کسب و کارهای یک کاربر در دیتابیس hesabixOld
+اسکریپت بررسی کسب و کارهای یک کاربر در دیتابیس abanOld
 """
 
 import sys
@@ -14,7 +14,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 
-def check_user_businesses(email: str, db_name: str = "hesabixOld",
+def check_user_businesses(email: str, db_name: str = "abanOld",
                           db_user: str = "root", db_password: str = "136431",
                           db_host: str = "localhost", db_port: int = 3306):
     """بررسی کسب و کارهای یک کاربر"""
@@ -189,7 +189,7 @@ def check_user_businesses(email: str, db_name: str = "hesabixOld",
 def main():
     parser = argparse.ArgumentParser(description="بررسی کسب و کارهای یک کاربر")
     parser.add_argument("--email", required=True, help="ایمیل کاربر")
-    parser.add_argument("--db", default="hesabixOld", help="نام دیتابیس")
+    parser.add_argument("--db", default="abanOld", help="نام دیتابیس")
     parser.add_argument("--db-user", default="root", help="نام کاربری دیتابیس")
     parser.add_argument("--db-password", default="136431", help="رمز عبور دیتابیس")
     parser.add_argument("--db-host", default="localhost", help="آدرس دیتابیس")

@@ -242,7 +242,7 @@ Unique(`user_id`, `period_key`).
      → پاسخ: payment_url
      → فرانت: باز کردن/هدایت به payment_url (سایت بانک/درگاه)
      → کاربر پرداخت می‌کند
-     → درگاه → Callback سرور حسابیکس
+     → درگاه → Callback سرور آبان
      → Verify
      → invoice=paid + subscription active/extended
      → Redirect کاربر به صفحه نتیجه در UI پشتیبانی

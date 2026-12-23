@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../widgets/permission/access_denied_page.dart';
 import '../../core/api_client.dart';
 import '../../services/wallet_service.dart';
 import '../../widgets/invoice/bank_account_combobox_widget.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
+import 'package:aban_ui/utils/number_formatters.dart' show formatWithThousands;
 import '../../core/business_named_route_locations.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/services/list_filter_preferences_service.dart';
 import '../../core/calendar_controller.dart';
-import 'package:hesabix_ui/utils/number_normalizer.dart';
-import '../../core/date_utils.dart' show HesabixDateUtils;
+import 'package:aban_ui/utils/number_normalizer.dart';
+import '../../core/date_utils.dart' show AbanDateUtils;
 import '../../widgets/wallet/wallet_top_up_dialog.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -557,7 +557,7 @@ class _WalletPageState extends State<WalletPage> {
                                     
                                     // استفاده از تقویم کاربر برای فرمت کردن
                                     final isJalali = _calendarCtrl?.isJalali ?? false;
-                                    return HesabixDateUtils.formatForDisplay(date, isJalali);
+                                    return AbanDateUtils.formatForDisplay(date, isJalali);
                                   }),
                                   TextColumn('type', t.type, formatter: (it) => _typeLabel((it['type'] ?? '').toString())),
                                   TextColumn('status', t.status, formatter: (it) => _statusLabel((it['status'] ?? '').toString())),

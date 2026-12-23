@@ -381,7 +381,7 @@ def build_balance_sheet_pdf_bytes(
     except Exception:
         brand_positive, brand_negative = "#2E7D32", "#B3261E"
     injected = (
-        "<style id=\"hesabix-font-inject\">"
+        "<style id=\"aban-font-inject\">"
         + (font_face_css or "")
         + f"\nhtml, body, body * {{ font-family: {preferred_stack} !important; }}\n</style>"
     )

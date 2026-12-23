@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 

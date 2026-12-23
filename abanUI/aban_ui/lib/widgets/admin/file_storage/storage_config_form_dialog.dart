@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../../core/api_client.dart';
 import '../../../services/errors/api_error.dart';
 import '../../../utils/number_normalizer.dart';
@@ -526,7 +526,7 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
       controller: _basePathController,
       decoration: InputDecoration(
         labelText: l10n.adminStorageLocalBasePath,
-        hintText: '/var/hesabix_files',
+        hintText: '/var/aban_files',
         prefixIcon: const Icon(Icons.folder_outlined),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

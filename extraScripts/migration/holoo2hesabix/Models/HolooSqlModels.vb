@@ -15,7 +15,7 @@ Friend Class SqlConnectionSettings
         builder.DataSource = Server.Trim()
         builder.InitialCatalog = db.Trim()
         builder.ConnectTimeout = ConnectionTimeoutSeconds
-        builder.ApplicationName = "Holoo2Hesabix"
+        builder.ApplicationName = "Holoo2Aban"
 
         If UseWindowsAuth Then
             builder.IntegratedSecurity = True

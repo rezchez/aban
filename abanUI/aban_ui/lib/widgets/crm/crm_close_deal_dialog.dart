@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/crm/crm_responsive_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/crm/crm_responsive_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
 
 /// ویزارد جداگانه بستن فرصت فروش (برد / باخت).
 Future<bool> showCrmCloseDealDialog(

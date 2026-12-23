@@ -113,11 +113,11 @@ def get_migration_profiles() -> List[Dict[str, Any]]:
             "has_template": False,
         },
         {
-            "id": "hesabix_delta",
+            "id": "aban_delta",
             "name": "آبان (بکاپ قبلی / فایل افزایشی ABN)",
-            "description": "استقرار هوشمند و افزایشی بکاپ‌های حسابیکس بدون تکرار داده‌های پیشین (انتقال بین شعب یا تکمیل بکاپ قبلی).",
+            "description": "استقرار هوشمند و افزایشی بکاپ‌های آبان بدون تکرار داده‌های پیشین (انتقال بین شعب یا تکمیل بکاپ قبلی).",
             "icon": "sync_alt_rounded",
-            "badge": "حسابیکس",
+            "badge": "آبان",
             "supported_extensions": [".abn", ".hbx", ".zip", ".json"],
             "has_template": False,
         },
@@ -167,7 +167,7 @@ def _parse_persian_or_gregorian_date(val: Any) -> date:
 
 
 def generate_excel_migration_template() -> bytes:
-    """ایجاد فایل اکسل استاندارد مهاجرت به حسابیکس با فرمت‌بندی راست‌به‌چپ و داده‌های نمونه."""
+    """ایجاد فایل اکسل استاندارد مهاجرت به آبان با فرمت‌بندی راست‌به‌چپ و داده‌های نمونه."""
     import openpyxl
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -194,7 +194,7 @@ def generate_excel_migration_template() -> bytes:
     align_right = Alignment(horizontal="right", vertical="center")
 
     # تب راهنما
-    ws_guide.append(["راهنمای جامع استقرار و مهاجرت اطلاعات به حسابیکس"])
+    ws_guide.append(["راهنمای جامع استقرار و مهاجرت اطلاعات به آبان"])
     ws_guide.append([])
     ws_guide.append(["نکات کلیدی:"])
     ws_guide.append(["۱. این فایل شامل برگه‌های مجزا برای اشخاص، کالاها، حساب‌ها، بانک و صندوق، اسناد، فاکتورها و چک‌ها است."])
@@ -750,7 +750,7 @@ def _parse_hamoun_backup(
     container_assets_dir = _get_temp_assets_dir()
     container_bak_path = os.path.join(container_assets_dir, temp_bak_filename)
 
-    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\hesabix\arc\abanAPI\assets")
+    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\aban\arc\abanAPI\assets")
     win_bak_path = f"{win_assets_dir}\\{temp_bak_filename}"
 
     # ذخیره فایل در مسیر اشتراکی
@@ -763,8 +763,8 @@ def _parse_hamoun_backup(
 
     mssql_host = os.environ.get("MSSQL_HOST", "host.docker.internal")
     mssql_port = int(os.environ.get("MSSQL_PORT", "53302"))
-    mssql_user = os.environ.get("MSSQL_USER", "hesabix")
-    mssql_pass = os.environ.get("MSSQL_PASSWORD", "HesabixMigration2026!")
+    mssql_user = os.environ.get("MSSQL_USER", "aban")
+    mssql_pass = os.environ.get("MSSQL_PASSWORD", "AbanMigration2026!")
 
     db_name = f"HamounMig_{temp_id}"
     conn = None
@@ -1025,7 +1025,7 @@ def _parse_payvast_backup(
     container_assets_dir = _get_temp_assets_dir()
     container_bak_path = os.path.join(container_assets_dir, temp_bak_filename)
 
-    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\hesabix\arc\abanAPI\assets")
+    win_assets_dir = os.environ.get("MSSQL_HOST_ASSETS_PATH", r"C:\Users\X2\source\aban\arc\abanAPI\assets")
     win_bak_path = f"{win_assets_dir}\\{temp_bak_filename}"
 
     try:
@@ -1037,8 +1037,8 @@ def _parse_payvast_backup(
 
     mssql_host = os.environ.get("MSSQL_HOST", "host.docker.internal")
     mssql_port = int(os.environ.get("MSSQL_PORT", "53302"))
-    mssql_user = os.environ.get("MSSQL_USER", "hesabix")
-    mssql_pass = os.environ.get("MSSQL_PASSWORD", "HesabixMigration2026!")
+    mssql_user = os.environ.get("MSSQL_USER", "aban")
+    mssql_pass = os.environ.get("MSSQL_PASSWORD", "AbanMigration2026!")
 
     db_name = f"PayvastMig_{temp_id}"
     conn = None
@@ -1132,7 +1132,7 @@ def parse_source_file(file_bytes: bytes, filename: str, source_system: str) -> D
         if any(data.values()):
             return data
 
-    # ۲. پردازش آرشیوهای HBX و ZIP حسابیکس / آبان
+    # ۲. پردازش آرشیوهای HBX و ZIP آبان / آبان
     is_zip = zipfile.is_zipfile(io.BytesIO(file_bytes))
     is_hbx_archive = False
     if is_zip:
@@ -1144,7 +1144,7 @@ def parse_source_file(file_bytes: bytes, filename: str, source_system: str) -> D
         except Exception:
             pass
 
-    if ext in (".abn", ".hbx") or is_hbx_archive or (source_system == "hesabix_delta" and is_zip):
+    if ext in (".abn", ".hbx") or is_hbx_archive or (source_system == "aban_delta" and is_zip):
         try:
             _parse_hbx_zip_backup(file_bytes, data)
             if any(data.values()):
@@ -1152,8 +1152,8 @@ def parse_source_file(file_bytes: bytes, filename: str, source_system: str) -> D
         except Exception as e:
             logger.warning(f"Failed to parse HBX backup archive: {e}")
 
-    # ۳. پردازش فایل‌های جیسون (خروجی مستقیم API یا دامپ حسابیکس)
-    if ext == ".json" or (source_system == "hesabix_delta" and not is_zip):
+    # ۳. پردازش فایل‌های جیسون (خروجی مستقیم API یا دامپ آبان)
+    if ext == ".json" or (source_system == "aban_delta" and not is_zip):
         try:
             content = file_bytes.decode("utf-8", errors="replace").strip()
             if content.startswith("{") or content.startswith("["):
@@ -1262,7 +1262,7 @@ def _parse_csv_content(filename: str, csv_bytes: bytes, data: Dict[str, List[Dic
 
 
 def _parse_hbx_zip_backup(file_bytes: bytes, data: Dict[str, List[Dict[str, Any]]]) -> None:
-    """استخراج اطلاعات از فایل آرشیو بکاپ حسابیکس (.hbx یا .zip شامل جداول jsonl)."""
+    """استخراج اطلاعات از فایل آرشیو بکاپ آبان (.hbx یا .zip شامل جداول jsonl)."""
     with zipfile.ZipFile(io.BytesIO(file_bytes), "r") as z:
         names = z.namelist()
         tables_map: Dict[str, List[Dict[str, Any]]] = {}

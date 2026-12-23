@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="/var/www/ark/hesabixUI/hesabix_ui"
+PROJECT_ROOT="/var/www/ark/abanUI/aban_ui"
 cd "$PROJECT_ROOT"
 
 FLUTTER_SDK_PATH="${FLUTTER_SDK_PATH:-/root/flutter}"

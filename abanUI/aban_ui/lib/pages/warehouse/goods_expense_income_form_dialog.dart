@@ -16,7 +16,7 @@ import '../../widgets/invoice/person_combobox_widget.dart';
 import '../../widgets/invoice/product_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
 import 'goods_expense_income_list_page.dart' show docKindLabel, geiStatusLabel;
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 const String _kSection = 'goods_expense_income';
 

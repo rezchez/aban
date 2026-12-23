@@ -10,16 +10,16 @@ import '../../services/support_tickets_public_config.dart';
 import '../../services/announcements_service.dart';
 import '../../services/support_service.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../core/auth_store.dart';
 import '../../core/mobile_launcher_prefs.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/announcement_navigation.dart';
-import 'package:hesabix_ui/utils/responsive_helper.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/announcement_navigation.dart';
+import 'package:aban_ui/utils/responsive_helper.dart';
 import '../../theme/tokens/extensions.dart';
 import '../../widgets/support/ticket_details_dialog.dart';
 
@@ -1349,7 +1349,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
     try {
       final dateTime = DateTime.tryParse(timeStr);
       if (dateTime != null) {
-        return HesabixDateUtils.formatDateTime(
+        return AbanDateUtils.formatDateTime(
           dateTime,
           widget.calendarController.isJalali,
         );

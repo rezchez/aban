@@ -51,7 +51,7 @@ cd /var/www/ark/abanAPI
 source venv/bin/activate
 
 # ری‌استارت API
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 # یا
 docker-compose restart api
 ```
@@ -83,7 +83,7 @@ curl -X GET "http://localhost:8000/api/v1/workflows/translations?lang=fa" \
 
 ```dart
 // در هر widget
-import 'package:hesabix_ui/extensions/workflow_localizations_extension.dart';
+import 'package:aban_ui/extensions/workflow_localizations_extension.dart';
 
 @override
 Widget build(BuildContext context) {
@@ -145,7 +145,7 @@ python scripts/extract_workflow_translations.py
 ### مرحله 3: بازسازی Flutter
 
 ```bash
-cd /var/www/ark/hesabixUI/hesabix_ui
+cd /var/www/ark/abanUI/aban_ui
 flutter pub run build_runner build --delete-conflicting-outputs
 ```
 

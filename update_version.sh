@@ -9,7 +9,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$SCRIPT_DIR"
 
-DEFAULT_PROJECT="hesabixUI/hesabix_ui"
+DEFAULT_PROJECT="abanUI/aban_ui"
 
 USER_PROJECT=""
 ACTION=""

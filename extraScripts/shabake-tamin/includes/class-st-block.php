@@ -58,12 +58,12 @@ final class Shabake_Tamin_Block {
 			array(
 				'title'           => __( 'کاتالوگ شبکه تأمین', 'shabake-tamin' ),
 				'description'     => __(
-					'لیست کالاهای عمومی Hesabix؛ با خالی گذاشتن کسب‌وکار، همهٔ تأمین‌کنندگان (مطابق API) قابل نمایش است.',
+					'لیست کالاهای عمومی Aban؛ با خالی گذاشتن کسب‌وکار، همهٔ تأمین‌کنندگان (مطابق API) قابل نمایش است.',
 					'shabake-tamin'
 				),
 				'category'        => 'widgets',
 				'icon'            => 'store',
-				'keywords'        => array( __( 'hesabix', 'shabake-tamin' ), __( 'کاتالوگ', 'shabake-tamin' ) ),
+				'keywords'        => array( __( 'aban', 'shabake-tamin' ), __( 'کاتالوگ', 'shabake-tamin' ) ),
 				'editor_script'   => 'shabake-tamin-block-editor',
 				'render_callback' => array( $this, 'render_block' ),
 				'attributes'      => array(

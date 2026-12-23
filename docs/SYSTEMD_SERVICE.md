@@ -1,62 +1,62 @@
-# مدیریت سرویس Hesabix API با systemd
+# مدیریت سرویس Aban API با systemd
 
-سرویس Hesabix API به صورت خودکار با systemd مدیریت می‌شود و با راه‌اندازی مجدد سیستم به صورت خودکار اجرا می‌شود.
+سرویس Aban API به صورت خودکار با systemd مدیریت می‌شود و با راه‌اندازی مجدد سیستم به صورت خودکار اجرا می‌شود.
 
 ## دستورات مدیریتی
 
 ### مشاهده وضعیت سرویس
 ```bash
-systemctl status hesabix-api.service
+systemctl status aban-api.service
 ```
 
 ### شروع سرویس
 ```bash
-systemctl start hesabix-api.service
+systemctl start aban-api.service
 ```
 
 ### توقف سرویس
 ```bash
-systemctl stop hesabix-api.service
+systemctl stop aban-api.service
 ```
 
 ### راه‌اندازی مجدد سرویس
 ```bash
-systemctl restart hesabix-api.service
+systemctl restart aban-api.service
 ```
 
 ### مشاهده لاگ‌های سرویس
 ```bash
 # مشاهده لاگ‌های اخیر
-journalctl -u hesabix-api.service -n 50
+journalctl -u aban-api.service -n 50
 
 # مشاهده لاگ‌های زنده (real-time)
-journalctl -u hesabix-api.service -f
+journalctl -u aban-api.service -f
 
 # مشاهده لاگ‌های از یک زمان خاص
-journalctl -u hesabix-api.service --since "1 hour ago"
+journalctl -u aban-api.service --since "1 hour ago"
 ```
 
 ### فعال/غیرفعال کردن اجرای خودکار
 ```bash
 # فعال کردن اجرای خودکار
-systemctl enable hesabix-api.service
+systemctl enable aban-api.service
 
 # غیرفعال کردن اجرای خودکار
-systemctl disable hesabix-api.service
+systemctl disable aban-api.service
 ```
 
 ## تنظیمات سرویس
 
 فایل سرویس در مسیر زیر قرار دارد:
 ```
-/etc/systemd/system/hesabix-api.service
+/etc/systemd/system/aban-api.service
 ```
 
 ### تغییر تعداد Workers
 
 برای تغییر تعداد worker ها، فایل سرویس را ویرایش کنید:
 ```bash
-sudo nano /etc/systemd/system/hesabix-api.service
+sudo nano /etc/systemd/system/aban-api.service
 ```
 
 سپس خط `ExecStart` را ویرایش کنید:
@@ -67,7 +67,7 @@ ExecStart=/var/www/ark/abanAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --p
 بعد از تغییر، سرویس را reload کنید:
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl restart hesabix-api.service
+sudo systemctl restart aban-api.service
 ```
 
 ## بررسی عملکرد

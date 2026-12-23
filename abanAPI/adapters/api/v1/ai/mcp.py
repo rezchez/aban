@@ -22,7 +22,7 @@ async def mcp_jsonrpc_endpoint(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     """
-    Endpoint سازگار با MCP برای لیست و فراخوانی ابزارهای Hesabix.
+    Endpoint سازگار با MCP برای لیست و فراخوانی ابزارهای Aban.
     احراز هویت مانند سایر APIها (Bearer / Api-Key).
 
     ابزارهای نوشتنی به‌صورت پیش‌فرض ``APPROVAL_REQUIRED`` برمی‌گردند.

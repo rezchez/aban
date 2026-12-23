@@ -1,6 +1,6 @@
 <?php
 /**
- * درخواست سمت سرور به API حسابیکس (بدون CORS برای مرورگر).
+ * درخواست سمت سرور به API آبان (بدون CORS برای مرورگر).
  *
  * @package Shabake_Tamin
  */
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * کلاینت HTTP ساده.
  */
-final class Shabake_Tamin_Hesabix_API {
+final class Shabake_Tamin_Aban_API {
 
 	/**
 	 * آدرس پایهٔ API از تنظیمات (بدون اسلش انتهایی).
@@ -33,7 +33,7 @@ final class Shabake_Tamin_Hesabix_API {
 	}
 
 	/**
-	 * GET JSON از Hesabix.
+	 * GET JSON از Aban.
 	 *
 	 * @param string $path   مسیر نسبی بعد از پایه (مثلاً /api/v1/public/catalog/products).
 	 * @param array  $query  آرایهٔ query string.
@@ -86,7 +86,7 @@ final class Shabake_Tamin_Hesabix_API {
 	}
 
 	/**
-	 * POST JSON به Hesabix.
+	 * POST JSON به Aban.
 	 *
 	 * @param string               $path مسیر نسبی.
 	 * @param array<string, mixed> $body بدنهٔ JSON.

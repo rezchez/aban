@@ -3,11 +3,11 @@
  * Fired during plugin deactivation
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
-class Hesabix_V2_Deactivator
+class Aban_V2_Deactivator
 {
 	/**
 	 * Deactivate the plugin
@@ -17,17 +17,17 @@ class Hesabix_V2_Deactivator
 	public static function deactivate()
 	{
 		// Clear scheduled cron jobs
-		$timestamp = wp_next_scheduled('hesabix_v2_process_queue');
+		$timestamp = wp_next_scheduled('aban_v2_process_queue');
 		if ($timestamp) {
-			wp_unschedule_event($timestamp, 'hesabix_v2_process_queue');
+			wp_unschedule_event($timestamp, 'aban_v2_process_queue');
 		}
 
-		$timestamp = wp_next_scheduled('hesabix_v2_clean_old_logs');
+		$timestamp = wp_next_scheduled('aban_v2_clean_old_logs');
 		if ($timestamp) {
-			wp_unschedule_event($timestamp, 'hesabix_v2_clean_old_logs');
+			wp_unschedule_event($timestamp, 'aban_v2_clean_old_logs');
 		}
 
-		wp_clear_scheduled_hook('hesabix_v2_pull_stock_cron');
+		wp_clear_scheduled_hook('aban_v2_pull_stock_cron');
 
 		// Note: We don't delete data on deactivation
 		// Data will only be deleted if user chooses to uninstall

@@ -3,7 +3,7 @@
  * Template Name: تماس با ما
  * قالب صفحه تماس
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 if (!defined('ABSPATH')) {
@@ -13,8 +13,8 @@ if (!defined('ABSPATH')) {
 $contact_sent = isset($_GET['contact_sent']) && $_GET['contact_sent'] === '1';
 $contact_error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['hesabix_contact_nonce'])) {
-    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['hesabix_contact_nonce'])), 'hesabix_contact')) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['aban_contact_nonce'])) {
+    if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['aban_contact_nonce'])), 'aban_contact')) {
         $contact_error = 'خطای امنیتی. لطفاً دوباره تلاش کنید.';
     } else {
         $name    = isset($_POST['contact_name']) ? sanitize_text_field(wp_unslash($_POST['contact_name'])) : '';
@@ -82,7 +82,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                 <div class="rounded-3xl border border-light-200 bg-white p-6 sm:p-8 shadow-sm">
                     <h2 class="text-xl font-bold text-slate-800 mb-6">ارسال پیام</h2>
                     <form method="post" action="" class="space-y-5">
-                        <?php wp_nonce_field('hesabix_contact', 'hesabix_contact_nonce'); ?>
+                        <?php wp_nonce_field('aban_contact', 'aban_contact_nonce'); ?>
                         <div>
                             <label for="contact_name" class="block text-sm font-medium text-slate-700 mb-1.5">نام و نام خانوادگی <span class="text-red-500">*</span></label>
                             <input type="text" name="contact_name" id="contact_name" required value="<?php echo isset($_POST['contact_name']) ? esc_attr(sanitize_text_field(wp_unslash($_POST['contact_name']))) : ''; ?>" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" placeholder="نام و نام خانوادگی">
@@ -157,11 +157,11 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                 <div class="rounded-3xl border border-light-200 bg-white p-6 shadow-sm">
                     <h3 class="text-lg font-bold text-slate-800 mb-4">ما را در شبکه‌های اجتماعی دنبال کنید</h3>
                     <div class="flex flex-col gap-3">
-                        <a href="https://t.me/hesabixacc" target="_blank" rel="noopener noreferrer" class="hesabix2-telegram-link inline-flex items-center gap-3 font-medium px-5 py-3 rounded-xl transition">
+                        <a href="https://t.me/abanacc" target="_blank" rel="noopener noreferrer" class="aban2-telegram-link inline-flex items-center gap-3 font-medium px-5 py-3 rounded-xl transition">
                             <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                            تلگرام: hesabixacc
+                            تلگرام: abanacc
                         </a>
-                        <a href="https://ble.ir/join/AZcuMtW5u8" target="_blank" rel="noopener noreferrer" class="hesabix2-bale-link inline-flex items-center gap-3 font-medium px-5 py-3 rounded-xl transition">
+                        <a href="https://ble.ir/join/AZcuMtW5u8" target="_blank" rel="noopener noreferrer" class="aban2-bale-link inline-flex items-center gap-3 font-medium px-5 py-3 rounded-xl transition">
                             <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
                             بله — پیوستن به کانال
                         </a>

@@ -3,9 +3,9 @@
 
 ## 📋 توضیحات / Description
 
-یک دیالوگ مستقل، زیبا و چند زبانه برای استعلام اطلاعات هویتی (کد ملی و تاریخ تولد) در سیستم حسابیکس.
+یک دیالوگ مستقل، زیبا و چند زبانه برای استعلام اطلاعات هویتی (کد ملی و تاریخ تولد) در سیستم آبان.
 
-A standalone, beautiful, and multilingual dialog for identity inquiry (national ID and birth date) in Hesabix system.
+A standalone, beautiful, and multilingual dialog for identity inquiry (national ID and birth date) in Aban system.
 
 ## ✨ ویژگی‌ها / Features
 
@@ -45,7 +45,7 @@ lib/widgets/zohal/identity_inquiry_dialog.dart
 
 ### 2. Import کردن:
 ```dart
-import 'package:hesabix_ui/widgets/zohal/identity_inquiry_dialog.dart';
+import 'package:aban_ui/widgets/zohal/identity_inquiry_dialog.dart';
 ```
 
 ### 3. نمایش دیالوگ:
@@ -300,7 +300,7 @@ testWidgets('Identity inquiry dialog test', (WidgetTester tester) async {
 ### خطای "ApiClient not found"
 ```dart
 // اطمینان حاصل کنید که ApiClient به درستی import شده است:
-import 'package:hesabix_ui/core/api_client.dart';
+import 'package:aban_ui/core/api_client.dart';
 ```
 
 ### خطای "AppLocalizations not found"
@@ -341,7 +341,7 @@ Builder(
 
 ## 📄 مجوز / License
 
-این کامپوننت بخشی از پروژه Hesabix است و تحت مجوز پروژه منتشر شده است.
+این کامپوننت بخشی از پروژه Aban است و تحت مجوز پروژه منتشر شده است.
 
 ---
 

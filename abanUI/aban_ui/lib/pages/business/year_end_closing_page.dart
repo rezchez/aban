@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/fiscal_year_controller.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/permission_guard.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/services/year_end_closing_service.dart';
-import 'package:hesabix_ui/services/business_dashboard_service.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart';
-import 'package:hesabix_ui/widgets/invoice/account_combobox_widget.dart';
-import 'package:hesabix_ui/models/account_model.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/fiscal_year_controller.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/permission_guard.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/services/year_end_closing_service.dart';
+import 'package:aban_ui/services/business_dashboard_service.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
+import 'package:aban_ui/widgets/invoice/account_combobox_widget.dart';
+import 'package:aban_ui/models/account_model.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/widgets/business_subpage_back_leading.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class YearEndClosingPage extends StatefulWidget {
   final int businessId;
@@ -267,7 +267,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               // تاریخ شروع: یک روز بعد از پایان سال مالی فعلی
               final newStartDate = endDate.add(const Duration(days: 1));
               // تاریخ پایان: سالگرد یک سال بعد از شروع، منهای یک روز (بازهٔ شامل)
-              final newEndDate = HesabixDateUtils.fiscalYearInclusiveEndFromStart(
+              final newEndDate = AbanDateUtils.fiscalYearInclusiveEndFromStart(
                 newStartDate,
                 _calendarController!.isJalali,
               );
@@ -748,7 +748,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     return Scaffold(
         appBar: AppBar(
           title: Text('بستن سال مالی'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
@@ -915,7 +915,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     final whToMove =
         (closingOpts?['post_cutoff_warehouse_documents_to_relocate'] as num?)?.toInt() ?? 0;
     final calendarEndLabel = calendarEnd != null
-        ? HesabixDateUtils.formatForDisplay(calendarEnd, cal.isJalali)
+        ? AbanDateUtils.formatForDisplay(calendarEnd, cal.isJalali)
         : '—';
 
     return Card(
@@ -1044,7 +1044,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       final startDateStr = fiscalYear['start_date'].toString();
       final startDate = DateTime.tryParse(startDateStr);
       if (startDate != null) {
-        startDateFormatted = HesabixDateUtils.formatForDisplay(startDate, isJalali);
+        startDateFormatted = AbanDateUtils.formatForDisplay(startDate, isJalali);
       } else {
         startDateFormatted = startDateStr;
       }
@@ -1065,7 +1065,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       final endDateStr = fiscalYear['end_date'].toString();
       final endDate = DateTime.tryParse(endDateStr);
       if (endDate != null) {
-        endDateFormatted = HesabixDateUtils.formatForDisplay(endDate, isJalali);
+        endDateFormatted = AbanDateUtils.formatForDisplay(endDate, isJalali);
       } else {
         endDateFormatted = endDateStr;
       }
@@ -1653,7 +1653,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           _newFiscalYearStartDate = date;
                           // تنظیم خودکار تاریخ پایان (سالگرد یک سال بعد منهای یک روز)
                           if (date != null) {
-                            _newFiscalYearEndDate = HesabixDateUtils.fiscalYearInclusiveEndFromStart(
+                            _newFiscalYearEndDate = AbanDateUtils.fiscalYearInclusiveEndFromStart(
                               date,
                               _calendarController!.isJalali,
                             );

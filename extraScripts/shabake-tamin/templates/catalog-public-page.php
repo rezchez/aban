@@ -22,7 +22,7 @@ get_header();
 		<div class="st-public-hero__inner">
 			<h1 class="st-public-hero__title"><?php echo esc_html( $title ); ?></h1>
 			<p class="st-public-hero__tagline">
-				<?php esc_html_e( 'جستجو در کالاهای عمومی، مقایسهٔ قیمت و اطلاعات تأمین‌کنندگان؛ داده از Hesabix.', 'shabake-tamin' ); ?>
+				<?php esc_html_e( 'جستجو در کالاهای عمومی، مقایسهٔ قیمت و اطلاعات تأمین‌کنندگان؛ داده از Aban.', 'shabake-tamin' ); ?>
 			</p>
 			<p class="st-public-hero__contact-hint">
 				<?php esc_html_e( 'برای تماس مستقیم با تأمین‌کننده، اطلاعات تماس هر کالا را در کارت محصول یا بخش جزئیات ببینید.', 'shabake-tamin' ); ?>

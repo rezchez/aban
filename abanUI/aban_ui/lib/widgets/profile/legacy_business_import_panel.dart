@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/widgets/profile/legacy_import_wizard.dart';
-import 'package:hesabix_ui/widgets/profile/new_business/new_business_shared.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/widgets/profile/legacy_import_wizard.dart';
+import 'package:aban_ui/widgets/profile/new_business/new_business_shared.dart';
 
-/// کارت ورود به ویزارد انتقال از نسخه قدیم حسابیکس.
+/// کارت ورود به ویزارد انتقال از نسخه قدیم آبان.
 class LegacyBusinessImportPanel extends StatefulWidget {
   final bool isLoading;
   final ValueChanged<bool>? onLoadingChanged;

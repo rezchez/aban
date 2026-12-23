@@ -1,6 +1,6 @@
 # دفتر تطبیق مسیرهای بخش کسب‌وکار (گام ۱ مهاجرت به Next.js)
 
-این سند بر اساس `hesabixUI/hesabix_ui/lib/pages/business/business_shell.dart` (۶۶ ورودی منو)، `hesabixUI/hesabix_ui/lib/main.dart` (۱۹۱ route-tail کسب‌وکار) و `abanAPI/app/main.py` تولید شده است.
+این سند بر اساس `abanUI/aban_ui/lib/pages/business/business_shell.dart` (۶۶ ورودی منو)، `abanUI/aban_ui/lib/main.dart` (۱۹۱ route-tail کسب‌وکار) و `abanAPI/app/main.py` تولید شده است.
 
 ## ۱. قرارداد مسیریابی در Next.js
 - الگوی اصلی: `/business/[businessId]/{route-tail}`

@@ -74,12 +74,12 @@ class InvoiceListItem {
       code: json['code']?.toString() ?? '',
       documentType: json['document_type']?.toString() ?? '',
       documentTypeName: json['document_type_name']?.toString() ?? json['document_type']?.toString() ?? '',
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
             json['document_date'],
             rawValue: json['document_date_raw'],
           ) ??
           DateTime.now(),
-      registeredAt: HesabixDateUtils.parseApiDate(
+      registeredAt: AbanDateUtils.parseApiDate(
         json['registered_at'],
         rawValue: json['registered_at_raw'],
       ),

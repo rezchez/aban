@@ -11,9 +11,9 @@ class RepairShopCalendarUtils {
     String fallback = '-',
     dynamic rawValue,
   }) {
-    final parsed = HesabixDateUtils.parseApiDate(value, rawValue: rawValue);
+    final parsed = AbanDateUtils.parseApiDate(value, rawValue: rawValue);
     if (parsed != null) {
-      return HesabixDateUtils.formatDateTime(parsed, isJalali);
+      return AbanDateUtils.formatDateTime(parsed, isJalali);
     }
     final text = value?.toString().trim() ?? '';
     return text.isEmpty ? fallback : text;
@@ -40,7 +40,7 @@ class RepairShopCalendarUtils {
     String fallback = '-',
     dynamic rawValue,
   }) {
-    return HesabixDateUtils.formatApiDateForDisplay(
+    return AbanDateUtils.formatApiDateForDisplay(
       value,
       isJalali,
       fallback: fallback,
@@ -49,7 +49,7 @@ class RepairShopCalendarUtils {
   }
 
   static DateTime? parseApiDateTime(Map<String, dynamic> json, String key) {
-    return HesabixDateUtils.parseApiDate(
+    return AbanDateUtils.parseApiDate(
       json[key],
       rawValue: json['${key}_raw'],
     );

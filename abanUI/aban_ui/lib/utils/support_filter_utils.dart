@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
 
 /// تبدیل فیلتر ذخیره‌شده به FilterItem برای DataTable
 List<FilterItem> savedFilterToFilterItems(Map<String, dynamic> filters) {

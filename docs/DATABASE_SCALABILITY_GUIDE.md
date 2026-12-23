@@ -1,4 +1,4 @@
-# راهنمای جامع بهبود مقیاس‌پذیری پایگاه داده - Hesabix
+# راهنمای جامع بهبود مقیاس‌پذیری پایگاه داده - Aban
 
 ## 📋 فهرست مطالب
 
@@ -639,7 +639,7 @@ version: "3.9"
 services:
   db-master:
     image: mysql:8.4
-    container_name: hesabix-mysql-master
+    container_name: aban-mysql-master
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
@@ -656,7 +656,7 @@ services:
 
   db-replica-1:
     image: mysql:8.4
-    container_name: hesabix-mysql-replica-1
+    container_name: aban-mysql-replica-1
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
@@ -674,7 +674,7 @@ services:
 
   db-replica-2:
     image: mysql:8.4
-    container_name: hesabix-mysql-replica-2
+    container_name: aban-mysql-replica-2
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}

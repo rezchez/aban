@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/services/voice/voice_pcm_wav.dart';
+import 'package:aban_ui/services/voice/voice_pcm_wav.dart';
 
 void main() {
   test('pcm16ToWav writes a valid 16 kHz mono header', () {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-اسکریپت تحلیل و بررسی تیکت‌های پشتیبانی برای انتقال از hesabixOld به hesabixpy
+اسکریپت تحلیل و بررسی تیکت‌های پشتیبانی برای انتقال از abanOld به abanpy
 
 این اسکریپت:
 - ساختار جداول تیکت‌ها در دیتابیس قدیمی را بررسی می‌کند
@@ -25,7 +25,7 @@ from sqlalchemy.orm import sessionmaker, Session
 
 
 class SupportTicketsAnalyzer:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy",
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -83,7 +83,7 @@ class SupportTicketsAnalyzer:
 	def analyze_old_database(self) -> Dict[str, Any]:
 		"""تحلیل دیتابیس قدیمی"""
 		print("\n" + "="*80)
-		print("تحلیل دیتابیس قدیمی (hesabixOld)")
+		print("تحلیل دیتابیس قدیمی (abanOld)")
 		print("="*80)
 		
 		# بررسی وجود جداول
@@ -167,7 +167,7 @@ class SupportTicketsAnalyzer:
 	def analyze_new_database(self) -> Dict[str, Any]:
 		"""تحلیل دیتابیس جدید"""
 		print("\n" + "="*80)
-		print("تحلیل دیتابیس جدید (hesabixpy)")
+		print("تحلیل دیتابیس جدید (abanpy)")
 		print("="*80)
 		
 		# بررسی وجود جداول
@@ -384,9 +384,9 @@ class SupportTicketsAnalyzer:
 		
 		# چاپ جزئیات ساختار
 		if old_structure:
-			self.print_detailed_structure(old_structure, "hesabixOld")
+			self.print_detailed_structure(old_structure, "abanOld")
 		if new_structure:
-			self.print_detailed_structure(new_structure, "hesabixpy")
+			self.print_detailed_structure(new_structure, "abanpy")
 		
 		# مقایسه
 		self.compare_structures(old_structure, new_structure)
@@ -406,8 +406,8 @@ class SupportTicketsAnalyzer:
 
 def main():
 	parser = argparse.ArgumentParser(description="تحلیل تیکت‌های پشتیبانی برای انتقال")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--password", default="136431", help="رمز دیتابیس")
 	parser.add_argument("--host", default="localhost", help="هاست دیتابیس")

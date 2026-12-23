@@ -23,7 +23,7 @@ import '../../l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../core/date_utils.dart';
 import '../../utils/warehouse_invoice_lines.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WarehouseDocumentFormDialog extends StatefulWidget {
   final int businessId;
@@ -1939,7 +1939,7 @@ class _WarehouseDocumentFormDialogState
           widget.calendarController ??
           ApiClient.getCalendarController();
       final isJalali = cc?.isJalali ?? true;
-      final errorMessage = HesabixDateUtils.formatIsoDatesInPlainText(
+      final errorMessage = AbanDateUtils.formatIsoDatesInPlainText(
         extracted,
         isJalali,
       );

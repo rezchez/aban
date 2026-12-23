@@ -2,12 +2,12 @@
 /**
  * قالب اصلی — تک‌ستون وقتی سایدبار خالی است
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 get_header();
 
-$layout_class = hesabix2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'layout-wrap layout--single';
+$layout_class = aban2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'layout-wrap layout--single';
 ?>
 
 <div class="<?php echo esc_attr($layout_class); ?>">
@@ -25,7 +25,7 @@ $layout_class = hesabix2_has_sidebar() ? 'layout-wrap layout--with-sidebar' : 'l
             <?php endif; ?>
         </div>
     </main>
-    <?php if (hesabix2_has_sidebar()) : ?>
+    <?php if (aban2_has_sidebar()) : ?>
         <aside class="layout-sidebar" role="complementary">
             <?php dynamic_sidebar('sidebar-1'); ?>
         </aside>

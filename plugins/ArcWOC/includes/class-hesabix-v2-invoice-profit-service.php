@@ -1,11 +1,11 @@
 <?php
 /**
- * سود فاکتور حسابیکس روی سفارش ووکامرس.
+ * سود فاکتور آبان روی سفارش ووکامرس.
  *
  * پس از همگام‌سازی موفق، جزئیات فاکتور از API خوانده و در متای سفارش ذخیره می‌شود.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  * @since      4.9.0
  */
 
@@ -13,37 +13,37 @@ if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Invoice_Profit_Service
+class Aban_V2_Invoice_Profit_Service
 {
-	/** @var string سود نهایی (معادل total_profit در لیست فاکتور حسابیکس) */
-	const META_PROFIT = '_hesabix_v2_invoice_profit';
+	/** @var string سود نهایی (معادل total_profit در لیست فاکتور آبان) */
+	const META_PROFIT = '_aban_v2_invoice_profit';
 
 	/** @var string درصد سود نهایی */
-	const META_PROFIT_PERCENT = '_hesabix_v2_invoice_profit_percent';
+	const META_PROFIT_PERCENT = '_aban_v2_invoice_profit_percent';
 
 	/** @var string سود ناخالص */
-	const META_GROSS = '_hesabix_v2_invoice_gross_profit';
+	const META_GROSS = '_aban_v2_invoice_gross_profit';
 
 	/** @var string سود خالص */
-	const META_NET = '_hesabix_v2_invoice_net_profit';
+	const META_NET = '_aban_v2_invoice_net_profit';
 
 	/** @var string زمان به‌روزرسانی (unix) */
-	const META_AT = '_hesabix_v2_invoice_profit_at';
+	const META_AT = '_aban_v2_invoice_profit_at';
 
 	/** @var string شناسه فاکتوری که سود برایش کش شده */
-	const META_INVOICE_ID = '_hesabix_v2_invoice_profit_invoice_id';
+	const META_INVOICE_ID = '_aban_v2_invoice_profit_invoice_id';
 
 	/** @var string بهای تمام‌شده محاسبه‌شده (برای تشخیص سود ۱۰۰٪ بدون قیمت خرید) */
-	const META_TOTAL_COST = '_hesabix_v2_invoice_total_cost';
+	const META_TOTAL_COST = '_aban_v2_invoice_total_cost';
 
 	/** @var string جمع فروش مبنای سود */
-	const META_TOTAL_SALES = '_hesabix_v2_invoice_total_sales';
+	const META_TOTAL_SALES = '_aban_v2_invoice_total_sales';
 
-	/** @var string کد ارز فاکتور حسابیکس (مثلاً IRR) */
-	const META_CURRENCY_CODE = '_hesabix_v2_invoice_profit_currency';
+	/** @var string کد ارز فاکتور آبان (مثلاً IRR) */
+	const META_CURRENCY_CODE = '_aban_v2_invoice_profit_currency';
 
 	/** @var string عنوان ارز فاکتور */
-	const META_CURRENCY_TITLE = '_hesabix_v2_invoice_profit_currency_title';
+	const META_CURRENCY_TITLE = '_aban_v2_invoice_profit_currency_title';
 
 	/**
 	 * خواندن سود ذخیره‌شده برای سفارش.
@@ -154,7 +154,7 @@ class Hesabix_V2_Invoice_Profit_Service
 	 *
 	 * @param int               $order_id
 	 * @param int|null          $invoice_id اگر null باشد از نگاشت خوانده می‌شود
-	 * @param Hesabix_V2_Api|null $api
+	 * @param Aban_V2_Api|null $api
 	 * @return array{success:bool,message:string,data?:array}
 	 */
 	public static function refresh_for_order($order_id, $invoice_id = null, $api = null)
@@ -164,33 +164,33 @@ class Hesabix_V2_Invoice_Profit_Service
 		if (!$order) {
 			return array(
 				'success' => false,
-				'message' => __('سفارش یافت نشد.', 'hesabix-v2'),
+				'message' => __('سفارش یافت نشد.', 'aban-v2'),
 			);
 		}
 
 		$hid = $invoice_id !== null ? absint($invoice_id) : 0;
 		if ($hid < 1) {
-			$db = new Hesabix_V2_DB_Service();
+			$db = new Aban_V2_DB_Service();
 			$map = $db->get_mapping('order', $order_id);
-			if ($map && !empty($map['hesabix_id'])) {
-				$hid = absint((string) $map['hesabix_id']);
+			if ($map && !empty($map['aban_id'])) {
+				$hid = absint((string) $map['aban_id']);
 			}
 		}
 		if ($hid < 1) {
 			self::clear_for_order($order);
 			return array(
 				'success' => false,
-				'message' => __('این سفارش هنوز به فاکتور حسابیکس متصل نیست.', 'hesabix-v2'),
+				'message' => __('این سفارش هنوز به فاکتور آبان متصل نیست.', 'aban-v2'),
 			);
 		}
 
 		if (!$api) {
-			$api = new Hesabix_V2_Api();
+			$api = new Aban_V2_Api();
 		}
 
 		$res = $api->get_invoice($hid);
 		if (empty($res['success']) || !is_array($res['data'] ?? null)) {
-			$msg = isset($res['message']) ? (string) $res['message'] : __('دریافت جزئیات فاکتور ناموفق بود.', 'hesabix-v2');
+			$msg = isset($res['message']) ? (string) $res['message'] : __('دریافت جزئیات فاکتور ناموفق بود.', 'aban-v2');
 			return array(
 				'success' => false,
 				'message' => $msg,
@@ -202,7 +202,7 @@ class Hesabix_V2_Invoice_Profit_Service
 
 		return array(
 			'success' => true,
-			'message' => __('سود فاکتور به‌روز شد.', 'hesabix-v2'),
+			'message' => __('سود فاکتور به‌روز شد.', 'aban-v2'),
 			'data' => self::get_for_order($order),
 		);
 	}
@@ -212,24 +212,24 @@ class Hesabix_V2_Invoice_Profit_Service
 	 *
 	 * @param int               $order_id
 	 * @param int               $invoice_id
-	 * @param Hesabix_V2_Api|null $api
+	 * @param Aban_V2_Api|null $api
 	 * @return void
 	 */
 	public static function maybe_refresh_after_sync($order_id, $invoice_id, $api = null)
 	{
 		try {
 			$result = self::refresh_for_order((int) $order_id, (int) $invoice_id, $api);
-			if (empty($result['success']) && class_exists('Hesabix_V2_Log_Service')) {
-				Hesabix_V2_Log_Service::debug('Invoice profit refresh skipped/failed', array(
+			if (empty($result['success']) && class_exists('Aban_V2_Log_Service')) {
+				Aban_V2_Log_Service::debug('Invoice profit refresh skipped/failed', array(
 					'entity_type' => 'order',
 					'entity_id' => (int) $order_id,
-					'hesabix_id' => (int) $invoice_id,
+					'aban_id' => (int) $invoice_id,
 					'message' => isset($result['message']) ? (string) $result['message'] : '',
 				));
 			}
 		} catch (Exception $e) {
-			if (class_exists('Hesabix_V2_Log_Service')) {
-				Hesabix_V2_Log_Service::debug('Invoice profit refresh exception', array(
+			if (class_exists('Aban_V2_Log_Service')) {
+				Aban_V2_Log_Service::debug('Invoice profit refresh exception', array(
 					'entity_type' => 'order',
 					'entity_id' => (int) $order_id,
 					'error' => $e->getMessage(),
@@ -333,26 +333,26 @@ class Hesabix_V2_Invoice_Profit_Service
 	{
 		$order = self::resolve_order($order_or_id);
 		if (!$order) {
-			return '<span class="hesabix-v2-muted">—</span>';
+			return '<span class="aban-v2-muted">—</span>';
 		}
 
 		$data = self::get_for_order($order);
 		$oid = (int) $order->get_id();
 
 		if (!$data['has_value']) {
-			$row = class_exists('Hesabix_V2_Invoice_Service')
-				? Hesabix_V2_Invoice_Service::get_sync_status($oid)
+			$row = class_exists('Aban_V2_Invoice_Service')
+				? Aban_V2_Invoice_Service::get_sync_status($oid)
 				: null;
-			$synced = $row && !empty($row['hesabix_id']);
+			$synced = $row && !empty($row['aban_id']);
 			$hint = $synced
-				? __('هنوز دریافت نشده', 'hesabix-v2')
-				: __('—', 'hesabix-v2');
-			$html = '<span class="hesabix-v2-profit-empty">' . esc_html($hint) . '</span>';
+				? __('هنوز دریافت نشده', 'aban-v2')
+				: __('—', 'aban-v2');
+			$html = '<span class="aban-v2-profit-empty">' . esc_html($hint) . '</span>';
 			if ($synced) {
 				$html .= sprintf(
-					'<br /><button type="button" class="button-link hesabix-v2-refresh-profit" data-order-id="%d">%s</button>',
+					'<br /><button type="button" class="button-link aban-v2-refresh-profit" data-order-id="%d">%s</button>',
 					$oid,
-					esc_html__('دریافت سود', 'hesabix-v2')
+					esc_html__('دریافت سود', 'aban-v2')
 				);
 			}
 			return $html;
@@ -360,12 +360,12 @@ class Hesabix_V2_Invoice_Profit_Service
 
 		$amount = self::format_money((float) $data['profit'], $order, $data);
 		$tone = ((float) $data['profit'] >= 0) ? 'positive' : 'negative';
-		$html = '<span class="hesabix-v2-profit-amount hesabix-v2-profit-' . esc_attr($tone) . '">'
+		$html = '<span class="aban-v2-profit-amount aban-v2-profit-' . esc_attr($tone) . '">'
 			. esc_html($amount)
 			. '</span>';
 
 		if ($data['profit_percent'] !== null) {
-			$html .= '<br /><span class="hesabix-v2-profit-pct">'
+			$html .= '<br /><span class="aban-v2-profit-pct">'
 				. esc_html(self::format_percent((float) $data['profit_percent']))
 				. '</span>';
 		}
@@ -373,11 +373,11 @@ class Hesabix_V2_Invoice_Profit_Service
 		$cc = isset($data['currency_code']) ? (string) $data['currency_code'] : '';
 		$wc = method_exists($order, 'get_currency') ? strtoupper((string) $order->get_currency()) : '';
 		if ($cc !== '' && $wc !== '' && $cc !== $wc) {
-			$html .= '<br /><span class="hesabix-v2-profit-curr-hint">'
+			$html .= '<br /><span class="aban-v2-profit-curr-hint">'
 				. esc_html(
 					sprintf(
-						/* translators: %s: Hesabix currency code */
-						__('واحد حسابیکس: %s', 'hesabix-v2'),
+						/* translators: %s: Aban currency code */
+						__('واحد آبان: %s', 'aban-v2'),
 						$cc
 					)
 				)
@@ -385,10 +385,10 @@ class Hesabix_V2_Invoice_Profit_Service
 		}
 
 		$html .= sprintf(
-			'<br /><button type="button" class="button-link hesabix-v2-refresh-profit" data-order-id="%d" title="%s">%s</button>',
+			'<br /><button type="button" class="button-link aban-v2-refresh-profit" data-order-id="%d" title="%s">%s</button>',
 			$oid,
-			esc_attr__('به‌روزرسانی سود از حسابیکس', 'hesabix-v2'),
-			esc_html__('تازه‌سازی', 'hesabix-v2')
+			esc_attr__('به‌روزرسانی سود از آبان', 'aban-v2'),
+			esc_html__('تازه‌سازی', 'aban-v2')
 		);
 
 		return $html;
@@ -406,27 +406,27 @@ class Hesabix_V2_Invoice_Profit_Service
 		$oid = (int) $order->get_id();
 		ob_start();
 		?>
-		<div class="hesabix-v2-profit-panel" data-order-id="<?php echo esc_attr((string) $oid); ?>">
-			<div class="hesabix-v2-profit-panel__head">
-				<strong><?php esc_html_e('سود فاکتور', 'hesabix-v2'); ?></strong>
-				<button type="button" class="button button-small hesabix-v2-refresh-profit" data-order-id="<?php echo esc_attr((string) $oid); ?>">
-					<?php esc_html_e('به‌روزرسانی', 'hesabix-v2'); ?>
+		<div class="aban-v2-profit-panel" data-order-id="<?php echo esc_attr((string) $oid); ?>">
+			<div class="aban-v2-profit-panel__head">
+				<strong><?php esc_html_e('سود فاکتور', 'aban-v2'); ?></strong>
+				<button type="button" class="button button-small aban-v2-refresh-profit" data-order-id="<?php echo esc_attr((string) $oid); ?>">
+					<?php esc_html_e('به‌روزرسانی', 'aban-v2'); ?>
 				</button>
 			</div>
-			<div class="hesabix-v2-profit-panel__body">
+			<div class="aban-v2-profit-panel__body">
 				<?php if (!$data['has_value']) : ?>
-					<p class="hesabix-v2-profit-empty description">
-						<?php esc_html_e('پس از همگام‌سازی سفارش، سود از حسابیکس خوانده می‌شود. می‌توانید همین‌جا دستی به‌روز کنید.', 'hesabix-v2'); ?>
+					<p class="aban-v2-profit-empty description">
+						<?php esc_html_e('پس از همگام‌سازی سفارش، سود از آبان خوانده می‌شود. می‌توانید همین‌جا دستی به‌روز کنید.', 'aban-v2'); ?>
 					</p>
 				<?php else : ?>
 					<?php
 					$tone = ((float) $data['profit'] >= 0) ? 'positive' : 'negative';
 					?>
-					<p class="hesabix-v2-profit-hero hesabix-v2-profit-<?php echo esc_attr($tone); ?>">
-						<span class="hesabix-v2-profit-hero__label"><?php esc_html_e('سود نهایی', 'hesabix-v2'); ?></span>
-						<span class="hesabix-v2-profit-hero__value"><?php echo esc_html(self::format_money((float) $data['profit'], $order, $data)); ?></span>
+					<p class="aban-v2-profit-hero aban-v2-profit-<?php echo esc_attr($tone); ?>">
+						<span class="aban-v2-profit-hero__label"><?php esc_html_e('سود نهایی', 'aban-v2'); ?></span>
+						<span class="aban-v2-profit-hero__value"><?php echo esc_html(self::format_money((float) $data['profit'], $order, $data)); ?></span>
 						<?php if ($data['profit_percent'] !== null) : ?>
-							<span class="hesabix-v2-profit-hero__pct"><?php echo esc_html(self::format_percent((float) $data['profit_percent'])); ?></span>
+							<span class="aban-v2-profit-hero__pct"><?php echo esc_html(self::format_percent((float) $data['profit_percent'])); ?></span>
 						<?php endif; ?>
 					</p>
 					<?php
@@ -434,12 +434,12 @@ class Hesabix_V2_Invoice_Profit_Service
 					$wc = strtoupper((string) $order->get_currency());
 					if ($cc !== '' && $wc !== '' && $cc !== $wc) :
 						?>
-						<p class="description hesabix-v2-profit-curr-hint" style="margin:4px 0 8px;">
+						<p class="description aban-v2-profit-curr-hint" style="margin:4px 0 8px;">
 							<?php
 							echo esc_html(
 								sprintf(
-									/* translators: 1: Hesabix currency, 2: WooCommerce currency */
-									__('مبالغ سود به واحد حسابیکس (%1$s) است؛ مبلغ سفارش ووکامرس (%2$s) است.', 'hesabix-v2'),
+									/* translators: 1: Aban currency, 2: WooCommerce currency */
+									__('مبالغ سود به واحد آبان (%1$s) است؛ مبلغ سفارش ووکامرس (%2$s) است.', 'aban-v2'),
 									$cc,
 									$wc
 								)
@@ -447,33 +447,33 @@ class Hesabix_V2_Invoice_Profit_Service
 							?>
 						</p>
 					<?php endif; ?>
-					<ul class="hesabix-v2-profit-details">
+					<ul class="aban-v2-profit-details">
 						<?php if ($data['gross_profit'] !== null) : ?>
 							<li>
-								<span><?php esc_html_e('ناخالص', 'hesabix-v2'); ?></span>
+								<span><?php esc_html_e('ناخالص', 'aban-v2'); ?></span>
 								<strong><?php echo esc_html(self::format_money((float) $data['gross_profit'], $order, $data)); ?></strong>
 							</li>
 						<?php endif; ?>
 						<?php if ($data['net_profit'] !== null) : ?>
 							<li>
-								<span><?php esc_html_e('خالص', 'hesabix-v2'); ?></span>
+								<span><?php esc_html_e('خالص', 'aban-v2'); ?></span>
 								<strong><?php echo esc_html(self::format_money((float) $data['net_profit'], $order, $data)); ?></strong>
 							</li>
 						<?php endif; ?>
 						<?php if ($data['total_cost'] !== null) : ?>
 							<li>
-								<span><?php esc_html_e('بهای تمام‌شده', 'hesabix-v2'); ?></span>
+								<span><?php esc_html_e('بهای تمام‌شده', 'aban-v2'); ?></span>
 								<strong><?php echo esc_html(self::format_money((float) $data['total_cost'], $order, $data)); ?></strong>
 							</li>
 						<?php endif; ?>
 						<?php if (!empty($data['cost_missing'])) : ?>
-							<li class="hesabix-v2-profit-details__warn">
-								<span colspan="2"><?php esc_html_e('بهای تمام‌شده صفر است (قیمت خرید / لایه FIFO یافت نشد)؛ سود نمایشی برابر فروش است و واقعی نیست.', 'hesabix-v2'); ?></span>
+							<li class="aban-v2-profit-details__warn">
+								<span colspan="2"><?php esc_html_e('بهای تمام‌شده صفر است (قیمت خرید / لایه FIFO یافت نشد)؛ سود نمایشی برابر فروش است و واقعی نیست.', 'aban-v2'); ?></span>
 							</li>
 						<?php endif; ?>
 						<?php if (!empty($data['refreshed_at'])) : ?>
-							<li class="hesabix-v2-profit-details__meta">
-								<span><?php esc_html_e('آخرین به‌روزرسانی', 'hesabix-v2'); ?></span>
+							<li class="aban-v2-profit-details__meta">
+								<span><?php esc_html_e('آخرین به‌روزرسانی', 'aban-v2'); ?></span>
 								<strong><?php echo esc_html(self::format_datetime((int) $data['refreshed_at'])); ?></strong>
 							</li>
 						<?php endif; ?>
@@ -523,8 +523,8 @@ class Hesabix_V2_Invoice_Profit_Service
 			$order->update_meta_data(self::META_CURRENCY_CODE, strtoupper((string) $parsed['currency_code']));
 		} else {
 			// fallback از تنظیمات ارز فاکتور افزونه
-			if (class_exists('Hesabix_V2_Currency_Service')) {
-				$row = Hesabix_V2_Currency_Service::resolve_invoice_currency_row();
+			if (class_exists('Aban_V2_Currency_Service')) {
+				$row = Aban_V2_Currency_Service::resolve_invoice_currency_row();
 				if ($row && !empty($row['code'])) {
 					$order->update_meta_data(self::META_CURRENCY_CODE, strtoupper((string) $row['code']));
 					if (!empty($row['title'])) {
@@ -553,7 +553,7 @@ class Hesabix_V2_Invoice_Profit_Service
 	}
 
 	/**
-	 * قالب‌بندی مبلغ سود به واحد ارز فاکتور حسابیکس (نه ارز ووکامرس).
+	 * قالب‌بندی مبلغ سود به واحد ارز فاکتور آبان (نه ارز ووکامرس).
 	 *
 	 * @param float         $amount
 	 * @param WC_Order      $order
@@ -579,14 +579,14 @@ class Hesabix_V2_Invoice_Profit_Service
 			}
 		}
 
-		if (class_exists('Hesabix_V2_Currency_Service')) {
-			return Hesabix_V2_Currency_Service::format_hesabix_money((float) $amount, $code, $title);
+		if (class_exists('Aban_V2_Currency_Service')) {
+			return Aban_V2_Currency_Service::format_aban_money((float) $amount, $code, $title);
 		}
 
 		// fallback نادر
 		$formatted = number_format_i18n((float) $amount, 0);
 		if ($code && strtoupper((string) $code) === 'IRR') {
-			return sprintf(__('%s ریال', 'hesabix-v2'), $formatted);
+			return sprintf(__('%s ریال', 'aban-v2'), $formatted);
 		}
 		return $formatted;
 	}
@@ -599,7 +599,7 @@ class Hesabix_V2_Invoice_Profit_Service
 	{
 		$formatted = number_format_i18n($pct, 1);
 		/* translators: %s: profit percent number */
-		return sprintf(__('%s٪', 'hesabix-v2'), $formatted);
+		return sprintf(__('%s٪', 'aban-v2'), $formatted);
 	}
 
 	/**

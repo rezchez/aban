@@ -124,7 +124,7 @@ return executed_general + executed_specific
 
 ```bash
 # اگر از systemd استفاده می‌کنید:
-sudo systemctl restart hesabix-api
+sudo systemctl restart aban-api
 
 # یا اگر از Docker استفاده می‌کنید:
 docker-compose restart api

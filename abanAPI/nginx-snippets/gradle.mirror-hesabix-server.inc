@@ -6,11 +6,11 @@
 #   /android/maven2/…    → /… (androidx/com.google… بدون android/maven2)
 #   /gradle-plugins/…    → /… (پلاگین‌ها در ریشهٔ org/… روی مایکت)
 #
-# X-Forwarded-For/X-Real-IP خالی (هم‌راستا با سایر آینه‌های hesabix).
+# X-Forwarded-For/X-Real-IP خالی (هم‌راستا با سایر آینه‌های aban).
 
     location = / {
         default_type text/plain; charset utf-8;
-        return 200 "Gradle/Android proxy (Hesabix → Myket). Base: https://gradle.mirror.hesabix.ir — distributions, android/maven2, maven2, gradle-plugins\n";
+        return 200 "Gradle/Android proxy (Aban → Myket). Base: https://gradle.mirror.hesabix.ir — distributions, android/maven2, maven2, gradle-plugins\n";
     }
 
     location = /distributions {

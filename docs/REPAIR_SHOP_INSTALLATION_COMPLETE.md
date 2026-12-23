@@ -160,7 +160,7 @@ POST /orders/{order_id}/deliver
 
 1. **بررسی لاگ‌ها**:
    ```bash
-   tail -f /var/log/hesabix/api.log
+   tail -f /var/log/aban/api.log
    ```
 
 2. **بررسی وضعیت افزونه**:

@@ -1,4 +1,4 @@
-# 📚 راهنمای جامع استفاده از Hesabix API
+# 📚 راهنمای جامع استفاده از Aban API
 
 ## فهرست مطالب
 1. [شروع سریع](#شروع-سریع)
@@ -49,7 +49,7 @@ curl -X POST https://agent.hesabix.ir/api/v1/auth/register \
 ## 🔐 احراز هویت
 
 ### نوع احراز هویت
-Hesabix API از **API Key Authentication** استفاده می‌کند.
+Aban API از **API Key Authentication** استفاده می‌کند.
 
 ### فرمت Header
 ```http
@@ -486,7 +486,7 @@ https://agent.hesabix.ir/api/v1/
 const API_KEY = 'sk_...'; // hardcoded
 
 // ✅ خوب
-const API_KEY = process.env.HESABIX_API_KEY;
+const API_KEY = process.env.ABAN_API_KEY;
 ```
 
 ### 2. Error Handling
@@ -581,7 +581,7 @@ await api.post('/products/bulk-delete', {
 - **ایمیل**: support@hesabix.ir
 - **مستندات**: https://docs.hesabix.ir
 - **وضعیت سرویس**: https://status.hesabix.ir
-- **تلگرام**: @hesabix_support
+- **تلگرام**: @aban_support
 
 ---
 
@@ -590,7 +590,7 @@ await api.post('/products/bulk-delete', {
 برای مطلع شدن از آخرین تغییرات:
 - CHANGELOG: https://docs.hesabix.ir/changelog
 - خبرنامه توسعه‌دهندگان: https://hesabix.ir/newsletter
-- کانال تلگرام: @hesabix_developers
+- کانال تلگرام: @aban_developers
 
 ---
 

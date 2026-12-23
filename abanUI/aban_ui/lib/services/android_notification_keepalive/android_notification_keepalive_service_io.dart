@@ -6,7 +6,7 @@ import '../../config/brand_config.dart';
 import '../../core/android_notification_keepalive_platform.dart';
 import '../../core/android_notification_prefs.dart';
 import '../system_notifications/android_notification_content_builder.dart';
-import 'hesabix_notification_keepalive_task_handler.dart';
+import 'aban_notification_keepalive_task_handler.dart';
 
 /// Starts/stops Android foreground keep-alive for the notifications WebSocket.
 class AndroidNotificationKeepAliveService {
@@ -16,7 +16,7 @@ class AndroidNotificationKeepAliveService {
   void Function(Map<String, dynamic> msg)? _onMessage;
 
   static const NotificationIcon notificationIcon = NotificationIcon(
-    metaDataName: 'com.hesabix.notificationIcon',
+    metaDataName: 'com.aban.notificationIcon',
   );
 
   Future<void> ensureInitialized() async {
@@ -28,7 +28,7 @@ class AndroidNotificationKeepAliveService {
 
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
-        channelId: 'hesabix_keepalive',
+        channelId: 'aban_keepalive',
         channelName: BrandConfig.rebrand('دریافت اعلان‌های آبان'),
         channelDescription: 'سرویس پس‌زمینه برای دریافت اعلان‌ها وقتی برنامه بسته است',
         channelImportance: NotificationChannelImportance.LOW,
@@ -132,7 +132,7 @@ class AndroidNotificationKeepAliveService {
         notificationText: extension.isEmpty ? 'آماده دریافت تماس' : 'داخلی $extension · آماده دریافت تماس',
         notificationIcon: notificationIcon,
         notificationInitialRoute: '/',
-        callback: hesabixNotificationKeepAliveCallback,
+        callback: abanNotificationKeepAliveCallback,
       );
     } else {
       await FlutterForegroundTask.updateService(
@@ -228,7 +228,7 @@ class AndroidNotificationKeepAliveService {
       notificationText: status.body,
       notificationIcon: notificationIcon,
       notificationInitialRoute: '/user/profile/notifications',
-      callback: hesabixNotificationKeepAliveCallback,
+      callback: abanNotificationKeepAliveCallback,
     );
   }
 

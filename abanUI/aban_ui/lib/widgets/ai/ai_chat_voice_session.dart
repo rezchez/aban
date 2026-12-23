@@ -1,6 +1,6 @@
-import 'package:hesabix_ui/services/voice/voice_chat_controller.dart';
-import 'package:hesabix_ui/services/voice/voice_phase.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_turn.dart';
+import 'package:aban_ui/services/voice/voice_chat_controller.dart';
+import 'package:aban_ui/services/voice/voice_phase.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_turn.dart';
 
 enum AIChatVoiceErrorFollowUp { none, listen, stopSession }
 

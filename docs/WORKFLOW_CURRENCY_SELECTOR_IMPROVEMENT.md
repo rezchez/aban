@@ -345,8 +345,8 @@ setState() برای به‌روزرسانی UI
 - ✅ `abanAPI/app/services/workflow/triggers/document_triggers.py` (قبلاً آماده بود)
 
 ### Frontend:
-- ✅ `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
-- ✅ `hesabixUI/hesabix_ui/lib/services/workflow_service.dart`
+- ✅ `abanUI/aban_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
+- ✅ `abanUI/aban_ui/lib/services/workflow_service.dart`
 
 ---
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'ai_chat_design.dart';
-import 'package:hesabix_ui/utils/ai_markdown_normalize.dart';
+import 'package:aban_ui/utils/ai_markdown_normalize.dart';
 
 /// باکس متن تفکر/استدلال با ارتفاع محدود، اسکرول داخلی و fade پایین.
 class AIThinkingScrollBox extends StatefulWidget {

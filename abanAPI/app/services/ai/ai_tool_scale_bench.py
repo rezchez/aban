@@ -20,7 +20,7 @@ from app.services.ai.ai_tool_schema import (
     reset_schema_cache_for_tests,
 )
 
-BENCH_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/tool-scale")
+BENCH_DIR = Path("/opt/aban/app/docs/ai-agent/evals/tool-scale")
 SIZES = (180, 500, 1200, 5000, 10000)
 LARGE_SIZE = 100000
 QUERY = "فاکتور فروش این ماه را پیدا کن"

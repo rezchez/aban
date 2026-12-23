@@ -23,7 +23,7 @@ from app.services.ws_api_key_handshake import (
 	close_ws_safe,
 )
 
-LOG = logging.getLogger("hesabix.telephony.softphone_ws")
+LOG = logging.getLogger("aban.telephony.softphone_ws")
 router = APIRouter(tags=["telephony-softphone-ws"])
 
 

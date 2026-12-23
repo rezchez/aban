@@ -82,12 +82,12 @@ Friend Class BalanceProofService
 
         report.Notes.Add("005/006 از جمع بدهکار/بستانکار حذف شده‌اند.")
         report.Notes.Add("INVOICE_GL_SKIP و CHECK_GL_SKIP نباید دوباره به‌صورت سند دستی منتقل شوند.")
-        report.Notes.Add("جمع فاکتور در حسابیکس از API فاکتور می‌آید؛ سند Type13/14 همان فاکتور دوبل نیست.")
+        report.Notes.Add("جمع فاکتور در آبان از API فاکتور می‌آید؛ سند Type13/14 همان فاکتور دوبل نیست.")
         Return report
     End Function
 
     Public Function SaveReport(report As BalanceProofReport, businessId As Integer, holooDatabase As String) As String
-        Dim dir = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holoo2Hesabix", "proofs")
+        Dim dir = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holoo2Aban", "proofs")
         IO.Directory.CreateDirectory(dir)
         Dim safeDb = If(holooDatabase, "db").Replace("\"c, "_"c).Replace("/"c, "_"c).Replace(":"c, "_"c)
         Dim filePath = IO.Path.Combine(dir, "proof_biz" & businessId.ToString() & "_" & safeDb & "_" & DateTime.Now.ToString("yyyyMMdd_HHmmss") & ".json")

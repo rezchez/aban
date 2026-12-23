@@ -1,6 +1,6 @@
-# Hesabix V2: WooCommerce Plugin
+# Aban V2: WooCommerce Plugin
 
-نسخه جدید افزونه اتصال ووکامرس به حسابیکس با پشتیبانی از API نسخه 2
+نسخه جدید افزونه اتصال ووکامرس به آبان با پشتیبانی از API نسخه 2
 
 ## 🎯 ویژگی‌ها
 
@@ -13,13 +13,13 @@
 ### همگام‌سازی هوشمند
 - ✅ همگام‌سازی خودکار محصولات (ساده و متغیر)
 - ✅ همگام‌سازی خودکار مشتریان
-- ✅ ایجاد خودکار فاکتور در حسابیکس
+- ✅ ایجاد خودکار فاکتور در آبان
 - ✅ صف پردازش برای sync های بزرگ
 - ✅ Retry mechanism برای خطاها
 
 ### ساختار دیتابیس مجزا
-- ✅ جداول مستقل با prefix `hesabix_v2`
-- ✅ Options مجزا با prefix `hesabix_v2_`
+- ✅ جداول مستقل با prefix `aban_v2`
+- ✅ Options مجزا با prefix `aban_v2_`
 - ✅ قابلیت نصب همزمان با نسخه قدیمی
 
 ### لاگ‌گیری پیشرفته
@@ -50,9 +50,9 @@
 
 ### 3. پیکربندی اولیه (Setup Wizard)
 
-**مرحله 1: ورود به حساب حسابیکس**
+**مرحله 1: ورود به حساب آبان**
 - ایمیل و رمز عبور خود را وارد کنید
-- سیستم به حسابیکس متصل می‌شود
+- سیستم به آبان متصل می‌شود
 
 **مرحله 2: انتخاب کسب‌وکار**
 - از لیست کسب‌وکارهای خود یکی را انتخاب کنید
@@ -68,14 +68,14 @@
 
 ## 🗄️ ساختار دیتابیس
 
-### جدول اصلی: `wp_hesabix_v2`
+### جدول اصلی: `wp_aban_v2`
 
 ```sql
 - id: شناسه یکتا
 - entity_type: نوع موجودیت (product, customer, order, variation)
 - wc_id: ID در ووکامرس
 - wc_parent_id: ID والد (برای variations)
-- hesabix_id: ID در حسابیکس
+- aban_id: ID در آبان
 - business_id: شناسه کسب‌وکار
 - sync_status: وضعیت (synced, pending, error)
 - last_sync_at: زمان آخرین همگام‌سازی
@@ -84,7 +84,7 @@
 - meta_data: داده‌های اضافی (JSON)
 ```
 
-### جدول لاگ: `wp_hesabix_v2_sync_log`
+### جدول لاگ: `wp_aban_v2_sync_log`
 
 ```sql
 - id: شناسه یکتا
@@ -97,7 +97,7 @@
 - execution_time: زمان اجرا (ثانیه)
 ```
 
-### جدول صف: `wp_hesabix_v2_queue`
+### جدول صف: `wp_aban_v2_queue`
 
 ```sql
 - id: شناسه یکتا
@@ -113,14 +113,14 @@
 ## 🔧 تنظیمات WordPress Options
 
 ```php
-hesabix_v2_api_key              // Personal API Key
-hesabix_v2_business_id          // Business ID
-hesabix_v2_fiscal_year_id       // Fiscal Year ID
-hesabix_v2_enabled              // فعال/غیرفعال
-hesabix_v2_debug_mode           // حالت Debug
-hesabix_v2_api_base_url         // Base URL
-hesabix_v2_sync_settings        // تنظیمات همگام‌سازی (JSON)
-hesabix_v2_setup_completed      // وضعیت راه‌اندازی
+aban_v2_api_key              // Personal API Key
+aban_v2_business_id          // Business ID
+aban_v2_fiscal_year_id       // Fiscal Year ID
+aban_v2_enabled              // فعال/غیرفعال
+aban_v2_debug_mode           // حالت Debug
+aban_v2_api_base_url         // Base URL
+aban_v2_sync_settings        // تنظیمات همگام‌سازی (JSON)
+aban_v2_setup_completed      // وضعیت راه‌اندازی
 ```
 
 ## 📡 API Endpoints استفاده شده
@@ -149,10 +149,10 @@ hesabix_v2_setup_completed      // وضعیت راه‌اندازی
 
 ## 🔄 تبدیل داده‌ها (Data Mapping)
 
-### محصول ووکامرس → حسابیکس
+### محصول ووکامرس → آبان
 
 ```php
-WooCommerce → Hesabix V2
+WooCommerce → Aban V2
 ----------------------------------------
 get_title()           → name_fa
 get_price()           → sell_price
@@ -163,14 +163,14 @@ get_category_ids()    → category_id
 
 نکته موجودی عددی:
 - همگام‌سازی محصول عدد stock_quantity را نمی‌فرستد.
-- WC→Hesabix عدد: موجودی افتتاحیه یا (با سیاست ووکامرس) حواله تعدیل.
-- Hesabix→WC عدد: کشش موجودی (Cron/دستی) یا پوش پس از قطعی حواله انبار.
+- WC→Aban عدد: موجودی افتتاحیه یا (با سیاست ووکامرس) حواله تعدیل.
+- Aban→WC عدد: کشش موجودی (Cron/دستی) یا پوش پس از قطعی حواله انبار.
 ```
 
-### مشتری ووکامرس → حسابیکس
+### مشتری ووکامرس → آبان
 
 ```php
-WooCommerce → Hesabix V2
+WooCommerce → Aban V2
 ----------------------------------------
 get_first_name()      → first_name
 get_last_name()       → last_name
@@ -179,10 +179,10 @@ get_email()           → email
 get_billing_address() → address
 ```
 
-### سفارش ووکامرس → فاکتور حسابیکس
+### سفارش ووکامرس → فاکتور آبان
 
 ```php
-WooCommerce → Hesabix V2
+WooCommerce → Aban V2
 ----------------------------------------
 get_order_number()    → custom_fields.order_number
 get_items()           → lines[]
@@ -211,7 +211,7 @@ get_customer_id()     → person_id (via mapping)
 برای فعال‌سازی حالت Debug:
 
 ```php
-update_option('hesabix_v2_debug_mode', true);
+update_option('aban_v2_debug_mode', true);
 ```
 
 در این حالت:
@@ -223,13 +223,13 @@ update_option('hesabix_v2_debug_mode', true);
 
 ### مشاهده آمار
 ```php
-$db_service = new Hesabix_V2_DB_Service();
+$db_service = new Aban_V2_DB_Service();
 $stats = $db_service->get_sync_stats();
 ```
 
 ### مشاهده لاگ‌ها
 ```php
-$logs = Hesabix_V2_Log_Service::get_recent_logs(100, 'error');
+$logs = Aban_V2_Log_Service::get_recent_logs(100, 'error');
 ```
 
 ## 🔄 مایگریشن از نسخه قدیمی
@@ -237,7 +237,7 @@ $logs = Hesabix_V2_Log_Service::get_recent_logs(100, 'error');
 افزونه ابزار مایگریشن دارد که:
 1. داده‌های نسخه قدیمی را می‌خواند
 2. به فرمت جدید تبدیل می‌کند
-3. در حسابیکس V2 ایجاد می‌کند
+3. در آبان V2 ایجاد می‌کند
 4. mapping های جدید را ذخیره می‌کند
 
 ⚠️ **توجه:** هر دو افزونه می‌توانند همزمان نصب باشند.
@@ -249,28 +249,28 @@ $logs = Hesabix_V2_Log_Service::get_recent_logs(100, 'error');
 #### Actions
 ```php
 // Before product sync
-do_action('hesabix_v2_before_product_sync', $product_id);
+do_action('aban_v2_before_product_sync', $product_id);
 
 // After product sync
-do_action('hesabix_v2_after_product_sync', $product_id, $hesabix_id);
+do_action('aban_v2_after_product_sync', $product_id, $aban_id);
 
 // Before order sync
-do_action('hesabix_v2_before_order_sync', $order_id);
+do_action('aban_v2_before_order_sync', $order_id);
 
 // After order sync
-do_action('hesabix_v2_after_order_sync', $order_id, $invoice_id);
+do_action('aban_v2_after_order_sync', $order_id, $invoice_id);
 ```
 
 #### Filters
 ```php
 // Modify product data before sending
-add_filter('hesabix_v2_product_data', function($data, $product) {
+add_filter('aban_v2_product_data', function($data, $product) {
     // Modify $data
     return $data;
 }, 10, 2);
 
 // Modify customer data ($order ممکن است null باشد اگر از پروفایل کاربر بدون سفارش ساخته شود)
-add_filter('hesabix_v2_customer_data', function($data, $customer, $order) {
+add_filter('aban_v2_customer_data', function($data, $customer, $order) {
     // Modify $data
     return $data;
 }, 10, 3);
@@ -296,6 +296,6 @@ GPL-3.0+
 
 ## 🙏 Credits
 
-**Developer:** Hesabix Team  
+**Developer:** Aban Team  
 **Website:** [hesabix.ir](https://hesabix.ir)
 

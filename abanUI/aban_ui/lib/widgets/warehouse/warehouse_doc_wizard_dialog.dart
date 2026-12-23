@@ -7,7 +7,7 @@ import '../../utils/number_formatters.dart';
 import '../../utils/responsive_helper.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WarehouseDocWizardResult {
   final bool isManual;
@@ -343,7 +343,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
               if (dateStr == null || dateStr.isEmpty) return null;
               final date = DateTime.tryParse(dateStr);
               if (date == null) return null;
-              return HesabixDateUtils.formatForDisplay(date, isJalali);
+              return AbanDateUtils.formatForDisplay(date, isJalali);
             },
           ),
           NumberColumn(

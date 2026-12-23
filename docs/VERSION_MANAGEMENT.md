@@ -4,7 +4,7 @@
 
 ## نحوه کار
 
-نسخه در فایل `hesabixUI/hesabix_ui/pubspec.yaml` به صورت زیر تعریف می‌شود:
+نسخه در فایل `abanUI/aban_ui/pubspec.yaml` به صورت زیر تعریف می‌شود:
 
 ```yaml
 version: 1.0.23+23
@@ -29,7 +29,7 @@ Flutter به طور خودکار این نسخه را به پلتفرم‌های
 ## هم‌ترازی با ریلیز اندروید (Forgejo)
 
 از این پس برای APKهای منتشرشده در
-[ریلیزهای مخزن](https://source.hesabix.ir/hesabix/arc/releases):
+[ریلیزهای مخزن](https://source.hesabix.ir/aban/arc/releases):
 
 - `versionName` / تگ ریلیز باید یکسان باشد: `MAJOR.MINOR.PATCH` (مثلاً `70.9.911`)
 - `versionCode` پیشنهادی: `MAJOR * 1000000 + MINOR * 1000 + PATCH`

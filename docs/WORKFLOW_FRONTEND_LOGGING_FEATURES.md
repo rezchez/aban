@@ -414,14 +414,14 @@ flutter pub add fl_chart
 
 برای مشکلات یا سوالات:
 - 📧 ایمیل: dev@hesabix.ir
-- 📱 تلگرام: @hesabix_support
+- 📱 تلگرام: @aban_support
 
 ---
 
 ## 👥 مشارکت‌کنندگان
 
-- **طراحی UI/UX:** Hesabix Design Team
-- **پیاده‌سازی Flutter:** Hesabix Frontend Team
+- **طراحی UI/UX:** Aban Design Team
+- **پیاده‌سازی Flutter:** Aban Frontend Team
 - **بررسی و تست:** QA Team
 
 ---

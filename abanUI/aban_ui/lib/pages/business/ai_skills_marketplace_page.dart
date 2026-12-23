@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/services/wallet_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_design.dart';
-import 'package:hesabix_ui/widgets/ai/ai_empty_state.dart';
-import 'package:hesabix_ui/widgets/ai/ai_skill_marketplace_card.dart';
-import 'package:hesabix_ui/widgets/ai/ai_skill_purchase_confirm_dialog.dart';
-import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/services/wallet_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_design.dart';
+import 'package:aban_ui/widgets/ai/ai_empty_state.dart';
+import 'package:aban_ui/widgets/ai/ai_skill_marketplace_card.dart';
+import 'package:aban_ui/widgets/ai/ai_skill_purchase_confirm_dialog.dart';
+import 'package:aban_ui/widgets/business_subpage_back_leading.dart';
 
 /// مارکت‌پلیس مهارت‌های AI
 class AISkillsMarketplacePage extends StatefulWidget {
@@ -279,7 +279,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
     return Scaffold(
       appBar: AppBar(
         title: const Text('مارکت‌پلیس مهارت‌های AI'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [

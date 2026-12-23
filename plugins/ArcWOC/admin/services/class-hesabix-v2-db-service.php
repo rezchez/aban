@@ -1,13 +1,13 @@
 <?php
 /**
- * Database Service - Handle mappings between WooCommerce and Hesabix
+ * Database Service - Handle mappings between WooCommerce and Aban
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
-class Hesabix_V2_DB_Service
+class Aban_V2_DB_Service
 {
 	/**
 	 * Table name
@@ -35,8 +35,8 @@ class Hesabix_V2_DB_Service
 	public function __construct()
 	{
 		global $wpdb;
-		$this->table = $wpdb->prefix . 'hesabix_v2';
-		$this->business_id = get_option('hesabix_v2_business_id');
+		$this->table = $wpdb->prefix . 'aban_v2';
+		$this->business_id = get_option('aban_v2_business_id');
 	}
 
 	/**
@@ -46,12 +46,12 @@ class Hesabix_V2_DB_Service
 	 * @param    string    $entity_type      product, customer, order, variation, category
 	 * @param    int       $wc_id            WooCommerce ID
 	 * @param    int       $wc_parent_id     Parent ID for variations
-	 * @param    int       $hesabix_id       Hesabix ID
-	 * @param    string    $hesabix_type     Type in Hesabix
+	 * @param    int       $aban_id       Aban ID
+	 * @param    string    $aban_type     Type in Aban
 	 * @param    array     $meta_data        Additional metadata
 	 * @return   int|false                   Inserted ID or false on failure
 	 */
-	public function save_mapping($entity_type, $wc_id, $wc_parent_id, $hesabix_id, $hesabix_type = null, $meta_data = array())
+	public function save_mapping($entity_type, $wc_id, $wc_parent_id, $aban_id, $aban_type = null, $meta_data = array())
 	{
 		global $wpdb;
 
@@ -59,8 +59,8 @@ class Hesabix_V2_DB_Service
 			'entity_type' => $entity_type,
 			'wc_id' => $wc_id,
 			'wc_parent_id' => $wc_parent_id,
-			'hesabix_id' => $hesabix_id,
-			'hesabix_type' => $hesabix_type,
+			'aban_id' => $aban_id,
+			'aban_type' => $aban_type,
 			'business_id' => $this->business_id,
 			'sync_status' => 'synced',
 			'last_sync_at' => current_time('mysql'),
@@ -124,7 +124,7 @@ class Hesabix_V2_DB_Service
 	}
 
 	/**
-	 * Get Hesabix ID from WooCommerce ID
+	 * Get Aban ID from WooCommerce ID
 	 *
 	 * @since    2.0.0
 	 * @param    string    $entity_type
@@ -132,30 +132,30 @@ class Hesabix_V2_DB_Service
 	 * @param    int       $wc_parent_id
 	 * @return   int|null
 	 */
-	public function get_hesabix_id($entity_type, $wc_id, $wc_parent_id = null)
+	public function get_aban_id($entity_type, $wc_id, $wc_parent_id = null)
 	{
 		$mapping = $this->get_mapping($entity_type, $wc_id, $wc_parent_id);
-		return $mapping ? $mapping['hesabix_id'] : null;
+		return $mapping ? $mapping['aban_id'] : null;
 	}
 
 	/**
-	 * Get WooCommerce ID from Hesabix ID
+	 * Get WooCommerce ID from Aban ID
 	 *
 	 * @since    2.0.0
 	 * @param    string    $entity_type
-	 * @param    int       $hesabix_id
+	 * @param    int       $aban_id
 	 * @return   array|null    Array with wc_id and wc_parent_id
 	 */
-	public function get_wc_id($entity_type, $hesabix_id)
+	public function get_wc_id($entity_type, $aban_id)
 	{
 		global $wpdb;
 
 		$query = $wpdb->prepare(
 			"SELECT wc_id, wc_parent_id FROM {$this->table} 
-			WHERE entity_type = %s AND hesabix_id = %d AND business_id = %d 
+			WHERE entity_type = %s AND aban_id = %d AND business_id = %d 
 			LIMIT 1",
 			$entity_type,
-			$hesabix_id,
+			$aban_id,
 			$this->business_id
 		);
 
@@ -217,26 +217,26 @@ class Hesabix_V2_DB_Service
 	}
 
 	/**
-	 * حذف نگاشت‌های والد (wc_parent_id IS NULL) که به یک hesabix_id مشخص اشاره دارند.
+	 * حذف نگاشت‌های والد (wc_parent_id IS NULL) که به یک aban_id مشخص اشاره دارند.
 	 *
 	 * @since 4.7.2
-	 * @param int $hesabix_id
+	 * @param int $aban_id
 	 * @return bool
 	 */
-	public function delete_parent_only_product_mapping_by_hesabix_id($hesabix_id)
+	public function delete_parent_only_product_mapping_by_aban_id($aban_id)
 	{
 		global $wpdb;
 
-		$hesabix_id = absint($hesabix_id);
-		if ($hesabix_id < 1) {
+		$aban_id = absint($aban_id);
+		if ($aban_id < 1) {
 			return false;
 		}
 
 		$sql = $wpdb->prepare(
 			"DELETE FROM {$this->table}
-			WHERE entity_type = %s AND hesabix_id = %d AND wc_parent_id IS NULL AND business_id = %d",
+			WHERE entity_type = %s AND aban_id = %d AND wc_parent_id IS NULL AND business_id = %d",
 			'product',
-			$hesabix_id,
+			$aban_id,
 			$this->business_id
 		);
 
@@ -424,7 +424,7 @@ class Hesabix_V2_DB_Service
 		global $wpdb;
 
 		$query = $wpdb->prepare(
-			"SELECT wc_id, wc_parent_id, hesabix_id FROM {$this->table}
+			"SELECT wc_id, wc_parent_id, aban_id FROM {$this->table}
 			WHERE entity_type = %s AND business_id = %d",
 			'product',
 			$this->business_id

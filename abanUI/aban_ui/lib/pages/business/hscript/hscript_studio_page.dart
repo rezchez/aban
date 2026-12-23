@@ -28,7 +28,7 @@ import '../../../widgets/hscript/hscript_schedules_sheet.dart';
 import '../../../widgets/hscript/hscript_spec_renderer.dart';
 import '../../../widgets/hscript/hscript_versions_sheet.dart';
 import '../../../widgets/permission/access_denied_page.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 const _kDefaultScript = '''# @param limit integer "سقف فاکتور" default=50
 report.calendar("jalali")

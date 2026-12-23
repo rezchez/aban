@@ -151,14 +151,14 @@ if doc.document_type == "manual" and doc.extra_info.get("warehouse_transfer"):
 
 ### Frontend
 
-4. **`hesabixUI/hesabix_ui/lib/pages/business/kardex_page.dart`**:
+4. **`abanUI/aban_ui/lib/pages/business/kardex_page.dart`**:
    - تغییر فیلتر برای استفاده از `extra_info.warehouse_transfer`:
    ```dart
    // به جای فیلتر بر اساس document_type
    // باید فیلتر را بر اساس extra_info.warehouse_transfer انجام دهیم
    ```
 
-5. **`hesabixUI/hesabix_ui/lib/models/document_model.dart`**:
+5. **`abanUI/aban_ui/lib/models/document_model.dart`**:
    - حذف `case 'inventory_transfer':`
    - اضافه کردن بررسی `extra_info.warehouse_transfer` برای `manual`
 

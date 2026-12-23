@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/utils/support_ticket_clipboard.dart';
 
 SupportMessage _message({
   required int id,

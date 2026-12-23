@@ -3,11 +3,11 @@
  * Product Service
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
-class Hesabix_V2_Product_Service
+class Aban_V2_Product_Service
 {
 	/**
 	 * Get all WooCommerce products
@@ -74,7 +74,7 @@ class Hesabix_V2_Product_Service
 	}
 
 	/**
-	 * وضعیت‌های مجاز برای همگام‌سازی محصول به حسابیکس.
+	 * وضعیت‌های مجاز برای همگام‌سازی محصول به آبان.
 	 * پیش‌فرض فقط publish — هم‌راستا با همگام‌سازی دسته‌ای.
 	 *
 	 * @since 4.7.1
@@ -90,7 +90,7 @@ class Hesabix_V2_Product_Service
 		 *
 		 * @param string[] $statuses
 		 */
-		$filtered = apply_filters('hesabix_v2_syncable_product_statuses', $statuses);
+		$filtered = apply_filters('aban_v2_syncable_product_statuses', $statuses);
 		if (!is_array($filtered)) {
 			return $statuses;
 		}
@@ -163,7 +163,7 @@ class Hesabix_V2_Product_Service
 	 */
 	public static function get_sync_status($product_id, $variation_id = null)
 	{
-		$db = new Hesabix_V2_DB_Service();
+		$db = new Aban_V2_DB_Service();
 		$wc_id = $variation_id ?: $product_id;
 		$wc_parent_id = $variation_id ? $product_id : null;
 

@@ -1,16 +1,16 @@
 <?php
 /**
- * ساخت payload همگام‌سازی محصول WC → Hesabix با تفکیک CREATE/UPDATE و preset مالکیت فیلد.
+ * ساخت payload همگام‌سازی محصول WC → Aban با تفکیک CREATE/UPDATE و preset مالکیت فیلد.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Product_Sync_Payload
+class Aban_V2_Product_Sync_Payload
 {
 	public const PRESET_IMPORT_ONLY = 'import_only';
 	public const PRESET_ACCOUNTING = 'accounting';
@@ -18,11 +18,11 @@ class Hesabix_V2_Product_Sync_Payload
 	public const PRESET_ADVANCED = 'advanced';
 
 	/**
-	 * فیلدهایی که ووکامرس منبع معتبر برای آن‌ها ندارد یا مالکیت حسابیکس است.
+	 * فیلدهایی که ووکامرس منبع معتبر برای آن‌ها ندارد یا مالکیت آبان است.
 	 *
 	 * @return string[]
 	 */
-	public static function hesabix_owned_fields()
+	public static function aban_owned_fields()
 	{
 		return array(
 			'base_purchase_price',
@@ -114,7 +114,7 @@ class Hesabix_V2_Product_Sync_Payload
 
 			case self::PRESET_ACCOUNTING:
 			default:
-				// هویت فروشگاهی (نام) از ووکامرس می‌آید؛ داده‌های مالی حسابیکس حفظ می‌شوند.
+				// هویت فروشگاهی (نام) از ووکامرس می‌آید؛ داده‌های مالی آبان حفظ می‌شوند.
 				$flags['sync_product_name'] = true;
 				$flags['sync_product_price'] = !empty($sync_settings['sync_product_price']);
 				$flags['sync_product_stock'] = !empty($sync_settings['sync_product_stock']);
@@ -135,7 +135,7 @@ class Hesabix_V2_Product_Sync_Payload
 	 */
 	public static function prepare(array $data, $is_update, array $sync_settings, $wc_product, $wc_id, $wc_parent_id = null)
 	{
-		foreach (self::hesabix_owned_fields() as $owned_key) {
+		foreach (self::aban_owned_fields() as $owned_key) {
 			unset($data[ $owned_key ]);
 		}
 
@@ -146,7 +146,7 @@ class Hesabix_V2_Product_Sync_Payload
 
 			if (!empty($sync_settings['sync_product_stock'])) {
 				$policy = isset($sync_settings['track_inventory_policy']) ? (string) $sync_settings['track_inventory_policy'] : 'wc';
-				$data['track_inventory'] = Hesabix_V2_Mapper::resolve_track_inventory_by_policy($wc_product, $policy);
+				$data['track_inventory'] = Aban_V2_Mapper::resolve_track_inventory_by_policy($wc_product, $policy);
 			} else {
 				$data['track_inventory'] = false;
 			}
@@ -156,7 +156,7 @@ class Hesabix_V2_Product_Sync_Payload
 			}
 
 			/**
-			 * فیلتر نهایی payload محصول قبل از ارسال به API حسابیکس.
+			 * فیلتر نهایی payload محصول قبل از ارسال به API آبان.
 			 *
 			 * @param array<string, mixed> $data
 			 * @param WC_Product           $wc_product
@@ -164,7 +164,7 @@ class Hesabix_V2_Product_Sync_Payload
 			 * @param bool                 $is_update
 			 * @param int|null             $wc_parent_id
 			 */
-			$data = apply_filters('hesabix_v2_product_data', $data, $wc_product, $wc_id, $is_update, $wc_parent_id);
+			$data = apply_filters('aban_v2_product_data', $data, $wc_product, $wc_id, $is_update, $wc_parent_id);
 
 			return self::prune_empty_payload($data);
 		}
@@ -201,13 +201,13 @@ class Hesabix_V2_Product_Sync_Payload
 
 		if (!empty($flags['sync_product_stock'])) {
 			$policy = isset($sync_settings['track_inventory_policy']) ? (string) $sync_settings['track_inventory_policy'] : 'wc';
-			$data['track_inventory'] = Hesabix_V2_Mapper::resolve_track_inventory_by_policy($wc_product, $policy);
+			$data['track_inventory'] = Aban_V2_Mapper::resolve_track_inventory_by_policy($wc_product, $policy);
 		} else {
 			unset($data['track_inventory']);
 		}
 
 		/**
-		 * فیلتر نهایی payload محصول قبل از ارسال به API حسابیکس.
+		 * فیلتر نهایی payload محصول قبل از ارسال به API آبان.
 		 *
 		 * @param array<string, mixed> $data
 		 * @param WC_Product           $wc_product
@@ -215,7 +215,7 @@ class Hesabix_V2_Product_Sync_Payload
 		 * @param bool                 $is_update
 		 * @param int|null             $wc_parent_id
 		 */
-		$data = apply_filters('hesabix_v2_product_data', $data, $wc_product, $wc_id, $is_update, $wc_parent_id);
+		$data = apply_filters('aban_v2_product_data', $data, $wc_product, $wc_id, $is_update, $wc_parent_id);
 
 		return self::prune_empty_payload($data);
 	}

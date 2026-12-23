@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/support/operator_ticket_list_item.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/support/operator_ticket_list_item.dart';
 
 /// Preset inbox views for operators.
 enum OperatorInboxView {

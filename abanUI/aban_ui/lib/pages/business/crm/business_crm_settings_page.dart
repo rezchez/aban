@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:hesabix_ui/config/app_config.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/services/business_user_service.dart';
-import 'package:hesabix_ui/services/crm_chat_service.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
-import 'package:hesabix_ui/widgets/crm/crm_web_chat_widget_form_dialog.dart';
-import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/config/app_config.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/services/business_user_service.dart';
+import 'package:aban_ui/services/crm_chat_service.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/widgets/crm/crm_web_chat_widget_form_dialog.dart';
+import 'package:aban_ui/widgets/permission/permission_widgets.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 /// تنظیمات CRM سطح کسب‌وکار (مثلاً ارسال فایل در چت وب و ویجت‌های چت).
 class BusinessCrmSettingsPage extends StatefulWidget {
@@ -529,7 +529,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تنظیمات CRM'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

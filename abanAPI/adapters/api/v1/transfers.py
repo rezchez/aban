@@ -1646,7 +1646,7 @@ async def export_transfers_pdf(
     try:
         if is_fa:
             project_root = Path(__file__).resolve().parents[4]
-            fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
+            fonts_dir = project_root / "abanUI" / "aban_ui" / "assets" / "fonts"
             regular_path = fonts_dir / "YekanBakhFaNum-Regular.ttf"
             bold_path = fonts_dir / "YekanBakhFaNum-Bold.ttf"
             if regular_path.is_file():

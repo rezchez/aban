@@ -39,7 +39,7 @@ Endpoint `/api/v1/warranty/public/business/51/info` خطای 500 می‌داد.
 
 ### 2. هدایت به صفحه 404 در صورت عدم یافتن کسب‌وکار
 
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart`
 
 **تغییرات**:
 ```dart
@@ -114,7 +114,7 @@ UI: هدایت به /404 (صفحه خطای 404)
    - رفع AttributeError
    - استفاده از فیلدهای صحیح مدل Business
 
-2. ✅ `hesabixUI/hesabix_ui/lib/pages/public/public_warranty_activation_page.dart`
+2. ✅ `abanUI/aban_ui/lib/pages/public/public_warranty_activation_page.dart`
    - اضافه کردن import `go_router`
    - بررسی status code 404
    - هدایت به صفحه 404

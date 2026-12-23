@@ -120,7 +120,7 @@ class _SmsBankBootstrapState extends State<SmsBankBootstrap> with WidgetsBinding
       }
     }
 
-    // Intercept tray notification taps for SMS bank before GoRouter tries hesabix://
+    // Intercept tray notification taps for SMS bank before GoRouter tries aban://
     final pendingTap = NotificationTapNavigation.instance.peek();
     if (pendingTap != null &&
         SmsBankLaunchNavigation.isSmsBankCaptureNotification(pendingTap)) {

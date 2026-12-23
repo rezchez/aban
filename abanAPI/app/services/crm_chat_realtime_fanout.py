@@ -26,7 +26,7 @@ from app.core.queue import load_redis_settings_from_configuration
 
 logger = logging.getLogger(__name__)
 
-CHANNEL = "hesabix:crm_chat:ws_fanout"
+CHANNEL = "aban:crm_chat:ws_fanout"
 
 _fanout_listen_thread: Optional[threading.Thread] = None
 _main_loop_holder: Dict[str, Any] = {"loop": None}

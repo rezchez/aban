@@ -1,6 +1,6 @@
 <?php
 /**
- * استخراج رشته‌های دامنهٔ hesabix2 به hesabix2.pot — فقط توسعه/CI.
+ * استخراج رشته‌های دامنهٔ aban2 به aban2.pot — فقط توسعه/CI.
  *
  * php languages/extract-pot.php
  */
@@ -8,7 +8,7 @@
 $theme_dir = dirname( __DIR__ );
 $msgs      = array();
 
-function hesabix2_pot_escape_line( string $msg ): string {
+function aban2_pot_escape_line( string $msg ): string {
 	return str_replace( array( "\r\n", "\n", "\r" ), '\\n ', $msg );
 }
 
@@ -26,7 +26,7 @@ foreach ( $iterator as $f ) {
 	}
 
 	preg_match_all(
-		'/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e|_e)\(\s*((?:\'(?:\\\\.|[^\'])*\')|(?:"(?:\\\\.|[^"])*"))\s*,\s*[\'\"]hesabix2[\'\"]/su',
+		'/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e|_e)\(\s*((?:\'(?:\\\\.|[^\'])*\')|(?:"(?:\\\\.|[^"])*"))\s*,\s*[\'\"]aban2[\'\"]/su',
 		$c,
 		$m
 	);
@@ -48,7 +48,7 @@ $date = gmdate( 'Y-m-d H:i' ) . '+0000';
 $hdr  = <<<POT
 msgid ""
 msgstr ""
-"Project-Id-Version: Hesabix2\\n"
+"Project-Id-Version: Aban2\\n"
 "POT-Creation-Date: {$date}\\n"
 "MIME-Version: 1.0\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"
@@ -66,7 +66,7 @@ foreach ( array_keys( $msgs ) as $msg ) {
 		$lines = preg_split( '/\r\n|\r|\n/', $msg, -1, PREG_SPLIT_NO_EMPTY );
 		$out  .= 'msgid ""' . "\n";
 		foreach ( $lines as $ln ) {
-			$safe = '"' . hesabix2_pot_escape_line( addcslashes( $ln, '\"' ) ) . '"' . "\n";
+			$safe = '"' . aban2_pot_escape_line( addcslashes( $ln, '\"' ) ) . '"' . "\n";
 			$out .= $safe;
 		}
 		$out .= 'msgstr ""' . "\n\n";
@@ -77,6 +77,6 @@ foreach ( array_keys( $msgs ) as $msg ) {
 	}
 }
 
-$file = dirname( __FILE__ ) . '/hesabix2.pot';
+$file = dirname( __FILE__ ) . '/aban2.pot';
 file_put_contents( $file, $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_file_put_contents
 echo basename( $file ) . ': ' . count( $msgs ) . " msgids.\n";

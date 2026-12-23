@@ -1,18 +1,18 @@
 <?php
 /**
- * انتقال موجودی اولیه ووکامرس به تراز افتتاحیه حسابیکس (دسته‌ای + ادغام با سند موجود).
+ * انتقال موجودی اولیه ووکامرس به تراز افتتاحیه آبان (دسته‌ای + ادغام با سند موجود).
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Opening_Inventory_Service
+class Aban_V2_Opening_Inventory_Service
 {
-	const TRANSIENT_PREFIX = 'hesabix_v2_obinv_';
+	const TRANSIENT_PREFIX = 'aban_v2_obinv_';
 
 	const TRANSIENT_TTL = 86400;
 
@@ -26,7 +26,7 @@ class Hesabix_V2_Opening_Inventory_Service
 	/**
 	 * اشاره‌گر نشست فعال هر کاربر (برای ادامهٔ ایمن پس از خطا / تازه‌سازی صفحه).
 	 */
-	const PTR_PREFIX = 'hesabix_v2_obinv_ptr_';
+	const PTR_PREFIX = 'aban_v2_obinv_ptr_';
 
 	/**
 	 * شناسهٔ کاربر ساختگی برای نشست موجودی افتتاحیهٔ فراخوانی‌شده از پل REST (جدای از مدیر wp-admin).
@@ -106,18 +106,18 @@ class Hesabix_V2_Opening_Inventory_Service
 	}
 
 	/**
-	 * اگر سال مالی در وردپرس ذخیره نشده، سال جاری را از حسابیکس می‌گیرد و در option ذخیره می‌کند.
+	 * اگر سال مالی در وردپرس ذخیره نشده، سال جاری را از آبان می‌گیرد و در option ذخیره می‌کند.
 	 *
-	 * @param Hesabix_V2_Api $api کلاینت با کلید و کسب‌وکار ذخیره‌شده.
+	 * @param Aban_V2_Api $api کلاینت با کلید و کسب‌وکار ذخیره‌شده.
 	 * @return int شناسهٔ سال مالی یا ۰ در صورت عدم دسترسی / نبود سال جاری.
 	 */
-	public static function sync_and_get_stored_fiscal_year_id(Hesabix_V2_Api $api)
+	public static function sync_and_get_stored_fiscal_year_id(Aban_V2_Api $api)
 	{
-		$fy = (int) get_option('hesabix_v2_fiscal_year_id');
+		$fy = (int) get_option('aban_v2_fiscal_year_id');
 		if ($fy > 0) {
 			return $fy;
 		}
-		$bid = (int) get_option('hesabix_v2_business_id');
+		$bid = (int) get_option('aban_v2_business_id');
 		if ($bid < 1) {
 			return 0;
 		}
@@ -130,10 +130,10 @@ class Hesabix_V2_Opening_Inventory_Service
 		if ($id < 1) {
 			return 0;
 		}
-		update_option('hesabix_v2_fiscal_year_id', $id);
+		update_option('aban_v2_fiscal_year_id', $id);
 		self::$connection_prereq_ui_cache = null;
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service', false)) {
-			Hesabix_V2_Order_Fiscal_Service::invalidate_bounds_cache();
+		if (class_exists('Aban_V2_Order_Fiscal_Service', false)) {
+			Aban_V2_Order_Fiscal_Service::invalidate_bounds_cache();
 		}
 		return $id;
 	}
@@ -149,26 +149,26 @@ class Hesabix_V2_Opening_Inventory_Service
 			return self::$connection_prereq_ui_cache;
 		}
 
-		$enabled = (bool) get_option('hesabix_v2_enabled');
-		$api_key = (bool) get_option('hesabix_v2_api_key');
-		$biz_ok = (int) get_option('hesabix_v2_business_id') > 0;
-		$wh_ok = (int) get_option('hesabix_v2_default_warehouse_id') > 0;
+		$enabled = (bool) get_option('aban_v2_enabled');
+		$api_key = (bool) get_option('aban_v2_api_key');
+		$biz_ok = (int) get_option('aban_v2_business_id') > 0;
+		$wh_ok = (int) get_option('aban_v2_default_warehouse_id') > 0;
 		if (!$wh_ok) {
-			$obp = get_option('hesabix_v2_opening_inventory_prefs', array());
+			$obp = get_option('aban_v2_opening_inventory_prefs', array());
 			if (is_array($obp) && !empty($obp['warehouse_override']) && (int) $obp['warehouse_override'] > 0) {
 				$wh_ok = true;
 			}
 		}
 
-		$fy = (int) get_option('hesabix_v2_fiscal_year_id');
+		$fy = (int) get_option('aban_v2_fiscal_year_id');
 		$currency_resolved = 0;
 
 		if ($enabled && $api_key && $biz_ok) {
-			$api = new Hesabix_V2_Api();
+			$api = new Aban_V2_Api();
 			if ($fy < 1) {
 				$fy = self::sync_and_get_stored_fiscal_year_id($api);
 			}
-			$currency_resolved = (int) Hesabix_V2_Currency_Service::resolve_invoice_currency_id($api);
+			$currency_resolved = (int) Aban_V2_Currency_Service::resolve_invoice_currency_id($api);
 		}
 
 		$out = array(
@@ -209,7 +209,7 @@ class Hesabix_V2_Opening_Inventory_Service
 	public static function get_pending_job_summary_for_user($user_id)
 	{
 		$user_id = (int) $user_id;
-		if ($user_id < 1 || get_option('hesabix_v2_opening_inventory_completed')) {
+		if ($user_id < 1 || get_option('aban_v2_opening_inventory_completed')) {
 			return null;
 		}
 		$ptr_key = self::PTR_PREFIX . $user_id;
@@ -251,13 +251,13 @@ class Hesabix_V2_Opening_Inventory_Service
 	/**
 	 * کنترل سمت سرور: حساب‌های انتخابی باید برگ دفترکل باشند (بدون زیرمجموعه در لیست تخت).
 	 *
-	 * @param Hesabix_V2_Api $api
+	 * @param Aban_V2_Api $api
 	 * @param int            $inventory_account_id
 	 * @param int            $equity_account_id
 	 * @param bool           $require_equity
 	 * @return array{0:bool, 1:?string} [ok, message]
 	 */
-	public static function validate_leaf_account_selection(Hesabix_V2_Api $api, $inventory_account_id, $equity_account_id, $require_equity)
+	public static function validate_leaf_account_selection(Aban_V2_Api $api, $inventory_account_id, $equity_account_id, $require_equity)
 	{
 		$inventory_account_id = (int) $inventory_account_id;
 		$equity_account_id = (int) $equity_account_id;
@@ -268,7 +268,7 @@ class Hesabix_V2_Opening_Inventory_Service
 		$res = $api->get_accounts_flat();
 		$data = self::get_api_data_array($res);
 		if (!is_array($data) || empty($data['items']) || !is_array($data['items'])) {
-			return array(false, __('فهرست حساب‌ها برای کنترل انتخاب برنگشت.', 'hesabix-v2'));
+			return array(false, __('فهرست حساب‌ها برای کنترل انتخاب برنگشت.', 'aban-v2'));
 		}
 		$has_children = array();
 		$known = array();
@@ -291,7 +291,7 @@ class Hesabix_V2_Opening_Inventory_Service
 					false,
 					sprintf(
 						/* translators: %d: account id */
-						__('شناسهٔ حساب %d در فهرست دفترکل این کسب‌وکار دیده نشد.', 'hesabix-v2'),
+						__('شناسهٔ حساب %d در فهرست دفترکل این کسب‌وکار دیده نشد.', 'aban-v2'),
 						$aid
 					),
 				);
@@ -301,7 +301,7 @@ class Hesabix_V2_Opening_Inventory_Service
 					false,
 					sprintf(
 						/* translators: %d: account id */
-						__('حساب %d دارای زیرحساب است؛ فقط حساب برگ (بدون زیرمجموعه) قابل انتخاب است.', 'hesabix-v2'),
+						__('حساب %d دارای زیرحساب است؛ فقط حساب برگ (بدون زیرمجموعه) قابل انتخاب است.', 'aban-v2'),
 						$aid
 					),
 				);
@@ -318,38 +318,38 @@ class Hesabix_V2_Opening_Inventory_Service
 	 */
 	public static function build_preview_payload(array $post_like)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return array('success' => false, 'message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'));
+		if (!get_option('aban_v2_enabled')) {
+			return array('success' => false, 'message' => __('افزونه آبان غیرفعال است.', 'aban-v2'));
 		}
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$fy = self::sync_and_get_stored_fiscal_year_id($api);
 		if ($fy < 1) {
 			return array(
 				'success' => false,
 				'message' => __(
-					'سال مالی جاری از حسابیکس خوانده نشد. تب اتصال را باز کنید یا مجوز سال مالی را بررسی کنید.',
-					'hesabix-v2'
+					'سال مالی جاری از آبان خوانده نشد. تب اتصال را باز کنید یا مجوز سال مالی را بررسی کنید.',
+					'aban-v2'
 				),
 			);
 		}
 
-		$cur = Hesabix_V2_Currency_Service::resolve_invoice_currency_id($api);
+		$cur = Aban_V2_Currency_Service::resolve_invoice_currency_id($api);
 		if ($cur < 1) {
-			return array('success' => false, 'message' => __('ارز فاکتور / سند در تنظیمات مشخص نشده است.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('ارز فاکتور / سند در تنظیمات مشخص نشده است.', 'aban-v2'));
 		}
 
 		$warehouse_id = isset($post_like['warehouse_id']) ? (int) $post_like['warehouse_id'] : 0;
 		if ($warehouse_id < 1) {
-			$warehouse_id = (int) get_option('hesabix_v2_default_warehouse_id');
+			$warehouse_id = (int) get_option('aban_v2_default_warehouse_id');
 		}
 		if ($warehouse_id < 1) {
-			return array('success' => false, 'message' => __('انبار پیش‌فرض را در تب فاکتور انتخاب کنید.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('انبار پیش‌فرض را در تب فاکتور انتخاب کنید.', 'aban-v2'));
 		}
 
 		$targets = self::collect_wc_stock_targets();
 		if (empty($targets)) {
-			return array('success' => false, 'message' => __('هیچ کالای منتشرشده‌ای با موجودی مدیریت‌شده و شمارش > 0 یافت نشد.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('هیچ کالای منتشرشده‌ای با موجودی مدیریت‌شده و شمارش > 0 یافت نشد.', 'aban-v2'));
 		}
 
 		$cost_basis = isset($post_like['cost_basis']) ? (string) $post_like['cost_basis'] : 'regular';
@@ -423,7 +423,7 @@ class Hesabix_V2_Opening_Inventory_Service
 
 		$ids = wc_get_products(
 			array(
-				'status' => Hesabix_V2_Product_Service::syncable_statuses(),
+				'status' => Aban_V2_Product_Service::syncable_statuses(),
 				'limit' => -1,
 				'return' => 'ids',
 			)
@@ -432,7 +432,7 @@ class Hesabix_V2_Opening_Inventory_Service
 			return array();
 		}
 
-		$sync = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
+		$sync = Aban_V2_Invoice_Helper::normalize_sync_settings(get_option('aban_v2_sync_settings', array()));
 		$inv_policy = isset($sync['track_inventory_policy']) ? (string) $sync['track_inventory_policy'] : 'wc';
 
 		$out = array();
@@ -453,7 +453,7 @@ class Hesabix_V2_Opening_Inventory_Service
 						continue;
 					}
 					$v = wc_get_product($vid);
-					if (!$v || $v->is_virtual() || !Hesabix_V2_Mapper::wc_product_qualifies_for_opening_stock_qty($v, $inv_policy)) {
+					if (!$v || $v->is_virtual() || !Aban_V2_Mapper::wc_product_qualifies_for_opening_stock_qty($v, $inv_policy)) {
 						continue;
 					}
 					$q = (float) $v->get_stock_quantity();
@@ -470,7 +470,7 @@ class Hesabix_V2_Opening_Inventory_Service
 			}
 
 			if ($p->is_type('simple')) {
-				if (!Hesabix_V2_Mapper::wc_product_qualifies_for_opening_stock_qty($p, $inv_policy)) {
+				if (!Aban_V2_Mapper::wc_product_qualifies_for_opening_stock_qty($p, $inv_policy)) {
 					continue;
 				}
 				$q = (float) $p->get_stock_quantity();
@@ -489,14 +489,14 @@ class Hesabix_V2_Opening_Inventory_Service
 	}
 
 	/**
-	 * بهای واحد برای خط موجودی (بعرض ارز حسابیکس).
+	 * بهای واحد برای خط موجودی (بعرض ارز آبان).
 	 *
 	 * @param WC_Product $product
 	 * @param array      $options include_tax, cost_basis: regular|sale|zero
-	 * @param Hesabix_V2_Api $api
+	 * @param Aban_V2_Api $api
 	 * @return float
 	 */
-	public static function resolve_unit_cost_for_opening($product, array $options, Hesabix_V2_Api $api)
+	public static function resolve_unit_cost_for_opening($product, array $options, Aban_V2_Api $api)
 	{
 		$basis = isset($options['cost_basis']) ? (string) $options['cost_basis'] : 'regular';
 		if ($basis === 'zero') {
@@ -526,7 +526,7 @@ class Hesabix_V2_Opening_Inventory_Service
 			$price_for_tax = 0.0;
 		}
 
-		$gate = Hesabix_V2_Currency_Service::evaluate_currency_sync($api, $product->get_currency());
+		$gate = Aban_V2_Currency_Service::evaluate_currency_sync($api, $product->get_currency());
 		if (empty($gate['ok'])) {
 			return 0.0;
 		}
@@ -535,7 +535,7 @@ class Hesabix_V2_Opening_Inventory_Service
 			$f = 1.0;
 		}
 
-		return Hesabix_V2_Validation::sanitize_price($price_for_tax * $f);
+		return Aban_V2_Validation::sanitize_price($price_for_tax * $f);
 	}
 
 	/**
@@ -657,17 +657,17 @@ class Hesabix_V2_Opening_Inventory_Service
 	 * ساخت خط موجودی از محصول ووکامرس.
 	 *
 	 * @param WC_Product $product
-	 * @param int        $hesabix_product_id
+	 * @param int        $aban_product_id
 	 * @param int        $warehouse_id
 	 * @param array      $options
-	 * @param Hesabix_V2_Api $api
+	 * @param Aban_V2_Api $api
 	 * @return array<string,mixed>|null
 	 */
-	public static function build_inventory_line_from_wc_product($product, $hesabix_product_id, $warehouse_id, array $options, Hesabix_V2_Api $api)
+	public static function build_inventory_line_from_wc_product($product, $aban_product_id, $warehouse_id, array $options, Aban_V2_Api $api)
 	{
-		$hesabix_product_id = (int) $hesabix_product_id;
+		$aban_product_id = (int) $aban_product_id;
 		$warehouse_id = (int) $warehouse_id;
-		if ($hesabix_product_id < 1 || $warehouse_id < 1) {
+		if ($aban_product_id < 1 || $warehouse_id < 1) {
 			return null;
 		}
 
@@ -684,11 +684,11 @@ class Hesabix_V2_Opening_Inventory_Service
 		);
 
 		return array(
-			'product_id' => $hesabix_product_id,
+			'product_id' => $aban_product_id,
 			'quantity' => $qty,
 			'description' => sprintf(
 				/* translators: %s: product name */
-				__('موجودی اولیه ووکامرس — %s', 'hesabix-v2'),
+				__('موجودی اولیه ووکامرس — %s', 'aban-v2'),
 				$product->get_name()
 			),
 			'extra_info' => $extra,
@@ -706,58 +706,58 @@ class Hesabix_V2_Opening_Inventory_Service
 	{
 		$user_id = (int) $user_id;
 		if ($user_id < 1) {
-			return array('success' => false, 'message' => __('کاربر نامعتبر است.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('کاربر نامعتبر است.', 'aban-v2'));
 		}
 
-		if (get_option('hesabix_v2_opening_inventory_completed')) {
-			return array('success' => false, 'message' => __('این عمل قبلاً با موفقیت انجام شده و دیگر قابل تکرار نیست.', 'hesabix-v2'));
+		if (get_option('aban_v2_opening_inventory_completed')) {
+			return array('success' => false, 'message' => __('این عمل قبلاً با موفقیت انجام شده و دیگر قابل تکرار نیست.', 'aban-v2'));
 		}
 
-		if (!get_option('hesabix_v2_enabled')) {
-			return array('success' => false, 'message' => __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'));
+		if (!get_option('aban_v2_enabled')) {
+			return array('success' => false, 'message' => __('افزونه آبان غیرفعال است.', 'aban-v2'));
 		}
 
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 		$fy = self::sync_and_get_stored_fiscal_year_id($api);
 		if ($fy < 1) {
 			return array(
 				'success' => false,
 				'message' => __(
-					'سال مالی جاری از حسابیکس خوانده نشد. اتصال و مجوز مشاهدهٔ سال مالی (fiscal_years.view) را بررسی کنید؛ سپس در تب اتصال یک‌بار «تست اتصال» بزنید یا صفحه را تازه کنید.',
-					'hesabix-v2'
+					'سال مالی جاری از آبان خوانده نشد. اتصال و مجوز مشاهدهٔ سال مالی (fiscal_years.view) را بررسی کنید؛ سپس در تب اتصال یک‌بار «تست اتصال» بزنید یا صفحه را تازه کنید.',
+					'aban-v2'
 				),
 			);
 		}
 
-		$cur = Hesabix_V2_Currency_Service::resolve_invoice_currency_id($api);
+		$cur = Aban_V2_Currency_Service::resolve_invoice_currency_id($api);
 		if ($cur < 1) {
-			return array('success' => false, 'message' => __('ارز فاکتور / سند در تنظیمات مشخص نشده است.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('ارز فاکتور / سند در تنظیمات مشخص نشده است.', 'aban-v2'));
 		}
 
 		$warehouse_id = isset($options['warehouse_id']) ? (int) $options['warehouse_id'] : 0;
 		if ($warehouse_id < 1) {
-			$warehouse_id = (int) get_option('hesabix_v2_default_warehouse_id');
+			$warehouse_id = (int) get_option('aban_v2_default_warehouse_id');
 		}
 		if ($warehouse_id < 1) {
-			return array('success' => false, 'message' => __('انبار پیش‌فرض را در تب فاکتور انتخاب کنید.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('انبار پیش‌فرض را در تب فاکتور انتخاب کنید.', 'aban-v2'));
 		}
 
 		$inv_acc = isset($options['inventory_account_id']) ? (int) $options['inventory_account_id'] : 0;
 		if ($inv_acc < 1) {
-			return array('success' => false, 'message' => __('حساب موجودی (کالا) را انتخاب کنید.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('حساب موجودی (کالا) را انتخاب کنید.', 'aban-v2'));
 		}
 
 		$auto_eq = !empty($options['auto_balance_to_equity']);
 		$eq_acc = isset($options['equity_account_id']) ? (int) $options['equity_account_id'] : 0;
 		if ($auto_eq && $eq_acc < 1) {
-			return array('success' => false, 'message' => __('برای بستن خودکار تراز، حساب حقوق صاحبان سهام را انتخاب کنید.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('برای بستن خودکار تراز، حساب حقوق صاحبان سهام را انتخاب کنید.', 'aban-v2'));
 		}
 
 		list($leaf_ok, $leaf_msg) = self::validate_leaf_account_selection($api, $inv_acc, $eq_acc, $auto_eq);
 		if (!$leaf_ok) {
 			return array(
 				'success' => false,
-				'message' => $leaf_msg ? $leaf_msg : __('حساب انتخاب‌شده برای تراز افتتاحیه مجاز نیست.', 'hesabix-v2'),
+				'message' => $leaf_msg ? $leaf_msg : __('حساب انتخاب‌شده برای تراز افتتاحیه مجاز نیست.', 'aban-v2'),
 			);
 		}
 
@@ -789,7 +789,7 @@ class Hesabix_V2_Opening_Inventory_Service
 				if (!self::opening_inv_core_options_match($job_opts, $incoming_core)) {
 					return array(
 						'success' => false,
-						'message' => __('نشست نیمه‌تمام با گزینه‌های فعلی فرم هم‌خوان نیست. همان گزینه‌های اجرای قبلی را برگردانید یا پس از اتمام نشست دوباره تلاش کنید.', 'hesabix-v2'),
+						'message' => __('نشست نیمه‌تمام با گزینه‌های فعلی فرم هم‌خوان نیست. همان گزینه‌های اجرای قبلی را برگردانید یا پس از اتمام نشست دوباره تلاش کنید.', 'aban-v2'),
 					);
 				}
 				if ($ex_cursor < count($ex_items)) {
@@ -798,7 +798,7 @@ class Hesabix_V2_Opening_Inventory_Service
 						'job_id' => $existing_id,
 						'total' => count($ex_items),
 						'resumed' => true,
-						'message' => __('ادامهٔ نشست قبلی (همان دسته باقی‌مانده).', 'hesabix-v2'),
+						'message' => __('ادامهٔ نشست قبلی (همان دسته باقی‌مانده).', 'aban-v2'),
 					);
 				}
 				$existing_job['options']['do_post'] = !empty($options['do_post']);
@@ -808,7 +808,7 @@ class Hesabix_V2_Opening_Inventory_Service
 					'job_id' => $existing_id,
 					'total' => count($ex_items),
 					'needs_finalize' => true,
-					'message' => __('دسته‌ها قبلاً ذخیره شده‌اند؛ فقط نهایی‌سازی مانده است.', 'hesabix-v2'),
+					'message' => __('دسته‌ها قبلاً ذخیره شده‌اند؛ فقط نهایی‌سازی مانده است.', 'aban-v2'),
 				);
 			}
 		}
@@ -817,13 +817,13 @@ class Hesabix_V2_Opening_Inventory_Service
 		if (is_array($ob)) {
 			$ei = isset($ob['extra_info']) && is_array($ob['extra_info']) ? $ob['extra_info'] : array();
 			if (!empty($ei['posted'])) {
-				return array('success' => false, 'message' => __('تراز افتتاحیه این سال مالی در حسابیکس نهایی شده؛ امکان ویرایش نیست.', 'hesabix-v2'));
+				return array('success' => false, 'message' => __('تراز افتتاحیه این سال مالی در آبان نهایی شده؛ امکان ویرایش نیست.', 'aban-v2'));
 			}
 		}
 
 		$targets = self::collect_wc_stock_targets();
 		if (empty($targets)) {
-			return array('success' => false, 'message' => __('هیچ کالای منتشرشده‌ای با موجودی مدیریت‌شده و شمارش > 0 یافت نشد.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('هیچ کالای منتشرشده‌ای با موجودی مدیریت‌شده و شمارش > 0 یافت نشد.', 'aban-v2'));
 		}
 
 		$job_id = wp_generate_password(20, false, false);
@@ -851,7 +851,7 @@ class Hesabix_V2_Opening_Inventory_Service
 		set_transient(self::TRANSIENT_PREFIX . $job_id, $payload, self::TRANSIENT_TTL);
 		set_transient($ptr_key, $job_id, self::TRANSIENT_TTL);
 
-		Hesabix_V2_Log_Service::info(
+		Aban_V2_Log_Service::info(
 			'Opening inventory job prepared',
 			array(
 				'job_id' => $job_id,
@@ -865,7 +865,7 @@ class Hesabix_V2_Opening_Inventory_Service
 			'success' => true,
 			'job_id' => $job_id,
 			'total' => count($targets),
-			'message' => __('کار آماده شد.', 'hesabix-v2'),
+			'message' => __('کار آماده شد.', 'aban-v2'),
 		);
 	}
 
@@ -912,21 +912,21 @@ class Hesabix_V2_Opening_Inventory_Service
 		if ($job_id === '') {
 			return array(
 				'success' => false,
-				'message' => __('نشست کار نامعتبر است.', 'hesabix-v2'),
+				'message' => __('نشست کار نامعتبر است.', 'aban-v2'),
 			);
 		}
 		$job = self::get_job($job_id, $user_id);
 		if (!$job) {
 			return array(
 				'success' => false,
-				'message' => __('نشست کار یافت نشد.', 'hesabix-v2'),
+				'message' => __('نشست کار یافت نشد.', 'aban-v2'),
 			);
 		}
 		$job['cancel_requested'] = true;
 		set_transient(self::TRANSIENT_PREFIX . $job_id, $job, self::TRANSIENT_TTL);
 		return array(
 			'success' => true,
-			'message' => __('توقف پس از اتمام دستهٔ جاری ثبت شد.', 'hesabix-v2'),
+			'message' => __('توقف پس از اتمام دستهٔ جاری ثبت شد.', 'aban-v2'),
 		);
 	}
 
@@ -941,11 +941,11 @@ class Hesabix_V2_Opening_Inventory_Service
 	{
 		$job = self::get_job($job_id, $user_id);
 		if (!$job) {
-			return array('success' => false, 'message' => __('نشست کار نامعتبر یا منقضی است. از نو شروع کنید.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('نشست کار نامعتبر یا منقضی است. از نو شروع کنید.', 'aban-v2'));
 		}
 
-		$sync = new Hesabix_V2_Sync_Service();
-		$api = new Hesabix_V2_Api();
+		$sync = new Aban_V2_Sync_Service();
+		$api = new Aban_V2_Api();
 		$opts = isset($job['options']) && is_array($job['options']) ? $job['options'] : array();
 		$fy = (int) ($opts['fiscal_year_id'] ?? 0);
 		$currency_id = (int) ($opts['currency_id'] ?? 0);
@@ -965,7 +965,7 @@ class Hesabix_V2_Opening_Inventory_Service
 				'total' => $total,
 				'done' => false,
 				'detail' => array(),
-				'message' => __('پردازش طبق درخواست توقف متوقف شد. نشست ذخیره مانده؛ بعداً با «شروع ثبت…» ادامه دهید.', 'hesabix-v2'),
+				'message' => __('پردازش طبق درخواست توقف متوقف شد. نشست ذخیره مانده؛ بعداً با «شروع ثبت…» ادامه دهید.', 'aban-v2'),
 			);
 		}
 
@@ -976,7 +976,7 @@ class Hesabix_V2_Opening_Inventory_Service
 				'done' => true,
 				'cursor' => $cursor,
 				'total' => $total,
-				'message' => __('همهٔ مراحل پردازش شد.', 'hesabix-v2'),
+				'message' => __('همهٔ مراحل پردازش شد.', 'aban-v2'),
 			);
 		}
 
@@ -989,7 +989,7 @@ class Hesabix_V2_Opening_Inventory_Service
 			$parent = isset($row['parent_id']) ? (int) $row['parent_id'] : 0;
 			$product = wc_get_product($wc_pid);
 			if (!$product) {
-				$detail[] = array('wc_id' => $wc_pid, 'ok' => false, 'message' => __('محصول حذف شده است.', 'hesabix-v2'));
+				$detail[] = array('wc_id' => $wc_pid, 'ok' => false, 'message' => __('محصول حذف شده است.', 'aban-v2'));
 				continue;
 			}
 
@@ -999,35 +999,35 @@ class Hesabix_V2_Opening_Inventory_Service
 				$res = $sync->sync_product($wc_pid);
 			}
 
-			if (empty($res['success']) || empty($res['hesabix_id'])) {
+			if (empty($res['success']) || empty($res['aban_id'])) {
 				$blocking = true;
 				$detail[] = array(
 					'wc_id' => $wc_pid,
 					'ok' => false,
-					'message' => isset($res['message']) ? (string) $res['message'] : __('همگام کالا ناموفق', 'hesabix-v2'),
+					'message' => isset($res['message']) ? (string) $res['message'] : __('همگام کالا ناموفق', 'aban-v2'),
 				);
 				continue;
 			}
 
 			$line = self::build_inventory_line_from_wc_product(
 				$product,
-				(int) $res['hesabix_id'],
+				(int) $res['aban_id'],
 				$warehouse_id,
 				$opts,
 				$api
 			);
 			if (!$line) {
-				$detail[] = array('wc_id' => $wc_pid, 'ok' => true, 'message' => __('بدون خط (موجودی صفر)', 'hesabix-v2'));
+				$detail[] = array('wc_id' => $wc_pid, 'ok' => true, 'message' => __('بدون خط (موجودی صفر)', 'aban-v2'));
 				continue;
 			}
 			$new_lines[] = $line;
-			$detail[] = array('wc_id' => $wc_pid, 'ok' => true, 'hesabix_product' => (int) $res['hesabix_id']);
+			$detail[] = array('wc_id' => $wc_pid, 'ok' => true, 'aban_product' => (int) $res['aban_id']);
 		}
 
 		if ($blocking) {
 			return array(
 				'success' => false,
-				'message' => __('در این دسته خطایی رخ داد؛ پس از رفع مشکل دوباره «شروع ثبت موجودی اولیه» را بزنید — همان نشست ادامه پیدا می‌کند.', 'hesabix-v2'),
+				'message' => __('در این دسته خطایی رخ داد؛ پس از رفع مشکل دوباره «شروع ثبت موجودی اولیه» را بزنید — همان نشست ادامه پیدا می‌کند.', 'aban-v2'),
 				'cursor' => $cursor,
 				'total' => $total,
 				'detail' => $detail,
@@ -1043,7 +1043,7 @@ class Hesabix_V2_Opening_Inventory_Service
 
 			$doc_date = $parts['document_date'];
 			if (!$doc_date) {
-				$fy_info = $api->get_current_fiscal_year((int) get_option('hesabix_v2_business_id'));
+				$fy_info = $api->get_current_fiscal_year((int) get_option('aban_v2_business_id'));
 				$fy_data = self::get_api_data_array($fy_info);
 				if (is_array($fy_data) && !empty($fy_data['start_date'])) {
 					$doc_date = is_string($fy_data['start_date']) ? $fy_data['start_date'] : null;
@@ -1055,7 +1055,7 @@ class Hesabix_V2_Opening_Inventory_Service
 
 			$desc = $parts['description'];
 			if (!$desc) {
-				$desc = __('موجودی اولیه ووکامرس', 'hesabix-v2');
+				$desc = __('موجودی اولیه ووکامرس', 'aban-v2');
 			}
 
 			$body = array(
@@ -1072,7 +1072,7 @@ class Hesabix_V2_Opening_Inventory_Service
 
 			$put = $api->upsert_opening_balance($body);
 			if (empty($put['success'])) {
-				$msg = isset($put['message']) ? (string) $put['message'] : __('ذخیرهٔ تراز افتتاحیه ناموفق بود.', 'hesabix-v2');
+				$msg = isset($put['message']) ? (string) $put['message'] : __('ذخیرهٔ تراز افتتاحیه ناموفق بود.', 'aban-v2');
 				return array(
 					'success' => false,
 					'message' => $msg,
@@ -1096,8 +1096,8 @@ class Hesabix_V2_Opening_Inventory_Service
 			'done' => $done,
 			'detail' => $detail,
 			'message' => $done
-				? __('پردازش موجودی تمام شد؛ در صورت نیاز نهایی‌سازی را بزنید.', 'hesabix-v2')
-				: __('دسته با موفقیت ذخیره شد.', 'hesabix-v2'),
+				? __('پردازش موجودی تمام شد؛ در صورت نیاز نهایی‌سازی را بزنید.', 'aban-v2')
+				: __('دسته با موفقیت ذخیره شد.', 'aban-v2'),
 		);
 	}
 
@@ -1112,34 +1112,34 @@ class Hesabix_V2_Opening_Inventory_Service
 	{
 		$job = self::get_job($job_id, $user_id);
 		if (!$job) {
-			return array('success' => false, 'message' => __('نشست کار نامعتبر است.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('نشست کار نامعتبر است.', 'aban-v2'));
 		}
 
 		$items = isset($job['items']) && is_array($job['items']) ? $job['items'] : array();
 		$cursor = (int) ($job['cursor'] ?? 0);
 		if ($cursor < count($items)) {
-			return array('success' => false, 'message' => __('هنوز مراحل باقی مانده است.', 'hesabix-v2'));
+			return array('success' => false, 'message' => __('هنوز مراحل باقی مانده است.', 'aban-v2'));
 		}
 
 		$opts = isset($job['options']) && is_array($job['options']) ? $job['options'] : array();
-		$api = new Hesabix_V2_Api();
+		$api = new Aban_V2_Api();
 
 		if (!empty($opts['do_post'])) {
 			$fy = (int) ($opts['fiscal_year_id'] ?? 0);
 			$pr = $api->post_opening_balance($fy);
 			if (empty($pr['success'])) {
-				$msg = isset($pr['message']) ? (string) $pr['message'] : __('نهایی‌سازی تراز افتتاحیه ناموفق بود.', 'hesabix-v2');
+				$msg = isset($pr['message']) ? (string) $pr['message'] : __('نهایی‌سازی تراز افتتاحیه ناموفق بود.', 'aban-v2');
 				return array('success' => false, 'message' => $msg);
 			}
 		}
 
-		update_option('hesabix_v2_opening_inventory_completed', true);
+		update_option('aban_v2_opening_inventory_completed', true);
 		$ptr_k = self::user_ptr_key((int) ($job['user_id'] ?? 0));
 		delete_transient($ptr_k);
 		self::delete_job($job_id);
 
-		Hesabix_V2_Log_Service::info(
-			'WooCommerce opening inventory pushed to Hesabix opening balance',
+		Aban_V2_Log_Service::info(
+			'WooCommerce opening inventory pushed to Aban opening balance',
 			array(
 				'entity_type' => 'opening_balance',
 				'posted' => !empty($opts['do_post']),
@@ -1151,8 +1151,8 @@ class Hesabix_V2_Opening_Inventory_Service
 		return array(
 			'success' => true,
 			'message' => !empty($opts['do_post'])
-				? __('تراز افتتاحیه ذخیره و نهایی شد. این عمل دیگر در دسترس نیست.', 'hesabix-v2')
-				: __('تراز افتتاحیه ذخیره شد. این عمل دیگر در دسترس نیست.', 'hesabix-v2'),
+				? __('تراز افتتاحیه ذخیره و نهایی شد. این عمل دیگر در دسترس نیست.', 'aban-v2')
+				: __('تراز افتتاحیه ذخیره شد. این عمل دیگر در دسترس نیست.', 'aban-v2'),
 		);
 	}
 }

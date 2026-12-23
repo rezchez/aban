@@ -32,7 +32,7 @@ from app.services.ai.ai_tool_indexed_evidence import (
 )
 from app.services.ai.ai_tool_phase11_eval import run_phase11_evaluation
 
-PHASE13_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-13")
+PHASE13_DIR = Path("/opt/aban/app/docs/ai-agent/evals/phase-13")
 
 
 def run_phase13_evaluation(*, write_files: bool = False) -> Dict[str, Any]:

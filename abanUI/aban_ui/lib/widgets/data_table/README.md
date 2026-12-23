@@ -32,7 +32,7 @@
 
 ### 1. Import کردن
 ```dart
-import 'package:hesabix_ui/widgets/data_table/data_table.dart';
+import 'package:aban_ui/widgets/data_table/data_table.dart';
 ```
 
 ### 2. استفاده ساده

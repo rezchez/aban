@@ -71,7 +71,7 @@
 │   ├── create_repair_shop_notification_templates.py ✨
 │   └── create_notification_tables_manually.sql ✨
 ├── 📂 deployment/systemd/
-│   └── hesabix-notification-moderation.service ✨
+│   └── aban-notification-moderation.service ✨
 └── 📂 docs/
     ├── BUSINESS_NOTIFICATION_SYSTEM.md ✨
     └── NOTIFICATION_MODERATION_WORKER_DEPLOYMENT.md ✨
@@ -83,7 +83,7 @@
 ### Frontend (4 فایل)
 
 ```
-📂 hesabixUI/hesabix_ui/lib/
+📂 abanUI/aban_ui/lib/
 ├── 📂 pages/business/
 │   ├── notification_templates_page.dart ✨
 │   ├── notification_template_form_page.dart ✨
@@ -114,7 +114,7 @@
 cd /var/www/ark/abanAPI
 
 # روش 1: با MySQL مستقیم
-mysql -u [DB_USER] -p hesabix_db < scripts/create_notification_tables_manually.sql
+mysql -u [DB_USER] -p aban_db < scripts/create_notification_tables_manually.sql
 
 # یا روش 2: با alembic (اگر migration tree اصلاح شود)
 # source .venv/bin/activate
@@ -160,23 +160,23 @@ python3 scripts/seed_notification_event_types.py
 ### مرحله 3: Restart API
 
 ```bash
-systemctl restart hesabix-api
-systemctl status hesabix-api
+systemctl restart aban-api
+systemctl status aban-api
 ```
 
 ### مرحله 4: (اختیاری) نصب Worker Standalone
 
 ```bash
 # کپی service file
-sudo cp /var/www/ark/abanAPI/deployment/systemd/hesabix-notification-moderation.service /etc/systemd/system/
+sudo cp /var/www/ark/abanAPI/deployment/systemd/aban-notification-moderation.service /etc/systemd/system/
 
 # فعال‌سازی
 sudo systemctl daemon-reload
-sudo systemctl enable hesabix-notification-moderation
-sudo systemctl start hesabix-notification-moderation
+sudo systemctl enable aban-notification-moderation
+sudo systemctl start aban-notification-moderation
 
 # بررسی
-sudo systemctl status hesabix-notification-moderation
+sudo systemctl status aban-notification-moderation
 ```
 
 **توجه**: Worker به صورت خودکار با API start می‌شود (embedded mode). نصب standalone اختیاری است.
@@ -304,7 +304,7 @@ curl http://localhost:8000/api/v1/business-notifications/businesses/51/templates
 
 **راه‌حل**:
 ```bash
-systemctl restart hesabix-api
+systemctl restart aban-api
 ```
 
 ### مشکل: قالب تایید نمی‌شود
@@ -314,7 +314,7 @@ systemctl restart hesabix-api
 **راه‌حل**:
 ```bash
 # بررسی لاگ worker
-journalctl -u hesabix-api -f | grep "notification_moderation"
+journalctl -u aban-api -f | grep "notification_moderation"
 
 # یا اجرای دستی
 cd /var/www/ark/abanAPI
@@ -443,7 +443,7 @@ INSERT INTO notification_send_logs (
 ### نصب
 - [ ] اجرای SQL: `create_notification_tables_manually.sql`
 - [ ] Seed: `seed_notification_event_types.py`
-- [ ] Restart API: `systemctl restart hesabix-api`
+- [ ] Restart API: `systemctl restart aban-api`
 - [ ] (اختیاری) نصب Worker standalone
 
 ### تست

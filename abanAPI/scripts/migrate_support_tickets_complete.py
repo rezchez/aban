@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-اسکریپت انتقال تیکت‌های پشتیبانی از hesabixOld به hesabixpy
+اسکریپت انتقال تیکت‌های پشتیبانی از abanOld به abanpy
 
 این اسکریپت:
 - تیکت‌های اصلی (main=0 یا NULL) را به support_tickets منتقل می‌کند
@@ -72,7 +72,7 @@ def determine_sender_type(submitter_id: int, user_id_mapping: Dict[int, int]) ->
 
 
 class SupportTicketsMigration:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy",
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -141,8 +141,8 @@ class SupportTicketsMigration:
 			SELECT 
 				old.id as old_user_id,
 				new.id as new_user_id
-			FROM hesabixOld.user old
-			INNER JOIN hesabixpy.users new ON (
+			FROM abanOld.user old
+			INNER JOIN abanpy.users new ON (
 				(old.email IS NOT NULL AND new.email IS NOT NULL AND BINARY old.email = BINARY new.email) OR
 				(old.mobile IS NOT NULL AND new.mobile IS NOT NULL AND BINARY old.mobile = BINARY new.mobile)
 			)
@@ -467,9 +467,9 @@ class SupportTicketsMigration:
 
 
 def main():
-	parser = argparse.ArgumentParser(description="انتقال تیکت‌های پشتیبانی از hesabixOld به hesabixpy")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser = argparse.ArgumentParser(description="انتقال تیکت‌های پشتیبانی از abanOld به abanpy")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--password", default="136431", help="رمز دیتابیس")
 	parser.add_argument("--host", default="localhost", help="هاست دیتابیس")

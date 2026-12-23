@@ -1,6 +1,6 @@
 <?php
 /**
- * REST وردپرس — پراکسی امن به API عمومی Hesabix.
+ * REST وردپرس — پراکسی امن به API عمومی Aban.
  *
  * @package Shabake_Tamin
  */
@@ -191,7 +191,7 @@ final class Shabake_Tamin_REST {
 			return new \WP_REST_Response( $cached, 200 );
 		}
 
-		$res = Shabake_Tamin_Hesabix_API::get_json( '/api/v1/public/catalog/products', $query );
+		$res = Shabake_Tamin_Aban_API::get_json( '/api/v1/public/catalog/products', $query );
 		$out = $this->normalize_proxy_response( $res );
 		if ( $out['ok'] && isset( $out['data'] ) ) {
 			Shabake_Tamin_Cache::set( $cache_key, $out );
@@ -223,7 +223,7 @@ final class Shabake_Tamin_REST {
 		}
 
 		$path = '/api/v1/public/catalog/products/' . rawurlencode( $uuid );
-		$res  = Shabake_Tamin_Hesabix_API::get_json( $path, array() );
+		$res  = Shabake_Tamin_Aban_API::get_json( $path, array() );
 		$out  = $this->normalize_proxy_response( $res );
 		if ( $out['ok'] && isset( $out['data'] ) ) {
 			Shabake_Tamin_Cache::set( $cache_key, $out );
@@ -242,11 +242,11 @@ final class Shabake_Tamin_REST {
 			return $rl;
 		}
 
-		if ( ! Shabake_Tamin_Hesabix_API::is_configured() ) {
+		if ( ! Shabake_Tamin_Aban_API::is_configured() ) {
 			return new WP_Error( 'st_not_configured', __( 'API تنظیم نشده است.', 'shabake-tamin' ), array( 'status' => 503 ) );
 		}
 
-		$url      = Shabake_Tamin_Hesabix_API::base_url() . '/api/v1/auth/captcha';
+		$url      = Shabake_Tamin_Aban_API::base_url() . '/api/v1/auth/captcha';
 		$response = wp_remote_post(
 			$url,
 			array(
@@ -341,7 +341,7 @@ final class Shabake_Tamin_REST {
 			return new \WP_Error( 'st_bad_uuid', __( 'شناسهٔ کالا نامعتبر است.', 'shabake-tamin' ), array( 'status' => 422 ) );
 		}
 
-		$res = Shabake_Tamin_Hesabix_API::post_json( '/api/v1/public/catalog/contact-messages', $payload );
+		$res = Shabake_Tamin_Aban_API::post_json( '/api/v1/public/catalog/contact-messages', $payload );
 		$out = $this->normalize_proxy_response( $res );
 		return new \WP_REST_Response( $out, $out['http'] );
 	}

@@ -63,18 +63,18 @@ python rq_worker.py
 
 #### با systemd (از طریق deploy.sh):
 ```bash
-sudo systemctl start hesabix-rq-worker
-sudo systemctl enable hesabix-rq-worker
+sudo systemctl start aban-rq-worker
+sudo systemctl enable aban-rq-worker
 ```
 
 ### 4. بررسی وضعیت Worker
 
 ```bash
 # بررسی وضعیت service
-sudo systemctl status hesabix-rq-worker
+sudo systemctl status aban-rq-worker
 
 # مشاهده لاگ‌ها
-sudo journalctl -u hesabix-rq-worker -f
+sudo journalctl -u aban-rq-worker -f
 ```
 
 برای مشاهدهٔ همان لاگ از پنل ادمین (**تنظیمات سیستم → لاگ‌های سرویس‌ها**) و محدودیت‌های میزبان/Docker، به [SERVICE_LOGS_ADMIN_API.md](./SERVICE_LOGS_ADMIN_API.md) مراجعه کنید.
@@ -181,14 +181,14 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
 
 3. بررسی لاگ‌های worker:
    ```bash
-   sudo journalctl -u hesabix-rq-worker -n 50
+   sudo journalctl -u aban-rq-worker -n 50
    ```
 
 ### Jobs اجرا نمی‌شوند
 
 1. بررسی کنید worker در حال اجرا است:
    ```bash
-   sudo systemctl status hesabix-rq-worker
+   sudo systemctl status aban-rq-worker
    ```
 
 2. بررسی کنید Redis در دسترس است:

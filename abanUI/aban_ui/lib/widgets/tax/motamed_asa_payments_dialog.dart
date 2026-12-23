@@ -4,11 +4,11 @@ import 'package:intl/intl.dart' show NumberFormat;
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
 import '../../l10n/app_localizations.dart';
-import 'package:hesabix_ui/l10n/app_l10n.dart';
+import 'package:aban_ui/l10n/app_l10n.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../date_input_field.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// جدول پرداخت صورت‌حسابی که از طریق معتمد آسا ارسال شده و ثبت ردیف‌های تازه در کارپوشه سامانه مودیان.
 class MotamedAsaPaymentsDialog extends StatefulWidget {

@@ -2,7 +2,7 @@
 /**
  * پنل ادمین: داشبورد، نمونه‌ها، تنظیمات، خروجی CSV.
  *
- * @package Hesabix_Install_Stats
+ * @package Aban_Install_Stats
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -38,48 +38,48 @@ final class HIS_Admin {
 	 */
 	public function register_menu() {
 		add_menu_page(
-			__( 'آمار نصب Hesabix', 'hesabix-install-stats' ),
-			__( 'آمار نصب', 'hesabix-install-stats' ),
+			__( 'آمار نصب Aban', 'aban-install-stats' ),
+			__( 'آمار نصب', 'aban-install-stats' ),
 			'manage_options',
-			'hesabix-install-stats',
+			'aban-install-stats',
 			array( $this, 'render_dashboard' ),
 			'dashicons-chart-area',
 			58
 		);
 
 		add_submenu_page(
-			'hesabix-install-stats',
-			__( 'داشبورد', 'hesabix-install-stats' ),
-			__( 'داشبورد', 'hesabix-install-stats' ),
+			'aban-install-stats',
+			__( 'داشبورد', 'aban-install-stats' ),
+			__( 'داشبورد', 'aban-install-stats' ),
 			'manage_options',
-			'hesabix-install-stats',
+			'aban-install-stats',
 			array( $this, 'render_dashboard' )
 		);
 
 		add_submenu_page(
-			'hesabix-install-stats',
-			__( 'نمونه‌ها', 'hesabix-install-stats' ),
-			__( 'نمونه‌ها', 'hesabix-install-stats' ),
+			'aban-install-stats',
+			__( 'نمونه‌ها', 'aban-install-stats' ),
+			__( 'نمونه‌ها', 'aban-install-stats' ),
 			'manage_options',
-			'hesabix-install-stats-instances',
+			'aban-install-stats-instances',
 			array( $this, 'render_instances' )
 		);
 
 		add_submenu_page(
-			'hesabix-install-stats',
-			__( 'دامنه‌ها', 'hesabix-install-stats' ),
-			__( 'دامنه‌ها', 'hesabix-install-stats' ),
+			'aban-install-stats',
+			__( 'دامنه‌ها', 'aban-install-stats' ),
+			__( 'دامنه‌ها', 'aban-install-stats' ),
 			'manage_options',
-			'hesabix-install-stats-domains',
+			'aban-install-stats-domains',
 			array( $this, 'render_domains' )
 		);
 
 		add_submenu_page(
-			'hesabix-install-stats',
-			__( 'تنظیمات', 'hesabix-install-stats' ),
-			__( 'تنظیمات', 'hesabix-install-stats' ),
+			'aban-install-stats',
+			__( 'تنظیمات', 'aban-install-stats' ),
+			__( 'تنظیمات', 'aban-install-stats' ),
 			'manage_options',
-			'hesabix-install-stats-settings',
+			'aban-install-stats-settings',
 			array( $this, 'render_settings' )
 		);
 	}
@@ -90,7 +90,7 @@ final class HIS_Admin {
 	 * @param string $hook صفحه.
 	 */
 	public function enqueue( $hook ) {
-		if ( strpos( (string) $hook, 'hesabix-install-stats' ) === false ) {
+		if ( strpos( (string) $hook, 'aban-install-stats' ) === false ) {
 			return;
 		}
 		wp_enqueue_style(
@@ -136,7 +136,7 @@ final class HIS_Admin {
 			wp_safe_redirect(
 				add_query_arg(
 					array(
-						'page'    => 'hesabix-install-stats-settings',
+						'page'    => 'aban-install-stats-settings',
 						'updated' => '1',
 					),
 					admin_url( 'admin.php' )
@@ -153,7 +153,7 @@ final class HIS_Admin {
 		$rows = HIS_Reports::export_instances_rows();
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=hesabix-install-instances-' . gmdate( 'Ymd-His' ) . '.csv' );
+		header( 'Content-Disposition: attachment; filename=aban-install-instances-' . gmdate( 'Ymd-His' ) . '.csv' );
 
 		$out = fopen( 'php://output', 'w' );
 		if ( false === $out ) {
@@ -187,7 +187,7 @@ final class HIS_Admin {
 		$rows = HIS_Reports::export_domains_rows();
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=hesabix-install-domains-' . gmdate( 'Ymd-His' ) . '.csv' );
+		header( 'Content-Disposition: attachment; filename=aban-install-domains-' . gmdate( 'Ymd-His' ) . '.csv' );
 
 		$out = fopen( 'php://output', 'w' );
 		if ( false === $out ) {

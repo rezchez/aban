@@ -40,7 +40,7 @@ if ((Test-Path -LiteralPath $props) -and -not $Force) {
     exit 0
 }
 
-$tempRoot = Join-Path $env:TEMP "hesabix_ndk_install_$(Get-Random)"
+$tempRoot = Join-Path $env:TEMP "aban_ndk_install_$(Get-Random)"
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 
 try {

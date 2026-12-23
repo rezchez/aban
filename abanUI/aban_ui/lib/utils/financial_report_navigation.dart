@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/models/account_model.dart';
+import 'package:aban_ui/models/account_model.dart';
 
 /// پارامترهای مشترک برای ناوبری از گزارش‌های مالی به دفتر کل.
 class FinancialReportLedgerContext {

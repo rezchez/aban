@@ -103,7 +103,7 @@ def load_farsi_font_data_uris() -> Tuple[str | None, str | None]:
 	logger = logging.getLogger(__name__)
 	try:
 		project_root = Path(__file__).resolve().parents[4]
-		fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
+		fonts_dir = project_root / "abanUI" / "aban_ui" / "assets" / "fonts"
 		regular_candidates = [
 			fonts_dir / "YekanBakhFaNum-Regular.ttf",
 			fonts_dir / "Vazirmatn-Regular.ttf",

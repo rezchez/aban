@@ -126,7 +126,7 @@ class TelephonyExtension(Base):
 
 
 class TelephonyUserExtension(Base):
-	"""نگاشت کاربر حسابیکس ↔ داخلی در یک کسب‌وکار."""
+	"""نگاشت کاربر آبان ↔ داخلی در یک کسب‌وکار."""
 
 	__tablename__ = "telephony_user_extensions"
 	__table_args__ = (
@@ -364,7 +364,7 @@ class TelephonyCallEvent(Base):
 
 
 class TelephonyCommand(Base):
-	"""صف دستورات Hesabix → Connector (Originate و …)."""
+	"""صف دستورات Aban → Connector (Originate و …)."""
 
 	__tablename__ = "telephony_commands"
 	__table_args__ = (

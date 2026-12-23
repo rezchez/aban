@@ -546,7 +546,7 @@ doc_code = generate_document_code(db, business_id, invoice_type, document_date)
 
 ### 3.1. مدل‌ها
 
-**مسیر:** `hesabixUI/hesabix_ui/lib/models/document_numbering_models.dart`
+**مسیر:** `abanUI/aban_ui/lib/models/document_numbering_models.dart`
 
 ```dart
 class DocumentNumberingSetting {
@@ -626,7 +626,7 @@ class DocumentNumberingSetting {
 
 ### 3.2. سرویس API
 
-**مسیر:** `hesabixUI/hesabix_ui/lib/services/document_numbering_api_service.dart`
+**مسیر:** `abanUI/aban_ui/lib/services/document_numbering_api_service.dart`
 
 ```dart
 class DocumentNumberingApiService {
@@ -671,7 +671,7 @@ class DocumentNumberingApiService {
 
 ### 3.3. صفحه تنظیمات
 
-**مسیر:** `hesabixUI/hesabix_ui/lib/pages/business/document_numbering_settings_page.dart`
+**مسیر:** `abanUI/aban_ui/lib/pages/business/document_numbering_settings_page.dart`
 
 ```dart
 class DocumentNumberingSettingsPage extends StatefulWidget {

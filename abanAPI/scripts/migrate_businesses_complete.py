@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-اسکریپت انتقال کامل کسب و کارها، سال‌های مالی و واحدهای ارزی از hesabixOld به hesabixpy
+اسکریپت انتقال کامل کسب و کارها، سال‌های مالی و واحدهای ارزی از abanOld به abanpy
 
 این اسکریپت:
-- کسب و کارها را از hesabixOld منتقل می‌کند
+- کسب و کارها را از abanOld منتقل می‌کند
 - سال‌های مالی را منتقل می‌کند
 - واحدهای ارزی (business_currencies) را منتقل می‌کند
 """
@@ -109,7 +109,7 @@ def split_full_name(full_name: Optional[str]) -> Tuple[Optional[str], Optional[s
 
 
 class BusinessMigration:
-	def __init__(self, old_db_name: str = "hesabixOld", new_db_name: str = "hesabixpy",
+	def __init__(self, old_db_name: str = "abanOld", new_db_name: str = "abanpy",
 	             db_user: str = "root", db_password: str = "136431",
 	             db_host: str = "localhost", db_port: int = 3306):
 		"""ایجاد اتصال به هر دو دیتابیس"""
@@ -145,8 +145,8 @@ class BusinessMigration:
 			SELECT 
 				old.id as old_user_id,
 				new.id as new_user_id
-			FROM hesabixOld.user old
-			INNER JOIN hesabixpy.users new ON (
+			FROM abanOld.user old
+			INNER JOIN abanpy.users new ON (
 				(old.email IS NOT NULL AND new.email IS NOT NULL AND BINARY old.email = BINARY new.email) OR
 				(old.mobile IS NOT NULL AND new.mobile IS NOT NULL AND BINARY old.mobile = BINARY new.mobile)
 			)
@@ -167,8 +167,8 @@ class BusinessMigration:
 			SELECT 
 				old_money.id as old_money_id,
 				new_currency.id as new_currency_id
-			FROM hesabixOld.money old_money
-			INNER JOIN hesabixpy.currencies new_currency 
+			FROM abanOld.money old_money
+			INNER JOIN abanpy.currencies new_currency 
 				ON BINARY old_money.name = BINARY new_currency.code
 		""")
 		
@@ -675,8 +675,8 @@ def main():
 	parser.add_argument("--batch-size", type=int, default=100, help="تعداد کسب و کارها در هر batch")
 	parser.add_argument("--start-id", type=int, help="شروع از شناسه خاص")
 	parser.add_argument("--limit", type=int, help="محدود کردن تعداد کسب و کارها")
-	parser.add_argument("--old-db", default="hesabixOld", help="نام دیتابیس قدیمی")
-	parser.add_argument("--new-db", default="hesabixpy", help="نام دیتابیس جدید")
+	parser.add_argument("--old-db", default="abanOld", help="نام دیتابیس قدیمی")
+	parser.add_argument("--new-db", default="abanpy", help="نام دیتابیس جدید")
 	parser.add_argument("--db-user", default="root", help="نام کاربری دیتابیس")
 	parser.add_argument("--db-password", default="136431", help="رمز عبور دیتابیس")
 	parser.add_argument("--db-host", default="localhost", help="آدرس دیتابیس")

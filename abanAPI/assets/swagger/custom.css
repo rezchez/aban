@@ -1,5 +1,5 @@
 /* 
- * Hesabix API - Swagger UI Custom Styles
+ * Aban API - Swagger UI Custom Styles
  * نسخه: 1.0.0
  * توضیحات: استایل‌های سفارشی برای بهبود ظاهر و خوانایی Swagger UI
  */
@@ -9,22 +9,22 @@
 
 /* ==================== تنظیمات پایه ==================== */
 :root {
-  --hesabix-primary: #366092;
-  --hesabix-primary-dark: #2a4a6f;
-  --hesabix-primary-light: #4a7ab8;
-  --hesabix-secondary: #6c757d;
-  --hesabix-success: #28a745;
-  --hesabix-danger: #dc3545;
-  --hesabix-warning: #ffc107;
-  --hesabix-info: #17a2b8;
-  --hesabix-border: #dee2e6;
-  --hesabix-text: #212529;
-  --hesabix-muted: #6c757d;
-  --hesabix-background: #ffffff;
-  --hesabix-light-bg: #f8f9fa;
-  --hesabix-code-bg: #f5f7fa;
-  --hesabix-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  --hesabix-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --aban-primary: #366092;
+  --aban-primary-dark: #2a4a6f;
+  --aban-primary-light: #4a7ab8;
+  --aban-secondary: #6c757d;
+  --aban-success: #28a745;
+  --aban-danger: #dc3545;
+  --aban-warning: #ffc107;
+  --aban-info: #17a2b8;
+  --aban-border: #dee2e6;
+  --aban-text: #212529;
+  --aban-muted: #6c757d;
+  --aban-background: #ffffff;
+  --aban-light-bg: #f8f9fa;
+  --aban-code-bg: #f5f7fa;
+  --aban-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --aban-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
 /* فونت اصلی برای کل رابط */
@@ -44,10 +44,10 @@
 
 /* ==================== Topbar (هدر اصلی) ==================== */
 .swagger-ui .topbar {
-  background-color: var(--hesabix-primary);
-  background: linear-gradient(135deg, var(--hesabix-primary) 0%, var(--hesabix-primary-dark) 100%);
+  background-color: var(--aban-primary);
+  background: linear-gradient(135deg, var(--aban-primary) 0%, var(--aban-primary-dark) 100%);
   padding: 15px 0;
-  box-shadow: var(--hesabix-shadow-lg);
+  box-shadow: var(--aban-shadow-lg);
 }
 
 .swagger-ui .topbar .wrapper {
@@ -85,12 +85,12 @@
 .swagger-ui .info .title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: var(--hesabix-primary);
+  color: var(--aban-primary);
   margin-bottom: 20px;
 }
 
 .swagger-ui .info .title small {
-  background-color: var(--hesabix-primary-light);
+  background-color: var(--aban-primary-light);
   color: #ffffff;
   padding: 5px 15px;
   border-radius: 20px;
@@ -100,13 +100,13 @@
 }
 
 .swagger-ui .info hgroup.main a {
-  color: var(--hesabix-primary);
+  color: var(--aban-primary);
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .swagger-ui .info hgroup.main a:hover {
-  color: var(--hesabix-primary-dark);
+  color: var(--aban-primary-dark);
 }
 
 /* ==================== دکمه‌ها ==================== */
@@ -117,24 +117,24 @@
   transition: all 0.3s ease;
   border: none;
   cursor: pointer;
-  box-shadow: var(--hesabix-shadow);
+  box-shadow: var(--aban-shadow);
 }
 
 .swagger-ui .btn:hover {
   transform: translateY(-2px);
-  box-shadow: var(--hesabix-shadow-lg);
+  box-shadow: var(--aban-shadow-lg);
 }
 
 /* دکمه Authorize */
 .swagger-ui .btn.authorize {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
   color: #ffffff;
-  border-color: var(--hesabix-primary);
+  border-color: var(--aban-primary);
 }
 
 .swagger-ui .btn.authorize:hover {
-  background-color: var(--hesabix-primary-dark);
-  border-color: var(--hesabix-primary-dark);
+  background-color: var(--aban-primary-dark);
+  border-color: var(--aban-primary-dark);
 }
 
 .swagger-ui .btn.authorize svg {
@@ -143,19 +143,19 @@
 
 /* دکمه Execute */
 .swagger-ui .btn.execute {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
   color: #ffffff;
-  border-color: var(--hesabix-primary);
+  border-color: var(--aban-primary);
 }
 
 .swagger-ui .btn.execute:hover {
-  background-color: var(--hesabix-primary-dark);
-  border-color: var(--hesabix-primary-dark);
+  background-color: var(--aban-primary-dark);
+  border-color: var(--aban-primary-dark);
 }
 
 /* دکمه Cancel */
 .swagger-ui .btn.cancel {
-  background-color: var(--hesabix-secondary);
+  background-color: var(--aban-secondary);
   color: #ffffff;
 }
 
@@ -165,13 +165,13 @@
 
 /* ==================== لینک‌ها ==================== */
 .swagger-ui a {
-  color: var(--hesabix-primary);
+  color: var(--aban-primary);
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .swagger-ui a:hover {
-  color: var(--hesabix-primary-dark);
+  color: var(--aban-primary-dark);
   text-decoration: underline;
 }
 
@@ -179,17 +179,17 @@
 .swagger-ui .opblock-tag {
   font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 3px solid var(--hesabix-primary);
+  border-bottom: 3px solid var(--aban-primary);
   padding-bottom: 10px;
   margin: 30px 0 20px 0;
-  color: var(--hesabix-text);
+  color: var(--aban-text);
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .swagger-ui .opblock-tag:hover {
-  color: var(--hesabix-primary);
-  border-bottom-color: var(--hesabix-primary-dark);
+  color: var(--aban-primary);
+  border-bottom-color: var(--aban-primary-dark);
 }
 
 .swagger-ui .opblock-tag-section {
@@ -208,71 +208,71 @@
   border-radius: 8px;
   margin-bottom: 15px;
   border: 2px solid;
-  box-shadow: var(--hesabix-shadow);
+  box-shadow: var(--aban-shadow);
   transition: all 0.3s ease;
 }
 
 .swagger-ui .opblock:hover {
-  box-shadow: var(--hesabix-shadow-lg);
+  box-shadow: var(--aban-shadow-lg);
   transform: translateY(-2px);
 }
 
 /* متد GET */
 .swagger-ui .opblock.opblock-get {
-  border-color: var(--hesabix-primary);
+  border-color: var(--aban-primary);
   background: rgba(54, 96, 146, 0.05);
 }
 
 .swagger-ui .opblock.opblock-get .opblock-summary-method {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
 }
 
 .swagger-ui .opblock.opblock-get .tab-header .tab-item.active h4 span::after {
-  background: var(--hesabix-primary);
+  background: var(--aban-primary);
 }
 
 /* متد POST */
 .swagger-ui .opblock.opblock-post {
-  border-color: var(--hesabix-success);
+  border-color: var(--aban-success);
   background: rgba(40, 167, 69, 0.05);
 }
 
 .swagger-ui .opblock.opblock-post .opblock-summary-method {
-  background-color: var(--hesabix-success);
+  background-color: var(--aban-success);
 }
 
 .swagger-ui .opblock.opblock-post .tab-header .tab-item.active h4 span::after {
-  background: var(--hesabix-success);
+  background: var(--aban-success);
 }
 
 /* متد PUT */
 .swagger-ui .opblock.opblock-put {
-  border-color: var(--hesabix-warning);
+  border-color: var(--aban-warning);
   background: rgba(255, 193, 7, 0.05);
 }
 
 .swagger-ui .opblock.opblock-put .opblock-summary-method {
-  background-color: var(--hesabix-warning);
+  background-color: var(--aban-warning);
 }
 
 /* متد DELETE */
 .swagger-ui .opblock.opblock-delete {
-  border-color: var(--hesabix-danger);
+  border-color: var(--aban-danger);
   background: rgba(220, 53, 69, 0.05);
 }
 
 .swagger-ui .opblock.opblock-delete .opblock-summary-method {
-  background-color: var(--hesabix-danger);
+  background-color: var(--aban-danger);
 }
 
 /* متد PATCH */
 .swagger-ui .opblock.opblock-patch {
-  border-color: var(--hesabix-info);
+  border-color: var(--aban-info);
   background: rgba(23, 162, 184, 0.05);
 }
 
 .swagger-ui .opblock.opblock-patch .opblock-summary-method {
-  background-color: var(--hesabix-info);
+  background-color: var(--aban-info);
 }
 
 /* ==================== خلاصه Operation ==================== */
@@ -296,7 +296,7 @@
 
 .swagger-ui .opblock-summary-description {
   font-size: 0.95rem;
-  color: var(--hesabix-muted);
+  color: var(--aban-muted);
 }
 
 /* ==================== Input Fields & Forms ==================== */
@@ -306,7 +306,7 @@
 .swagger-ui select,
 .swagger-ui textarea {
   border-radius: 6px;
-  border: 1px solid var(--hesabix-border);
+  border: 1px solid var(--aban-border);
   padding: 10px;
   font-size: 0.95rem;
   transition: all 0.3s ease;
@@ -317,15 +317,15 @@
 .swagger-ui input[type="email"]:focus,
 .swagger-ui select:focus,
 .swagger-ui textarea:focus {
-  border-color: var(--hesabix-primary);
+  border-color: var(--aban-primary);
   box-shadow: 0 0 0 0.2rem rgba(54, 96, 146, 0.25);
   outline: none;
 }
 
 /* ==================== کدها و مثال‌ها ==================== */
 .swagger-ui code {
-  background-color: var(--hesabix-code-bg);
-  color: var(--hesabix-primary);
+  background-color: var(--aban-code-bg);
+  color: var(--aban-primary);
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 0.9em;
@@ -338,13 +338,13 @@
   border-radius: 8px;
   padding: 20px;
   overflow-x: auto;
-  box-shadow: var(--hesabix-shadow);
+  box-shadow: var(--aban-shadow);
 }
 
 .swagger-ui .model-example,
 .swagger-ui .highlight-code {
-  background-color: var(--hesabix-light-bg);
-  border: 1px solid var(--hesabix-border);
+  background-color: var(--aban-light-bg);
+  border: 1px solid var(--aban-border);
   border-radius: 8px;
   padding: 15px;
   margin: 10px 0;
@@ -356,21 +356,21 @@
 }
 
 .swagger-ui .model-box {
-  background-color: var(--hesabix-light-bg);
+  background-color: var(--aban-light-bg);
   border-radius: 8px;
   padding: 15px;
-  border: 1px solid var(--hesabix-border);
+  border: 1px solid var(--aban-border);
 }
 
 .swagger-ui .model-title {
   font-size: 1.1rem;
   font-weight: 700;
-  color: var(--hesabix-primary);
+  color: var(--aban-primary);
 }
 
 .swagger-ui .property-row {
   padding: 8px 0;
-  border-bottom: 1px solid var(--hesabix-border);
+  border-bottom: 1px solid var(--aban-border);
 }
 
 .swagger-ui .property-row:last-child {
@@ -403,7 +403,7 @@
 /* کد موفقیت */
 .swagger-ui .response.response-200 .response-col_status,
 .swagger-ui .response.response-201 .response-col_status {
-  background-color: var(--hesabix-success);
+  background-color: var(--aban-success);
   color: #ffffff;
 }
 
@@ -413,7 +413,7 @@
 .swagger-ui .response.response-403 .response-col_status,
 .swagger-ui .response.response-404 .response-col_status,
 .swagger-ui .response.response-500 .response-col_status {
-  background-color: var(--hesabix-danger);
+  background-color: var(--aban-danger);
   color: #ffffff;
 }
 
@@ -423,7 +423,7 @@
 .swagger-ui .info .description p {
   line-height: 2;
   margin-bottom: 1rem;
-  color: var(--hesabix-text);
+  color: var(--aban-text);
 }
 
 .swagger-ui .markdown h1,
@@ -431,7 +431,7 @@
 .swagger-ui .markdown h3,
 .swagger-ui .markdown h4,
 .swagger-ui .markdown h5 {
-  color: var(--hesabix-primary);
+  color: var(--aban-primary);
   font-weight: 700;
   margin-top: 1.5rem;
   margin-bottom: 1rem;
@@ -453,7 +453,7 @@
 .swagger-ui .info .description hr,
 .swagger-ui .markdown hr {
   border: 0;
-  border-top: 1px solid var(--hesabix-border);
+  border-top: 1px solid var(--aban-border);
   margin: 1.75rem 0;
   opacity: 0.9;
 }
@@ -473,11 +473,11 @@
   margin: 15px 0;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: var(--hesabix-shadow);
+  box-shadow: var(--aban-shadow);
 }
 
 .swagger-ui table thead tr {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
   color: #ffffff;
   font-weight: 700;
 }
@@ -485,11 +485,11 @@
 .swagger-ui table th,
 .swagger-ui table td {
   padding: 12px 15px;
-  border: 1px solid var(--hesabix-border);
+  border: 1px solid var(--aban-border);
 }
 
 .swagger-ui table tbody tr:nth-child(even) {
-  background-color: var(--hesabix-light-bg);
+  background-color: var(--aban-light-bg);
 }
 
 .swagger-ui table tbody tr:hover {
@@ -499,7 +499,7 @@
 /* ==================== Authorization Modal ==================== */
 .swagger-ui .dialog-ux {
   border-radius: 12px;
-  box-shadow: var(--hesabix-shadow-lg);
+  box-shadow: var(--aban-shadow-lg);
 }
 
 .swagger-ui .dialog-ux .modal-ux {
@@ -508,7 +508,7 @@
 }
 
 .swagger-ui .dialog-ux .modal-ux-header {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
   color: #ffffff;
   padding: 20px;
   border-bottom: none;
@@ -526,7 +526,7 @@
 }
 
 .swagger-ui .filter .operation-filter-input {
-  border: 2px solid var(--hesabix-border);
+  border: 2px solid var(--aban-border);
   border-radius: 8px;
   padding: 12px 15px;
   font-size: 1rem;
@@ -535,15 +535,15 @@
 }
 
 .swagger-ui .filter .operation-filter-input:focus {
-  border-color: var(--hesabix-primary);
+  border-color: var(--aban-primary);
   box-shadow: 0 0 0 0.2rem rgba(54, 96, 146, 0.25);
   outline: none;
 }
 
 /* ==================== Loading & Spinners ==================== */
 .swagger-ui .loading-container .loading {
-  border: 3px solid var(--hesabix-light-bg);
-  border-top: 3px solid var(--hesabix-primary);
+  border: 3px solid var(--aban-light-bg);
+  border-top: 3px solid var(--aban-primary);
 }
 
 /* ==================== Scrollbar سفارشی ==================== */
@@ -553,23 +553,23 @@
 }
 
 .swagger-ui ::-webkit-scrollbar-track {
-  background: var(--hesabix-light-bg);
+  background: var(--aban-light-bg);
   border-radius: 5px;
 }
 
 .swagger-ui ::-webkit-scrollbar-thumb {
-  background: var(--hesabix-primary);
+  background: var(--aban-primary);
   border-radius: 5px;
 }
 
 .swagger-ui ::-webkit-scrollbar-thumb:hover {
-  background: var(--hesabix-primary-dark);
+  background: var(--aban-primary-dark);
 }
 
 /* ==================== Errors & Warnings ==================== */
 .swagger-ui .errors-wrapper {
   background-color: rgba(220, 53, 69, 0.1);
-  border: 1px solid var(--hesabix-danger);
+  border: 1px solid var(--aban-danger);
   border-radius: 8px;
   padding: 15px;
   margin: 10px 0;
@@ -580,14 +580,14 @@
 }
 
 .swagger-ui .errors-wrapper h4 {
-  color: var(--hesabix-danger);
+  color: var(--aban-danger);
   font-weight: 700;
 }
 
 /* ==================== Information Panel ==================== */
 .swagger-ui .information-container {
-  background-color: var(--hesabix-light-bg);
-  border: 1px solid var(--hesabix-border);
+  background-color: var(--aban-light-bg);
+  border: 1px solid var(--aban-border);
   border-radius: 8px;
   padding: 20px;
   margin: 20px 0;
@@ -600,11 +600,11 @@
 
 .swagger-ui .schemes .schemes-title {
   font-weight: 700;
-  color: var(--hesabix-text);
+  color: var(--aban-text);
 }
 
 .swagger-ui .schemes select {
-  border: 2px solid var(--hesabix-border);
+  border: 2px solid var(--aban-border);
   border-radius: 6px;
   padding: 8px 12px;
 }
@@ -681,13 +681,13 @@
 .swagger-ui select:focus,
 .swagger-ui textarea:focus,
 .swagger-ui button:focus {
-  outline: 3px solid var(--hesabix-primary);
+  outline: 3px solid var(--aban-primary);
   outline-offset: 2px;
 }
 
 /* ==================== Badge & Pills ==================== */
 .swagger-ui .opblock-tag small {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
   color: #ffffff;
   padding: 3px 10px;
   border-radius: 12px;
@@ -699,12 +699,12 @@
 /* ==================== نمایش زمان پاسخ ==================== */
 .swagger-ui .response .response-col_links {
   font-size: 0.85rem;
-  color: var(--hesabix-muted);
+  color: var(--aban-muted);
 }
 
 /* ==================== Download Button ==================== */
 .swagger-ui .download-contents {
-  background-color: var(--hesabix-primary);
+  background-color: var(--aban-primary);
   color: #ffffff;
   border-radius: 6px;
   padding: 8px 15px;
@@ -712,7 +712,7 @@
 }
 
 .swagger-ui .download-contents:hover {
-  background-color: var(--hesabix-primary-dark);
+  background-color: var(--aban-primary-dark);
 }
 
 

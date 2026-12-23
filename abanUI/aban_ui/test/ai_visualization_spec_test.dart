@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/widgets/ai/ai_visualization_spec.dart';
+import 'package:aban_ui/widgets/ai/ai_visualization_spec.dart';
 
 void main() {
   group('AIChartSpec.yAxisBounds', () {

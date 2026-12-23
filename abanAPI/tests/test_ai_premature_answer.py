@@ -33,7 +33,7 @@ def test_real_answer_not_flagged():
 
 def test_greeting_not_flagged():
     assert not looks_like_status_narrative(
-        "سلام! چه کمکی از اطلاعات حسابیکس می‌توانم براتون انجام بدم؟"
+        "سلام! چه کمکی از اطلاعات آبان می‌توانم براتون انجام بدم؟"
     )
 
 

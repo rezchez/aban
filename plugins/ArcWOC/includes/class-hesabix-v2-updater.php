@@ -1,8 +1,8 @@
 <?php
 /**
- * به‌روزرسانی: خواندن نسخه از فایل hesabix-v2.php در مخزن (raw) + بستهٔ zip آرشیو؛ اختیاری: مانیفست JSON.
+ * به‌روزرسانی: خواندن نسخه از فایل aban-v2.php در مخزن (raw) + بستهٔ zip آرشیو؛ اختیاری: مانیفست JSON.
  *
- * @package Hesabix_V2
+ * @package Aban_V2
  */
 
 if (!defined('WPINC')) {
@@ -10,17 +10,17 @@ if (!defined('WPINC')) {
 }
 
 /** Ajax: بررسی نسخه */
-const HESABIX_V2_UPDATE_AJAX_CHECK = 'hesabix_v2_update_check';
+const ABAN_V2_UPDATE_AJAX_CHECK = 'aban_v2_update_check';
 
 /** Ajax: نصب از بسته */
-const HESABIX_V2_UPDATE_AJAX_INSTALL = 'hesabix_v2_update_install';
+const ABAN_V2_UPDATE_AJAX_INSTALL = 'aban_v2_update_install';
 
-const HESABIX_V2_UPDATE_NONCE_ACTION = 'hesabix_v2_update_v1';
+const ABAN_V2_UPDATE_NONCE_ACTION = 'aban_v2_update_v1';
 
 /**
- * Class Hesabix_V2_Updater
+ * Class Aban_V2_Updater
  */
-class Hesabix_V2_Updater {
+class Aban_V2_Updater {
 
 	const CACHE_TTL = 43200;
 
@@ -48,7 +48,7 @@ class Hesabix_V2_Updater {
 	 * @return string
 	 */
 	private function get_update_cache_key() {
-		return 'hesabix_v2_upd_' . md5($this->get_raw_php_url() . '|' . $this->get_archive_zip_url() . '|' . $this->get_manifest_url());
+		return 'aban_v2_upd_' . md5($this->get_raw_php_url() . '|' . $this->get_archive_zip_url() . '|' . $this->get_manifest_url());
 	}
 
 	/**
@@ -60,17 +60,17 @@ class Hesabix_V2_Updater {
 		if ('manifest' === $context) {
 			$accept = 'application/json';
 		}
-		$ver = defined('HESABIX_V2_VERSION') ? (string) HESABIX_V2_VERSION : '0';
+		$ver = defined('ABAN_V2_VERSION') ? (string) ABAN_V2_VERSION : '0';
 		$args = array(
 			'timeout' => 15,
 			'redirection' => 8,
 			'sslverify' => true,
 			'headers' => array(
 				'Accept' => $accept,
-				'User-Agent' => 'ArcWOC-HesabixV2-WordPress/' . $ver . '; ' . get_bloginfo('url'),
+				'User-Agent' => 'ArcWOC-AbanV2-WordPress/' . $ver . '; ' . get_bloginfo('url'),
 			),
 		);
-		return (array) apply_filters('hesabix_v2_update_http_args', $args, $context);
+		return (array) apply_filters('aban_v2_update_http_args', $args, $context);
 	}
 
 	/**
@@ -89,8 +89,8 @@ class Hesabix_V2_Updater {
 		add_filter('pre_set_site_transient_update_plugins', array($this, 'filter_update_transient'));
 		add_filter('plugins_api', array($this, 'plugin_info'), 10, 3);
 		add_filter('upgrader_source_selection', array($this, 'align_extracted_plugin_folder'), 10, 4);
-		add_action('wp_ajax_' . HESABIX_V2_UPDATE_AJAX_CHECK, array($this, 'ajax_update_check'));
-		add_action('wp_ajax_' . HESABIX_V2_UPDATE_AJAX_INSTALL, array($this, 'ajax_update_install'));
+		add_action('wp_ajax_' . ABAN_V2_UPDATE_AJAX_CHECK, array($this, 'ajax_update_check'));
+		add_action('wp_ajax_' . ABAN_V2_UPDATE_AJAX_INSTALL, array($this, 'ajax_update_install'));
 		add_action('delete_site_transient_update_plugins', array($this, 'clear_package_cache'));
 	}
 
@@ -99,41 +99,41 @@ class Hesabix_V2_Updater {
 	 */
 	public function clear_package_cache() {
 		delete_site_transient($this->get_update_cache_key());
-		delete_site_transient('hesabix_v2_remote_version');
+		delete_site_transient('aban_v2_remote_version');
 	}
 
 	/**
 	 * @return string
 	 */
 	public function get_raw_php_url() {
-		$url = defined('HESABIX_V2_UPDATE_RAW_PHP_URL') ? (string) HESABIX_V2_UPDATE_RAW_PHP_URL : '';
-		return esc_url_raw((string) apply_filters('hesabix_v2_update_raw_php_url', $url));
+		$url = defined('ABAN_V2_UPDATE_RAW_PHP_URL') ? (string) ABAN_V2_UPDATE_RAW_PHP_URL : '';
+		return esc_url_raw((string) apply_filters('aban_v2_update_raw_php_url', $url));
 	}
 
 	/**
 	 * @return string
 	 */
 	public function get_archive_zip_url() {
-		$url = defined('HESABIX_V2_UPDATE_ARCHIVE_ZIP_URL') ? (string) HESABIX_V2_UPDATE_ARCHIVE_ZIP_URL : '';
-		if ($url === '' && defined('HESABIX_V2_UPDATE_ARCHIVE_URL')) {
-			$url = (string) HESABIX_V2_UPDATE_ARCHIVE_URL;
+		$url = defined('ABAN_V2_UPDATE_ARCHIVE_ZIP_URL') ? (string) ABAN_V2_UPDATE_ARCHIVE_ZIP_URL : '';
+		if ($url === '' && defined('ABAN_V2_UPDATE_ARCHIVE_URL')) {
+			$url = (string) ABAN_V2_UPDATE_ARCHIVE_URL;
 		}
-		return esc_url_raw((string) apply_filters('hesabix_v2_update_archive_zip_url', $url));
+		return esc_url_raw((string) apply_filters('aban_v2_update_archive_zip_url', $url));
 	}
 
 	/**
 	 * @return string
 	 */
 	public function get_manifest_url() {
-		$url = defined('HESABIX_V2_UPDATE_MANIFEST_URL') ? (string) HESABIX_V2_UPDATE_MANIFEST_URL : '';
-		if ($url === '' && defined('HESABIX_V2_UPDATE_INFO_URL')) {
-			$url = (string) HESABIX_V2_UPDATE_INFO_URL;
+		$url = defined('ABAN_V2_UPDATE_MANIFEST_URL') ? (string) ABAN_V2_UPDATE_MANIFEST_URL : '';
+		if ($url === '' && defined('ABAN_V2_UPDATE_INFO_URL')) {
+			$url = (string) ABAN_V2_UPDATE_INFO_URL;
 		}
-		return esc_url_raw((string) apply_filters('hesabix_v2_update_manifest_url', $url));
+		return esc_url_raw((string) apply_filters('aban_v2_update_manifest_url', $url));
 	}
 
 	/**
-	 * آدرس خام hesabix-v2.php برای خواندن نسخه (بدون نیاز به zip).
+	 * آدرس خام aban-v2.php برای خواندن نسخه (بدون نیاز به zip).
 	 *
 	 * @return bool
 	 */
@@ -177,7 +177,7 @@ class Hesabix_V2_Updater {
 		// خطوط استاندارد وردپرس: «Version:» یا « * Version:»
 		if (preg_match('/^\s*(?:\*\s*)?Version:\s*([0-9][0-9a-z.+-]*)\s*$/mi', $php, $m)) {
 			$out['version'] = $m[1];
-		} elseif (preg_match("/define\s*\(\s*['\"]HESABIX_V2_VERSION['\"]\s*,\s*['\"]([0-9][0-9a-z.+-]*)['\"]\s*\)/s", $php, $m)) {
+		} elseif (preg_match("/define\s*\(\s*['\"]ABAN_V2_VERSION['\"]\s*,\s*['\"]([0-9][0-9a-z.+-]*)['\"]\s*\)/s", $php, $m)) {
 			$out['version'] = $m[1];
 		}
 		if (preg_match('/^\s*(?:\*\s*)?Requires at least:\s*([0-9.]+)\s*$/mi', $php, $m)) {
@@ -222,7 +222,7 @@ class Hesabix_V2_Updater {
 			'requires_php' => (string) $headers['requires_php'],
 			'homepage' => 'https://hesabix.ir/',
 			'last_updated' => '',
-			'name' => 'Hesabix V2: WooCommerce',
+			'name' => 'Aban V2: WooCommerce',
 			'sections' => array(),
 			'package_hash' => '',
 			'upgrade_notice' => '',
@@ -272,7 +272,7 @@ class Hesabix_V2_Updater {
 			'requires_php' => isset($data['requires_php']) ? (string) $data['requires_php'] : '',
 			'homepage' => isset($data['homepage']) ? (string) $data['homepage'] : 'https://hesabix.ir/',
 			'last_updated' => isset($data['last_updated']) ? (string) $data['last_updated'] : '',
-			'name' => isset($data['name']) ? (string) $data['name'] : 'Hesabix V2: WooCommerce',
+			'name' => isset($data['name']) ? (string) $data['name'] : 'Aban V2: WooCommerce',
 			'sections' => isset($data['sections']) && is_array($data['sections']) ? $data['sections'] : array(),
 			'package_hash' => isset($data['package_hash']) ? (string) $data['package_hash'] : '',
 			'upgrade_notice' => isset($data['upgrade_notice']) ? (string) $data['upgrade_notice'] : '',
@@ -290,7 +290,7 @@ class Hesabix_V2_Updater {
 	private function resolve_remote_package_cached($force_refresh = false) {
 		$key = $this->get_update_cache_key();
 
-		if ($force_refresh || (bool) apply_filters('hesabix_v2_update_force_check', false)) {
+		if ($force_refresh || (bool) apply_filters('aban_v2_update_force_check', false)) {
 			delete_site_transient($key);
 		}
 
@@ -300,7 +300,7 @@ class Hesabix_V2_Updater {
 		}
 
 		$info = null;
-		if ((bool) apply_filters('hesabix_v2_prefer_json_manifest', false) && $this->get_manifest_url() !== '') {
+		if ((bool) apply_filters('aban_v2_prefer_json_manifest', false) && $this->get_manifest_url() !== '') {
 			$info = $this->get_info_from_json_manifest();
 		}
 		if ($info === null && $this->is_raw_php_url_configured()) {
@@ -316,7 +316,7 @@ class Hesabix_V2_Updater {
 		set_site_transient(
 			$key,
 			$info,
-			(int) apply_filters('hesabix_v2_update_cache_ttl', self::CACHE_TTL)
+			(int) apply_filters('aban_v2_update_cache_ttl', self::CACHE_TTL)
 		);
 		return $info;
 	}
@@ -343,7 +343,7 @@ class Hesabix_V2_Updater {
 	 * @return array<string, scalar|bool|string>
 	 */
 	public function get_update_dashboard_state($force_refresh = false) {
-		$current = defined('HESABIX_V2_VERSION') ? (string) HESABIX_V2_VERSION : '';
+		$current = defined('ABAN_V2_VERSION') ? (string) ABAN_V2_VERSION : '';
 		$uses_raw_zip = $this->use_source_urls();
 		$uses_manifest_o = $this->get_manifest_url() !== '';
 		$configured = $uses_raw_zip || $uses_manifest_o;
@@ -408,7 +408,7 @@ class Hesabix_V2_Updater {
 			return $transient;
 		}
 
-		$plugin_file = plugin_basename(HESABIX_V2_PLUGIN_FILE);
+		$plugin_file = plugin_basename(ABAN_V2_PLUGIN_FILE);
 		if (!isset($transient->checked[$plugin_file])) {
 			return $transient;
 		}
@@ -462,7 +462,7 @@ class Hesabix_V2_Updater {
 		if ('plugin_information' !== $action || !isset($args->slug)) {
 			return $res;
 		}
-		$dir = dirname(plugin_basename(HESABIX_V2_PLUGIN_FILE));
+		$dir = dirname(plugin_basename(ABAN_V2_PLUGIN_FILE));
 		if ((string) $args->slug !== $dir) {
 			return $res;
 		}
@@ -473,16 +473,16 @@ class Hesabix_V2_Updater {
 			if (is_array($pkg) && isset($pkg['version']) && (string) $pkg['version'] !== '') {
 				$info = $pkg;
 				if (empty($info['name'])) {
-					$info['name'] = 'Hesabix V2: WooCommerce';
+					$info['name'] = 'Aban V2: WooCommerce';
 				}
 				if (empty($info['homepage'])) {
 					$info['homepage'] = 'https://hesabix.ir/';
 				}
 			} else {
 				$info = array(
-					'version' => HESABIX_V2_VERSION,
+					'version' => ABAN_V2_VERSION,
 					'download_url' => '',
-					'name' => 'Hesabix V2: WooCommerce',
+					'name' => 'Aban V2: WooCommerce',
 					'homepage' => 'https://hesabix.ir/',
 					'last_updated' => '',
 					'sections' => array(),
@@ -499,16 +499,16 @@ class Hesabix_V2_Updater {
 			}
 		}
 		if (!empty($info['source']) && 'raw' === $info['source']) {
-			$sections['description'] = esc_html__('منبع به‌روزرسانی: نسخه از فایل اصلی hesabix-v2.php در مخزن و بستهٔ zip همان شاخه.', 'hesabix-v2');
+			$sections['description'] = esc_html__('منبع به‌روزرسانی: نسخه از فایل اصلی aban-v2.php در مخزن و بستهٔ zip همان شاخه.', 'aban-v2');
 		} elseif (empty($sections['description'])) {
-			$sections['description'] = esc_html__('اتصال ووکامرس به نسخهٔ جدید حسابیکس با API پیشرفته.', 'hesabix-v2');
+			$sections['description'] = esc_html__('اتصال ووکامرس به نسخهٔ جدید آبان با API پیشرفته.', 'aban-v2');
 		}
 
 		$out = (object) array(
 			'name' => $info['name'],
 			'slug' => $dir,
 			'version' => $info['version'],
-			'author' => '<a href="https://hesabix.ir" target="_blank" rel="noopener">Hesabix</a>',
+			'author' => '<a href="https://hesabix.ir" target="_blank" rel="noopener">Aban</a>',
 			'homepage' => !empty($info['homepage']) ? esc_url((string) $info['homepage']) : 'https://hesabix.ir/',
 			'last_updated' => !empty($info['last_updated']) ? (string) $info['last_updated'] : null,
 			'download_link' => !empty($info['download_url']) ? esc_url((string) $info['download_url']) : '',
@@ -523,10 +523,10 @@ class Hesabix_V2_Updater {
 
 	public function ajax_update_check() {
 		if (!current_user_can('manage_woocommerce')) {
-			wp_send_json_error(array('message' => __('مجوز کافی نیست.', 'hesabix-v2')), 403);
+			wp_send_json_error(array('message' => __('مجوز کافی نیست.', 'aban-v2')), 403);
 		}
 
-		check_ajax_referer(HESABIX_V2_UPDATE_NONCE_ACTION, 'nonce');
+		check_ajax_referer(ABAN_V2_UPDATE_NONCE_ACTION, 'nonce');
 
 		$refresh = isset($_POST['refresh'])
 			&& ('1' === (string) wp_unslash($_POST['refresh']) || 'true' === (string) wp_unslash($_POST['refresh']));
@@ -536,33 +536,33 @@ class Hesabix_V2_Updater {
 
 	public function ajax_update_install() {
 		if (!self::current_user_can_update_via_ui()) {
-			wp_send_json_error(array('message' => __('مجوز به‌روزرسانی افزونه را ندارید.', 'hesabix-v2')), 403);
+			wp_send_json_error(array('message' => __('مجوز به‌روزرسانی افزونه را ندارید.', 'aban-v2')), 403);
 		}
 
-		check_ajax_referer(HESABIX_V2_UPDATE_NONCE_ACTION, 'nonce');
+		check_ajax_referer(ABAN_V2_UPDATE_NONCE_ACTION, 'nonce');
 
 		$this->purge_update_caches_before_install();
 
 		$pkg = $this->resolve_remote_package_cached(true);
 		if (!is_array($pkg) || empty($pkg['download_url'])) {
-			wp_send_json_error(array('message' => __('دریافت اطلاعات بستهٔ به‌روزرسانی ناموفق بود یا منبعی تنظیم نشده.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('دریافت اطلاعات بستهٔ به‌روزرسانی ناموفق بود یا منبعی تنظیم نشده.', 'aban-v2')));
 		}
 
 		$download = esc_url_raw((string) $pkg['download_url']);
 		if (strpos($download, 'http://') !== 0 && strpos($download, 'https://') !== 0) {
-			wp_send_json_error(array('message' => __('آدرس بستهٔ نامعتبر است.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('آدرس بستهٔ نامعتبر است.', 'aban-v2')));
 		}
 
-		$plugin_file = plugin_basename(HESABIX_V2_PLUGIN_FILE);
-		$current = defined('HESABIX_V2_VERSION') ? (string) HESABIX_V2_VERSION : '';
+		$plugin_file = plugin_basename(ABAN_V2_PLUGIN_FILE);
+		$current = defined('ABAN_V2_VERSION') ? (string) ABAN_V2_VERSION : '';
 		$new_version = isset($pkg['version']) ? (string) $pkg['version'] : '';
 
 		if ('' === $new_version || '' === $current) {
-			wp_send_json_error(array('message' => __('تشخیص نسخه ممکن نیست.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('تشخیص نسخه ممکن نیست.', 'aban-v2')));
 		}
 
 		if (!version_compare($new_version, $current, '>')) {
-			wp_send_json_error(array('message' => __('به‌روزرسانی جدیدی نسبت به نسخهٔ فعلی در دسترس نیست.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('به‌روزرسانی جدیدی نسبت به نسخهٔ فعلی در دسترس نیست.', 'aban-v2')));
 		}
 
 		$requires = isset($pkg['requires']) ? (string) $pkg['requires'] : '';
@@ -570,7 +570,7 @@ class Hesabix_V2_Updater {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
-						__('وردپرس باید حداقل نسخهٔ %s باشد.', 'hesabix-v2'),
+						__('وردپرس باید حداقل نسخهٔ %s باشد.', 'aban-v2'),
 						$requires
 					),
 				)
@@ -581,7 +581,7 @@ class Hesabix_V2_Updater {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
-						__('PHP باید حداقل نسخهٔ %s باشد.', 'hesabix-v2'),
+						__('PHP باید حداقل نسخهٔ %s باشد.', 'aban-v2'),
 						$requires_php
 					),
 				)
@@ -602,13 +602,13 @@ class Hesabix_V2_Updater {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		if (!class_exists('Automatic_Upgrader_Skin')) {
-			wp_send_json_error(array('message' => __('کلاس‌های به‌روزرسانی وردپرس در دسترس نیستند.', 'hesabix-v2')));
+			wp_send_json_error(array('message' => __('کلاس‌های به‌روزرسانی وردپرس در دسترس نیستند.', 'aban-v2')));
 		}
 
 		if (false === WP_Filesystem()) {
 			wp_send_json_error(
 				array(
-					'message' => __('اتصال به فایل سیستم نشد. روش دسترسی به فایل‌ها را از wp-config یا هاست تنظیم کنید.', 'hesabix-v2'),
+					'message' => __('اتصال به فایل سیستم نشد. روش دسترسی به فایل‌ها را از wp-config یا هاست تنظیم کنید.', 'aban-v2'),
 				)
 			);
 		}
@@ -635,7 +635,7 @@ class Hesabix_V2_Updater {
 		if (false === $result || is_wp_error($result)) {
 			$msg = is_wp_error($result)
 				? $result->get_error_message()
-				: __('به‌روزرسانی افزونه با خطا متوقف شد.', 'hesabix-v2');
+				: __('به‌روزرسانی افزونه با خطا متوقف شد.', 'aban-v2');
 			if (isset($skin, $skin->result) && is_wp_error($skin->result)) {
 				$skin_msg = $skin->result->get_error_message();
 				if ('' !== $skin_msg && $skin_msg !== $msg) {
@@ -649,7 +649,7 @@ class Hesabix_V2_Updater {
 
 		wp_send_json_success(
 			array(
-				'message' => __('به‌روزرسانی با موفقیت انجام شد؛ صفحه به‌روز می‌شود…', 'hesabix-v2'),
+				'message' => __('به‌روزرسانی با موفقیت انجام شد؛ صفحه به‌روز می‌شود…', 'aban-v2'),
 				'new_version' => $new_version,
 			)
 		);
@@ -657,7 +657,7 @@ class Hesabix_V2_Updater {
 
 	private function purge_update_caches_before_install() {
 		delete_site_transient($this->get_update_cache_key());
-		delete_site_transient('hesabix_v2_remote_version');
+		delete_site_transient('aban_v2_remote_version');
 	}
 
 	/**
@@ -671,7 +671,7 @@ class Hesabix_V2_Updater {
 		if (is_wp_error($source) || !is_string($source) || $source === '') {
 			return $source;
 		}
-		if (empty($extra['plugin']) || (string) $extra['plugin'] !== plugin_basename(HESABIX_V2_PLUGIN_FILE)) {
+		if (empty($extra['plugin']) || (string) $extra['plugin'] !== plugin_basename(ABAN_V2_PLUGIN_FILE)) {
 			return $source;
 		}
 

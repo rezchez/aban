@@ -1,4 +1,4 @@
-# سناریوی اجرایی Softphone سازمانی حسابیکس — رله رسانه از طریق Connector
+# سناریوی اجرایی Softphone سازمانی آبان — رله رسانه از طریق Connector
 
 **کد افزونه:** `asterisk_issabel_connector`  
 **نام قابلیت:** Softphone داخل‌برنامه‌ای (حالت رله + حالت مستقیم اختیاری)  
@@ -22,7 +22,7 @@
 
 ## ۰. خلاصه اجرایی
 
-امروز افزونهٔ تلفن حسابیکس یک **CTI کامل** است (Screen Pop، Click-to-Call، تاریخچه، ضبط، داشبورد، کنترل تماس) ولی **رسانهٔ صوت داخل اپ وجود ندارد**؛ اپراتور هنوز به Softphone/تلفن SIP خارجی وابسته است.
+امروز افزونهٔ تلفن آبان یک **CTI کامل** است (Screen Pop، Click-to-Call، تاریخچه، ضبط، داشبورد، کنترل تماس) ولی **رسانهٔ صوت داخل اپ وجود ندارد**؛ اپراتور هنوز به Softphone/تلفن SIP خارجی وابسته است.
 
 بسیاری از سازمان‌ها **دسترسی بیرونی به PBX را می‌بندند** (هیچ WSS/SIP/RTP ورودی از اینترنت به Issabel). بنابراین رجیستر مستقیم PJSIP/WebRTC از بیرون برای آن‌ها عملاً غیرممکن یا ناامن است.
 
@@ -32,12 +32,12 @@
 |--------|--------|
 | حالت پیش‌فرض Softphone | **Media Relay** از طریق Connector — بدون باز کردن پورت PBX به اینترنت |
 | حالت اختیاری | **Direct WebRTC/PJSIP** برای سازمان‌هایی که VPN/LAN یا WSS عمومی دارند |
-| مسیر صدا در Relay | کلاینت ↔ لبه رسانه حسابیکس ↔ تونل خروجی Connector ↔ Asterisk محلی |
+| مسیر صدا در Relay | کلاینت ↔ لبه رسانه آبان ↔ تونل خروجی Connector ↔ Asterisk محلی |
 | مسیر کنترل/CRM | همان CTI فعلی (AMI + API + WS) |
 | ابزارها | **فقط OSS بدون لایسنس تجاری** |
 | Desk Phone / Click-to-Call | حفظ می‌شود (حالت سوم) |
 
-هدف: اپراتور روی **وب / اندروید / ویندوز** از داخل حسابیکس تماس بگیرد و جواب دهد، بدون Zoiper/MicroSIP، حتی وقتی PBX کاملاً پشت فایروال است.
+هدف: اپراتور روی **وب / اندروید / ویندوز** از داخل آبان تماس بگیرد و جواب دهد، بدون Zoiper/MicroSIP، حتی وقتی PBX کاملاً پشت فایروال است.
 
 ---
 
@@ -52,7 +52,7 @@
 
 ### ۱.۲ هدف محصولی
 
-- Softphone حرفه‌ای داخل حسابیکس
+- Softphone حرفه‌ای داخل آبان
 - کاهش نرم‌افزار جانبی
 - کار روی Web + Android + Windows
 - یکپارچگی کامل با Pop / تاریخچه / گزارش / ضبط / Live Dashboard
@@ -71,14 +71,14 @@
 
 - PBX معمولاً فقط خروجی HTTPS دارد.
 - کیفیت لینک شعب متغیر است → نیاز به jitter buffer، reconnect، و مانیتور کیفیت.
-- گواهی TLS معتبر برای لبه حسابیکس در دسترس است؛ برای Direct روی PBX ممکن است گواهی داخلی باشد.
+- گواهی TLS معتبر برای لبه آبان در دسترس است؛ برای Direct روی PBX ممکن است گواهی داخلی باشد.
 - بسیاری مشتریان Issabel 4/5 با Asterisk 13–18 دارند → باید مسیر صوت با قابلیت‌های رایج Asterisk سازگار باشد و fallback داشته باشد.
 
 ---
 
 ## ۲. اصول معماری (قفل‌شده)
 
-1. **صدا از API کسب‌وکار حسابیکس عبور داده نمی‌شود به‌صورت RTP خام روی REST**؛ از **سرویس لبه رسانه** و تونل دوطرفه استفاده می‌شود.
+1. **صدا از API کسب‌وکار آبان عبور داده نمی‌شود به‌صورت RTP خام روی REST**؛ از **سرویس لبه رسانه** و تونل دوطرفه استفاده می‌شود.
 2. **کنترل تماس و CRM از مسیر CTI فعلی** می‌ماند؛ Softphone فقط endpoint رسانه و UX اپراتور است.
 3. **Connector هرگز پورت ورودی اینترنت لازم ندارد** (در حالت Relay).
 4. **Asterisk روی localhost** با Connector حرف می‌زند (AudioSocket / ARI ExternalMedia / Local SIP).
@@ -95,7 +95,7 @@
 
 | کد حالت | نام | چه زمانی | نیاز شبکه به PBX از کلاینت | نیاز تنظیم روی PBX |
 |---------|-----|----------|------------------------------|---------------------|
-| `relay` | رله از طریق افزونه | **پیش‌فرض سازمانی** | فقط به حسابیکس (HTTPS/WSS) | Connector Media Worker + dialplan/AudioSocket |
+| `relay` | رله از طریق افزونه | **پیش‌فرض سازمانی** | فقط به آبان (HTTPS/WSS) | Connector Media Worker + dialplan/AudioSocket |
 | `direct` | رجیستر مستقیم WebRTC/PJSIP | اختیاری اگر ادمین فعال کند | دسترسی به WSS/SIP PBX (LAN/VPN/پورت باز) | endpoint PJSIP با `webrtc=yes` + WSS |
 | `desk` | تلفن رومیزی / Softphone خارجی | مثل امروز | — | داخلی SIP موجود + Click-to-Call AMI |
 
@@ -141,11 +141,11 @@ UI باید حالت فعال و دلیل fallback را شفاف نشان دهد
 │  Engine: flutter_webrtc + SoftphoneSessionController                     │
 └───────────────────────────────┬──────────────────────────────────────────┘
                                 │ 1) REST: create softphone session
-                                │ 2) WSS signaling (Hesabix)
+                                │ 2) WSS signaling (Aban)
                                 │ 3) WebRTC media (DTLS-SRTP) → Media Edge
                                 ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Hesabix Cloud                                                            │
+│ Aban Cloud                                                            │
 │  API (FastAPI): session/auth/ACL/CRM/CTI                                 │
 │  Media Edge Service (OSS): WebRTC termination + session broker           │
 │  coturn (STUN/TURN) برای کلاینت ↔ Media Edge                             │
@@ -154,7 +154,7 @@ UI باید حالت فعال و دلیل fallback را شفاف نشان دهد
                                 │ Outbound WSS/gRPC-Web از PBX به Cloud
                                 │ (بدون پورت ورودی روی Issabel)
 ┌───────────────────────────────┴──────────────────────────────────────────┐
-│ Hesabix Telephony Connector (+ Media Worker) روی Issabel                 │
+│ Aban Telephony Connector (+ Media Worker) روی Issabel                 │
 │  AMI (موجود) + Media Bridge + AudioSocket/ARI client                     │
 └───────────────────────────────▲──────────────────────────────────────────┘
                                 │ فقط localhost / شبکه داخلی PBX
@@ -173,15 +173,15 @@ Flutter (sip_ua + flutter_webrtc)
     ▼
 Issabel PJSIP WebRTC endpoint (LAN/VPN/exposed WSS)
     │
-    ▼ AMI events همچنان از Connector به Hesabix برای CRM/Pop
+    ▼ AMI events همچنان از Connector به Aban برای CRM/Pop
 ```
 
-در Direct، حسابیکس همچنان CTI را نگه می‌دارد؛ فقط پای رسانه مستقیم به PBX است.
+در Direct، آبان همچنان CTI را نگه می‌دارد؛ فقط پای رسانه مستقیم به PBX است.
 
 ### ۴.۳ چرا این طرح با فایروال سازمانی سازگار است؟
 
 - کلاینت **هرگز** به IP سانترال وصل نمی‌شود (در Relay).
-- سانترال **فقط خروجی** به `api/media` حسابیکس می‌زند — همان فلسفهٔ Connector فعلی.
+- سانترال **فقط خروجی** به `api/media` آبان می‌زند — همان فلسفهٔ Connector فعلی.
 - واحد امنیت شبکه معمولاً این الگو را می‌پذیرد (مشابه ایمیل بریج/وب‌هوک).
 
 ---
@@ -195,13 +195,13 @@ Issabel PJSIP WebRTC endpoint (LAN/VPN/exposed WSS)
 | جزء | ابزار | مجوز تقریبی | نقش |
 |-----|--------|-------------|-----|
 | WebRTC | `flutter_webrtc` | BSD-like | میکروفون، کدک، PeerConnection |
-| سیگنالینگ Relay | کد اختصاصی حسابیکس روی WS موجود/جدید | — | offer/answer/ICE/candidate |
+| سیگنالینگ Relay | کد اختصاصی آبان روی WS موجود/جدید | — | offer/answer/ICE/candidate |
 | Softphone Direct | `sip_ua` (بر پایه JsSIP port) | MIT | فقط وقتی `direct` فعال است |
 | پخش ضبط (موجود) | `flutter_sound` | — | جدا از تماس زنده |
 
-**نکته:** در Relay از `sip_ua` استفاده **نمی‌شود**؛ چون کلاینت SIP به PBX رجیستر نمی‌کند. سیگنالینگ نرم‌افزاری حسابیکس است.
+**نکته:** در Relay از `sip_ua` استفاده **نمی‌شود**؛ چون کلاینت SIP به PBX رجیستر نمی‌کند. سیگنالینگ نرم‌افزاری آبان است.
 
-### ۵.۲ ابر حسابیکس
+### ۵.۲ ابر آبان
 
 | جزء | ابزار پیشنهادی | مجوز | نقش | وضعیت |
 |-----|------------------|------|-----|--------|
@@ -301,7 +301,7 @@ Issabel PJSIP WebRTC endpoint (LAN/VPN/exposed WSS)
 2. Dialplan برای اپراتورهای Softphone-Relay به‌جای حلقه SIP خارجی،
    کانال را به AudioSocket(uuid) / ExternalMedia می‌برد
    یا از طریق Local channel کنترل‌شده توسط Connector
-3. AMI event → Connector → Hesabix (مثل امروز) → Screen Pop
+3. AMI event → Connector → Aban (مثل امروز) → Screen Pop
 4. همزمان Media Hub: سشن صوت برای user را ring می‌کند
 5. Flutter ringtone + دکمه Answer
 6. Answer → signaling به Media Edge → Connector پل را کامل می‌کند
@@ -351,8 +351,8 @@ Issabel PJSIP WebRTC endpoint (LAN/VPN/exposed WSS)
 - Dialplan نمونهٔ مفهومی:
 
 ```asterisk
-[hesabix-softphone-relay]
-exten => _X.,1,NoOp(Hesabix Softphone Relay)
+[aban-softphone-relay]
+exten => _X.,1,NoOp(Aban Softphone Relay)
  same => n,Set(HSX_UUID=${UNIQUEID})
  same => n,AudioSocket(${HSX_UUID},127.0.0.1:9092)
  same => n,Hangup()
@@ -377,13 +377,13 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 
 ### ۷.۴ استراتژی سازگاری Issabel
 
-ویزارد `hesabix-pbx softphone-relay-setup`:
+ویزارد `aban-pbx softphone-relay-setup`:
 
 1. تشخیص نسخه Asterisk
 2. انتخاب خودکار backend صوت: AudioSocket → ARI → Local PJSIP
 3. نوشتن/پیشنهاد snippet دیال‌پلن
 4. تست لوپ‌بک صوت ۳۰ ثانیه‌ای
-5. گزارش health به حسابیکس
+5. گزارش health به آبان
 
 **نتیجه برای مشتری:** «نیازی به باز کردن PJSIP/WebRTC به اینترنت نیست.»  
 اگر خواست Direct را جداگانه فعال می‌کند.
@@ -541,11 +541,11 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 
 ### ۱۲.۱ ویزارد نصب Relay
 
-گام‌ها در UI حسابیکس + CLI Connector:
+گام‌ها در UI آبان + CLI Connector:
 
 1. فعال‌سازی افزونه و ساخت PBX (موجود)
 2. نصب/آپدیت Connector (موجود)
-3. `hesabix-pbx softphone-relay-setup`
+3. `aban-pbx softphone-relay-setup`
 4. تست تونل رسانه (سبز/قرمز)
 5. تست لوپ‌بک صوت با کاربر آزمایشی
 6. انتخاب mode پیش‌فرض کاربران
@@ -586,8 +586,8 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 - [x] قرارداد معماری Relay (تونل خروجی + AudioSocket localhost)
 - [x] پروتکل فریم رسانه `HSXM` + پروفایل `pcm_ws_v1`
 - [x] اسکلت Media Hub در API + تونل WSS Connector
-- [x] نمونه دیال‌پلن `hesabix-softphone-relay.conf.sample`
-- [ ] برپایی lab: Issabel بدون پورت ورودی + حسابیکس staging (محیط مشتری/ops)
+- [x] نمونه دیال‌پلن `aban-softphone-relay.conf.sample`
+- [ ] برپایی lab: Issabel بدون پورت ورودی + آبان staging (محیط مشتری/ops)
 - [ ] اندازه‌گیری RTT/loss/CPU روی مکالمه واقعی ۵ دقیقه‌ای
 - [x] تصمیم backend صوت Asterisk برای R1: **AudioSocket** (fallback ARI/Local بعداً)
 
@@ -627,14 +627,14 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 - `abanAPI/app/services/telephony/softphone_service.py`
 - `abanAPI/adapters/api/v1/telephony_softphone_ws.py`
 - `abanAPI/adapters/api/v1/telephony.py` (endpointهای softphone)
-- `extraScripts/HesabixTelephonyConnector/app/media_audiosocket.py`
-- `extraScripts/HesabixTelephonyConnector/app/media_tunnel.py`
-- `extraScripts/HesabixTelephonyConnector/app/main.py`
-- `hesabixUI/.../softphone_engine.dart` + `softphone_ws_client_*.dart` + `softphone_pcm_media_*.dart`
-- `hesabixUI/.../telephony_softphone_page.dart`
-- `hesabixUI/.../telephony_hub_page.dart` (تنظیمات Softphone / endpoint_mode)
-- `hesabixUI/.../telephony_phone_bar.dart`
-- `hesabixUI/.../telephony_session_controller.dart` (اولویت Relay در Click-to-Call)
+- `extraScripts/AbanTelephonyConnector/app/media_audiosocket.py`
+- `extraScripts/AbanTelephonyConnector/app/media_tunnel.py`
+- `extraScripts/AbanTelephonyConnector/app/main.py`
+- `abanUI/.../softphone_engine.dart` + `softphone_ws_client_*.dart` + `softphone_pcm_media_*.dart`
+- `abanUI/.../telephony_softphone_page.dart`
+- `abanUI/.../telephony_hub_page.dart` (تنظیمات Softphone / endpoint_mode)
+- `abanUI/.../telephony_phone_bar.dart`
+- `abanUI/.../telephony_session_controller.dart` (اولویت Relay در Click-to-Call)
 
 ### فاز R2 — CTI Sync و کنترل‌های تماس (۳ هفته)
 
@@ -726,7 +726,7 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 |---|--------|-------------|
 | 1 | پیش‌فرض همه مشتریان جدید | `relay` |
 | 2 | آیا Direct در نسخه ۱ فروش باشد؟ | بله، ولی خاموش و پشت flag ادمین |
-| 3 | Media Edge جدا از API یا داخل‌مونو | سرویس جدا `hesabix-media` از روز اول |
+| 3 | Media Edge جدا از API یا داخل‌مونو | سرویس جدا `aban-media` از روز اول |
 | 4 | هزینه زیرساخت TURN/Media | جزو هزینه افزونه/پلن؛ نه لایسنس شخص ثالث |
 | 5 | سقف سشن همزمان پیش‌فرض | ۵۰ per PBX قابل تنظیم |
 | 6 | آیا Click-to-Call برای کاربران Relay مخفی شود؟ | بله در UI؛ API desk فقط اگر mode=desk |
@@ -751,7 +751,7 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay)
 
 - **بله، می‌شود صدا را از طریق افزونه/Connector رله کرد** و نیازی به باز بودن PJSIP/WebRTC سانترال به اینترنت نباشد.
 - **رجیستر مستقیم** به‌عنوان گزینه برای شبکه‌های باز/VPN باقی می‌ماند.
-- **مسیر درست:** WebRTC تا ابر حسابیکس + تونل خروجی Connector + AudioSocket/ARI محلی به Asterisk + حفظ CTI فعلی.
+- **مسیر درست:** WebRTC تا ابر آبان + تونل خروجی Connector + AudioSocket/ARI محلی به Asterisk + حفظ CTI فعلی.
 - **پشته پیشنهادی رایگان:** `flutter_webrtc` (+ `sip_ua` فقط برای Direct) · `aiortc` · `coturn` · Asterisk AudioSocket/ARI · Connector Python موجود.
 
 **قدم بعد پس از تأیید این سند:** شکستن فاز R0 به تیکت‌های اجرایی lab و تعیین owner برای Media Edge و Connector Media Worker — بدون شروع پیاده‌سازی محصول تا پایان PoC کیفیت R0.

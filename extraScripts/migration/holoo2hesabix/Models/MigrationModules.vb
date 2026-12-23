@@ -106,7 +106,7 @@ Friend Class DetectedFiscalYear
     Public Property EndDate As Date
     Public Property DocumentCount As Long
     Public Property InvoiceCount As Long
-    Public Property HesabixId As Integer
+    Public Property AbanId As Integer
 End Class
 
 Friend Class CurrencyModeInfo
@@ -121,11 +121,11 @@ End Class
 
 Friend Class PreflightReport
     Public Property HolooCompanyName As String
-    Public Property HesabixBusinessName As String
+    Public Property AbanBusinessName As String
     Public Property HolooBaseCurrency As String
-    Public Property HesabixCurrencyTitle As String
-    Public Property HesabixCurrencyCode As String
-    Public Property HesabixCurrencyId As Integer
+    Public Property AbanCurrencyTitle As String
+    Public Property AbanCurrencyCode As String
+    Public Property AbanCurrencyId As Integer
     Public Property CurrencyMatched As Boolean
     Public Property CanProceed As Boolean = True
     Public Property Issues As New List(Of PreflightIssue)

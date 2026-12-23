@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/widgets/data_table/helpers/column_settings_service.dart';
+import 'package:aban_ui/widgets/data_table/helpers/column_settings_service.dart';
 
 void main() {
   group('Column Settings Validation Tests', () {

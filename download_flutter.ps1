@@ -115,7 +115,7 @@ Write-Host "Important: Open a new Terminal to use Flutter" -ForegroundColor Yell
 Write-Host "or run the following commands in this terminal:" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "  `$env:Path += ';$flutterBinPath'" -ForegroundColor White
-Write-Host "  cd hesabixUI\hesabix_ui" -ForegroundColor White
+Write-Host "  cd abanUI\aban_ui" -ForegroundColor White
 Write-Host "  flutter pub get" -ForegroundColor White
 Write-Host "  flutter build windows" -ForegroundColor White
 Write-Host ""

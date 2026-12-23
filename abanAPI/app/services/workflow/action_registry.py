@@ -105,7 +105,7 @@ class ActionRegistry:
             BasalamClearSyncDeadLetterAction,
         )
         from app.services.workflow.actions.backup_action import BusinessBackupAction
-        from app.services.workflow.actions.hesabix_query_actions import (
+        from app.services.workflow.actions.aban_query_actions import (
             QueryPersonsAction,
             QueryPersonAction,
             QueryProductsAction,
@@ -171,7 +171,7 @@ class ActionRegistry:
         # AI Agent
         self.register("ai_agent", AIAgentAction())
 
-        # Hesabix data / query
+        # Aban data / query
         self.register("query_persons", QueryPersonsAction())
         self.register("query_person", QueryPersonAction())
         self.register("query_products", QueryProductsAction())

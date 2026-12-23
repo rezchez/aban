@@ -65,7 +65,7 @@ class _TelephonyReportsPageState extends State<TelephonyReportsPage> with Single
     return Scaffold(
       appBar: AppBar(
         title: const Text('گزارش تماس‌ها'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabs,
           tabs: const [Tab(text: 'خلاصه'), Tab(text: 'اپراتورها')],

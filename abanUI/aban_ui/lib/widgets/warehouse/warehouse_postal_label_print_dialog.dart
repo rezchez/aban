@@ -7,7 +7,7 @@ import '../../services/report_template_service.dart';
 import '../../services/warehouse_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 /// دیالوگ انتخاب سایز کاغذ، جهت، قالب و فیلدهای برگه مرسوله پستی حواله انبار.
 Future<void> showWarehousePostalLabelPrintDialog({

@@ -3,11 +3,11 @@
  * Data validation class
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/includes
+ * @package    Aban_V2
+ * @subpackage Aban_V2/includes
  */
 
-class Hesabix_V2_Validation
+class Aban_V2_Validation
 {
 	/**
 	 * Validate and sanitize product name

@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/product/product_form_dialog.dart';
@@ -44,7 +44,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/general_barcode_utils.dart';
 import '../../core/date_utils.dart';
 import '../../widgets/jalali_date_picker.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ProductsPage extends StatefulWidget {
   final int businessId;
@@ -2836,7 +2836,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
                           readOnly: true,
                           controller: TextEditingController(
                             text: _stockAsOfDate != null
-                                ? HesabixDateUtils.formatForDisplay(
+                                ? AbanDateUtils.formatForDisplay(
                                     _stockAsOfDate,
                                     ApiClient.getCalendarController()?.isJalali ?? true,
                                   )

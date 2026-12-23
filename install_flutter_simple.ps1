@@ -89,7 +89,7 @@ Write-Host "نصب با موفقیت انجام شد!" -ForegroundColor Green
 Write-Host ""
 Write-Host "برای استفاده از Flutter، یک PowerShell جدید باز کنید" -ForegroundColor Yellow
 Write-Host "یا دستورات زیر را اجرا کنید:" -ForegroundColor Yellow
-Write-Host "  cd hesabixUI\hesabix_ui" -ForegroundColor White
+Write-Host "  cd abanUI\aban_ui" -ForegroundColor White
 Write-Host "  flutter pub get" -ForegroundColor White
 Write-Host "  flutter build windows" -ForegroundColor White
 Write-Host "========================================" -ForegroundColor Cyan

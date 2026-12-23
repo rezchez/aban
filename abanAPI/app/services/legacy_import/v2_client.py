@@ -17,14 +17,14 @@ DEFAULT_ABAN_SERVER_URL = "https://aban.zarfolio.ir"
 DEFAULT_V2_SERVER_URL = DEFAULT_ABAN_SERVER_URL
 
 
-class HesabixV2Client:
+class AbanV2Client:
     """Client for the Aban API backup and business endpoints."""
 
     def __init__(self, server_url: str, api_key: str):
         self.raw_url = (server_url or "").strip()
         self.api_key = (api_key or "").strip()
 
-        # The old Hesabix URL is retained as an alias for the Aban deployment.
+        # The old Aban URL is retained as an alias for the Aban deployment.
         if not self.raw_url or "app.hesabix.ir" in self.raw_url:
             self.base_url = f"{DEFAULT_ABAN_SERVER_URL}/api/v1"
         else:
@@ -39,7 +39,7 @@ class HesabixV2Client:
             "Authorization": f"ApiKey {self.api_key}",
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "HesabixV2-SyncClient/1.0",
+            "User-Agent": "AbanV2-SyncClient/1.0",
         }
         if business_id is not None:
             h["X-Business-ID"] = str(business_id)

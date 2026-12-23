@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/widgets/admin/file_storage/storage_management_page.dart';
+import 'package:aban_ui/widgets/admin/file_storage/storage_management_page.dart';
 
 class FileStorageSettingsPage extends StatelessWidget {
   const FileStorageSettingsPage({super.key});

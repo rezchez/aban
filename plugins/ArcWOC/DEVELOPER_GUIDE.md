@@ -1,26 +1,26 @@
-# 👨‍💻 راهنمای توسعه‌دهندگان Hesabix V2
+# 👨‍💻 راهنمای توسعه‌دهندگان Aban V2
 
 ## 🏗️ معماری افزونه
 
 ### کلاس‌های اصلی
 
 ```
-Hesabix_V2
-├── Hesabix_V2_Loader          # مدیریت hooks
-├── Hesabix_V2_i18n            # چندزبانه‌سازی
-├── Hesabix_V2_Admin           # مدیریت admin area
+Aban_V2
+├── Aban_V2_Loader          # مدیریت hooks
+├── Aban_V2_i18n            # چندزبانه‌سازی
+├── Aban_V2_Admin           # مدیریت admin area
 │
-├── Hesabix_V2_Api             # ارتباط با API
-├── Hesabix_V2_Mapper          # تبدیل داده‌ها
-├── Hesabix_V2_Validation      # اعتبارسنجی
+├── Aban_V2_Api             # ارتباط با API
+├── Aban_V2_Mapper          # تبدیل داده‌ها
+├── Aban_V2_Validation      # اعتبارسنجی
 │
 └── Services
-    ├── Hesabix_V2_Sync_Service      # همگام‌سازی
-    ├── Hesabix_V2_Product_Service   # مدیریت محصولات
-    ├── Hesabix_V2_Customer_Service  # مدیریت مشتریان
-    ├── Hesabix_V2_Invoice_Service   # مدیریت فاکتورها
-    ├── Hesabix_V2_DB_Service        # دیتابیس
-    └── Hesabix_V2_Log_Service       # لاگ‌گیری
+    ├── Aban_V2_Sync_Service      # همگام‌سازی
+    ├── Aban_V2_Product_Service   # مدیریت محصولات
+    ├── Aban_V2_Customer_Service  # مدیریت مشتریان
+    ├── Aban_V2_Invoice_Service   # مدیریت فاکتورها
+    ├── Aban_V2_DB_Service        # دیتابیس
+    └── Aban_V2_Log_Service       # لاگ‌گیری
 ```
 
 ---
@@ -33,39 +33,39 @@ Hesabix_V2
 
 ```php
 // قبل از همگام‌سازی محصول
-do_action('hesabix_v2_before_product_sync', $product_id, $variation_id);
+do_action('aban_v2_before_product_sync', $product_id, $variation_id);
 
 // بعد از همگام‌سازی محصول
-do_action('hesabix_v2_after_product_sync', $product_id, $variation_id, $hesabix_id);
+do_action('aban_v2_after_product_sync', $product_id, $variation_id, $aban_id);
 
-// قبل از حذف محصول از حسابیکس
-do_action('hesabix_v2_before_product_delete', $product_id, $hesabix_id);
+// قبل از حذف محصول از آبان
+do_action('aban_v2_before_product_delete', $product_id, $aban_id);
 
 // بعد از حذف محصول
-do_action('hesabix_v2_after_product_delete', $product_id);
+do_action('aban_v2_after_product_delete', $product_id);
 ```
 
 #### مشتریان
 
 ```php
 // قبل از همگام‌سازی مشتری
-do_action('hesabix_v2_before_customer_sync', $customer_id);
+do_action('aban_v2_before_customer_sync', $customer_id);
 
 // بعد از همگام‌سازی مشتری
-do_action('hesabix_v2_after_customer_sync', $customer_id, $person_id);
+do_action('aban_v2_after_customer_sync', $customer_id, $person_id);
 ```
 
 #### سفارشات
 
 ```php
 // قبل از ایجاد فاکتور
-do_action('hesabix_v2_before_order_sync', $order_id);
+do_action('aban_v2_before_order_sync', $order_id);
 
 // بعد از ایجاد فاکتور
-do_action('hesabix_v2_after_order_sync', $order_id, $invoice_id);
+do_action('aban_v2_after_order_sync', $order_id, $invoice_id);
 
 // هنگام تغییر وضعیت سفارش
-do_action('hesabix_v2_order_status_changed', $order_id, $old_status, $new_status);
+do_action('aban_v2_order_status_changed', $order_id, $old_status, $new_status);
 ```
 
 ### Filters
@@ -73,7 +73,7 @@ do_action('hesabix_v2_order_status_changed', $order_id, $old_status, $new_status
 #### تغییر داده‌های محصول
 
 ```php
-add_filter('hesabix_v2_product_data', function($data, $product, $wc_id) {
+add_filter('aban_v2_product_data', function($data, $product, $wc_id) {
     // تغییر نام محصول
     $data['name_fa'] = 'پیشوند - ' . $data['name_fa'];
     
@@ -87,7 +87,7 @@ add_filter('hesabix_v2_product_data', function($data, $product, $wc_id) {
 #### تغییر داده‌های مشتری
 
 ```php
-add_filter('hesabix_v2_customer_data', function($data, $customer, $order) {
+add_filter('aban_v2_customer_data', function($data, $customer, $order) {
     // اضافه کردن فیلد اضافی
     if ($order) {
         $data['custom_fields']['order_count'] = $order->get_customer()->get_order_count();
@@ -100,7 +100,7 @@ add_filter('hesabix_v2_customer_data', function($data, $customer, $order) {
 #### تغییر داده‌های فاکتور
 
 ```php
-add_filter('hesabix_v2_invoice_data', function($data, $order) {
+add_filter('aban_v2_invoice_data', function($data, $order) {
     // اضافه کردن توضیحات
     $data['notes'] .= ' - سفارش آنلاین';
     
@@ -116,7 +116,7 @@ add_filter('hesabix_v2_invoice_data', function($data, $order) {
 اگر اختلاف رُند شده بین جمع `line_total` خطوط و `order_total` ووکامرس از این حد بیشتر باشد، افزونه خودکار اصلاح نمی‌کند و فقط هشدار می‌نویسد (پیش‌فرض: `2` واحد پول).
 
 ```php
-add_filter('hesabix_v2_invoice_rounding_tolerance', function($tolerance) {
+add_filter('aban_v2_invoice_rounding_tolerance', function($tolerance) {
     return 5;
 });
 ```
@@ -126,7 +126,7 @@ add_filter('hesabix_v2_invoice_rounding_tolerance', function($tolerance) {
 برای هم‌خوانی بدهکار مشتری در فاکتور با مبلغ سند دریافت، اگر اختلاف گرد کردن بین این فرمول و `order_total` کم باشد، به **`gross`** سربرگ در حد چند واحد پول اضافه/کم می‌شود (پیش‌فرض تحمل `5`).
 
 ```php
-add_filter('hesabix_v2_invoice_header_totals_tolerance', function($t) {
+add_filter('aban_v2_invoice_header_totals_tolerance', function($t) {
     return 10;
 });
 ```
@@ -134,7 +134,7 @@ add_filter('hesabix_v2_invoice_header_totals_tolerance', function($t) {
 #### آرایهٔ پرداخت‌های همراه فاکتور (قبل از ارسال به API)
 
 ```php
-add_filter('hesabix_v2_invoice_payments', function($payments, $order) {
+add_filter('aban_v2_invoice_payments', function($payments, $order) {
     return $payments;
 }, 10, 2);
 ```
@@ -142,7 +142,7 @@ add_filter('hesabix_v2_invoice_payments', function($payments, $order) {
 #### تغییر URL پایه API
 
 ```php
-add_filter('hesabix_v2_api_base_url', function($url) {
+add_filter('aban_v2_api_base_url', function($url) {
     // استفاده از سرور تست
     return 'https://test-api.hesabix.ir/v1';
 });
@@ -155,14 +155,14 @@ add_filter('hesabix_v2_api_base_url', function($url) {
 ### ذخیره Mapping جدید
 
 ```php
-$db = new Hesabix_V2_DB_Service();
+$db = new Aban_V2_DB_Service();
 
 $db->save_mapping(
     'product',           // entity_type
     $wc_product_id,     // wc_id
     null,               // wc_parent_id (برای variations)
-    $hesabix_id,        // hesabix_id
-    'product',          // hesabix_type
+    $aban_id,        // aban_id
+    'product',          // aban_type
     array(              // meta_data
         'synced_at' => current_time('mysql'),
         'custom_field' => 'value'
@@ -173,13 +173,13 @@ $db->save_mapping(
 ### دریافت Mapping
 
 ```php
-$db = new Hesabix_V2_DB_Service();
+$db = new Aban_V2_DB_Service();
 
-// دریافت Hesabix ID
-$hesabix_id = $db->get_hesabix_id('product', $wc_product_id);
+// دریافت Aban ID
+$aban_id = $db->get_aban_id('product', $wc_product_id);
 
 // دریافت WooCommerce ID
-$wc_data = $db->get_wc_id('product', $hesabix_id);
+$wc_data = $db->get_wc_id('product', $aban_id);
 // Returns: ['wc_id' => 123, 'wc_parent_id' => null]
 
 // دریافت mapping کامل
@@ -205,7 +205,7 @@ $db->update_sync_status(
 ### ارسال Request سفارشی
 
 ```php
-$api = new Hesabix_V2_Api();
+$api = new Aban_V2_Api();
 
 // دریافت لیست حساب‌ها (مثال)
 $result = $api->request(
@@ -226,7 +226,7 @@ if (isset($result['success']) && $result['success']) {
 ### دریافت اطلاعات کاربر
 
 ```php
-$api = new Hesabix_V2_Api();
+$api = new Aban_V2_Api();
 $user_info = $api->get_me();
 
 if ($user_info['success']) {
@@ -243,19 +243,19 @@ if ($user_info['success']) {
 
 ```php
 // Info
-Hesabix_V2_Log_Service::info('عملیات انجام شد', array(
+Aban_V2_Log_Service::info('عملیات انجام شد', array(
     'entity_type' => 'product',
     'entity_id' => 123,
     'details' => 'جزئیات بیشتر'
 ));
 
 // Warning
-Hesabix_V2_Log_Service::warning('هشدار', array(
+Aban_V2_Log_Service::warning('هشدار', array(
     'message' => 'این یک هشدار است'
 ));
 
 // Error
-Hesabix_V2_Log_Service::error('خطا رخ داد', array(
+Aban_V2_Log_Service::error('خطا رخ داد', array(
     'entity_type' => 'order',
     'entity_id' => 456,
     'error' => 'پیام خطا',
@@ -264,7 +264,7 @@ Hesabix_V2_Log_Service::error('خطا رخ داد', array(
 ));
 
 // Debug (فقط در debug mode)
-Hesabix_V2_Log_Service::debug('اطلاعات debug', array(
+Aban_V2_Log_Service::debug('اطلاعات debug', array(
     'data' => $debug_data
 ));
 ```
@@ -273,13 +273,13 @@ Hesabix_V2_Log_Service::debug('اطلاعات debug', array(
 
 ```php
 // دریافت 100 لاگ اخیر
-$logs = Hesabix_V2_Log_Service::get_recent_logs(100);
+$logs = Aban_V2_Log_Service::get_recent_logs(100);
 
 // دریافت فقط خطاها
-$errors = Hesabix_V2_Log_Service::get_recent_logs(50, 'error');
+$errors = Aban_V2_Log_Service::get_recent_logs(50, 'error');
 
 // پاکسازی لاگ‌های قدیمی‌تر از 30 روز
-Hesabix_V2_Log_Service::clean_old_logs(30);
+Aban_V2_Log_Service::clean_old_logs(30);
 ```
 
 ---
@@ -289,7 +289,7 @@ Hesabix_V2_Log_Service::clean_old_logs(30);
 ### همگام‌سازی دستی
 
 ```php
-$sync = new Hesabix_V2_Sync_Service();
+$sync = new Aban_V2_Sync_Service();
 
 // همگام‌سازی یک محصول
 $result = $sync->sync_product($product_id);
@@ -311,7 +311,7 @@ $results = $sync->bulk_sync_products([1, 2, 3, 4, 5]);
 
 ```php
 // این توسط cron job هر 5 دقیقه اجرا می‌شود
-do_action('hesabix_v2_process_queue');
+do_action('aban_v2_process_queue');
 ```
 
 ---
@@ -321,12 +321,12 @@ do_action('hesabix_v2_process_queue');
 ### اضافه کردن تب جدید
 
 ```php
-add_action('hesabix_v2_admin_tabs', function($tabs) {
+add_action('aban_v2_admin_tabs', function($tabs) {
     $tabs['my_custom_tab'] = __('تب سفارشی', 'my-plugin');
     return $tabs;
 });
 
-add_action('hesabix_v2_admin_tab_content_my_custom_tab', function() {
+add_action('aban_v2_admin_tab_content_my_custom_tab', function() {
     echo '<h2>محتوای تب سفارشی</h2>';
 });
 ```
@@ -334,7 +334,7 @@ add_action('hesabix_v2_admin_tab_content_my_custom_tab', function() {
 ### اضافه کردن فیلد به تنظیمات
 
 ```php
-add_action('hesabix_v2_settings_fields', function() {
+add_action('aban_v2_settings_fields', function() {
     ?>
     <tr>
         <th><?php _e('تنظیم سفارشی', 'my-plugin'); ?></th>
@@ -346,7 +346,7 @@ add_action('hesabix_v2_settings_fields', function() {
     <?php
 });
 
-add_action('hesabix_v2_save_settings', function() {
+add_action('aban_v2_save_settings', function() {
     if (isset($_POST['my_custom_setting'])) {
         update_option('my_custom_setting', sanitize_text_field($_POST['my_custom_setting']));
     }
@@ -361,7 +361,7 @@ add_action('hesabix_v2_save_settings', function() {
 
 ```php
 // تست ایجاد محصول
-$api = new Hesabix_V2_Api();
+$api = new Aban_V2_Api();
 $result = $api->create_product(array(
     'name_fa' => 'محصول تست',
     'product_type' => 'simple',
@@ -376,14 +376,14 @@ var_dump($result);
 ### تست Mapping
 
 ```php
-$db = new Hesabix_V2_DB_Service();
+$db = new Aban_V2_DB_Service();
 
 // ذخیره
 $db->save_mapping('product', 123, null, 456);
 
 // بازیابی
-$hesabix_id = $db->get_hesabix_id('product', 123);
-echo "Hesabix ID: " . $hesabix_id; // 456
+$aban_id = $db->get_aban_id('product', 123);
+echo "Aban ID: " . $aban_id; // 456
 ```
 
 ---
@@ -407,7 +407,7 @@ function convert_currency($amount, $from, $to) {
 ### دریافت تنظیمات همگام‌سازی
 
 ```php
-$sync_settings = get_option('hesabix_v2_sync_settings', array());
+$sync_settings = get_option('aban_v2_sync_settings', array());
 
 if ($sync_settings['auto_sync_products']) {
     // همگام‌سازی خودکار فعال است
@@ -421,7 +421,7 @@ if ($sync_settings['auto_sync_products']) {
 ### فعال کردن Debug Mode
 
 ```php
-update_option('hesabix_v2_debug_mode', true);
+update_option('aban_v2_debug_mode', true);
 ```
 
 در این حالت:
@@ -432,7 +432,7 @@ update_option('hesabix_v2_debug_mode', true);
 ### مشاهده لاگ‌های Debug
 
 ```bash
-tail -f wp-content/uploads/hesabix-v2-logs/$(date +%Y-%m-%d).log
+tail -f wp-content/uploads/aban-v2-logs/$(date +%Y-%m-%d).log
 ```
 
 ---
@@ -444,7 +444,7 @@ tail -f wp-content/uploads/hesabix-v2-logs/$(date +%Y-%m-%d).log
 ```sql
 SELECT p.ID, p.post_title
 FROM wp_posts p
-LEFT JOIN wp_hesabix_v2 h 
+LEFT JOIN wp_aban_v2 h 
     ON p.ID = h.wc_id AND h.entity_type = 'product'
 WHERE p.post_type = 'product'
   AND p.post_status = 'publish'
@@ -456,7 +456,7 @@ LIMIT 100;
 
 ```sql
 SELECT entity_type, wc_id, error_message, retry_count
-FROM wp_hesabix_v2
+FROM wp_aban_v2
 WHERE sync_status = 'error'
 ORDER BY updated_at DESC
 LIMIT 50;
@@ -469,7 +469,7 @@ SELECT
     DATE(created_at) as date,
     entity_type,
     COUNT(*) as count
-FROM wp_hesabix_v2_sync_log
+FROM wp_aban_v2_sync_log
 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
 GROUP BY DATE(created_at), entity_type
 ORDER BY date DESC;
@@ -484,7 +484,7 @@ ORDER BY date DESC;
 فقط محصولات با وضعیت مجاز (پیش‌فرض: `publish`) همگام می‌شوند. برای افزودن وضعیت‌های دیگر:
 
 ```php
-add_filter('hesabix_v2_syncable_product_statuses', function ($statuses) {
+add_filter('aban_v2_syncable_product_statuses', function ($statuses) {
     $statuses[] = 'private';
     return $statuses;
 });
@@ -493,7 +493,7 @@ add_filter('hesabix_v2_syncable_product_statuses', function ($statuses) {
 شرط سفارشی روی هر محصول:
 
 ```php
-add_filter('hesabix_v2_should_sync_product', function($should_sync, $product) {
+add_filter('aban_v2_should_sync_product', function($should_sync, $product) {
     // فقط محصولات با قیمت بالای 10000 تومان
     if ($product->get_price() < 10000) {
         return false;
@@ -505,25 +505,25 @@ add_filter('hesabix_v2_should_sync_product', function($should_sync, $product) {
 ### تغییر mapping category
 
 ```php
-add_filter('hesabix_v2_category_mapping', function($hesabix_category_id, $wc_category_id) {
+add_filter('aban_v2_category_mapping', function($aban_category_id, $wc_category_id) {
     // استفاده از mapping سفارشی
     $custom_mapping = array(
-        15 => 100,  // WC category 15 → Hesabix category 100
+        15 => 100,  // WC category 15 → Aban category 100
         16 => 101,
     );
     
-    return $custom_mapping[$wc_category_id] ?? $hesabix_category_id;
+    return $custom_mapping[$wc_category_id] ?? $aban_category_id;
 }, 10, 2);
 ```
 
 ### کنترل retry
 
 ```php
-add_filter('hesabix_v2_max_retry_count', function($max_retry) {
+add_filter('aban_v2_max_retry_count', function($max_retry) {
     return 5; // پیش‌فرض: 3
 });
 
-add_filter('hesabix_v2_retry_delay', function($delay, $attempt) {
+add_filter('aban_v2_retry_delay', function($delay, $attempt) {
     // Exponential backoff
     return min(300, pow(2, $attempt) * 10);
 }, 10, 2);
@@ -536,7 +536,7 @@ add_filter('hesabix_v2_retry_delay', function($delay, $attempt) {
 ### Validation سفارشی
 
 ```php
-add_filter('hesabix_v2_validate_national_id', function($is_valid, $national_id) {
+add_filter('aban_v2_validate_national_id', function($is_valid, $national_id) {
     // الگوریتم اعتبارسنجی کد ملی
     if (strlen($national_id) !== 10) {
         return false;
@@ -552,7 +552,7 @@ add_filter('hesabix_v2_validate_national_id', function($is_valid, $national_id) 
 ### محدودیت Rate Limiting
 
 ```php
-add_filter('hesabix_v2_api_rate_limit', function($limit) {
+add_filter('aban_v2_api_rate_limit', function($limit) {
     return 60; // تعداد request در دقیقه
 });
 ```
@@ -569,7 +569,7 @@ global $wpdb;
 $unmapped_products = $wpdb->get_results("
     SELECT p.ID, p.post_title
     FROM {$wpdb->posts} p
-    LEFT JOIN {$wpdb->prefix}hesabix_v2 h 
+    LEFT JOIN {$wpdb->prefix}aban_v2 h 
         ON p.ID = h.wc_id 
         AND h.entity_type = 'product'
     WHERE p.post_type = 'product'
@@ -585,7 +585,7 @@ foreach ($unmapped_products as $product) {
 ### همگام‌سازی محصولات بدون mapping
 
 ```php
-$sync = new Hesabix_V2_Sync_Service();
+$sync = new Aban_V2_Sync_Service();
 
 foreach ($unmapped_products as $product) {
     $result = $sync->sync_product($product->ID);
@@ -605,7 +605,7 @@ global $wpdb;
 
 // حذف mapping های محصولاتی که دیگر وجود ندارند
 $wpdb->query("
-    DELETE h FROM {$wpdb->prefix}hesabix_v2 h
+    DELETE h FROM {$wpdb->prefix}aban_v2 h
     LEFT JOIN {$wpdb->posts} p ON h.wc_id = p.ID
     WHERE h.entity_type = 'product'
       AND p.ID IS NULL
@@ -620,17 +620,17 @@ $wpdb->query("
 
 ```php
 try {
-    $sync = new Hesabix_V2_Sync_Service();
+    $sync = new Aban_V2_Sync_Service();
     $result = $sync->sync_product($product_id);
     
     if (!$result['success']) {
-        Hesabix_V2_Log_Service::error('Sync failed', array(
+        Aban_V2_Log_Service::error('Sync failed', array(
             'product_id' => $product_id,
             'error' => $result['message']
         ));
     }
 } catch (Exception $e) {
-    Hesabix_V2_Log_Service::error('Exception', array(
+    Aban_V2_Log_Service::error('Exception', array(
         'error' => $e->getMessage()
     ));
 }
@@ -639,8 +639,8 @@ try {
 ### 2. بررسی وجود Class
 
 ```php
-if (class_exists('Hesabix_V2_Api')) {
-    $api = new Hesabix_V2_Api();
+if (class_exists('Aban_V2_Api')) {
+    $api = new Aban_V2_Api();
     // ...
 }
 ```
@@ -649,10 +649,10 @@ if (class_exists('Hesabix_V2_Api')) {
 
 ```php
 // در فرم
-wp_nonce_field('hesabix_v2_action', 'hesabix_v2_nonce');
+wp_nonce_field('aban_v2_action', 'aban_v2_nonce');
 
 // در پردازش
-if (!wp_verify_nonce($_POST['hesabix_v2_nonce'], 'hesabix_v2_action')) {
+if (!wp_verify_nonce($_POST['aban_v2_nonce'], 'aban_v2_action')) {
     wp_die('Invalid nonce');
 }
 ```
@@ -686,7 +686,7 @@ $sync->bulk_sync_products($product_ids);
 ```php
 // برای عملیات سنگین
 global $wpdb;
-$wpdb->insert($wpdb->prefix . 'hesabix_v2_queue', array(
+$wpdb->insert($wpdb->prefix . 'aban_v2_queue', array(
     'entity_type' => 'product',
     'entity_id' => $product_id,
     'action' => 'sync',
@@ -699,12 +699,12 @@ $wpdb->insert($wpdb->prefix . 'hesabix_v2_queue', array(
 
 ```php
 // Cache category mappings
-$cache_key = 'hesabix_v2_category_' . $wc_category_id;
-$hesabix_id = wp_cache_get($cache_key);
+$cache_key = 'aban_v2_category_' . $wc_category_id;
+$aban_id = wp_cache_get($cache_key);
 
-if ($hesabix_id === false) {
-    $hesabix_id = $db->get_hesabix_id('category', $wc_category_id);
-    wp_cache_set($cache_key, $hesabix_id, '', 3600);
+if ($aban_id === false) {
+    $aban_id = $db->get_aban_id('category', $wc_category_id);
+    wp_cache_set($cache_key, $aban_id, '', 3600);
 }
 ```
 
@@ -715,7 +715,7 @@ if ($hesabix_id === false) {
 ### 1. آماده‌سازی
 
 ```bash
-cd hesabixwcplugin-v2
+cd abanwcplugin-v2
 rm -rf .git
 rm -rf node_modules
 ```
@@ -724,7 +724,7 @@ rm -rf node_modules
 
 ```bash
 cd ..
-zip -r hesabix-v2.2.0.0.zip hesabixwcplugin-v2/ \
+zip -r aban-v2.2.0.0.zip abanwcplugin-v2/ \
     -x "*.git*" \
     -x "*node_modules*" \
     -x "*.DS_Store" \

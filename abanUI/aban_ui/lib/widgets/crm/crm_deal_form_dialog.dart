@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/services/currency_service.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/crm/crm_ai_assistant_widget.dart';
-import 'package:hesabix_ui/widgets/crm/crm_responsive_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
-import 'package:hesabix_ui/widgets/crm/crm_tag_selector.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
-import 'package:hesabix_ui/widgets/invoice/product_combobox_widget.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/services/currency_service.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/crm/crm_ai_assistant_widget.dart';
+import 'package:aban_ui/widgets/crm/crm_responsive_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/widgets/crm/crm_tag_selector.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/widgets/invoice/product_combobox_widget.dart';
 
 /// شخص حداقلی برای نمایش در انتخاب‌گر (فقط id و نام)
 Person crmMinimalPersonForDisplay(int businessId, int? id, String? name) {
@@ -577,7 +577,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                     title: Text('تاریخ پیش‌بینی بسته شدن'),
                     subtitle: Text(
                       _expectedCloseDate != null
-                          ? HesabixDateUtils.formatForDisplay(
+                          ? AbanDateUtils.formatForDisplay(
                               _expectedCloseDate,
                               widget.calendarController?.isJalali ??
                                   ApiClient.getCalendarController()?.isJalali ??
@@ -607,7 +607,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                   title: Text(
                     _nextFollowUpAt == null
                         ? 'یادآور پیگیری: تعیین نشده'
-                        : 'یادآور پیگیری: ${HesabixDateUtils.formatDateTime(
+                        : 'یادآور پیگیری: ${AbanDateUtils.formatDateTime(
                             _nextFollowUpAt,
                             widget.calendarController?.isJalali ??
                                 ApiClient.getCalendarController()?.isJalali ??

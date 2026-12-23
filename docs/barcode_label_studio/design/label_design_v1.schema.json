@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hesabix.local/schemas/label_design_v1.json",
-  "title": "Hesabix Label Design v1",
+  "$id": "https://aban.local/schemas/label_design_v1.json",
+  "title": "Aban Label Design v1",
   "type": "object",
   "required": ["schema_version", "canvas", "elements"],
   "additionalProperties": false,

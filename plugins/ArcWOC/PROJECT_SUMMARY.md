@@ -1,4 +1,4 @@
-# 📦 خلاصه پروژه: Hesabix V2 WooCommerce Plugin
+# 📦 خلاصه پروژه: Aban V2 WooCommerce Plugin
 
 ## ✅ وضعیت پروژه: **آماده برای استفاده اولیه**
 
@@ -11,9 +11,9 @@
 ## 📁 ساختار کامل فایل‌های ایجاد شده
 
 ```
-hesabixwcplugin-v2/
+abanwcplugin-v2/
 │
-├── 📄 hesabix-v2.php                    ✅ فایل اصلی افزونه
+├── 📄 aban-v2.php                    ✅ فایل اصلی افزونه
 ├── 📄 uninstall.php                     ✅ پاکسازی هنگام حذف
 ├── 📄 composer.json                     ✅ مدیریت dependencies
 ├── 📄 .gitignore                        ✅ Git configuration
@@ -27,39 +27,39 @@ hesabixwcplugin-v2/
 │   └── LICENSE.txt                      ✅ مجوز GPL-3.0
 │
 ├── 📂 includes/                         ✅ کلاس‌های اصلی
-│   ├── class-hesabix-v2.php             ✅ کلاس اصلی افزونه
-│   ├── class-hesabix-v2-loader.php      ✅ مدیریت hooks
-│   ├── class-hesabix-v2-i18n.php        ✅ چندزبانه‌سازی
-│   ├── class-hesabix-v2-activator.php   ✅ فعال‌سازی و ایجاد جداول
-│   ├── class-hesabix-v2-deactivator.php ✅ غیرفعال‌سازی
-│   ├── class-hesabix-v2-api.php         ✅ API Client کامل
-│   ├── class-hesabix-v2-mapper.php      ✅ تبدیل داده‌ها
-│   └── class-hesabix-v2-validation.php  ✅ اعتبارسنجی
+│   ├── class-aban-v2.php             ✅ کلاس اصلی افزونه
+│   ├── class-aban-v2-loader.php      ✅ مدیریت hooks
+│   ├── class-aban-v2-i18n.php        ✅ چندزبانه‌سازی
+│   ├── class-aban-v2-activator.php   ✅ فعال‌سازی و ایجاد جداول
+│   ├── class-aban-v2-deactivator.php ✅ غیرفعال‌سازی
+│   ├── class-aban-v2-api.php         ✅ API Client کامل
+│   ├── class-aban-v2-mapper.php      ✅ تبدیل داده‌ها
+│   └── class-aban-v2-validation.php  ✅ اعتبارسنجی
 │
 ├── 📂 admin/                            ✅ بخش مدیریت
-│   ├── class-hesabix-v2-admin.php       ✅ کلاس اصلی admin
+│   ├── class-aban-v2-admin.php       ✅ کلاس اصلی admin
 │   │
 │   ├── 📂 partials/                     ✅ فایل‌های نمایش
-│   │   ├── hesabix-v2-dashboard.php     ✅ داشبورد
-│   │   ├── hesabix-v2-settings.php      ✅ تنظیمات
-│   │   ├── hesabix-v2-sync.php          ✅ همگام‌سازی
-│   │   ├── hesabix-v2-logs.php          ✅ لاگ‌ها
-│   │   ├── hesabix-v2-setup-wizard.php  ✅ ویزارد راه‌اندازی
-│   │   └── hesabix-v2-migration.php     ✅ ابزار مایگریشن
+│   │   ├── aban-v2-dashboard.php     ✅ داشبورد
+│   │   ├── aban-v2-settings.php      ✅ تنظیمات
+│   │   ├── aban-v2-sync.php          ✅ همگام‌سازی
+│   │   ├── aban-v2-logs.php          ✅ لاگ‌ها
+│   │   ├── aban-v2-setup-wizard.php  ✅ ویزارد راه‌اندازی
+│   │   └── aban-v2-migration.php     ✅ ابزار مایگریشن
 │   │
 │   └── 📂 services/                     ✅ سرویس‌ها
-│       ├── class-hesabix-v2-log-service.php      ✅ لاگ‌گیری
-│       ├── class-hesabix-v2-db-service.php       ✅ دیتابیس
-│       ├── class-hesabix-v2-sync-service.php     ✅ همگام‌سازی
-│       ├── class-hesabix-v2-product-service.php  ✅ محصولات
-│       ├── class-hesabix-v2-customer-service.php ✅ مشتریان
-│       └── class-hesabix-v2-invoice-service.php  ✅ فاکتورها
+│       ├── class-aban-v2-log-service.php      ✅ لاگ‌گیری
+│       ├── class-aban-v2-db-service.php       ✅ دیتابیس
+│       ├── class-aban-v2-sync-service.php     ✅ همگام‌سازی
+│       ├── class-aban-v2-product-service.php  ✅ محصولات
+│       ├── class-aban-v2-customer-service.php ✅ مشتریان
+│       └── class-aban-v2-invoice-service.php  ✅ فاکتورها
 │
 ├── 📂 assets/                           ✅ فایل‌های استاتیک
 │   ├── 📂 css/
-│   │   └── hesabix-v2-admin.css         ✅ استایل‌ها
+│   │   └── aban-v2-admin.css         ✅ استایل‌ها
 │   ├── 📂 js/
-│   │   └── hesabix-v2-admin.js          ✅ جاوااسکریپت
+│   │   └── aban-v2-admin.js          ✅ جاوااسکریپت
 │   ├── 📂 images/                       📁 (آماده برای تصاویر)
 │   └── 📂 fonts/                        📁 (آماده برای فونت‌ها)
 │
@@ -83,9 +83,9 @@ hesabixwcplugin-v2/
 ### ✅ Database Layer (100%)
 
 - [x] **3 جدول تخصصی:**
-  - `wp_hesabix_v2` - Mapping اصلی
-  - `wp_hesabix_v2_sync_log` - لاگ عملیات
-  - `wp_hesabix_v2_queue` - صف پردازش
+  - `wp_aban_v2` - Mapping اصلی
+  - `wp_aban_v2_sync_log` - لاگ عملیات
+  - `wp_aban_v2_queue` - صف پردازش
 - [x] **Indexes بهینه** برای performance
 - [x] **Foreign Keys** و روابط
 - [x] **Unique Constraints** برای data integrity
@@ -189,7 +189,7 @@ hesabixwcplugin-v2/
 ### Phase 1: تکمیل Setup Wizard (4-6 ساعت)
 
 ```php
-// فایل: admin/class-hesabix-v2-setup.php
+// فایل: admin/class-aban-v2-setup.php
 - پیاده‌سازی AJAX handlers
 - ذخیره API Key
 - انتخاب Business
@@ -199,9 +199,9 @@ hesabixwcplugin-v2/
 ### Phase 2: تکمیل Migration Tool (6-8 ساعت)
 
 ```php
-// فایل: admin/class-hesabix-v2-migration.php
-- خواندن wp_hesabix (V1)
-- Map کردن به wp_hesabix_v2
+// فایل: admin/class-aban-v2-migration.php
+- خواندن wp_aban (V1)
+- Map کردن به wp_aban_v2
 - Progress bar
 - گزارش نهایی
 ```
@@ -300,7 +300,7 @@ Activator creates 3 database tables
        ↓
 Setup Wizard appears automatically
        ↓
-User logs in with Hesabix credentials
+User logs in with Aban credentials
        ↓
 Selects Business & Fiscal Year
        ↓
@@ -328,7 +328,7 @@ API->create_product()
        ↓
 Response: {success: true, data: {id: 123}}
        ↓
-DB_Service saves mapping (WC #456 → Hesabix #123)
+DB_Service saves mapping (WC #456 → Aban #123)
        ↓
 Log_Service logs operation
        ↓
@@ -346,11 +346,11 @@ Check: sync_on_order_create enabled?
        ↓ (Yes)
 Sync_Service->sync_order()
        ↓
-Check: customer exists in Hesabix?
+Check: customer exists in Aban?
        ↓ (No)
 Sync_Service->sync_customer() first
        ↓
-Customer created in Hesabix (ID: 789)
+Customer created in Aban (ID: 789)
        ↓
 Check: all products synced?
        ↓ (No - Product #3 missing)
@@ -366,7 +366,7 @@ Invoice created (ID: 999)
        ↓
 DB saves mapping (Order #100 → Invoice #999)
        ↓
-Order note added: "فاکتور در حسابیکس ایجاد شد. شناسه: 999"
+Order note added: "فاکتور در آبان ایجاد شد. شناسه: 999"
        ↓
 ✅ Order synced!
 ```
@@ -416,14 +416,14 @@ Display: "موفق: 95, ناموفق: 5, کل: 100"
 
 ```php
 // V1
-wp_hesabix
-hesabix_*
-Hesabix_*
+wp_aban
+aban_*
+Aban_*
 
 // V2
-wp_hesabix_v2
-hesabix_v2_*
-Hesabix_V2_*
+wp_aban_v2
+aban_v2_*
+Aban_V2_*
 ```
 
 **مزیت:** هیچ conflict با نسخه قدیمی!
@@ -467,13 +467,13 @@ V2: یک Personal API Key اختصاصی با:
 
 ```bash
 # 1. کپی پوشه به plugins
-cp -r hesabixwcplugin-v2 /var/www/html/wp-content/plugins/
+cp -r abanwcplugin-v2 /var/www/html/wp-content/plugins/
 
 # 2. فعال‌سازی
-wp plugin activate hesabix-v2
+wp plugin activate aban-v2
 
 # 3. بررسی جداول
-wp db query "SHOW TABLES LIKE 'wp_hesabix_v2%'"
+wp db query "SHOW TABLES LIKE 'wp_aban_v2%'"
 
 # انتظار: 3 جدول
 ```
@@ -482,7 +482,7 @@ wp db query "SHOW TABLES LIKE 'wp_hesabix_v2%'"
 
 ```bash
 wp eval "
-\$api = new Hesabix_V2_Api();
+\$api = new Aban_V2_Api();
 \$result = \$api->test_connection();
 var_dump(\$result);
 "
@@ -492,7 +492,7 @@ var_dump(\$result);
 
 ```bash
 wp eval "
-\$sync = new Hesabix_V2_Sync_Service();
+\$sync = new Aban_V2_Sync_Service();
 \$result = \$sync->sync_product(123);
 var_dump(\$result);
 "
@@ -538,7 +538,7 @@ try {
         throw new Exception($result['message']);
     }
 } catch (Exception $e) {
-    Hesabix_V2_Log_Service::error('Error', [...]);
+    Aban_V2_Log_Service::error('Error', [...]);
 }
 ```
 
@@ -546,10 +546,10 @@ try {
 
 ```php
 // در تمام عملیات مهم
-Hesabix_V2_Log_Service::info('Operation', [
+Aban_V2_Log_Service::info('Operation', [
     'entity_type' => 'product',
     'entity_id' => $id,
-    'hesabix_id' => $hesabix_id
+    'aban_id' => $aban_id
 ]);
 ```
 
@@ -557,16 +557,16 @@ Hesabix_V2_Log_Service::info('Operation', [
 
 ```php
 // قبل از ارسال به API
-$price = Hesabix_V2_Validation::sanitize_price($price);
-$mobile = Hesabix_V2_Validation::sanitize_mobile($mobile);
+$price = Aban_V2_Validation::sanitize_price($price);
+$mobile = Aban_V2_Validation::sanitize_mobile($mobile);
 ```
 
 ### 4. Database
 
 ```php
 // همیشه از DB Service استفاده کنید
-$db = new Hesabix_V2_DB_Service();
-$hesabix_id = $db->get_hesabix_id('product', $wc_id);
+$db = new Aban_V2_DB_Service();
+$aban_id = $db->get_aban_id('product', $wc_id);
 ```
 
 ---
@@ -578,13 +578,13 @@ $hesabix_id = $db->get_hesabix_id('product', $wc_id);
 ```bash
 # نصب
 cd /var/www/html/wp-content/plugins/
-ln -s /var/www/ark/hesabixwcplugin-v2 .
+ln -s /var/www/ark/abanwcplugin-v2 .
 
 # فعال‌سازی
-wp plugin activate hesabix-v2
+wp plugin activate aban-v2
 
 # تست
-# برو به: wp-admin/admin.php?page=hesabix-v2-setup
+# برو به: wp-admin/admin.php?page=aban-v2-setup
 ```
 
 ---
@@ -597,7 +597,7 @@ wp plugin activate hesabix-v2
 
 ---
 
-**پروژه توسط:** Hesabix Team  
+**پروژه توسط:** Aban Team  
 **تاریخ تکمیل:** 5 دسامبر 2024  
 **نسخه:** 2.0.0 Beta  
 **وضعیت:** ✅ آماده تست

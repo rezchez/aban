@@ -63,7 +63,7 @@ class EncryptionService:
         """
         if salt is None:
             # استفاده از salt ثابت (در production باید از environment variable خوانده شود)
-            salt = b'hesabix-tax-salt-2025'
+            salt = b'aban-tax-salt-2025'
         
         kdf = PBKDF2HMAC(
             algorithm=hashes.SHA256(),

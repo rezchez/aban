@@ -178,7 +178,7 @@ abanAPI/
 ### Frontend Architecture
 
 ```
-hesabixUI/lib/
+abanUI/lib/
 ├── pages/
 │   └── business/
 │       ├── general_ledger_report_page.dart
@@ -346,10 +346,10 @@ async def general_ledger_report(
 // lib/widgets/reports/report_filters_widget.dart
 
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/widgets/project/project_selector_widget.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
 
 /// ویجت فیلترهای مشترک گزارشات
 class ReportFiltersWidget extends StatelessWidget {

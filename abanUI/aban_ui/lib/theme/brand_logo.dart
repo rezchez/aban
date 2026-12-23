@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:hesabix_ui/config/brand_config.dart';
+import 'package:aban_ui/config/brand_config.dart';
 
 /// مسیر و ویجت لوگوی برند — در حالت روشن با رنگ primary تم رنگ‌آمیزی می‌شود
 /// (مگر برند کاستوم با `BRAND_LOGO_TINT=0`).
@@ -18,7 +18,7 @@ class BrandLogoAssets {
       isDark ? lightSilhouette : classicBlue;
 }
 
-/// لوگوی حسابیکس هم‌تراز با تم فعلی.
+/// لوگوی آبان هم‌تراز با تم فعلی.
 class BrandLogo extends StatelessWidget {
   final double? width;
   final double? height;

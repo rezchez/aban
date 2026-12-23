@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../controllers/product_form_controller.dart';
 import 'sections/product_basic_info_section.dart';
@@ -13,7 +13,7 @@ import '../../utils/general_barcode_utils.dart';
 import '../../utils/error_extractor.dart';
 import '../../services/marketplace_service.dart';
 import '../barcode_label/label_print_job_dialog.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ProductFormDialog extends StatefulWidget {
   final int businessId;

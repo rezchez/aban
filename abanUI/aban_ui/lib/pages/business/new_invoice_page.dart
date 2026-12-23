@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:math' as math;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/web/web_utils.dart' as web_utils;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/web/web_utils.dart' as web_utils;
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../widgets/permission/access_denied_page.dart';
@@ -50,8 +50,8 @@ import '../../utils/invoice_form_prefill.dart';
 import '../../utils/invoice_adjustments_account_filter.dart';
 import 'business_shell_side_nav_scope.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 
 class NewInvoicePage extends StatefulWidget {
@@ -2089,7 +2089,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
       return Scaffold(
         appBar: AppBar(
           title: Text(t.invoiceCopyOpenNew),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
           child: Column(
@@ -2114,7 +2114,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
       appBar: AppBar(
         title: Text(t.addInvoice),
         toolbarHeight: 56,
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           Tooltip(
             message: t.saveInvoice,

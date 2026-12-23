@@ -2,7 +2,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/auth_store.dart';
 import '../../services/product_service.dart';
@@ -16,7 +16,7 @@ import '../../utils/snackbar_helper.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/api_datetime_display.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
 
 /// ویرایش گسترده قیمت پایه و (اختیاری) قیمت‌های لیست قیمت، با صفحه‌بندی.
 class ProductBulkPricesSheetPage extends StatefulWidget {
@@ -1226,7 +1226,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
       return Scaffold(
         appBar: AppBar(
           title: Text(t.bulkProductPricesSheetTitle),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
           child: Padding(
@@ -1258,7 +1258,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(t.bulkProductPricesSheetTitle),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: _buildAppBarActions(t, canEdit, compactToolbar),
       ),
       body: Column(

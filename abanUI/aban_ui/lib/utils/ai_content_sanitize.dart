@@ -1,4 +1,4 @@
-import 'package:hesabix_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
 
 /// حذف توکن‌های Harmony و نشت tool call از متن قابل‌نمایش.
 String sanitizeAssistantContent(String text) {

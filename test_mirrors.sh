@@ -7,7 +7,7 @@ PUB="https://f.mirror.hesabix.ir/pub"
 STORAGE="https://f.mirror.hesabix.ir/gcs"
 
 echo "=========================================="
-echo "Hesabix Flutter mirror: $PUB + $STORAGE"
+echo "Aban Flutter mirror: $PUB + $STORAGE"
 echo "=========================================="
 echo ""
 

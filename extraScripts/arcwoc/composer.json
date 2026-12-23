@@ -1,11 +1,11 @@
 {
-  "name": "hesabix/woocommerce-v2",
-  "description": "اتصال ووکامرس به نسخه جدید حسابیکس با API پیشرفته",
+  "name": "aban/woocommerce-v2",
+  "description": "اتصال ووکامرس به نسخه جدید آبان با API پیشرفته",
   "type": "wordpress-plugin",
   "license": "GPL-3.0-or-later",
   "authors": [
     {
-      "name": "Hesabix Team",
+      "name": "Aban Team",
       "email": "support@hesabix.ir",
       "homepage": "https://hesabix.ir"
     }
@@ -13,7 +13,7 @@
   "keywords": [
     "wordpress",
     "woocommerce",
-    "hesabix",
+    "aban",
     "accounting",
     "invoice",
     "persian",
@@ -33,7 +33,7 @@
   },
   "autoload": {
     "psr-4": {
-      "Hesabix\\V2\\": "includes/"
+      "Aban\\V2\\": "includes/"
     }
   },
   "scripts": {

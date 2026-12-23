@@ -24,7 +24,7 @@ from .workflow_translations import (
     BUSINESS_BACKUP_TRANSLATIONS,
     TRIGGER_TRANSLATIONS_BY_KEY,
 )
-from .hesabix_data_actions_i18n import (
+from .aban_data_actions_i18n import (
     WORKFLOW_ACTION_TRANSLATIONS,
     get_workflow_action_keys,
 )

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:hesabix_ui/utils/amount_to_words.dart';
+import 'package:aban_ui/utils/amount_to_words.dart';
 
 /// در دسکتاپ با hover و در موبایل با long-press، معادل نوشتاری مبلغ را نشان می‌دهد.
 ///

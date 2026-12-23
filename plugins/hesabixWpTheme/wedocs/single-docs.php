@@ -1,8 +1,8 @@
 <?php
 /**
- * قالب نمایش یک سند داکیومنت — تم Hesabix2
+ * قالب نمایش یک سند داکیومنت — تم Aban2
  *
- * @package Hesabix2
+ * @package Aban2
  */
 $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? true : false;
 

@@ -56,7 +56,7 @@ with engine.connect() as conn:
     if not u4924:
         conn.execute(text("""
             INSERT INTO users (id, mobile, email, first_name, last_name, is_active, password_hash, email_verified, mobile_verified, referral_code, app_permissions, created_at, updated_at)
-            VALUES (:uid, '+989120248407', '09120248407@hesabix.local', 'کاربر', 'حسابیکس', true, :pwd, true, true, 'ref4924', '{"superadmin": true}', NOW(), NOW())
+            VALUES (:uid, '+989120248407', '09120248407@aban.local', 'کاربر', 'آبان', true, :pwd, true, true, 'ref4924', '{"superadmin": true}', NOW(), NOW())
         """), {"uid": TARGET_USER_ID, "pwd": pwd_hash})
     else:
         conn.execute(text("""
@@ -68,7 +68,7 @@ with engine.connect() as conn:
     if not u6151:
         conn.execute(text("""
             INSERT INTO users (id, mobile, email, first_name, last_name, is_active, password_hash, email_verified, mobile_verified, referral_code, app_permissions, created_at, updated_at)
-            VALUES (:uid, '09120248407_old', 'old_user@hesabix.local', 'کاربر', 'حسابیکس', true, :pwd, true, true, 'ref6151', '{"superadmin": true}', NOW(), NOW())
+            VALUES (:uid, '09120248407_old', 'old_user@aban.local', 'کاربر', 'آبان', true, :pwd, true, true, 'ref6151', '{"superadmin": true}', NOW(), NOW())
         """), {"uid": MIRROR_USER_ID, "pwd": pwd_hash})
     else:
         conn.execute(text("""

@@ -11,11 +11,11 @@ import '../../core/calendar_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/snackbar_helper.dart';
 
-import '../../core/date_utils.dart' show HesabixDateUtils;
+import '../../core/date_utils.dart' show AbanDateUtils;
 import 'warehouse_postal_label_print_dialog.dart';
 import '../../utils/error_extractor.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WarehouseDocumentDetailsDialog extends StatefulWidget {
   final int businessId;
@@ -453,7 +453,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                       ),
                       if (doc['document_date'] != null && _calendarController != null)
                         _buildHeaderChip(
-                          '${t.warehouseDocumentDate}: ${HesabixDateUtils.formatForDisplay(DateTime.tryParse(doc['document_date']), _calendarController!.isJalali)}',
+                          '${t.warehouseDocumentDate}: ${AbanDateUtils.formatForDisplay(DateTime.tryParse(doc['document_date']), _calendarController!.isJalali)}',
                           theme,
                           icon: Icons.calendar_today,
                         ),
@@ -578,7 +578,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                     _buildInfoRow(
                       theme,
                       t.warehouseDocumentDate,
-                      HesabixDateUtils.formatForDisplay(DateTime.tryParse(doc['document_date'] as String), _calendarController!.isJalali),
+                      AbanDateUtils.formatForDisplay(DateTime.tryParse(doc['document_date'] as String), _calendarController!.isJalali),
                     ),
                   if (doc['fiscal_year_title'] != null)
                     _buildInfoRow(theme, 'سال مالی', doc['fiscal_year_title'].toString()),
@@ -1008,7 +1008,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
     if (dt == null) return iso;
     final cal = _calendarController;
     if (cal != null) {
-      return HesabixDateUtils.formatForDisplay(dt, cal.isJalali);
+      return AbanDateUtils.formatForDisplay(dt, cal.isJalali);
     }
     final mm = dt.minute.toString().padLeft(2, '0');
     final hh = dt.hour.toString().padLeft(2, '0');

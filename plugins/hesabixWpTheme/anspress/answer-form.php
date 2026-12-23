@@ -1,8 +1,8 @@
 <?php
 /**
- * فرم پاسخ — طرح hesabix2
+ * فرم پاسخ — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -19,7 +19,7 @@ $ajax_query = wp_json_encode(
 ?>
 
 <?php if ( ap_user_can_answer( get_question_id() ) ) : ?>
-	<div id="answer-form-c" class="ap-minimal-editor hesabix2-ap-answer-form ap-card-qa bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mt-6">
+	<div id="answer-form-c" class="ap-minimal-editor aban2-ap-answer-form ap-card-qa bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mt-6">
 		<h4 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
 			<span class="flex items-center justify-center w-8 h-8 rounded-lg bg-brand-500/10 text-brand-600">
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -34,7 +34,7 @@ $ajax_query = wp_json_encode(
 			</div>
 			<div id="ap-drop-area" class="ap-cell ap-form-c flex-1 min-w-0">
 				<div class="ap-cell-inner">
-					<div class="ap-minimal-placeholder hesabix2-ap-minimal-placeholder">
+					<div class="ap-minimal-placeholder aban2-ap-minimal-placeholder">
 						<div class="ap-dummy-editor<?php echo esc_attr( ap_opt( 'answer_text_editor' ) ? ' ap-dummy-quick-editor' : '' ); ?>">
 							<?php if ( ap_opt( 'answer_text_editor' ) ) : ?>
 								<div class="quicktags-toolbar hide-if-no-js ap-dummy-toolbar"></div>

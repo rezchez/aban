@@ -2,7 +2,7 @@
 
 ## خلاصه
 
-این مستند راهنمای کامل برای ادغام سرویس پیامک بهین اس ام اس (Behin SMS) در سیستم Hesabix است. بر اساس راهنمای ارائه شده، این طرح نحوه پیاده‌سازی و استفاده از API بهین اس ام اس را شرح می‌دهد.
+این مستند راهنمای کامل برای ادغام سرویس پیامک بهین اس ام اس (Behin SMS) در سیستم Aban است. بر اساس راهنمای ارائه شده، این طرح نحوه پیاده‌سازی و استفاده از API بهین اس ام اس را شرح می‌دهد.
 
 ### موارد استفاده از پیامک در این طرح:
 
@@ -34,7 +34,7 @@
   - `PUT /api/v1/admin/system-settings/notifications` - ذخیره تنظیمات
 
 - **UI صفحه تنظیمات**:
-  - `hesabixUI/hesabix_ui/lib/pages/profile/notifications_settings_page.dart`
+  - `abanUI/aban_ui/lib/pages/profile/notifications_settings_page.dart`
   - در بخش Advanced، فیلدهای SMS Provider، API Key و Sender موجود است.
 
 ### 3. ساختار اطلاعات تماس
@@ -105,7 +105,7 @@
 
 #### 1.3 به‌روزرسانی UI تنظیمات
 
-**فایل**: `hesabixUI/hesabix_ui/lib/pages/profile/notifications_settings_page.dart`
+**فایل**: `abanUI/aban_ui/lib/pages/profile/notifications_settings_page.dart`
 
 **تغییرات مورد نیاز**:
 1. افزودن `TextEditingController` برای:

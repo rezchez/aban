@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Hesabix Telephony Connector — عامل سمت Issabel/Asterisk
+Aban Telephony Connector — عامل سمت Issabel/Asterisk
 
-رویدادهای AMI را به Hesabix می‌فرستد، دستورات Originate/Softphone را اجرا می‌کند،
+رویدادهای AMI را به Aban می‌فرستد، دستورات Originate/Softphone را اجرا می‌کند،
 و تونل رسانه خروجی (Softphone Relay) را نگه می‌دارد.
-نصب: روی سرور تلفن مشتری (نه روی سرور حسابیکس).
+نصب: روی سرور تلفن مشتری (نه روی سرور آبان).
 
 پیکربندی از متغیر محیطی یا فایل .env:
-  HESABIX_API_URL=https://api.example.com
-  HESABIX_BUSINESS_ID=12
-  HESABIX_PBX_ID=3
-  HESABIX_CONNECTOR_TOKEN=hsx_tel_...
+  ABAN_API_URL=https://api.example.com
+  ABAN_BUSINESS_ID=12
+  ABAN_PBX_ID=3
+  ABAN_CONNECTOR_TOKEN=hsx_tel_...
   AMI_HOST=127.0.0.1
   AMI_PORT=5038
-  AMI_USER=hesabix
+  AMI_USER=aban
   AMI_SECRET=secret
   AUDIOSOCKET_HOST=127.0.0.1
   AUDIOSOCKET_PORT=9092
@@ -31,7 +31,7 @@ import uuid
 from typing import Any, Dict, Optional
 from urllib import error, request
 
-LOG = logging.getLogger("hesabix.telephony.connector")
+LOG = logging.getLogger("aban.telephony.connector")
 
 try:
 	from media_audiosocket import AudioSocketServer
@@ -68,7 +68,7 @@ def env(key: str, default: Optional[str] = None) -> str:
 	return v
 
 
-class HesabixClient:
+class AbanClient:
 	def __init__(self, base_url: str, business_id: int, pbx_id: int, token: str) -> None:
 		self.base = base_url.rstrip("/")
 		self.business_id = business_id
@@ -79,8 +79,8 @@ class HesabixClient:
 		return {
 			"Authorization": f"Bearer {self.token}",
 			"Content-Type": "application/json",
-			"X-Hesabix-Business-Id": str(self.business_id),
-			"X-Hesabix-Pbx-Id": str(self.pbx_id),
+			"X-Aban-Business-Id": str(self.business_id),
+			"X-Aban-Pbx-Id": str(self.pbx_id),
 		}
 
 	def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -286,7 +286,7 @@ class AmiClient:
 
 def map_ami_event(ev: Dict[str, str]) -> Optional[Dict[str, Any]]:
 	name = ev.get("Event")
-	if name == "UserEvent" and (ev.get("UserEvent") or "") == "HesabixInboundSoftphone":
+	if name == "UserEvent" and (ev.get("UserEvent") or "") == "AbanInboundSoftphone":
 		extension = ev.get("Extension") or "500"
 		return {
 			"event_id": str(uuid.uuid4()),
@@ -330,8 +330,8 @@ def main() -> int:
 	logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 	# مسیرهای محتمل .env
 	for candidate in (
-		os.environ.get("HESABIX_PBX_ENV"),
-		"/opt/HesabixTelephonyConnector/.env",
+		os.environ.get("ABAN_PBX_ENV"),
+		"/opt/AbanTelephonyConnector/.env",
 		os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"),
 		os.path.join(os.getcwd(), ".env"),
 	):
@@ -339,11 +339,11 @@ def main() -> int:
 			load_dotenv(candidate)
 
 	try:
-		api = HesabixClient(
-			base_url=env("HESABIX_API_URL"),
-			business_id=int(env("HESABIX_BUSINESS_ID")),
-			pbx_id=int(env("HESABIX_PBX_ID")),
-			token=env("HESABIX_CONNECTOR_TOKEN"),
+		api = AbanClient(
+			base_url=env("ABAN_API_URL"),
+			business_id=int(env("ABAN_BUSINESS_ID")),
+			pbx_id=int(env("ABAN_PBX_ID")),
+			token=env("ABAN_CONNECTOR_TOKEN"),
 		)
 		ami = AmiClient(
 			host=os.environ.get("AMI_HOST", "127.0.0.1"),
@@ -366,7 +366,7 @@ def main() -> int:
 	try:
 		api.heartbeat(status="ok", media_tunnel=False)
 	except Exception as e:
-		LOG.error("heartbeat حسابیکس ناموفق: %s", e)
+		LOG.error("heartbeat آبان ناموفق: %s", e)
 		return 1
 
 	# Softphone media state
@@ -508,7 +508,7 @@ def main() -> int:
 	else:
 		LOG.warning("MEDIA_TUNNEL_ENABLED=0 — فقط CTI بدون Softphone Relay")
 
-	LOG.info("Connector آماده است (AMI + Hesabix + Softphone media).")
+	LOG.info("Connector آماده است (AMI + Aban + Softphone media).")
 
 	last_hb = 0.0
 	last_poll = 0.0
@@ -519,7 +519,7 @@ def main() -> int:
 			if now - last_hb > 60:
 				api.heartbeat(status="ok", media_tunnel=bool(tunnel_ref.get("client") and tunnel_ref["client"].connected))
 				last_hb = now
-			# ping رسانه جدا از heartbeat حسابیکس — تا tunnel_online سمت API پایدار بماند
+			# ping رسانه جدا از heartbeat آبان — تا tunnel_online سمت API پایدار بماند
 			if now - last_media_ping > 15:
 				client = tunnel_ref.get("client")
 				if client and client.connected:
@@ -583,7 +583,7 @@ def main() -> int:
 							if channel:
 								# انتقال کانال زنگ‌خور به AudioSocket — UUID را روی کانال ست کن
 								ami.set_var(str(channel), "HSX_UUID", as_uuid)
-								ami.redirect(str(channel), "s", context="hesabix-softphone-relay")
+								ami.redirect(str(channel), "s", context="aban-softphone-relay")
 							else:
 								ext = str(cmd.get("extension") or "")
 								ami.originate_to_application(

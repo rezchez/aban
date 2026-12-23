@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/widgets/money/amount_field_words_tooltip.dart';
+import 'package:aban_ui/widgets/money/amount_field_words_tooltip.dart';
 
 void main() {
   testWidgets('shows amount-in-words overlay on hover after delay', (tester) async {

@@ -2,7 +2,7 @@ Imports System.IO
 Imports Newtonsoft.Json
 
 ''' <summary>
-''' پروفایل نگاشت سرفصل هلو→حسابیکس برای یک جفت (کسب‌وکار، دیتابیس هلو).
+''' پروفایل نگاشت سرفصل هلو→آبان برای یک جفت (کسب‌وکار، دیتابیس هلو).
 ''' قفل پروفایل برای انتقال اسناد Full History الزامی است.
 ''' </summary>
 Friend Class SarfaslProfileEntry
@@ -12,7 +12,7 @@ Friend Class SarfaslProfileEntry
     Public Property LineCount As Long
     Public Property Decision As String
     Public Property TargetCode As String
-    ''' <summary>Override دستی اپراتور (کد حسابیکس یا خالی = همان Decision).</summary>
+    ''' <summary>Override دستی اپراتور (کد آبان یا خالی = همان Decision).</summary>
     Public Property OverrideCode As String
     Public Property Exempt As Boolean
     Public Property ExemptReason As String
@@ -68,7 +68,7 @@ Friend Class SarfaslProfileStore
     Private ReadOnly _path As String
 
     Public Sub New(businessId As Integer, holooDatabase As String)
-        Dim dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holoo2Hesabix", "profiles")
+        Dim dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holoo2Aban", "profiles")
         Directory.CreateDirectory(dir)
         Dim safeDb = If(holooDatabase, "db").Replace("\"c, "_"c).Replace("/"c, "_"c).Replace(":"c, "_"c)
         _path = Path.Combine(dir, "sarfasl_biz" & businessId.ToString() & "_" & safeDb & ".json")

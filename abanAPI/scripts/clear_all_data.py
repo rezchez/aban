@@ -15,7 +15,7 @@ POSTGRES_CONFIG = {
     'host': 'localhost',
     'user': 'postgres',
     'password': 'babaK24055',
-    'database': 'hesabix',
+    'database': 'aban',
     'port': 5432,
 }
 

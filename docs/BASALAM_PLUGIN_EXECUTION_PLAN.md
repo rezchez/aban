@@ -1,6 +1,6 @@
 # Basalam Plugin Execution Plan
 
-This document is the executable roadmap for the Basalam plugin in Hesabix.
+This document is the executable roadmap for the Basalam plugin in Aban.
 It is aligned with existing marketplace plugin architecture, CRM chat flow, and workflow i18n patterns.
 
 ## Phase 1 - Foundation (Implemented)
@@ -50,8 +50,8 @@ It is aligned with existing marketplace plugin architecture, CRM chat flow, and 
 
 ## Phase 4 - Product Sync (Implemented)
 
-- ✅ Basalam -> Hesabix product sync (manual payload path, match/create/manual-review modes)
-- ✅ Hesabix -> Basalam product publish/update (manual payload path via Basalam SDK core service)
+- ✅ Basalam -> Aban product sync (manual payload path, match/create/manual-review modes)
+- ✅ Aban -> Basalam product publish/update (manual payload path via Basalam SDK core service)
 - ✅ Incremental pull/push endpoints for product sync
 - ✅ Stock/price conflict strategy (local_wins / remote_wins / manual_review)
 - ✅ Variant conflict strategy baseline (manual-review queue for variant-bearing items)

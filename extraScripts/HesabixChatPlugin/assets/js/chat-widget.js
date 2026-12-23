@@ -1,14 +1,14 @@
 ( function () {
 	'use strict';
 
-	if ( typeof HESABIX_CHAT === 'undefined' ) {
+	if ( typeof ABAN_CHAT === 'undefined' ) {
 		if ( typeof console !== 'undefined' && console.warn ) {
-			console.warn( '[HesabixChat] HESABIX_CHAT تعریف نشد — اسکریپت localize نشده، public_key خالی است، یا ترتیب لود (فایل JS قبل از HESABIX_CHAT) اشتباه است.' );
+			console.warn( '[AbanChat] ABAN_CHAT تعریف نشد — اسکریپت localize نشده، public_key خالی است، یا ترتیب لود (فایل JS قبل از ABAN_CHAT) اشتباه است.' );
 		}
 		return;
 	}
 
-	var cfg = HESABIX_CHAT;
+	var cfg = ABAN_CHAT;
 	var STORAGE_VERSION = 1;
 
 	function remembersPanelAcrossPages() {
@@ -24,17 +24,17 @@
 			return true;
 		}
 		try {
-			if ( typeof localStorage !== 'undefined' && localStorage.getItem( 'hesabix_chat_debug' ) === '1' ) {
+			if ( typeof localStorage !== 'undefined' && localStorage.getItem( 'aban_chat_debug' ) === '1' ) {
 				return true;
 			}
-			if ( typeof location !== 'undefined' && /[?&]hesabix_chat_debug=1(?:&|$)/.test( String( location.search || '' ) ) ) {
+			if ( typeof location !== 'undefined' && /[?&]aban_chat_debug=1(?:&|$)/.test( String( location.search || '' ) ) ) {
 				return true;
 			}
 		} catch ( e0 ) {}
 		return false;
 	}
 	function chatLog() {
-		var a = [ '[HesabixChat]' ];
+		var a = [ '[AbanChat]' ];
 		for ( var i = 0; i < arguments.length; i++ ) {
 			a.push( arguments[ i ] );
 		}
@@ -46,7 +46,7 @@
 		if ( ! chatIsVerbose() ) {
 			return;
 		}
-		var b = [ '[HesabixChat:verbose]' ];
+		var b = [ '[AbanChat:verbose]' ];
 		for ( var j = 0; j < arguments.length; j++ ) {
 			b.push( arguments[ j ] );
 		}
@@ -55,7 +55,7 @@
 		}
 	}
 	function chatWarn() {
-		var c = [ '[HesabixChat]' ];
+		var c = [ '[AbanChat]' ];
 		for ( var k = 0; k < arguments.length; k++ ) {
 			c.push( arguments[ k ] );
 		}
@@ -188,7 +188,7 @@
 		try {
 			if ( typeof fetch !== 'undefined' ) {
 				var fd = new FormData();
-				fd.append( 'action', 'hesabix_chat_debug_push' );
+				fd.append( 'action', 'aban_chat_debug_push' );
 				fd.append( 'nonce', ajaxN );
 				fd.append( 'batch', packs );
 				fetch( ajaxU, {
@@ -203,7 +203,7 @@
 		try {
 			if ( typeof navigator !== 'undefined' && navigator.sendBeacon ) {
 				var fdBeacon = new FormData();
-				fdBeacon.append( 'action', 'hesabix_chat_debug_push' );
+				fdBeacon.append( 'action', 'aban_chat_debug_push' );
 				fdBeacon.append( 'nonce', ajaxN );
 				fdBeacon.append( 'batch', packs );
 				navigator.sendBeacon( ajaxU, fdBeacon );
@@ -232,7 +232,7 @@
 		hasApiBase: Boolean( cfg.apiBase && String( cfg.apiBase ).length ),
 		hasPublicKey: Boolean( cfg.publicKey && String( cfg.publicKey ).length ),
 		rememberPanel: remembersPanelAcrossPages(),
-		hint: 'برای لاگ بیشتر: ?hesabix_chat_debug=1 در URL یا localStorage.hesabix_chat_debug=1'
+		hint: 'برای لاگ بیشتر: ?aban_chat_debug=1 در URL یا localStorage.aban_chat_debug=1'
 	} );
 
 	function simpleKey( s ) {
@@ -245,11 +245,11 @@
 	}
 
 	function storageKey() {
-		return 'hesabix_wp_crm_' + STORAGE_VERSION + '_' + simpleKey( cfg.apiBase + '|' + cfg.publicKey );
+		return 'aban_wp_crm_' + STORAGE_VERSION + '_' + simpleKey( cfg.apiBase + '|' + cfg.publicKey );
 	}
 
 	function panelUiStorageKey() {
-		return 'hesabix_wp_panel_' + STORAGE_VERSION + '_' + simpleKey( cfg.apiBase + '|' + cfg.publicKey );
+		return 'aban_wp_panel_' + STORAGE_VERSION + '_' + simpleKey( cfg.apiBase + '|' + cfg.publicKey );
 	}
 
 	function readRememberedPanelOpen() {
@@ -349,7 +349,7 @@
 	}
 
 	function historyStorageKey() {
-		return 'hesabix_wp_hist_1_' + simpleKey( cfg.apiBase + '|' + cfg.publicKey );
+		return 'aban_wp_hist_1_' + simpleKey( cfg.apiBase + '|' + cfg.publicKey );
 	}
 
 	function loadThreadHistory() {
@@ -695,12 +695,12 @@
 
 	function posClass( pos ) {
 		var map = {
-			'bottom-right': 'hesabix-pos-bottom-right',
-			'bottom-left': 'hesabix-pos-bottom-left',
-			'top-right': 'hesabix-pos-top-right',
-			'top-left': 'hesabix-pos-top-left'
+			'bottom-right': 'aban-pos-bottom-right',
+			'bottom-left': 'aban-pos-bottom-left',
+			'top-right': 'aban-pos-top-right',
+			'top-left': 'aban-pos-top-left'
 		};
-		return map[ pos ] || 'hesabix-pos-bottom-right';
+		return map[ pos ] || 'aban-pos-bottom-right';
 	}
 
 	function formatTime( iso ) {
@@ -1067,9 +1067,9 @@
 		}, 4000 );
 	}
 
-	var host = document.getElementById( 'hesabix-chat-host' );
+	var host = document.getElementById( 'aban-chat-host' );
 	if ( ! host ) {
-		chatWarn( 'عنصر DOM با id برابر hesabix-chat-host یافت نشد. در حالت shortcode باید شورتکد [hesabix_chat] در همان صفحه باشد؛ در بیلدر ممکن است asset لود نشود. در load_mode=global باید فوتر قالب همان id را چاپ کند.' );
+		chatWarn( 'عنصر DOM با id برابر aban-chat-host یافت نشد. در حالت shortcode باید شورتکد [aban_chat] در همان صفحه باشد؛ در بیلدر ممکن است asset لود نشود. در load_mode=global باید فوتر قالب همان id را چاپ کند.' );
 		return;
 	}
 
@@ -1080,10 +1080,10 @@
 		if ( ! poweredByEl || ! surface ) {
 			return;
 		}
-		if ( surface.classList.contains( 'hesabix-chat--step-form' ) ) {
-			poweredByEl.classList.remove( 'hesabix-chat--hidden' );
+		if ( surface.classList.contains( 'aban-chat--step-form' ) ) {
+			poweredByEl.classList.remove( 'aban-chat--hidden' );
 		} else {
-			poweredByEl.classList.add( 'hesabix-chat--hidden' );
+			poweredByEl.classList.add( 'aban-chat--hidden' );
 		}
 	}
 
@@ -1118,80 +1118,80 @@
 	var themeKey = ( cfg.theme && cfg.theme.toString() ) || 'light';
 	var themeClasses;
 	if ( themeKey === 'cream' ) {
-		themeClasses = [ 'hesabix-chat--theme-light', 'hesabix-chat--theme-cream' ];
+		themeClasses = [ 'aban-chat--theme-light', 'aban-chat--theme-cream' ];
 	} else if ( themeKey === 'ocean' ) {
-		themeClasses = [ 'hesabix-chat--theme-light', 'hesabix-chat--theme-ocean' ];
+		themeClasses = [ 'aban-chat--theme-light', 'aban-chat--theme-ocean' ];
 	} else if ( themeKey === 'midnight' ) {
-		themeClasses = [ 'hesabix-chat--theme-dark', 'hesabix-chat--theme-midnight' ];
+		themeClasses = [ 'aban-chat--theme-dark', 'aban-chat--theme-midnight' ];
 	} else if ( themeKey === 'dark' ) {
-		themeClasses = [ 'hesabix-chat--theme-dark' ];
+		themeClasses = [ 'aban-chat--theme-dark' ];
 	} else {
-		themeClasses = [ 'hesabix-chat--theme-light' ];
+		themeClasses = [ 'aban-chat--theme-light' ];
 	}
-	root.className = 'hesabix-chat-root ' + themeClasses.join( ' ' ) + ' hesabix-chat--preset-' + uiPreset;
+	root.className = 'aban-chat-root ' + themeClasses.join( ' ' ) + ' aban-chat--preset-' + uiPreset;
 	root.setAttribute( 'dir', cfg.dir || 'rtl' );
-	root.style.setProperty( '--hesabix-btn', cfg.buttonColor );
-	root.style.setProperty( '--hesabix-btn-txt', cfg.buttonTextColor );
-	root.style.setProperty( '--hesabix-panel-w', ( cfg.panelWidth || 380 ) + 'px' );
-	root.style.setProperty( '--hesabix-panel-h', ( cfg.panelHeight || 520 ) + 'px' );
-	root.style.setProperty( '--hesabix-z', String( cfg.zIndex || 99999 ) );
-	root.style.setProperty( '--hesabix-bottom', ( cfg.offsetBottom || 24 ) + 'px' );
+	root.style.setProperty( '--aban-btn', cfg.buttonColor );
+	root.style.setProperty( '--aban-btn-txt', cfg.buttonTextColor );
+	root.style.setProperty( '--aban-panel-w', ( cfg.panelWidth || 380 ) + 'px' );
+	root.style.setProperty( '--aban-panel-h', ( cfg.panelHeight || 520 ) + 'px' );
+	root.style.setProperty( '--aban-z', String( cfg.zIndex || 99999 ) );
+	root.style.setProperty( '--aban-bottom', ( cfg.offsetBottom || 24 ) + 'px' );
 	var sideDesk = cfg.offsetSideDesktop != null ? cfg.offsetSideDesktop : ( cfg.offsetSide != null ? cfg.offsetSide : 24 );
 	var sideMob = cfg.offsetSideMobile != null ? cfg.offsetSideMobile : sideDesk;
-	root.style.setProperty( '--hesabix-side', sideDesk + 'px' );
-	root.style.setProperty( '--hesabix-side-mobile', sideMob + 'px' );
-	root.style.setProperty( '--hesabix-margin-left', ( cfg.marginLeftDesktop || 0 ) + 'px' );
-	root.style.setProperty( '--hesabix-margin-right', ( cfg.marginRightDesktop || 0 ) + 'px' );
-	root.style.setProperty( '--hesabix-margin-left-mobile', ( cfg.marginLeftMobile || 0 ) + 'px' );
-	root.style.setProperty( '--hesabix-margin-right-mobile', ( cfg.marginRightMobile || 0 ) + 'px' );
-	root.style.setProperty( '--hesabix-radius', ( cfg.borderRadius || 12 ) + 'px' );
-	root.style.setProperty( '--hesabix-accent', cfg.buttonColor );
+	root.style.setProperty( '--aban-side', sideDesk + 'px' );
+	root.style.setProperty( '--aban-side-mobile', sideMob + 'px' );
+	root.style.setProperty( '--aban-margin-left', ( cfg.marginLeftDesktop || 0 ) + 'px' );
+	root.style.setProperty( '--aban-margin-right', ( cfg.marginRightDesktop || 0 ) + 'px' );
+	root.style.setProperty( '--aban-margin-left-mobile', ( cfg.marginLeftMobile || 0 ) + 'px' );
+	root.style.setProperty( '--aban-margin-right-mobile', ( cfg.marginRightMobile || 0 ) + 'px' );
+	root.style.setProperty( '--aban-radius', ( cfg.borderRadius || 12 ) + 'px' );
+	root.style.setProperty( '--aban-accent', cfg.buttonColor );
 
 	applyTplClassCsvToElement( root, tplCx.root );
 
 	var pos = posClass( cfg.buttonPosition );
 
 	var wrap = document.createElement( 'div' );
-	wrap.className = 'hesabix-chat-floating ' + pos;
+	wrap.className = 'aban-chat-floating ' + pos;
 	applyTplClassCsvToElement( wrap, tplCx.launcherWrap );
 
 	var btn = document.createElement( 'button' );
 	btn.type = 'button';
-	btn.className = 'hesabix-chat-launcher';
+	btn.className = 'aban-chat-launcher';
 	btn.setAttribute( 'aria-expanded', 'false' );
 	btn.setAttribute( 'aria-haspopup', 'dialog' );
 	btn.style.backgroundColor = cfg.buttonColor;
 	btn.style.color = cfg.buttonTextColor;
 	btn.insertAdjacentHTML(
 		'afterbegin',
-		'<span class="hesabix-chat-launcher-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8l-4 3.5V7a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 8.5h7M8 12h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>'
+		'<span class="aban-chat-launcher-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8l-4 3.5V7a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 8.5h7M8 12h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>'
 	);
 	var launcherLab = document.createElement( 'span' );
-	launcherLab.className = 'hesabix-chat-launcher-txt';
+	launcherLab.className = 'aban-chat-launcher-txt';
 	launcherLab.textContent = cfg.buttonText;
 	btn.appendChild( launcherLab );
 	applyTplClassCsvToElement( btn, tplCx.launcher );
 
 	var panel = document.createElement( 'div' );
-	panel.className = 'hesabix-chat-panel hesabix-chat--hidden ' + pos;
+	panel.className = 'aban-chat-panel aban-chat--hidden ' + pos;
 	panel.setAttribute( 'role', 'dialog' );
 	panel.setAttribute( 'aria-modal', 'true' );
 	panel.setAttribute( 'aria-label', cfg.chatTitle );
 	applyTplClassCsvToElement( panel, tplCx.panel );
 
 	surface = document.createElement( 'div' );
-	surface.className = 'hesabix-chat-surface hesabix-chat-surface--' + uiPreset;
+	surface.className = 'aban-chat-surface aban-chat-surface--' + uiPreset;
 	applyTplClassCsvToElement( surface, tplCx.surface );
 
 	var header = document.createElement( 'div' );
-	header.className = 'hesabix-chat-header';
+	header.className = 'aban-chat-header';
 	var htitle = document.createElement( 'h2' );
 	htitle.textContent = cfg.chatTitle;
 	var hBrand = document.createElement( 'div' );
-	hBrand.className = 'hesabix-chat-header-brand';
+	hBrand.className = 'aban-chat-header-brand';
 	if ( cfg.headerLogoUrl && cfg.headerLogoUrl.toString().length ) {
 		var hImg = document.createElement( 'img' );
-		hImg.className = 'hesabix-chat-header-logo';
+		hImg.className = 'aban-chat-header-logo';
 		hImg.src = cfg.headerLogoUrl;
 		hImg.alt = '';
 		hImg.setAttribute( 'width', '36' );
@@ -1202,9 +1202,9 @@
 	}
 	hBrand.appendChild( htitle );
 	var hact = document.createElement( 'div' );
-	hact.className = 'hesabix-chat-header-actions';
+	hact.className = 'aban-chat-header-actions';
 	var wsConnLabel = document.createElement( 'span' );
-	wsConnLabel.className = 'hesabix-chat-ws-conn';
+	wsConnLabel.className = 'aban-chat-ws-conn';
 	wsConnLabel.setAttribute( 'role', 'status' );
 	var btnNew = document.createElement( 'button' );
 	btnNew.type = 'button';
@@ -1212,7 +1212,7 @@
 	btnNew.title = cfg.strings.newChatHint;
 	var btnClose = document.createElement( 'button' );
 	btnClose.type = 'button';
-	btnClose.className = 'hesabix-chat-header-close';
+	btnClose.className = 'aban-chat-header-close';
 	btnClose.setAttribute( 'aria-label', cfg.strings.close || '' );
 	btnClose.setAttribute(
 		'title',
@@ -1227,15 +1227,15 @@
 	header.appendChild( hact );
 
 	var threadBar = document.createElement( 'div' );
-	threadBar.className = 'hesabix-chat-thread-bar hesabix-chat--hidden';
+	threadBar.className = 'aban-chat-thread-bar aban-chat--hidden';
 	var threadBarInner = document.createElement( 'div' );
-	threadBarInner.className = 'hesabix-chat-thread-inner';
+	threadBarInner.className = 'aban-chat-thread-inner';
 	var threadBarLbl = document.createElement( 'span' );
-	threadBarLbl.className = 'hesabix-chat-thread-label';
+	threadBarLbl.className = 'aban-chat-thread-label';
 	threadBarLbl.textContent =
 		( cfg.strings && cfg.strings.threadPickerLabel ) ? String( cfg.strings.threadPickerLabel ) : '';
 	var threadSel = document.createElement( 'select' );
-	threadSel.className = 'hesabix-chat-thread-select';
+	threadSel.className = 'aban-chat-thread-select';
 	threadSel.setAttribute(
 		'aria-label',
 		( cfg.strings && cfg.strings.threadPickerLabel ) ? String( cfg.strings.threadPickerLabel ) : 'Conversation'
@@ -1245,7 +1245,7 @@
 	threadBar.appendChild( threadBarInner );
 
 	var msgBox = document.createElement( 'div' );
-	msgBox.className = 'hesabix-chat-messages';
+	msgBox.className = 'aban-chat-messages';
 
 	function esc( t ) {
 		var d = document.createElement( 'div' );
@@ -1254,7 +1254,7 @@
 	}
 
 	var formEl = document.createElement( 'form' );
-	formEl.className = 'hesabix-chat-form';
+	formEl.className = 'aban-chat-form';
 	var emailMode = ( cfg.emailField || 'required' ).toString();
 	var showPageCtx = cfg.showPageContext === true || cfg.showPageContext === 1 || cfg.showPageContext === '1';
 	var pageTitle = ( typeof document !== 'undefined' && document.title ) ? document.title : '';
@@ -1262,10 +1262,10 @@
 	var pageCtxBlock = '';
 	if ( showPageCtx ) {
 		pageCtxBlock =
-			'<div class="hesabix-chat-page-ctx" role="note">' +
-			'<div class="hesabix-chat-page-ctx-row"><span class="hesabix-chat-page-ctx-l">' + esc( ( cfg.strings && cfg.strings.pageContextLabel ) || '' ) + ': </span>' +
-			'<a class="hesabix-chat-page-ctx-a" href="' + esc( pageHref ) + '" target="_blank" rel="noopener noreferrer">' + esc( pageTitle || pageHref ) + '</a></div>' +
-			'<div class="hesabix-chat-page-ctx-url" title="' + esc( pageHref ) + '">' + esc( pageHref ) + '</div></div>';
+			'<div class="aban-chat-page-ctx" role="note">' +
+			'<div class="aban-chat-page-ctx-row"><span class="aban-chat-page-ctx-l">' + esc( ( cfg.strings && cfg.strings.pageContextLabel ) || '' ) + ': </span>' +
+			'<a class="aban-chat-page-ctx-a" href="' + esc( pageHref ) + '" target="_blank" rel="noopener noreferrer">' + esc( pageTitle || pageHref ) + '</a></div>' +
+			'<div class="aban-chat-page-ctx-url" title="' + esc( pageHref ) + '">' + esc( pageHref ) + '</div></div>';
 	}
 	var emailPart = '';
 	if ( emailMode === 'hidden' ) {
@@ -1274,31 +1274,31 @@
 		var emReq = ( emailMode === 'required' ) ? ' required' : '';
 		var emHint = '';
 		if ( emailMode === 'optional' && cfg.strings && cfg.strings.emailOptionalHint ) {
-			emHint = '<p class="hesabix-chat-fld-hint hesabix-chat-fld-hint--email">' + esc( cfg.strings.emailOptionalHint ) + '</p>';
+			emHint = '<p class="aban-chat-fld-hint aban-chat-fld-hint--email">' + esc( cfg.strings.emailOptionalHint ) + '</p>';
 		}
 		emailPart =
-			'<label class="hesabix-chat-fld"><span class="hesabix-chat-fld-l">' + esc( cfg.strings.email ) + '</span>' +
+			'<label class="aban-chat-fld"><span class="aban-chat-fld-l">' + esc( cfg.strings.email ) + '</span>' +
 			'<input type="email" name="email" autocomplete="email"' + emReq + ' /></label>' + emHint;
 	}
 	formEl.innerHTML =
-		'<div class="hesabix-chat-form-lead"><h3 class="hesabix-chat-form-title">' + esc( cfg.strings.formTitle || '' ) + '</h3>' +
-		'<p class="hesabix-chat-form-hint">' + esc( cfg.strings.formSubtitle || '' ) + '</p></div>' +
+		'<div class="aban-chat-form-lead"><h3 class="aban-chat-form-title">' + esc( cfg.strings.formTitle || '' ) + '</h3>' +
+		'<p class="aban-chat-form-hint">' + esc( cfg.strings.formSubtitle || '' ) + '</p></div>' +
 		pageCtxBlock +
-		'<div class="hesabix-chat-error hesabix-chat--hidden" data-err></div>' +
-		'<div class="hesabix-chat-form-fields">' +
-		'<label class="hesabix-chat-fld"><span class="hesabix-chat-fld-l">' + esc( cfg.strings.firstName ) + '</span><input type="text" name="first_name" required autocomplete="given-name" /></label>' +
-		'<label class="hesabix-chat-fld"><span class="hesabix-chat-fld-l">' + esc( cfg.strings.lastName ) + '</span><input type="text" name="last_name" required autocomplete="family-name" /></label>' +
+		'<div class="aban-chat-error aban-chat--hidden" data-err></div>' +
+		'<div class="aban-chat-form-fields">' +
+		'<label class="aban-chat-fld"><span class="aban-chat-fld-l">' + esc( cfg.strings.firstName ) + '</span><input type="text" name="first_name" required autocomplete="given-name" /></label>' +
+		'<label class="aban-chat-fld"><span class="aban-chat-fld-l">' + esc( cfg.strings.lastName ) + '</span><input type="text" name="last_name" required autocomplete="family-name" /></label>' +
 		emailPart +
-		'<label class="hesabix-chat-fld"><span class="hesabix-chat-fld-l">' + esc( cfg.strings.phone ) + '</span><input type="tel" name="phone" required autocomplete="tel" /></label></div>' +
-		'<button type="submit" class="hesabix-chat-form-submit">' + esc( cfg.strings.start ) + '</button>';
+		'<label class="aban-chat-fld"><span class="aban-chat-fld-l">' + esc( cfg.strings.phone ) + '</span><input type="tel" name="phone" required autocomplete="tel" /></label></div>' +
+		'<button type="submit" class="aban-chat-form-submit">' + esc( cfg.strings.start ) + '</button>';
 
 	poweredByEl = null;
 	( function buildPoweredFooter() {
-		if ( ! ( cfg.showPoweredByHesabix === true || cfg.showPoweredByHesabix === 1 || cfg.showPoweredByHesabix === '1' ) ) {
+		if ( ! ( cfg.showPoweredByAban === true || cfg.showPoweredByAban === 1 || cfg.showPoweredByAban === '1' ) ) {
 			return;
 		}
-		var pUrlRaw = cfg.poweredByHesabixUrl != null ? String( cfg.poweredByHesabixUrl ) : '';
-		var pLblRaw = cfg.poweredByHesabixText != null ? String( cfg.poweredByHesabixText ) : '';
+		var pUrlRaw = cfg.poweredByAbanUrl != null ? String( cfg.poweredByAbanUrl ) : '';
+		var pLblRaw = cfg.poweredByAbanText != null ? String( cfg.poweredByAbanText ) : '';
 		var pUrl = pUrlRaw.replace( /^\s+|\s+$/g, '' );
 		var pLbl = pLblRaw.replace( /^\s+|\s+$/g, '' );
 		if ( ! pUrl || ! /^https?:\/\//i.test( pUrl ) ) {
@@ -1317,7 +1317,7 @@
 			return;
 		}
 		var wrap = document.createElement( 'p' );
-		wrap.className = 'hesabix-chat-powered-by';
+		wrap.className = 'aban-chat-powered-by';
 		var lk = document.createElement( 'a' );
 		lk.href = pUrl;
 		lk.rel = 'noopener noreferrer sponsored';
@@ -1329,18 +1329,18 @@
 	} )();
 
 	var comp = document.createElement( 'div' );
-	comp.className = 'hesabix-chat-composer hesabix-chat--hidden';
+	comp.className = 'aban-chat-composer aban-chat--hidden';
 	var errC = document.createElement( 'div' );
-	errC.className = 'hesabix-chat-error hesabix-chat--hidden';
+	errC.className = 'aban-chat-error aban-chat--hidden';
 	var row = document.createElement( 'div' );
-	row.className = 'hesabix-chat-composer-row';
+	row.className = 'aban-chat-composer-row';
 	var ta = document.createElement( 'textarea' );
-	ta.className = 'hesabix-chat-composer-input';
+	ta.className = 'aban-chat-composer-input';
 	ta.rows = 2;
 	ta.placeholder = cfg.strings.placeholder;
 	var sendBtn = document.createElement( 'button' );
 	sendBtn.type = 'button';
-	sendBtn.className = 'hesabix-chat-send';
+	sendBtn.className = 'aban-chat-send';
 	var sendLabel = ( cfg.strings && cfg.strings.send ) ? String( cfg.strings.send ) : '';
 	var sendTip = ( cfg.strings && cfg.strings.sendTooltip ) ? String( cfg.strings.sendTooltip ) : sendLabel;
 	var sendingAria = cfg.strings && cfg.strings.sending ? String( cfg.strings.sending ) : sendLabel;
@@ -1350,7 +1350,7 @@
 		'<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
 		'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
 	var sendBtnSpinnerSvg =
-		'<svg class="hesabix-chat-send-spinner" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false">' +
+		'<svg class="aban-chat-send-spinner" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false">' +
 		'<path d="M12 3a9 9 0 1 1 0 18" /></svg>';
 	sendBtn.innerHTML = sendBtnIconSvg;
 
@@ -1359,7 +1359,7 @@
 	setComposerFileInputsDisabled = function ( dis ) {
 		try {
 			var q = comp.querySelectorAll(
-				'input[type="file"].hesabix-chat-attach, input[type="file"].hesabix-chat-voice-file'
+				'input[type="file"].aban-chat-attach, input[type="file"].aban-chat-voice-file'
 			);
 			for ( var qi = 0; qi < q.length; qi++ ) {
 				q[ qi ].disabled = !! dis;
@@ -1370,13 +1370,13 @@
 	setComposerSending = function ( busy ) {
 		busy = !! busy;
 		composerSendInFlight = busy;
-		comp.classList.toggle( 'hesabix-chat-composer--sending', busy );
+		comp.classList.toggle( 'aban-chat-composer--sending', busy );
 		try {
 			ta.disabled = busy;
 		} catch ( eTa ) {}
 		sendBtn.disabled = busy;
 		sendBtn.setAttribute( 'aria-busy', busy ? 'true' : 'false' );
-		sendBtn.classList.toggle( 'hesabix-chat-send--busy', busy );
+		sendBtn.classList.toggle( 'aban-chat-send--busy', busy );
 		if ( busy ) {
 			sendBtn.innerHTML = sendBtnSpinnerSvg;
 			sendBtn.setAttribute( 'aria-label', sendingAria );
@@ -1395,7 +1395,7 @@
 	comp.appendChild( row );
 
 	var peerTypingEl = document.createElement( 'div' );
-	peerTypingEl.className = 'hesabix-chat-peer-typing hesabix-chat--hidden';
+	peerTypingEl.className = 'aban-chat-peer-typing aban-chat--hidden';
 	peerTypingEl.setAttribute( 'role', 'status' );
 	peerTypingEl.setAttribute( 'aria-live', 'polite' );
 
@@ -1406,26 +1406,26 @@
 	surface.appendChild( peerTypingEl );
 	surface.appendChild( comp );
 	panel.appendChild( surface );
-	surface.classList.add( 'hesabix-chat--step-form' );
+	surface.classList.add( 'aban-chat--step-form' );
 	syncPoweredByVisibility();
 	wrap.appendChild( btn );
 	wrap.appendChild( panel );
 	/* پرتال پنل: در حالت global دکمه fixed است و پنل absolute نسبت به host با ارتفاع صفر اشتباه جا می‌گرفت؛ پنل در body. */
 	{
-		var hesabixChatVars = [
-			'--hesabix-btn', '--hesabix-btn-txt', '--hesabix-panel-w', '--hesabix-panel-h', '--hesabix-z', '--hesabix-bottom',
-			'--hesabix-side', '--hesabix-side-mobile', '--hesabix-margin-left', '--hesabix-margin-right',
-			'--hesabix-margin-left-mobile', '--hesabix-margin-right-mobile', '--hesabix-radius', '--hesabix-accent'
+		var abanChatVars = [
+			'--aban-btn', '--aban-btn-txt', '--aban-panel-w', '--aban-panel-h', '--aban-z', '--aban-bottom',
+			'--aban-side', '--aban-side-mobile', '--aban-margin-left', '--aban-margin-right',
+			'--aban-margin-left-mobile', '--aban-margin-right-mobile', '--aban-radius', '--aban-accent'
 		];
-		for ( var vi = 0; vi < hesabixChatVars.length; vi++ ) {
-			var vnm = hesabixChatVars[ vi ];
+		for ( var vi = 0; vi < abanChatVars.length; vi++ ) {
+			var vnm = abanChatVars[ vi ];
 			panel.style.setProperty( vnm, root.style.getPropertyValue( vnm ) );
 		}
 		panel.setAttribute( 'dir', root.getAttribute( 'dir' ) || 'rtl' );
 		for ( var ti = 0; ti < themeClasses.length; ti++ ) {
 			panel.classList.add( themeClasses[ ti ] );
 		}
-		panel.classList.add( 'hesabix-chat--preset-' + uiPreset, 'hesabix-chat-panel--portaled' );
+		panel.classList.add( 'aban-chat--preset-' + uiPreset, 'aban-chat-panel--portaled' );
 		wrap.removeChild( panel );
 		document.body.appendChild( panel );
 	}
@@ -1471,10 +1471,10 @@
 				var effVoice = !!( wantsVoiceUi && state.visitorOpts.allowVoice );
 				if ( effFile ) {
 					var fileRow = document.createElement( 'div' );
-					fileRow.className = 'hesabix-chat-file-row';
+					fileRow.className = 'aban-chat-file-row';
 					var finp = document.createElement( 'input' );
 					finp.type = 'file';
-					finp.className = 'hesabix-chat-attach';
+					finp.className = 'aban-chat-attach';
 					finp.setAttribute( 'aria-label', ( cfg.strings && cfg.strings.attach ) || '' );
 					fileRow.appendChild( finp );
 					comp.appendChild( fileRow );
@@ -1506,14 +1506,14 @@
 				}
 				if ( effVoice ) {
 					var micRow = document.createElement( 'div' );
-					micRow.className = 'hesabix-chat-voice-row';
+					micRow.className = 'aban-chat-voice-row';
 					var vin = document.createElement( 'input' );
 					vin.type = 'file';
 					vin.accept = 'audio/*';
 					try {
 						vin.capture = 'user';
 					} catch ( ig ) {}
-					vin.className = 'hesabix-chat-voice-file';
+					vin.className = 'aban-chat-voice-file';
 					vin.setAttribute( 'aria-label', ( cfg.strings && cfg.strings.voicePick ) ? String( cfg.strings.voicePick ) : 'Voice' );
 					micRow.appendChild( vin );
 					comp.appendChild( micRow );
@@ -1544,9 +1544,9 @@
 					} );
 				}
 				if ( effFile || effVoice ) {
-					comp.classList.add( 'hesabix-chat-composer--dropzone' );
-					if ( ta._hesabixPasteBound !== true ) {
-						ta._hesabixPasteBound = true;
+					comp.classList.add( 'aban-chat-composer--dropzone' );
+					if ( ta._abanPasteBound !== true ) {
+						ta._abanPasteBound = true;
 						ta.addEventListener( 'paste', function ( pe ) {
 							if ( ! effFile || ! state.session ) {
 								return;
@@ -1580,14 +1580,14 @@
 						} );
 						ta.addEventListener( 'dragover', function ( de ) {
 							de.preventDefault();
-							comp.classList.add( 'hesabix-chat-dragover' );
+							comp.classList.add( 'aban-chat-dragover' );
 						} );
 						ta.addEventListener( 'dragleave', function () {
-							comp.classList.remove( 'hesabix-chat-dragover' );
+							comp.classList.remove( 'aban-chat-dragover' );
 						} );
 						ta.addEventListener( 'drop', function ( de ) {
 							de.preventDefault();
-							comp.classList.remove( 'hesabix-chat-dragover' );
+							comp.classList.remove( 'aban-chat-dragover' );
 							if ( ! state.session ) {
 								return;
 							}
@@ -1633,8 +1633,8 @@
 	chatLogV( 'DOM آماده', {
 		hostId: host.id,
 		hostClass: host.className,
-		shortcode: host.classList.contains( 'hesabix-chat-host--shortcode' ),
-		portaled: panel.classList.contains( 'hesabix-chat-panel--portaled' ),
+		shortcode: host.classList.contains( 'aban-chat-host--shortcode' ),
+		portaled: panel.classList.contains( 'aban-chat-panel--portaled' ),
 		panelParent: panel.parentNode && panel.parentNode.nodeName
 	} );
 	chatLogV( 'نمونه', {
@@ -1694,10 +1694,10 @@
 		}
 		var opts = buildThreadOptions();
 		if ( opts.length <= 1 ) {
-			threadBar.classList.add( 'hesabix-chat--hidden' );
+			threadBar.classList.add( 'aban-chat--hidden' );
 			return;
 		}
-		threadBar.classList.remove( 'hesabix-chat--hidden' );
+		threadBar.classList.remove( 'aban-chat--hidden' );
 		var selId = state.session ? String( state.session.conversation_id ) : '';
 		threadSel.innerHTML = '';
 		for ( var oi = 0; oi < opts.length; oi++ ) {
@@ -1749,18 +1749,18 @@
 		}
 		if ( msg ) {
 			el.textContent = msg;
-			el.classList.remove( 'hesabix-chat--hidden' );
+			el.classList.remove( 'aban-chat--hidden' );
 		} else {
 			el.textContent = '';
-			el.classList.add( 'hesabix-chat--hidden' );
+			el.classList.add( 'aban-chat--hidden' );
 		}
 	}
 
 	function ensureWsConnDot() {
-		var dot = wsConnLabel.querySelector( '.hesabix-chat-ws-dot' );
+		var dot = wsConnLabel.querySelector( '.aban-chat-ws-dot' );
 		if ( ! dot ) {
 			dot = document.createElement( 'span' );
-			dot.className = 'hesabix-chat-ws-dot';
+			dot.className = 'aban-chat-ws-dot';
 			dot.setAttribute( 'aria-hidden', 'true' );
 			wsConnLabel.appendChild( dot );
 		}
@@ -1776,17 +1776,17 @@
 		wsConnLabel.textContent = '';
 		ensureWsConnDot();
 		if ( code === 'connecting' ) {
-			wsConnLabel.className = 'hesabix-chat-ws-conn hesabix-chat-ws-conn--connecting';
+			wsConnLabel.className = 'aban-chat-ws-conn aban-chat-ws-conn--connecting';
 			var tCon = s.wsConnecting || ( isRtl ? 'در حال اتصال…' : 'Connecting…' );
 			wsConnLabel.title = tCon;
 			wsConnLabel.setAttribute( 'aria-label', tCon );
 		} else if ( code === 'live' ) {
-			wsConnLabel.className = 'hesabix-chat-ws-conn hesabix-chat-ws-conn--live';
+			wsConnLabel.className = 'aban-chat-ws-conn aban-chat-ws-conn--live';
 			var tLive = s.wsLiveHint || s.wsLive || ( isRtl ? 'اتصال لحظه‌ای برقرار است' : 'Real-time link active' );
 			wsConnLabel.title = tLive;
 			wsConnLabel.setAttribute( 'aria-label', tLive );
 		} else {
-			wsConnLabel.className = 'hesabix-chat-ws-conn hesabix-chat-ws-conn--offline';
+			wsConnLabel.className = 'aban-chat-ws-conn aban-chat-ws-conn--offline';
 			var tOff = s.wsOfflineHint || s.wsOffline || ( isRtl ? 'به‌روزرسانی ممکن است با تأخیر باشد' : 'Polling; messages still work' );
 			wsConnLabel.title = tOff;
 			wsConnLabel.setAttribute( 'aria-label', tOff );
@@ -1807,9 +1807,9 @@
 		}
 		if ( state.agentTyping && peerTypingEl && t ) {
 			peerTypingEl.textContent = t;
-			peerTypingEl.classList.remove( 'hesabix-chat--hidden' );
+			peerTypingEl.classList.remove( 'aban-chat--hidden' );
 		} else if ( peerTypingEl ) {
-			peerTypingEl.classList.add( 'hesabix-chat--hidden' );
+			peerTypingEl.classList.add( 'aban-chat--hidden' );
 		}
 	}
 
@@ -2057,25 +2057,25 @@
 		wmsg = wmsg.replace( /^\s+|\s+$/g, '' );
 		if ( wmsg ) {
 			var wel = document.createElement( 'div' );
-			wel.className = 'hesabix-chat-welcome';
+			wel.className = 'aban-chat-welcome';
 			var wlab = document.createElement( 'div' );
-			wlab.className = 'hesabix-chat-welcome-kicker';
+			wlab.className = 'aban-chat-welcome-kicker';
 			wlab.textContent = cfg.chatTitle || cfg.strings.support;
 			var wbody = document.createElement( 'div' );
-			wbody.className = 'hesabix-chat-welcome-text';
+			wbody.className = 'aban-chat-welcome-text';
 			wmsg.split( /\r?\n/ ).forEach( function ( line ) {
 				var p = document.createElement( 'p' );
 				p.textContent = line;
 				wbody.appendChild( p );
 			} );
 			var wic = document.createElement( 'div' );
-			wic.className = 'hesabix-chat-welcome-ico';
+			wic.className = 'aban-chat-welcome-ico';
 			wic.setAttribute( 'aria-hidden', 'true' );
 			wic.innerHTML =
 				'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7 3h6a3 3 0 0 1 2.2 1l2 2.2A3 3 0 0 1 18 7.7V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" fill="currentColor" fill-opacity="0.1"/><path d="M8.5 8.5H13M8.5 12h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 			wel.appendChild( wic );
 			var wmain = document.createElement( 'div' );
-			wmain.className = 'hesabix-chat-welcome-main';
+			wmain.className = 'aban-chat-welcome-main';
 			wmain.appendChild( wlab );
 			wmain.appendChild( wbody );
 			wel.appendChild( wmain );
@@ -2085,15 +2085,15 @@
 		rtt = rtt.replace( /^\s+|\s+$/g, '' );
 		if ( rtt ) {
 			var eta = document.createElement( 'div' );
-			eta.className = 'hesabix-chat-response-eta';
+			eta.className = 'aban-chat-response-eta';
 			eta.setAttribute( 'role', 'status' );
 			var etIco = document.createElement( 'span' );
-			etIco.className = 'hesabix-chat-response-eta-ico';
+			etIco.className = 'aban-chat-response-eta-ico';
 			etIco.setAttribute( 'aria-hidden', 'true' );
 			etIco.innerHTML =
 				'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2.5"/></svg>';
 			var etx = document.createElement( 'span' );
-			etx.className = 'hesabix-chat-response-eta-txt';
+			etx.className = 'aban-chat-response-eta-txt';
 			etx.textContent = rtt;
 			eta.appendChild( etIco );
 			eta.appendChild( etx );
@@ -2101,7 +2101,7 @@
 		}
 		if ( state.agentJoinBannerText ) {
 			var noticeEl = document.createElement( 'div' );
-			noticeEl.className = 'hesabix-chat-chat-notice';
+			noticeEl.className = 'aban-chat-chat-notice';
 			noticeEl.setAttribute( 'role', 'status' );
 			noticeEl.textContent = state.agentJoinBannerText;
 			msgBox.appendChild( noticeEl );
@@ -2109,17 +2109,17 @@
 
 		function appendCannedAnswerBubble( cannedBody ) {
 			var divS = document.createElement( 'div' );
-			divS.className = 'hesabix-chat-bubble hesabix-chat-bubble--agent hesabix-chat-bubble--canned';
+			divS.className = 'aban-chat-bubble aban-chat-bubble--agent aban-chat-bubble--canned';
 			var strongS = document.createElement( 'strong' );
 			strongS.textContent = agentPresenceBubbleLabel( '' );
 			var bodyS = document.createElement( 'div' );
-			bodyS.className = 'hesabix-chat-bubble-body';
+			bodyS.className = 'aban-chat-bubble-body';
 			bodyS.textContent = ( cannedBody || '' ).toString();
 			bodyS.style.whiteSpace = 'pre-wrap';
 			var metaS = document.createElement( 'div' );
-			metaS.className = 'hesabix-chat-bubble-meta hesabix-chat-bubble-meta--agent';
+			metaS.className = 'aban-chat-bubble-meta aban-chat-bubble-meta--agent';
 			var cannedLbl = document.createElement( 'span' );
-			cannedLbl.className = 'hesabix-chat-canned-badge';
+			cannedLbl.className = 'aban-chat-canned-badge';
 			cannedLbl.textContent = sUi.cannedAnswerLabel || '';
 			metaS.appendChild( cannedLbl );
 			divS.appendChild( strongS );
@@ -2131,7 +2131,7 @@
 		state.messages.forEach( function ( m ) {
 			var role = ( m.sender_role || '' ).toString();
 			var div = document.createElement( 'div' );
-			div.className = 'hesabix-chat-bubble hesabix-chat-bubble--' + ( role === 'visitor' ? 'visitor' : 'agent' );
+			div.className = 'aban-chat-bubble aban-chat-bubble--' + ( role === 'visitor' ? 'visitor' : 'agent' );
 			var snRaw = ( m.sender_name && String( m.sender_name ).trim() ) || '';
 			var label = role === 'visitor' ? cfg.strings.you : agentPresenceBubbleLabel( snRaw );
 			var strong = document.createElement( 'strong' );
@@ -2141,12 +2141,12 @@
 			if ( m.file && m.file.original_name && m.file.id ) {
 				var fm = ( m.file.mime_type || '' ).toString().toLowerCase();
 				var fileDiv = document.createElement( 'div' );
-				fileDiv.className = 'hesabix-chat-file';
+				fileDiv.className = 'aban-chat-file';
 				var sid = state.session ? state.session.conversation_id : null;
 				var stok = state.session ? state.session.visitor_token : null;
 				if ( fm.indexOf( 'image/' ) === 0 && sid && stok ) {
 					var thumb = document.createElement( 'div' );
-					thumb.className = 'hesabix-chat-thumb';
+					thumb.className = 'aban-chat-thumb';
 					var vu = visitorFileDownloadUrl( sid, m.file.id );
 					fetch( vu, {
 						method: 'GET',
@@ -2158,7 +2158,7 @@
 						.then( function ( b ) {
 							var url = URL.createObjectURL( b );
 							var im = document.createElement( 'img' );
-							im.className = 'hesabix-chat-thumb-img';
+							im.className = 'aban-chat-thumb-img';
 							im.alt = m.file.original_name;
 							im.src = url;
 							im.onload = function () {
@@ -2191,7 +2191,7 @@
 				} else {
 					var dlBtn0 = document.createElement( 'button' );
 					dlBtn0.type = 'button';
-					dlBtn0.className = 'hesabix-chat-file-dl';
+					dlBtn0.className = 'aban-chat-file-dl';
 					dlBtn0.textContent = m.file.original_name;
 					dlBtn0.addEventListener( 'click', function () {
 						if ( ! state.session ) {
@@ -2211,7 +2211,7 @@
 				if ( fm.indexOf( 'image/' ) === 0 || fm.indexOf( 'audio/' ) === 0 ) {
 					var dlLink = document.createElement( 'button' );
 					dlLink.type = 'button';
-					dlLink.className = 'hesabix-chat-file-dl hesabix-chat-file-dl--sub';
+					dlLink.className = 'aban-chat-file-dl aban-chat-file-dl--sub';
 					dlLink.textContent = m.file.original_name;
 					dlLink.addEventListener( 'click', function () {
 						if ( ! state.session ) {
@@ -2231,15 +2231,15 @@
 				bodyP.appendChild( fileDiv );
 			}
 			var small = document.createElement( 'small' );
-			small.className = 'hesabix-chat-msg-time';
+			small.className = 'aban-chat-msg-time';
 			small.textContent = formatTime( m.created_at );
 			var meta = document.createElement( 'div' );
 			meta.className =
-				'hesabix-chat-bubble-meta' +
-				( role === 'visitor' ? ' hesabix-chat-bubble-meta--visitor' : ' hesabix-chat-bubble-meta--agent' );
+				'aban-chat-bubble-meta' +
+				( role === 'visitor' ? ' aban-chat-bubble-meta--visitor' : ' aban-chat-bubble-meta--agent' );
 			if ( m.edited_at ) {
 				var edSpan = document.createElement( 'span' );
-				edSpan.className = 'hesabix-chat-msg-edited';
+				edSpan.className = 'aban-chat-msg-edited';
 				edSpan.textContent = ( sUi.msgEdited || ( isRtl3 ? 'ویرایش‌شده' : 'edited' ) ) + ' · ';
 				meta.appendChild( edSpan );
 			}
@@ -2248,13 +2248,13 @@
 				var tSent = sUi.msgDelivered || ( isRtl3 ? 'ارسال شد' : 'Sent' );
 				var tRead = sUi.msgReadBySupport || ( isRtl3 ? 'پشتیبان خواند' : 'Read by support' );
 				var receipt = document.createElement( 'span' );
-				receipt.className = 'hesabix-chat-msg-receipt' + ( readBy ? ' hesabix-chat-msg-receipt--read' : '' );
+				receipt.className = 'aban-chat-msg-receipt' + ( readBy ? ' aban-chat-msg-receipt--read' : '' );
 				receipt.setAttribute( 'title', readBy ? tRead : tSent );
 				receipt.setAttribute( 'aria-label', readBy ? tRead : tSent );
 				receipt.innerHTML =
-					'<svg class="hesabix-chat-tick-ico" width="20" height="12" viewBox="0 0 28 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-					'<path d="M1 6.2l2.3 2.2L7.8 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="hesabix-chat-tick-1st"/>' +
-					'<path d="M6.5 6.2l2.3 2.2L13.2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="hesabix-chat-tick-2nd"/>' +
+					'<svg class="aban-chat-tick-ico" width="20" height="12" viewBox="0 0 28 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+					'<path d="M1 6.2l2.3 2.2L7.8 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="aban-chat-tick-1st"/>' +
+					'<path d="M6.5 6.2l2.3 2.2L13.2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="aban-chat-tick-2nd"/>' +
 					'</svg>';
 				meta.appendChild( receipt );
 			}
@@ -2276,16 +2276,16 @@
 		} );
 
 		var qrList = cfg.quickReplies;
-		if ( qrList && qrList.length && surface.classList.contains( 'hesabix-chat--step-chat' ) ) {
+		if ( qrList && qrList.length && surface.classList.contains( 'aban-chat--step-chat' ) ) {
 			var qrRow = document.createElement( 'div' );
-			qrRow.className = 'hesabix-chat-quick-replies-row';
+			qrRow.className = 'aban-chat-quick-replies-row';
 			qrList.forEach( function ( item ) {
 				if ( ! item || ! item.q ) {
 					return;
 				}
 				var chip = document.createElement( 'button' );
 				chip.type = 'button';
-				chip.className = 'hesabix-chat-quick-chip';
+				chip.className = 'aban-chat-quick-chip';
 				chip.textContent = item.q;
 				chip.addEventListener( 'click', function () {
 					pickQuickReply( item.q, item.a || '' );
@@ -2294,9 +2294,9 @@
 			} );
 			if ( qrRow.firstChild ) {
 				var qrWrap = document.createElement( 'div' );
-				qrWrap.className = 'hesabix-chat-quick-replies';
+				qrWrap.className = 'aban-chat-quick-replies';
 				var qrTitle = document.createElement( 'div' );
-				qrTitle.className = 'hesabix-chat-quick-replies-title';
+				qrTitle.className = 'aban-chat-quick-replies-title';
 				qrTitle.textContent = sUi.quickRepliesTitle || '';
 				qrWrap.appendChild( qrTitle );
 				qrWrap.appendChild( qrRow );
@@ -2313,7 +2313,7 @@
 		}
 		if ( bhLine ) {
 			var bhEl = document.createElement( 'div' );
-			bhEl.className = 'hesabix-chat-chat-notice hesabix-chat-offline-hours-notice';
+			bhEl.className = 'aban-chat-chat-notice aban-chat-offline-hours-notice';
 			bhEl.setAttribute( 'role', 'status' );
 			bhEl.textContent = bhLine;
 			msgBox.appendChild( bhEl );
@@ -2322,7 +2322,7 @@
 			var sm = ( cfg.slowReplyMessage + '' ).replace( /^\s+|\s+$/g, '' );
 			if ( sm ) {
 				var slo = document.createElement( 'div' );
-				slo.className = 'hesabix-chat-chat-notice hesabix-chat-slow-reply-notice';
+				slo.className = 'aban-chat-chat-notice aban-chat-slow-reply-notice';
 				slo.setAttribute( 'role', 'status' );
 				slo.textContent = sm;
 				msgBox.appendChild( slo );
@@ -2382,10 +2382,10 @@
 	}
 
 	function enterChatMode() {
-		formEl.classList.add( 'hesabix-chat--hidden' );
-		comp.classList.remove( 'hesabix-chat--hidden' );
-		surface.classList.remove( 'hesabix-chat--step-form' );
-		surface.classList.add( 'hesabix-chat--step-chat' );
+		formEl.classList.add( 'aban-chat--hidden' );
+		comp.classList.remove( 'aban-chat--hidden' );
+		surface.classList.remove( 'aban-chat--step-form' );
+		surface.classList.add( 'aban-chat--step-chat' );
 		syncPoweredByVisibility();
 		if ( wsConnLabel ) {
 			updateWsConn( 'offline' );
@@ -2413,19 +2413,19 @@
 		state.businessHoursSticky = '';
 		state.businessHoursSendAck = '';
 		msgBox.innerHTML = '';
-		formEl.classList.remove( 'hesabix-chat--hidden' );
-		comp.classList.add( 'hesabix-chat--hidden' );
-		surface.classList.remove( 'hesabix-chat--step-chat' );
-		surface.classList.add( 'hesabix-chat--step-form' );
+		formEl.classList.remove( 'aban-chat--hidden' );
+		comp.classList.add( 'aban-chat--hidden' );
+		surface.classList.remove( 'aban-chat--step-chat' );
+		surface.classList.add( 'aban-chat--step-form' );
 		syncPoweredByVisibility();
 		if ( wsConnLabel ) {
 			wsConnLabel.innerHTML = '';
-			wsConnLabel.className = 'hesabix-chat-ws-conn';
+			wsConnLabel.className = 'aban-chat-ws-conn';
 			wsConnLabel.title = '';
 			wsConnLabel.removeAttribute( 'aria-label' );
 		}
 		if ( threadBar ) {
-			threadBar.classList.add( 'hesabix-chat--hidden' );
+			threadBar.classList.add( 'aban-chat--hidden' );
 		}
 		unbindRealtime();
 	}
@@ -2455,7 +2455,7 @@
 			state.agentTypingTimer = null;
 		}
 		if ( peerTypingEl ) {
-			peerTypingEl.classList.add( 'hesabix-chat--hidden' );
+			peerTypingEl.classList.add( 'aban-chat--hidden' );
 		}
 		disconnectWs();
 		stopPoll();
@@ -2641,14 +2641,14 @@
 		if ( ! btn ) {
 			return;
 		}
-		btn.classList.remove( 'hesabix-chat-launcher--idle' );
-		btn.removeAttribute( 'data-hesabix-idle-anim' );
+		btn.classList.remove( 'aban-chat-launcher--idle' );
+		btn.removeAttribute( 'data-aban-idle-anim' );
 		var anim = ( cfg.launcherIdleAnimation || 'none' ).toString();
 		if ( state.open || anim === 'none' || ! anim ) {
 			return;
 		}
-		btn.classList.add( 'hesabix-chat-launcher--idle' );
-		btn.setAttribute( 'data-hesabix-idle-anim', anim );
+		btn.classList.add( 'aban-chat-launcher--idle' );
+		btn.setAttribute( 'data-aban-idle-anim', anim );
 	}
 
 	function clearLauncherAttentionTimer() {
@@ -2667,8 +2667,8 @@
 		if ( anim === 'none' || ! anim ) {
 			return;
 		}
-		btn.classList.remove( 'hesabix-chat-launcher--idle' );
-		btn.removeAttribute( 'data-hesabix-idle-anim' );
+		btn.classList.remove( 'aban-chat-launcher--idle' );
+		btn.removeAttribute( 'data-aban-idle-anim' );
 		var d = Number( cfg.launcherAttentionDelaySec );
 		if ( isNaN( d ) || d < 0 ) {
 			d = 0;
@@ -2688,9 +2688,9 @@
 		if ( v ) {
 			primeAgentSoundForAutoplay();
 			clearLauncherAttentionTimer();
-			btn.classList.remove( 'hesabix-chat-launcher--idle' );
-			btn.removeAttribute( 'data-hesabix-idle-anim' );
-			panel.classList.remove( 'hesabix-chat--hidden' );
+			btn.classList.remove( 'aban-chat-launcher--idle' );
+			btn.removeAttribute( 'data-aban-idle-anim' );
+			panel.classList.remove( 'aban-chat--hidden' );
 			( function () {
 				var st = ( typeof getComputedStyle === 'function' ) ? getComputedStyle( panel ) : null;
 				var r = ( typeof panel.getBoundingClientRect === 'function' ) ? panel.getBoundingClientRect() : null;
@@ -2714,7 +2714,7 @@
 			}
 			refreshBusinessHoursStickyForPanel();
 		} else {
-			panel.classList.add( 'hesabix-chat--hidden' );
+			panel.classList.add( 'aban-chat--hidden' );
 			state.businessHoursSticky = '';
 			chatLogV( 'پنل بسته' );
 			unbindRealtime();

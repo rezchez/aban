@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Hesabix update script: pull from repo, migrate backend, restart services, rebuild frontend, reload nginx.
+# Aban update script: pull from repo, migrate backend, restart services, rebuild frontend, reload nginx.
 # pip / Flutter mirrors: scripts/mirror_config.sh (saved in ${APP_ROOT}/.deploy_env from deploy).
-# Run via: hesabix -update [-source URL] [-branch NAME]
+# Run via: aban -update [-source URL] [-branch NAME]
 # PostgreSQL pgvector: scripts/ensure_pgvector.sh (idempotent, non-fatal) before Alembic migrations.
 # AI voice (local STT/TTS): scripts/ensure_voice_chat.sh — prompts if deps missing (INSTALL_VOICE in .deploy_env).
 # Requires: API_DOMAIN, UI_DOMAIN, BRANCH, REPO_URL in env or in ${APP_ROOT}/.deploy_env
 # Web build API URL: https if /etc/letsencrypt/live/<API_DOMAIN> exists; else http unless API_PUBLIC_SCHEME is set in env (custom TLS).
-# Telemetry: after success, optional POST to hesabix.ir (HESABIX_TELEMETRY=0 to disable); see scripts/hesabix_telemetry.sh.
+# Telemetry: after success, optional POST to hesabix.ir (ABAN_TELEMETRY=0 to disable); see scripts/aban_telemetry.sh.
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/hesabix}"
+APP_ROOT="${APP_ROOT:-/opt/aban}"
 LOG_FILE="${APP_ROOT}/update.log"
 CHECK_MARK=$'\xE2\x9C\x94'
 CROSS_MARK=$'\xE2\x9D\x8C'
@@ -24,14 +24,14 @@ if [[ -r "${UPDATE_SCRIPT_DIR}/scripts/mirror_config.sh" ]]; then
   # shellcheck disable=SC1091
   source "${UPDATE_SCRIPT_DIR}/scripts/mirror_config.sh"
 fi
-# shellcheck source=scripts/hesabix_python.sh
-if [[ -r "${UPDATE_SCRIPT_DIR}/scripts/hesabix_python.sh" ]]; then
+# shellcheck source=scripts/aban_python.sh
+if [[ -r "${UPDATE_SCRIPT_DIR}/scripts/aban_python.sh" ]]; then
   # shellcheck disable=SC1091
-  source "${UPDATE_SCRIPT_DIR}/scripts/hesabix_python.sh"
+  source "${UPDATE_SCRIPT_DIR}/scripts/aban_python.sh"
 fi
 
 # If normal checkout/pull fails (local generated file, merge, diverged branch), realign the clone with remote.
-hesabix_force_sync_origin() {
+aban_force_sync_origin() {
   log_info "Force sync with origin/${BRANCH}: git reset --hard (local changes and commits in this clone will be discarded)."
   git fetch origin --prune
   if ! git show-ref -q "origin/${BRANCH}"; then
@@ -52,12 +52,12 @@ hesabix_force_sync_origin() {
 
 # Same logic as deploy.sh: Flutter PATH for new shells (/etc/profile.d + idempotent line in bash.bashrc)
 persist_flutter_path_in_profile_d() {
-  local f="/etc/profile.d/hesabix-flutter.sh"
+  local f="/etc/profile.d/aban-flutter.sh"
   if [[ ! -x /opt/flutter/bin/flutter && ! -x /snap/bin/flutter ]]; then
     return 0
   fi
   cat > "${f}" <<'PROFILE'
-# Hesabix: Flutter on PATH for login shells (deploy.sh / update.sh) — prefer not to edit by hand.
+# Aban: Flutter on PATH for login shells (deploy.sh / update.sh) — prefer not to edit by hand.
 if [ -x /opt/flutter/bin/flutter ]; then
   case ":${PATH}:" in
     *:/opt/flutter/bin:*) ;;
@@ -74,16 +74,16 @@ PROFILE
   chmod 644 "${f}" 2>/dev/null || true
   log_ok "Flutter on PATH for login shells: ${f}"
 
-  local marker="# hesabix-flutter-PATH (deploy.sh)"
+  local marker="# aban-flutter-PATH (deploy.sh)"
   if [[ -f /etc/bash.bashrc ]] && ! grep -qF "${marker}" /etc/bash.bashrc 2>/dev/null; then
-    printf '\n%s\n[ -r /etc/profile.d/hesabix-flutter.sh ] && . /etc/profile.d/hesabix-flutter.sh\n' "${marker}" >> /etc/bash.bashrc
+    printf '\n%s\n[ -r /etc/profile.d/aban-flutter.sh ] && . /etc/profile.d/aban-flutter.sh\n' "${marker}" >> /etc/bash.bashrc
     log_ok "Interactive bash sources ${f} via /etc/bash.bashrc."
   fi
 }
 
-configure_pip_hesabix_mirror() {
-  if declare -F hesabix_configure_pip_mirror >/dev/null 2>&1; then
-    hesabix_configure_pip_mirror
+configure_pip_aban_mirror() {
+  if declare -F aban_configure_pip_mirror >/dev/null 2>&1; then
+    aban_configure_pip_mirror
     return 0
   fi
   if ! command -v python3 >/dev/null 2>&1; then
@@ -93,28 +93,28 @@ configure_pip_hesabix_mirror() {
   python3 -m pip config --user set global.index-url "https://p.mirror.hesabix.ir/simple" 2>/dev/null || true
   python3 -m pip config --user set global.extra-index-url "https://mirrors.aliyun.com/pypi/simple" 2>/dev/null || true
   python3 -m pip config --user set global.trusted-host "p.mirror.hesabix.ir" 2>/dev/null || true
-  log_info "pip user config: Hesabix PyPI (p.mirror.hesabix.ir/simple) + Aliyun extra-index"
+  log_info "pip user config: Aban PyPI (p.mirror.hesabix.ir/simple) + Aliyun extra-index"
 }
 
 ensure_api_journalctl_env() {
-  local dropin_dir="/etc/systemd/system/hesabix-api.service.d"
+  local dropin_dir="/etc/systemd/system/aban-api.service.d"
   local dropin_file="${dropin_dir}/10-journalctl-env.conf"
   mkdir -p "${dropin_dir}"
   cat > "${dropin_file}" <<'EOF'
 [Service]
-Environment=HESABIX_ALLOW_SUDO_JOURNALCTL=1
+Environment=ABAN_ALLOW_SUDO_JOURNALCTL=1
 EOF
   systemctl daemon-reload
-  log_info "Ensured systemd env: HESABIX_ALLOW_SUDO_JOURNALCTL=1 for hesabix-api."
+  log_info "Ensured systemd env: ABAN_ALLOW_SUDO_JOURNALCTL=1 for aban-api."
 }
 
 if [[ $EUID -ne 0 ]]; then
-  log_err "Please run as root (e.g. sudo hesabix -update)"
+  log_err "Please run as root (e.g. sudo aban -update)"
   exit 1
 fi
 
 if [[ ! -d "${APP_ROOT}/app/.git" ]]; then
-  log_err "Hesabix app not found at ${APP_ROOT}/app. Run deploy.sh first."
+  log_err "Aban app not found at ${APP_ROOT}/app. Run deploy.sh first."
   exit 1
 fi
 
@@ -141,10 +141,10 @@ DB_PASSWORD=$(cat "${APP_ROOT}/.db_password")
 export DB_PASSWORD
 
 # --- 0. Python / Flutter mirrors (show status + let the operator pick) ---
-if [[ -r "${UPDATE_SCRIPT_DIR}/scripts/lib/hesabix_mirrors.sh" ]]; then
-  # shellcheck source=scripts/lib/hesabix_mirrors.sh
-  source "${UPDATE_SCRIPT_DIR}/scripts/lib/hesabix_mirrors.sh"
-  hesabix_mirrors_prompt_before_update
+if [[ -r "${UPDATE_SCRIPT_DIR}/scripts/lib/aban_mirrors.sh" ]]; then
+  # shellcheck source=scripts/lib/aban_mirrors.sh
+  source "${UPDATE_SCRIPT_DIR}/scripts/lib/aban_mirrors.sh"
+  aban_mirrors_prompt_before_update
   if [[ -f "${APP_ROOT}/.deploy_env" ]]; then
     set -a
     # shellcheck source=/dev/null
@@ -155,7 +155,7 @@ if [[ -r "${UPDATE_SCRIPT_DIR}/scripts/lib/hesabix_mirrors.sh" ]]; then
 fi
 
 echo "==========================================" | tee -a "${LOG_FILE}"
-log_info "Hesabix update started (repo=${REPO_URL}, branch=${BRANCH})"
+log_info "Aban update started (repo=${REPO_URL}, branch=${BRANCH})"
 log_info "Mirrors: pip=${PIP_INDEX_URL:-} pub=${PUB_HOSTED_URL:-} storage=${FLUTTER_STORAGE_BASE_URL:-}"
 echo "==========================================" | tee -a "${LOG_FILE}"
 
@@ -175,7 +175,7 @@ if git checkout -B "${BRANCH}" "origin/${BRANCH}" && git pull origin "${BRANCH}"
   :
 else
   log_info "Normal git update failed (local changes or diverged branch). Recovering with reset --hard..."
-  if ! hesabix_force_sync_origin; then
+  if ! aban_force_sync_origin; then
     exit 1
   fi
 fi
@@ -183,7 +183,7 @@ log_ok "Source updated."
 
 # --- 2. Backend: pip, migrations, restart services ---
 log_info "Step 2: Backend – install deps, migrations, restart services..."
-configure_pip_hesabix_mirror
+configure_pip_aban_mirror
 ensure_api_journalctl_env
 api_dir="${APP_ROOT}/app/abanAPI"
 if [[ ! -d "${api_dir}/.venv" ]]; then
@@ -191,36 +191,36 @@ if [[ ! -d "${api_dir}/.venv" ]]; then
   exit 1
 fi
 cd "${api_dir}"
-if declare -F hesabix_resolve_backend_python >/dev/null 2>&1; then
+if declare -F aban_resolve_backend_python >/dev/null 2>&1; then
   backend_python=""
-  if ! backend_python=$(hesabix_resolve_backend_python); then
+  if ! backend_python=$(aban_resolve_backend_python); then
     log_info "Python >= 3.11 not found; installing packages..."
-    if ! hesabix_install_backend_python_packages || ! backend_python=$(hesabix_resolve_backend_python); then
-      log_err "hesabix-api requires Python >= 3.11."
+    if ! aban_install_backend_python_packages || ! backend_python=$(aban_resolve_backend_python); then
+      log_err "aban-api requires Python >= 3.11."
       exit 1
     fi
   fi
-  if ! hesabix_ensure_backend_venv "${api_dir}" "${backend_python}"; then
+  if ! aban_ensure_backend_venv "${api_dir}" "${backend_python}"; then
     log_err "Failed to ensure backend virtualenv with ${backend_python}"
     exit 1
   fi
-  if [[ "${HESABIX_VENV_RECREATED:-0}" == "1" ]]; then
+  if [[ "${ABAN_VENV_RECREATED:-0}" == "1" ]]; then
     log_info "Backend virtualenv rebuilt with Python >= 3.11."
   fi
 fi
 # shellcheck disable=SC1091
 source .venv/bin/activate
-if declare -F hesabix_apply_pip_mirror_env >/dev/null 2>&1; then
-  hesabix_apply_pip_mirror_env
+if declare -F aban_apply_pip_mirror_env >/dev/null 2>&1; then
+  aban_apply_pip_mirror_env
 else
   export PIP_INDEX_URL="${PIP_INDEX_URL:-https://p.mirror.hesabix.ir/simple}"
   export PIP_TRUSTED_HOST="${PIP_TRUSTED_HOST:-p.mirror.hesabix.ir}"
   export PIP_EXTRA_INDEX_URL="${PIP_EXTRA_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple}"
 fi
 log_info "Installing backend deps from PyPI: ${PIP_INDEX_URL}"
-if declare -F hesabix_pip_cmd_with_fallback >/dev/null 2>&1; then
-  hesabix_pip_cmd_with_fallback pip install --upgrade pip setuptools wheel -q
-  hesabix_pip_cmd_with_fallback pip install -e . -q
+if declare -F aban_pip_cmd_with_fallback >/dev/null 2>&1; then
+  aban_pip_cmd_with_fallback pip install --upgrade pip setuptools wheel -q
+  aban_pip_cmd_with_fallback pip install -e . -q
 else
   pip install --upgrade pip setuptools wheel -q
   pip install -e . -q
@@ -245,15 +245,15 @@ if [[ -f "${ensure_pgvector}" ]]; then
     log_info "pgvector package not installed (non-fatal)."
   fi
 fi
-fixup_db="${APP_ROOT}/app/scripts/hesabix_fixup_db_privileges.sh"
+fixup_db="${APP_ROOT}/app/scripts/aban_fixup_db_privileges.sh"
 if [[ -f "${fixup_db}" ]]; then
   chmod +x "${fixup_db}" 2>/dev/null || true
-  log_info "Ensuring hesabix owns public schema objects (Alembic/API access)..."
+  log_info "Ensuring aban owns public schema objects (Alembic/API access)..."
   bash "${fixup_db}"
 fi
 # Ensure alembic_version.version_num is VARCHAR(255) for long revision IDs (fixes StringDataRightTruncation)
 log_info "Ensuring alembic_version schema compatibility..."
-PGPASSWORD="${DB_PASSWORD}" psql -h 127.0.0.1 -U hesabix -d hesabix -tAc "
+PGPASSWORD="${DB_PASSWORD}" psql -h 127.0.0.1 -U aban -d aban -tAc "
   DO \$\$
   BEGIN
     IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version') THEN
@@ -284,43 +284,43 @@ fi
 chown -R www-data:www-data "${api_dir}"
 systemctl daemon-reload
 # Softphone Media Edge holds media_hub in-memory (workers=1); restart with API when installed.
-_hesabix_restart_units=(hesabix-api hesabix-rq-worker hesabix-notification-moderation)
-if [[ "$(systemctl show hesabix-api-media.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
-  _hesabix_restart_units+=(hesabix-api-media)
+_aban_restart_units=(aban-api aban-rq-worker aban-notification-moderation)
+if [[ "$(systemctl show aban-api-media.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
+  _aban_restart_units+=(aban-api-media)
 fi
-systemctl restart "${_hesabix_restart_units[@]}"
+systemctl restart "${_aban_restart_units[@]}"
 sleep 3
-for svc in hesabix-api; do
+for svc in aban-api; do
   if ! systemctl is-active --quiet "$svc"; then
     log_err "Service $svc failed to start. Check: journalctl -u $svc"
     exit 1
   fi
 done
-if [[ " ${_hesabix_restart_units[*]} " == *" hesabix-api-media "* ]]; then
-  if ! systemctl is-active --quiet hesabix-api-media; then
-    log_err "Service hesabix-api-media failed to start. Check: journalctl -u hesabix-api-media"
+if [[ " ${_aban_restart_units[*]} " == *" aban-api-media "* ]]; then
+  if ! systemctl is-active --quiet aban-api-media; then
+    log_err "Service aban-api-media failed to start. Check: journalctl -u aban-api-media"
     exit 1
   fi
-  log_ok "hesabix-api-media (Softphone Media Edge) restarted."
+  log_ok "aban-api-media (Softphone Media Edge) restarted."
 fi
-unset _hesabix_restart_units
+unset _aban_restart_units
 log_ok "Backend services restarted."
 
-# --- 3. Flutter: update SDK, build web, deploy (PATH دائمی: /etc/profile.d/hesabix-flutter.sh) ---
+# --- 3. Flutter: update SDK, build web, deploy (PATH دائمی: /etc/profile.d/aban-flutter.sh) ---
 log_info "Step 3: Flutter – update SDK, build web, deploy..."
 export PATH="/opt/flutter/bin:/snap/bin:${PATH:-}"
 ensure_flutter_sdk="${APP_ROOT}/app/scripts/ensure_flutter_sdk_for_update.sh"
 if [[ -f "${ensure_flutter_sdk}" ]]; then
   chmod +x "${ensure_flutter_sdk}" 2>/dev/null || true
-  if declare -F hesabix_apply_flutter_mirror_env >/dev/null 2>&1; then
-    hesabix_apply_flutter_mirror_env
+  if declare -F aban_apply_flutter_mirror_env >/dev/null 2>&1; then
+    aban_apply_flutter_mirror_env
   else
     export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://f.mirror.hesabix.ir/pub}"
     export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://f.mirror.hesabix.ir/gcs}"
   fi
-  log_info "Ensuring Flutter/Dart SDK (mirror fallbacks; git upgrade only if HESABIX_UPDATE_FLUTTER_SDK=1)..."
+  log_info "Ensuring Flutter/Dart SDK (mirror fallbacks; git upgrade only if ABAN_UPDATE_FLUTTER_SDK=1)..."
   if ! bash "${ensure_flutter_sdk}"; then
-    log_err "Flutter/Dart SDK not ready. Set HESABIX_UPDATE_FLUTTER_SDK=0 or fix mirror access, then retry."
+    log_err "Flutter/Dart SDK not ready. Set ABAN_UPDATE_FLUTTER_SDK=0 or fix mirror access, then retry."
     exit 1
   fi
 else
@@ -333,13 +333,13 @@ if ! command -v flutter >/dev/null 2>&1; then
   exit 1
 fi
 persist_flutter_path_in_profile_d
-if declare -F hesabix_resolve_flutter_pub_hosted_url >/dev/null 2>&1; then
-  hesabix_resolve_flutter_pub_hosted_url || true
+if declare -F aban_resolve_flutter_pub_hosted_url >/dev/null 2>&1; then
+  aban_resolve_flutter_pub_hosted_url || true
 fi
-if declare -F hesabix_resolve_flutter_storage_base_url >/dev/null 2>&1; then
-  hesabix_resolve_flutter_storage_base_url || true
-elif declare -F hesabix_apply_flutter_mirror_env >/dev/null 2>&1; then
-  hesabix_apply_flutter_mirror_env
+if declare -F aban_resolve_flutter_storage_base_url >/dev/null 2>&1; then
+  aban_resolve_flutter_storage_base_url || true
+elif declare -F aban_apply_flutter_mirror_env >/dev/null 2>&1; then
+  aban_apply_flutter_mirror_env
 else
   export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://f.mirror.hesabix.ir/pub}"
   export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://f.mirror.hesabix.ir/gcs}"
@@ -356,8 +356,8 @@ chmod +x "${build_script}"
 if [[ -r "${app_dir}/scripts/api_public_scheme.sh" ]]; then
   source "${app_dir}/scripts/api_public_scheme.sh"
 fi
-if ! declare -F hesabix_resolve_api_public_scheme >/dev/null 2>&1; then
-  hesabix_resolve_api_public_scheme() {
+if ! declare -F aban_resolve_api_public_scheme >/dev/null 2>&1; then
+  aban_resolve_api_public_scheme() {
     if [[ -n "${API_DOMAIN:-}" ]] && [[ -d "/etc/letsencrypt/live/${API_DOMAIN}" ]]; then
       printf '%s' "https"; return 0
     fi
@@ -367,10 +367,10 @@ if ! declare -F hesabix_resolve_api_public_scheme >/dev/null 2>&1; then
     printf '%s' "http"
   }
 fi
-api_scheme="$(hesabix_resolve_api_public_scheme)"
+api_scheme="$(aban_resolve_api_public_scheme)"
 api_url="${api_scheme}://${API_DOMAIN}"
 cd "${app_dir}"
-log_info "UI branding: mode=${BRANDING_MODE:-default} dir=${BRANDING_DIR:-/opt/hesabix/branding}"
+log_info "UI branding: mode=${BRANDING_MODE:-default} dir=${BRANDING_DIR:-/opt/aban/branding}"
 if ! env PATH="/opt/flutter/bin:/snap/bin:$PATH" \
     PUB_HOSTED_URL="${PUB_HOSTED_URL:-}" FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-}" \
     SKIP_NGINX_ENSURE=1 \
@@ -383,7 +383,7 @@ if ! env PATH="/opt/flutter/bin:/snap/bin:$PATH" \
   exit 1
 fi
 # اطمینان از nginx برای UI در «گام ۴» انجام می‌شود (یک‌بار، idempotent)؛ اینجا عمداً SKIP_NGINX_ENSURE تا دوباره‌کاری نشود.
-build_output="${app_dir}/hesabixUI/hesabix_ui/build/web"
+build_output="${app_dir}/abanUI/aban_ui/build/web"
 if [[ ! -f "${build_output}/index.html" ]]; then
   log_err "Build output missing index.html."
   exit 1
@@ -404,7 +404,7 @@ log_ok "Frontend built and deployed to /var/www/${UI_DOMAIN}."
 # --- 4. Nginx: ensure client_max_body_size 1g for database restore, then reload ---
 log_info "Step 4: Updating Nginx config and reloading..."
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
-hesabix_nginx_bin() {
+aban_nginx_bin() {
   if command -v nginx >/dev/null 2>&1; then
     command -v nginx
     return 0
@@ -453,16 +453,16 @@ block = """  # AI chat SSE: stream chunks immediately (no proxy buffering)
 path.write_text(text.replace(needle, block + needle, 1))
 PY
 }
-if [[ -f /etc/nginx/sites-available/hesabix-api.conf ]]; then
-  if grep -q 'client_max_body_size' /etc/nginx/sites-available/hesabix-api.conf; then
-    sed -i 's/client_max_body_size [0-9]*[kmgKMG]*/client_max_body_size 1g/' /etc/nginx/sites-available/hesabix-api.conf
+if [[ -f /etc/nginx/sites-available/aban-api.conf ]]; then
+  if grep -q 'client_max_body_size' /etc/nginx/sites-available/aban-api.conf; then
+    sed -i 's/client_max_body_size [0-9]*[kmgKMG]*/client_max_body_size 1g/' /etc/nginx/sites-available/aban-api.conf
   else
-    sed -i '/proxy_send_timeout 300;/a\    client_max_body_size 1g;' /etc/nginx/sites-available/hesabix-api.conf
+    sed -i '/proxy_send_timeout 300;/a\    client_max_body_size 1g;' /etc/nginx/sites-available/aban-api.conf
   fi
   log_info "Ensured client_max_body_size 1g (database restore uploads)."
 fi
-ensure_ai_chat_sse_location /etc/nginx/sites-available/hesabix-api.conf
-ensure_ai_chat_sse_location /etc/nginx/sites-available/hesabix-ui.conf
+ensure_ai_chat_sse_location /etc/nginx/sites-available/aban-api.conf
+ensure_ai_chat_sse_location /etc/nginx/sites-available/aban-ui.conf
 log_info "Ensured AI chat SSE nginx location (no proxy buffering)."
 ensure_voice_ws_nginx() {
   local conf="$1"
@@ -501,8 +501,8 @@ if needle not in text:
 path.write_text(text.replace(needle, block + needle, 1))
 PY
 }
-ensure_voice_ws_nginx /etc/nginx/sites-available/hesabix-api.conf
-ensure_voice_ws_nginx /etc/nginx/sites-available/hesabix-ui.conf
+ensure_voice_ws_nginx /etc/nginx/sites-available/aban-api.conf
+ensure_voice_ws_nginx /etc/nginx/sites-available/aban-ui.conf
 log_info "Ensured WebSocket nginx location (/ws/ai/voice)."
 # UI: version.json، service worker، flutter_bootstrap.js و main.dart.js بدون کش یک‌سالهٔ immutable
 # اگر هر دو location ورودی JS از قبل باشد، اسکریپت بلافاصله خارج می‌شود و فایل nginx را دست نمی‌زند.
@@ -513,12 +513,12 @@ if [[ -f "${ensure_ui_nginx}" ]]; then
   if bash "${ensure_ui_nginx}"; then
     log_ok "Nginx UI version/SW/entry-JS rules verified or updated."
   else
-    log_info "Nginx UI ensure skipped or failed (e.g. no hesabix-ui.conf on this host); non-fatal."
+    log_info "Nginx UI ensure skipped or failed (e.g. no aban-ui.conf on this host); non-fatal."
   fi
 else
   log_info "ensure_nginx_ui_version_probe.sh not found at ${ensure_ui_nginx}; skipped."
 fi
-NGINX_BIN="$(hesabix_nginx_bin)" || {
+NGINX_BIN="$(aban_nginx_bin)" || {
   log_err "nginx not found in PATH or /usr/sbin/nginx"
   exit 1
 }
@@ -547,17 +547,17 @@ if command -v curl >/dev/null 2>&1; then
 fi
 
 echo "==========================================" | tee -a "${LOG_FILE}"
-log_ok "Hesabix update completed."
+log_ok "Aban update completed."
 echo "==========================================" | tee -a "${LOG_FILE}"
 
-# Anonymous update telemetry (non-blocking). Opt out: HESABIX_TELEMETRY=0
-telem_script="${app_dir}/scripts/hesabix_telemetry.sh"
+# Anonymous update telemetry (non-blocking). Opt out: ABAN_TELEMETRY=0
+telem_script="${app_dir}/scripts/aban_telemetry.sh"
 if [[ -r "${telem_script}" ]]; then
-  # shellcheck source=scripts/hesabix_telemetry.sh
+  # shellcheck source=scripts/aban_telemetry.sh
   # shellcheck disable=SC1090
   source "${telem_script}"
-  if hesabix_telemetry_enabled; then
-    log_info "Sending anonymous update stats to hesabix.ir (set HESABIX_TELEMETRY=0 to disable)..."
-    hesabix_telemetry_send "update" "update" || true
+  if aban_telemetry_enabled; then
+    log_info "Sending anonymous update stats to hesabix.ir (set ABAN_TELEMETRY=0 to disable)..."
+    aban_telemetry_send "update" "update" || true
   fi
 fi

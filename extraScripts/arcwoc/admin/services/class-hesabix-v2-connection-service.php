@@ -1,16 +1,16 @@
 <?php
 /**
- * قطع اتصال امن از حسابیکس و پاکسازی لینک‌ها / شناسه‌های وابسته به کسب‌وکار.
+ * قطع اتصال امن از آبان و پاکسازی لینک‌ها / شناسه‌های وابسته به کسب‌وکار.
  *
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
 if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Connection_Service
+class Aban_V2_Connection_Service
 {
 	/**
 	 * متاهای سفارش/پست که باید هنگام قطع اتصال پاک شوند (نه فیلدهای checkout مشتری).
@@ -20,33 +20,33 @@ class Hesabix_V2_Connection_Service
 	public static function sync_meta_keys_to_clear()
 	{
 		$keys = array(
-			'_hesabix_v2_pause_auto_sync',
-			'_hesabix_v2_invoice_rp_sync_fp',
-			'_hesabix_v2_order_system_note_id',
-			'_hesabix_v2_invoice_sync_error_note_id',
-			'_hesabix_v2_last_pushed_stock_qty',
+			'_aban_v2_pause_auto_sync',
+			'_aban_v2_invoice_rp_sync_fp',
+			'_aban_v2_order_system_note_id',
+			'_aban_v2_invoice_sync_error_note_id',
+			'_aban_v2_last_pushed_stock_qty',
 		);
 
-		if (class_exists('Hesabix_V2_Invoice_Profit_Service', false)) {
+		if (class_exists('Aban_V2_Invoice_Profit_Service', false)) {
 			$keys = array_merge(
 				$keys,
 				array(
-					Hesabix_V2_Invoice_Profit_Service::META_PROFIT,
-					Hesabix_V2_Invoice_Profit_Service::META_PROFIT_PERCENT,
-					Hesabix_V2_Invoice_Profit_Service::META_GROSS,
-					Hesabix_V2_Invoice_Profit_Service::META_NET,
-					Hesabix_V2_Invoice_Profit_Service::META_AT,
-					Hesabix_V2_Invoice_Profit_Service::META_INVOICE_ID,
-					Hesabix_V2_Invoice_Profit_Service::META_TOTAL_COST,
-					Hesabix_V2_Invoice_Profit_Service::META_TOTAL_SALES,
-					Hesabix_V2_Invoice_Profit_Service::META_CURRENCY_CODE,
-					Hesabix_V2_Invoice_Profit_Service::META_CURRENCY_TITLE,
+					Aban_V2_Invoice_Profit_Service::META_PROFIT,
+					Aban_V2_Invoice_Profit_Service::META_PROFIT_PERCENT,
+					Aban_V2_Invoice_Profit_Service::META_GROSS,
+					Aban_V2_Invoice_Profit_Service::META_NET,
+					Aban_V2_Invoice_Profit_Service::META_AT,
+					Aban_V2_Invoice_Profit_Service::META_INVOICE_ID,
+					Aban_V2_Invoice_Profit_Service::META_TOTAL_COST,
+					Aban_V2_Invoice_Profit_Service::META_TOTAL_SALES,
+					Aban_V2_Invoice_Profit_Service::META_CURRENCY_CODE,
+					Aban_V2_Invoice_Profit_Service::META_CURRENCY_TITLE,
 				)
 			);
 		}
 
-		if (class_exists('Hesabix_V2_Stock_Push_Service', false)) {
-			$keys[] = Hesabix_V2_Stock_Push_Service::META_LAST_PUSHED_QTY;
+		if (class_exists('Aban_V2_Stock_Push_Service', false)) {
+			$keys[] = Aban_V2_Stock_Push_Service::META_LAST_PUSHED_QTY;
 		}
 
 		return array_values(array_unique($keys));
@@ -59,8 +59,8 @@ class Hesabix_V2_Connection_Service
 	 */
 	public static function is_connected()
 	{
-		$key = (string) get_option('hesabix_v2_api_key', '');
-		$bid = (int) get_option('hesabix_v2_business_id', 0);
+		$key = (string) get_option('aban_v2_api_key', '');
+		$bid = (int) get_option('aban_v2_business_id', 0);
 		return ($key !== '' || $bid > 0);
 	}
 
@@ -68,7 +68,7 @@ class Hesabix_V2_Connection_Service
 	 * قطع اتصال کامل.
 	 *
 	 * @param array $args {
-	 *     @type bool $clear_remote_bridge پاک کردن URL/توکن پل در کسب‌وکار قبلی حسابیکس (بهترین تلاش)
+	 *     @type bool $clear_remote_bridge پاک کردن URL/توکن پل در کسب‌وکار قبلی آبان (بهترین تلاش)
 	 *     @type bool $show_setup_wizard   نمایش مجدد ویزارد
 	 *     @type bool $truncate_logs       خالی کردن جدول/فایل لاگ همگام‌سازی
 	 *     @type bool $clear_order_meta    پاک کردن متای همگام‌سازی سفارش/محصول
@@ -88,7 +88,7 @@ class Hesabix_V2_Connection_Service
 		);
 
 		$details = array(
-			'previous_business_id'   => (int) get_option('hesabix_v2_business_id', 0),
+			'previous_business_id'   => (int) get_option('aban_v2_business_id', 0),
 			'remote_bridge_cleared'  => false,
 			'remote_bridge_error'    => '',
 			'mappings_truncated'     => false,
@@ -98,17 +98,17 @@ class Hesabix_V2_Connection_Service
 		);
 
 		$old_bid = $details['previous_business_id'];
-		$had_key = (string) get_option('hesabix_v2_api_key', '') !== '';
+		$had_key = (string) get_option('aban_v2_api_key', '') !== '';
 
 		if (!empty($args['clear_remote_bridge']) && $old_bid > 0 && $had_key) {
-			$api = new Hesabix_V2_Api();
+			$api = new Aban_V2_Api();
 			$remote = $api->clear_woocommerce_bridge_settings($old_bid);
 			if (!empty($remote['success'])) {
 				$details['remote_bridge_cleared'] = true;
 			} else {
 				$details['remote_bridge_error'] = isset($remote['message'])
 					? (string) $remote['message']
-					: __('پاکسازی تنظیمات پل در حسابیکس ناموفق بود.', 'hesabix-v2');
+					: __('پاکسازی تنظیمات پل در آبان ناموفق بود.', 'aban-v2');
 			}
 		}
 
@@ -118,8 +118,8 @@ class Hesabix_V2_Connection_Service
 		$details['queue_truncated'] = self::truncate_queue_table();
 		$details['mappings_truncated'] = self::truncate_mappings_table();
 
-		if (!empty($args['truncate_logs']) && class_exists('Hesabix_V2_Log_Service', false)) {
-			Hesabix_V2_Log_Service::clear_all_logs();
+		if (!empty($args['truncate_logs']) && class_exists('Aban_V2_Log_Service', false)) {
+			Aban_V2_Log_Service::clear_all_logs();
 			$details['logs_truncated'] = true;
 		}
 
@@ -135,25 +135,25 @@ class Hesabix_V2_Connection_Service
 		// افزونه هنوز فعال است؛ فقط cronهای پایه را برگردان (کشش موجودی خاموش می‌ماند).
 		self::reschedule_core_crons();
 
-		if (class_exists('Hesabix_V2_Currency_Service', false)) {
-			Hesabix_V2_Currency_Service::invalidate_list_cache();
+		if (class_exists('Aban_V2_Currency_Service', false)) {
+			Aban_V2_Currency_Service::invalidate_list_cache();
 		}
-		if (class_exists('Hesabix_V2_Order_Fiscal_Service', false)) {
-			Hesabix_V2_Order_Fiscal_Service::invalidate_bounds_cache();
+		if (class_exists('Aban_V2_Order_Fiscal_Service', false)) {
+			Aban_V2_Order_Fiscal_Service::invalidate_bounds_cache();
 		}
 
-		update_option('hesabix_v2_enabled', false);
-		update_option('hesabix_v2_setup_completed', false);
+		update_option('aban_v2_enabled', false);
+		update_option('aban_v2_setup_completed', false);
 
 		if (!empty($args['show_setup_wizard'])) {
-			set_transient('hesabix_v2_show_setup_wizard', true, HOUR_IN_SECONDS);
+			set_transient('aban_v2_show_setup_wizard', true, HOUR_IN_SECONDS);
 		} else {
-			delete_transient('hesabix_v2_show_setup_wizard');
+			delete_transient('aban_v2_show_setup_wizard');
 		}
 
-		if (class_exists('Hesabix_V2_Log_Service', false)) {
-			Hesabix_V2_Log_Service::info(
-				__('قطع اتصال از حسابیکس انجام شد.', 'hesabix-v2'),
+		if (class_exists('Aban_V2_Log_Service', false)) {
+			Aban_V2_Log_Service::info(
+				__('قطع اتصال از آبان انجام شد.', 'aban-v2'),
 				array(
 					'entity_type' => 'connection',
 					'details'     => $details,
@@ -161,11 +161,11 @@ class Hesabix_V2_Connection_Service
 			);
 		}
 
-		$message = __('اتصال قطع شد و لینک‌های کسب‌وکار قبلی پاک شدند.', 'hesabix-v2');
+		$message = __('اتصال قطع شد و لینک‌های کسب‌وکار قبلی پاک شدند.', 'aban-v2');
 		if ($details['remote_bridge_error'] !== '') {
 			$message .= ' ' . sprintf(
 				/* translators: %s: remote API error */
-				__('پاکسازی پل در حسابیکس: %s (در صورت نیاز در پنل حسابیکس تنظیمات ووکامرس کسب‌وکار قبلی را خالی کنید.)', 'hesabix-v2'),
+				__('پاکسازی پل در آبان: %s (در صورت نیاز در پنل آبان تنظیمات ووکامرس کسب‌وکار قبلی را خالی کنید.)', 'aban-v2'),
 				$details['remote_bridge_error']
 			);
 		}
@@ -189,7 +189,7 @@ class Hesabix_V2_Connection_Service
 			return null;
 		}
 
-		$old_bid = (int) get_option('hesabix_v2_business_id', 0);
+		$old_bid = (int) get_option('aban_v2_business_id', 0);
 		$new_bid = (int) $new_business_id;
 
 		return self::disconnect(
@@ -208,8 +208,8 @@ class Hesabix_V2_Connection_Service
 	public static function has_mapping_or_queue_rows()
 	{
 		global $wpdb;
-		$map = $wpdb->prefix . 'hesabix_v2';
-		$queue = $wpdb->prefix . 'hesabix_v2_queue';
+		$map = $wpdb->prefix . 'aban_v2';
+		$queue = $wpdb->prefix . 'aban_v2_queue';
 		$map_n = (int) $wpdb->get_var("SELECT COUNT(1) FROM {$map}"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$queue_n = (int) $wpdb->get_var("SELECT COUNT(1) FROM {$queue}"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return ($map_n > 0 || $queue_n > 0);
@@ -220,9 +220,9 @@ class Hesabix_V2_Connection_Service
 	 */
 	private static function clear_cron_hooks()
 	{
-		wp_clear_scheduled_hook('hesabix_v2_process_queue');
-		wp_clear_scheduled_hook('hesabix_v2_clean_old_logs');
-		wp_clear_scheduled_hook('hesabix_v2_pull_stock_cron');
+		wp_clear_scheduled_hook('aban_v2_process_queue');
+		wp_clear_scheduled_hook('aban_v2_clean_old_logs');
+		wp_clear_scheduled_hook('aban_v2_pull_stock_cron');
 	}
 
 	/**
@@ -230,11 +230,11 @@ class Hesabix_V2_Connection_Service
 	 */
 	private static function reschedule_core_crons()
 	{
-		if (!wp_next_scheduled('hesabix_v2_process_queue')) {
-			wp_schedule_event(time(), 'every_5_minutes', 'hesabix_v2_process_queue');
+		if (!wp_next_scheduled('aban_v2_process_queue')) {
+			wp_schedule_event(time(), 'every_5_minutes', 'aban_v2_process_queue');
 		}
-		if (!wp_next_scheduled('hesabix_v2_clean_old_logs')) {
-			wp_schedule_event(time(), 'daily', 'hesabix_v2_clean_old_logs');
+		if (!wp_next_scheduled('aban_v2_clean_old_logs')) {
+			wp_schedule_event(time(), 'daily', 'aban_v2_clean_old_logs');
 		}
 	}
 
@@ -244,7 +244,7 @@ class Hesabix_V2_Connection_Service
 	private static function truncate_mappings_table()
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2';
+		$table = $wpdb->prefix . 'aban_v2';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return false !== $wpdb->query("TRUNCATE TABLE {$table}");
 	}
@@ -255,7 +255,7 @@ class Hesabix_V2_Connection_Service
 	private static function truncate_queue_table()
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_queue';
+		$table = $wpdb->prefix . 'aban_v2_queue';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return false !== $wpdb->query("TRUNCATE TABLE {$table}");
 	}
@@ -316,25 +316,25 @@ class Hesabix_V2_Connection_Service
 	private static function clear_connection_options()
 	{
 		$delete = array(
-			'hesabix_v2_api_key',
-			'hesabix_v2_business_id',
-			'hesabix_v2_fiscal_year_id',
-			'hesabix_v2_default_warehouse_id',
-			'hesabix_v2_default_bank_id',
-			'hesabix_v2_default_cash_register_id',
-			'hesabix_v2_currency_id',
-			'hesabix_v2_shipping_product_id',
-			'hesabix_v2_fee_product_id',
-			'hesabix_v2_orphan_parent_products',
-			'hesabix_v2_stock_pull_last',
-			'hesabix_v2_marketplace_woo_status',
+			'aban_v2_api_key',
+			'aban_v2_business_id',
+			'aban_v2_fiscal_year_id',
+			'aban_v2_default_warehouse_id',
+			'aban_v2_default_bank_id',
+			'aban_v2_default_cash_register_id',
+			'aban_v2_currency_id',
+			'aban_v2_shipping_product_id',
+			'aban_v2_fee_product_id',
+			'aban_v2_orphan_parent_products',
+			'aban_v2_stock_pull_last',
+			'aban_v2_marketplace_woo_status',
 		);
 
 		foreach ($delete as $opt) {
 			delete_option($opt);
 		}
 
-		update_option('hesabix_v2_opening_inventory_completed', false);
+		update_option('aban_v2_opening_inventory_completed', false);
 	}
 
 	/**
@@ -344,36 +344,36 @@ class Hesabix_V2_Connection_Service
 	 */
 	private static function scrub_business_scoped_preferences()
 	{
-		$sync = get_option('hesabix_v2_sync_settings', array());
+		$sync = get_option('aban_v2_sync_settings', array());
 		if (is_array($sync)) {
 			$sync['invoice_extra_tag_ids'] = '';
 			$sync['shipping_adjustment_account_id'] = 0;
 			$sync['fee_adjustment_account_id'] = 0;
 			$sync['fee_deduction_account_id'] = 0;
-			update_option('hesabix_v2_sync_settings', $sync);
+			update_option('aban_v2_sync_settings', $sync);
 		}
 
-		$stock_pull = get_option('hesabix_v2_stock_pull', array());
+		$stock_pull = get_option('aban_v2_stock_pull', array());
 		if (!is_array($stock_pull)) {
 			$stock_pull = array();
 		}
 		$stock_pull['enabled'] = false;
 		$stock_pull['warehouse_ids'] = array();
 		$stock_pull['warehouse_scope'] = isset($stock_pull['warehouse_scope']) ? $stock_pull['warehouse_scope'] : 'default';
-		update_option('hesabix_v2_stock_pull', $stock_pull);
+		update_option('aban_v2_stock_pull', $stock_pull);
 
-		$ob = get_option('hesabix_v2_opening_inventory_prefs', array());
+		$ob = get_option('aban_v2_opening_inventory_prefs', array());
 		if (!is_array($ob)) {
 			$ob = array();
 		}
 		$ob['inventory_account_id'] = 0;
 		$ob['equity_account_id'] = 0;
 		$ob['warehouse_override'] = 0;
-		update_option('hesabix_v2_opening_inventory_prefs', $ob);
+		update_option('aban_v2_opening_inventory_prefs', $ob);
 
-		$inv_key = class_exists('Hesabix_V2_Invoice_Warehouse_Service', false)
-			? Hesabix_V2_Invoice_Warehouse_Service::OPTION_KEY
-			: 'hesabix_v2_invoice_warehouse_rules';
+		$inv_key = class_exists('Aban_V2_Invoice_Warehouse_Service', false)
+			? Aban_V2_Invoice_Warehouse_Service::OPTION_KEY
+			: 'aban_v2_invoice_warehouse_rules';
 		update_option(
 			$inv_key,
 			array(
@@ -388,12 +388,12 @@ class Hesabix_V2_Connection_Service
 	 */
 	private static function clear_bridge_local()
 	{
-		if (class_exists('Hesabix_V2_Bridge_Rest', false)) {
-			Hesabix_V2_Bridge_Rest::clear_token();
-			update_option(Hesabix_V2_Bridge_Rest::OPT_ENABLED, false);
+		if (class_exists('Aban_V2_Bridge_Rest', false)) {
+			Aban_V2_Bridge_Rest::clear_token();
+			update_option(Aban_V2_Bridge_Rest::OPT_ENABLED, false);
 		} else {
-			delete_option('hesabix_v2_bridge_token_hash');
-			update_option('hesabix_v2_bridge_enabled', false);
+			delete_option('aban_v2_bridge_token_hash');
+			update_option('aban_v2_bridge_enabled', false);
 		}
 	}
 
@@ -407,17 +407,17 @@ class Hesabix_V2_Connection_Service
 		global $wpdb;
 
 		$keep_like = array(
-			'_transient_hesabix_v2_remote_version',
-			'_transient_timeout_hesabix_v2_remote_version',
-			'_transient_hesabix_v2_upd_',
-			'_transient_timeout_hesabix_v2_upd_',
+			'_transient_aban_v2_remote_version',
+			'_transient_timeout_aban_v2_remote_version',
+			'_transient_aban_v2_upd_',
+			'_transient_timeout_aban_v2_upd_',
 		);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_col(
 			"SELECT option_name FROM {$wpdb->options}
-			WHERE option_name LIKE '_transient_hesabix_v2_%'
-			   OR option_name LIKE '_transient_timeout_hesabix_v2_%'"
+			WHERE option_name LIKE '_transient_aban_v2_%'
+			   OR option_name LIKE '_transient_timeout_aban_v2_%'"
 		);
 
 		if (!is_array($rows)) {

@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../services/system_services_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/loading_indicator.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 enum _SeverityFilter { all, errorsOnly, warningsUp }
 
@@ -27,12 +27,12 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
   final ScrollController _scrollController = ScrollController();
 
   List<String> _availableServices = const [
-    'hesabix-api',
-    'hesabix-rq-worker',
-    'hesabix-notification-moderation',
+    'aban-api',
+    'aban-rq-worker',
+    'aban-notification-moderation',
   ];
 
-  String _selectedService = 'hesabix-api';
+  String _selectedService = 'aban-api';
   List<Map<String, dynamic>> _logs = [];
   Map<String, dynamic>? _serviceStatus;
 

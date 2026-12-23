@@ -1,8 +1,8 @@
 <?php
 /**
- * لیست سوالات — طرح hesabix2
+ * لیست سوالات — طرح aban2
  *
- * @package Hesabix2
+ * @package Aban2
  * @subpackage AnsPress
  */
 
@@ -25,12 +25,12 @@ if ( ! isset( $question_tag ) && is_tax( 'question_tag' ) ) {
 	$question_tag = get_queried_object();
 }
 
-$hesabix2_ap_filters_action = ap_get_link_to( '/' );
+$aban2_ap_filters_action = ap_get_link_to( '/' );
 if ( function_exists( 'is_tax' ) ) {
 	if ( is_tax( 'question_tag' ) || is_tax( 'question_category' ) ) {
 		$term_link = get_term_link( get_queried_object() );
 		if ( ! is_wp_error( $term_link ) ) {
-			$hesabix2_ap_filters_action = $term_link;
+			$aban2_ap_filters_action = $term_link;
 		}
 	}
 }
@@ -51,7 +51,7 @@ if ( is_wp_error( $question_tag_term_count ) ) {
 }
 ?>
 
-<div class="ap-question-list hesabix2-ap-list">
+<div class="ap-question-list aban2-ap-list">
 	<!-- هدر پرسش و پاسخ -->
 	<section class="ap-list-hero ap-hero-qa rounded-2xl mb-5 sm:mb-6 overflow-hidden">
 		<div class="relative z-10 px-4 sm:px-5 py-5 sm:py-6 lg:py-7">
@@ -96,7 +96,7 @@ if ( is_wp_error( $question_tag_term_count ) ) {
 			<!-- فیلتر و جستجو -->
 			<?php if ( ! get_query_var( 'ap_hide_list_head' ) ) : ?>
 				<div class="ap-filters-card ap-filters-bar rounded-2xl p-4 sm:p-5 mb-5">
-					<form method="GET" action="<?php echo esc_url( $hesabix2_ap_filters_action ); ?>" class="flex flex-col sm:flex-row gap-4 flex-wrap">
+					<form method="GET" action="<?php echo esc_url( $aban2_ap_filters_action ); ?>" class="flex flex-col sm:flex-row gap-4 flex-wrap">
 						<div class="flex-1 min-w-[200px]">
 							<label for="ap-s" class="block text-sm font-medium text-slate-700 mb-1.5"><?php esc_html_e( 'جستجو', 'anspress-question-answer' ); ?></label>
 							<input type="text" name="ap_s" id="ap-s" value="<?php echo esc_attr( get_query_var( 'ap_s' ) ); ?>" placeholder="<?php esc_attr_e( 'جستجو در سوالات...', 'anspress-question-answer' ); ?>" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-400 text-slate-800 placeholder-slate-400 transition-shadow">
@@ -133,10 +133,10 @@ if ( is_wp_error( $question_tag_term_count ) ) {
 				</div>
 
 				<?php
-				$hesabix2_ap_max_pages = isset( anspress()->questions->max_num_pages ) ? (int) anspress()->questions->max_num_pages : 1;
-				if ( $hesabix2_ap_max_pages > 1 && function_exists( 'ap_questions_the_pagination' ) ) :
+				$aban2_ap_max_pages = isset( anspress()->questions->max_num_pages ) ? (int) anspress()->questions->max_num_pages : 1;
+				if ( $aban2_ap_max_pages > 1 && function_exists( 'ap_questions_the_pagination' ) ) :
 					?>
-				<div class="hesabix2-ap-pagination-wrap mt-6 pt-6 border-t border-slate-200" role="navigation" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'anspress-question-answer' ); ?>">
+				<div class="aban2-ap-pagination-wrap mt-6 pt-6 border-t border-slate-200" role="navigation" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'anspress-question-answer' ); ?>">
 					<?php ap_questions_the_pagination(); ?>
 				</div>
 				<?php endif; ?>

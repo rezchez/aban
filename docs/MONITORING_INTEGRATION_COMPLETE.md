@@ -22,9 +22,9 @@
 
 ```python
 ALLOWED_SERVICES = [
-    "hesabix-api",
-    "hesabix-rq-worker",
-    "hesabix-notification-moderation"  # ✨ جدید
+    "aban-api",
+    "aban-rq-worker",
+    "aban-notification-moderation"  # ✨ جدید
 ]
 ```
 
@@ -39,7 +39,7 @@ def check_notification_moderation_worker(self) -> Dict[str, Any]:
     """بررسی وضعیت Notification Moderation Worker"""
     
     # بررسی systemd service
-    is_active = systemctl is-active hesabix-notification-moderation
+    is_active = systemctl is-active aban-notification-moderation
     
     # دریافت آمار از دیتابیس
     - تعداد در صف (pending)
@@ -84,11 +84,11 @@ def get_service_status(...):
 
 ### 5. ایجاد Systemd Service File
 
-**فایل**: `deployment/systemd/hesabix-notification-moderation.service`
+**فایل**: `deployment/systemd/aban-notification-moderation.service`
 
 ```ini
 [Unit]
-Description=Hesabix Notification Moderation Worker
+Description=Aban Notification Moderation Worker
 After=network.target mysql.service redis.service
 
 [Service]
@@ -131,7 +131,7 @@ Worker به صورت خودکار با API اجرا می‌شود:
 
 ```bash
 # شروع API
-systemctl start hesabix-api
+systemctl start aban-api
 
 # Worker هم شروع می‌شود (background task)
 ```
@@ -151,12 +151,12 @@ Worker به صورت مستقل اجرا می‌شود:
 
 ```bash
 # کپی فایل service
-sudo cp deployment/systemd/hesabix-notification-moderation.service /etc/systemd/system/
+sudo cp deployment/systemd/aban-notification-moderation.service /etc/systemd/system/
 
 # فعال‌سازی
 sudo systemctl daemon-reload
-sudo systemctl enable hesabix-notification-moderation
-sudo systemctl start hesabix-notification-moderation
+sudo systemctl enable aban-notification-moderation
+sudo systemctl start aban-notification-moderation
 ```
 
 **مزایا**:
@@ -219,7 +219,7 @@ GET /api/v1/admin/monitoring/services/status
         "reviewed_today": 45
       },
       "last_activity": "2025-01-06T14:30:00Z",
-      "service_name": "hesabix-notification-moderation",
+      "service_name": "aban-notification-moderation",
       "last_check": "2025-01-06T14:35:00Z"
     }
   }
@@ -235,17 +235,17 @@ GET /api/v1/admin/monitoring/services/notification_moderation/status
 ### 3. Restart کردن Worker
 
 ```http
-POST /api/v1/admin/system-services/restart?service_name=hesabix-notification-moderation
+POST /api/v1/admin/system-services/restart?service_name=aban-notification-moderation
 ```
 
 **Response**:
 ```json
 {
   "data": {
-    "service": "hesabix-notification-moderation",
+    "service": "aban-notification-moderation",
     "status": "restarted",
     "is_active": true,
-    "message": "سرویس hesabix-notification-moderation با موفقیت restart شد"
+    "message": "سرویس aban-notification-moderation با موفقیت restart شد"
   }
 }
 ```
@@ -253,7 +253,7 @@ POST /api/v1/admin/system-services/restart?service_name=hesabix-notification-mod
 ### 4. دریافت لاگ‌ها
 
 ```http
-GET /api/v1/admin/system-services/logs?service_name=hesabix-notification-moderation&lines=100
+GET /api/v1/admin/system-services/logs?service_name=aban-notification-moderation&lines=100
 ```
 
 ---
@@ -310,7 +310,7 @@ class NotificationModerationStatus extends StatefulWidget {
   
   Future<void> _restartWorker() async {
     await apiClient.post(
-      '/api/v1/admin/system-services/restart?service_name=hesabix-notification-moderation'
+      '/api/v1/admin/system-services/restart?service_name=aban-notification-moderation'
     );
     // Refresh UI
     setState(() {});
@@ -326,49 +326,49 @@ class NotificationModerationStatus extends StatefulWidget {
 
 ```bash
 # وضعیت سرویس
-sudo systemctl status hesabix-notification-moderation
+sudo systemctl status aban-notification-moderation
 
 # آیا فعال است؟
-sudo systemctl is-active hesabix-notification-moderation
+sudo systemctl is-active aban-notification-moderation
 
 # آیا enable است؟
-sudo systemctl is-enabled hesabix-notification-moderation
+sudo systemctl is-enabled aban-notification-moderation
 ```
 
 ### مدیریت سرویس
 
 ```bash
 # شروع
-sudo systemctl start hesabix-notification-moderation
+sudo systemctl start aban-notification-moderation
 
 # توقف
-sudo systemctl stop hesabix-notification-moderation
+sudo systemctl stop aban-notification-moderation
 
 # Restart
-sudo systemctl restart hesabix-notification-moderation
+sudo systemctl restart aban-notification-moderation
 
 # فعال‌سازی (auto-start)
-sudo systemctl enable hesabix-notification-moderation
+sudo systemctl enable aban-notification-moderation
 
 # غیرفعال‌سازی
-sudo systemctl disable hesabix-notification-moderation
+sudo systemctl disable aban-notification-moderation
 ```
 
 ### مشاهده لاگ‌ها
 
 ```bash
 # لاگ‌های زنده
-sudo journalctl -u hesabix-notification-moderation -f
+sudo journalctl -u aban-notification-moderation -f
 
 # 100 خط آخر
-sudo journalctl -u hesabix-notification-moderation -n 100
+sudo journalctl -u aban-notification-moderation -n 100
 
 # لاگ‌های امروز
-sudo journalctl -u hesabix-notification-moderation --since today
+sudo journalctl -u aban-notification-moderation --since today
 
 # جستجو
-sudo journalctl -u hesabix-notification-moderation | grep "ERROR"
-sudo journalctl -u hesabix-notification-moderation | grep "✅"
+sudo journalctl -u aban-notification-moderation | grep "ERROR"
+sudo journalctl -u aban-notification-moderation | grep "✅"
 ```
 
 ---
@@ -443,27 +443,27 @@ python -m app.main
 
 ```bash
 # نصب service
-sudo cp deployment/systemd/hesabix-notification-moderation.service /etc/systemd/system/
+sudo cp deployment/systemd/aban-notification-moderation.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable hesabix-notification-moderation
-sudo systemctl start hesabix-notification-moderation
+sudo systemctl enable aban-notification-moderation
+sudo systemctl start aban-notification-moderation
 
 # بررسی
-sudo systemctl status hesabix-notification-moderation
+sudo systemctl status aban-notification-moderation
 ```
 
 ### سناریو 3: مشکل در Worker
 
 ```bash
 # 1. بررسی لاگ
-sudo journalctl -u hesabix-notification-moderation -n 50
+sudo journalctl -u aban-notification-moderation -n 50
 
 # 2. Restart از پنل Admin
 # یا
-sudo systemctl restart hesabix-notification-moderation
+sudo systemctl restart aban-notification-moderation
 
 # 3. بررسی دیتابیس
-mysql -u root -p hesabix_db -e "SELECT * FROM notification_moderation_queue WHERE status='pending';"
+mysql -u root -p aban_db -e "SELECT * FROM notification_moderation_queue WHERE status='pending';"
 ```
 
 ---

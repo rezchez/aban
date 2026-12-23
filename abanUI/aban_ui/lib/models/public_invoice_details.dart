@@ -53,11 +53,11 @@ class PublicInvoiceDetails {
       code: json['code']?.toString(),
       businessId: (json['business_id'] as num).toInt(),
       documentType: json['document_type']?.toString(),
-      documentDate: HesabixDateUtils.parseApiDate(
+      documentDate: AbanDateUtils.parseApiDate(
         json['document_date'],
         rawValue: json['document_date_raw'],
       ),
-      registeredAt: HesabixDateUtils.parseApiDate(
+      registeredAt: AbanDateUtils.parseApiDate(
         json['registered_at'],
         rawValue: json['registered_at_raw'],
       ),
@@ -78,11 +78,11 @@ class PublicInvoiceDetails {
       discountAmount: _toDouble(json['discount_amount']) ?? 0.0,
       taxAmount: _toDouble(json['tax_amount']) ?? 0.0,
       total: _toDouble(json['total']) ?? 0.0,
-      createdAt: HesabixDateUtils.parseApiDate(
+      createdAt: AbanDateUtils.parseApiDate(
         json['created_at'],
         rawValue: json['created_at_raw'],
       ),
-      updatedAt: HesabixDateUtils.parseApiDate(
+      updatedAt: AbanDateUtils.parseApiDate(
         json['updated_at'],
         rawValue: json['updated_at_raw'],
       ),
@@ -91,7 +91,7 @@ class PublicInvoiceDetails {
 
   String formattedDate({bool jalali = true}) {
     if (documentDate == null) return '';
-    return HesabixDateUtils.formatForDisplay(documentDate, jalali);
+    return AbanDateUtils.formatForDisplay(documentDate, jalali);
   }
 }
 

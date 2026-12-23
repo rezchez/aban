@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/utils/hscript_code_extract.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/utils/hscript_code_extract.dart';
 
 /// کدام ردیف‌های شیت اقدامات برای این پیام دیده می‌شوند (UX-01).
 class AIChatMessageSheetFlags {

@@ -200,7 +200,7 @@ def get_share_link_settings_endpoint(
 @router.put(
 	"/share-links",
 	summary="تنظیم آدرس اپلیکیشن عمومی لینک اشتراک",
-	description="ثبت آدرس مقصد برای نمایش کارت حساب (مثلاً https://app.hesabix.com/public).",
+	description="ثبت آدرس مقصد برای نمایش کارت حساب (مثلاً https://app.aban.com/public).",
 )
 def set_share_link_settings_endpoint(
 	payload: ShareLinkSettingsPayload,
@@ -474,11 +474,11 @@ class SystemConfigurationPayload(BaseModel):
 	)
 	legacy_api_import_enabled: bool | None = Field(
 		default=None,
-		description="اگر False باشد گزینه انتقال از حسابیکس قبلی برای کاربران عادی مخفی و API مربوطه قطع می‌شود",
+		description="اگر False باشد گزینه انتقال از آبان قبلی برای کاربران عادی مخفی و API مربوطه قطع می‌شود",
 	)
 	legacy_api_import_disabled_message: str | None = Field(
 		default=None,
-		description="متن دلخواه مدیر وقتی انتقال از حسابیکس قبلی غیرفعال است",
+		description="متن دلخواه مدیر وقتی انتقال از آبان قبلی غیرفعال است",
 		max_length=8192,
 	)
 	support_billing_mode: str | None = Field(default=None, description="free | paid | hybrid")
@@ -764,7 +764,7 @@ def test_redis_connection_endpoint(
 		redis_client.ping()
 		
 		# تست set/get
-		test_key = "hesabix:test:connection"
+		test_key = "aban:test:connection"
 		test_value = "test_value"
 		redis_client.setex(test_key, 10, test_value)
 		retrieved_value = redis_client.get(test_key)

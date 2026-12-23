@@ -1,12 +1,12 @@
-# سناریوی انتقال کاربران از hesabixOld به hesabixpy
+# سناریوی انتقال کاربران از abanOld به abanpy
 
 ## خلاصه اجرایی
 
-این سند سناریوی کامل انتقال کاربران از دیتابیس قدیمی (`hesabixOld`) به دیتابیس جدید (`hesabixpy`) را ارائه می‌دهد. تمرکز اصلی بر روی نحوه انتقال کاربران و مدیریت رمزهای عبور است.
+این سند سناریوی کامل انتقال کاربران از دیتابیس قدیمی (`abanOld`) به دیتابیس جدید (`abanpy`) را ارائه می‌دهد. تمرکز اصلی بر روی نحوه انتقال کاربران و مدیریت رمزهای عبور است.
 
 ## وضعیت فعلی
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 - **جدول**: `user`
 - **تعداد کاربران**: 4,904 کاربر
 - **رمزهای عبور**: bcrypt با فرمت `$2y$13$...`
@@ -22,7 +22,7 @@
   - `invited_by_id`: شناسه دعوت‌کننده
   - `invate_code`: کد دعوت
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 - **جدول**: `users`
 - **تعداد کاربران فعلی**: 75 کاربر
 - **رمزهای عبور**: Argon2 با فرمت `$argon2id$v=19$...`
@@ -55,24 +55,24 @@
 #### 1.1 بررسی داده‌های قدیمی
 ```sql
 -- بررسی کاربران فعال
-SELECT COUNT(*) FROM hesabixOld.user WHERE active = 1;
+SELECT COUNT(*) FROM abanOld.user WHERE active = 1;
 
 -- بررسی کاربران با ایمیل معتبر
-SELECT COUNT(*) FROM hesabixOld.user WHERE email IS NOT NULL AND email != '';
+SELECT COUNT(*) FROM abanOld.user WHERE email IS NOT NULL AND email != '';
 
 -- بررسی کاربران با موبایل معتبر
-SELECT COUNT(*) FROM hesabixOld.user WHERE mobile IS NOT NULL AND mobile != '';
+SELECT COUNT(*) FROM abanOld.user WHERE mobile IS NOT NULL AND mobile != '';
 
 -- بررسی کاربران تکراری (موبایل)
 SELECT mobile, COUNT(*) as cnt 
-FROM hesabixOld.user 
+FROM abanOld.user 
 WHERE mobile IS NOT NULL 
 GROUP BY mobile 
 HAVING cnt > 1;
 
 -- بررسی کاربران تکراری (ایمیل)
 SELECT email, COUNT(*) as cnt 
-FROM hesabixOld.user 
+FROM abanOld.user 
 WHERE email IS NOT NULL 
 GROUP BY email 
 HAVING cnt > 1;
@@ -82,20 +82,20 @@ HAVING cnt > 1;
 ```sql
 -- کاربرانی که در هر دو دیتابیس وجود دارند (بر اساس ایمیل)
 SELECT old.id as old_id, old.email, new.id as new_id
-FROM hesabixOld.user old
-INNER JOIN hesabixpy.users new ON old.email = new.email
+FROM abanOld.user old
+INNER JOIN abanpy.users new ON old.email = new.email
 WHERE old.active = 1;
 
 -- کاربرانی که در هر دو دیتابیس وجود دارند (بر اساس موبایل)
 SELECT old.id as old_id, old.mobile, new.id as new_id
-FROM hesabixOld.user old
-INNER JOIN hesabixpy.users new ON old.mobile = new.mobile
+FROM abanOld.user old
+INNER JOIN abanpy.users new ON old.mobile = new.mobile
 WHERE old.active = 1 AND old.mobile IS NOT NULL;
 ```
 
 #### 1.3 ایجاد جدول موقت برای نگهداری mapping
 ```sql
-CREATE TABLE hesabixpy.user_migration_mapping (
+CREATE TABLE abanpy.user_migration_mapping (
     old_user_id INT NOT NULL,
     new_user_id INT NULL,
     migration_status ENUM('pending', 'migrated', 'skipped', 'error') DEFAULT 'pending',
@@ -209,11 +209,11 @@ CREATE TABLE hesabixpy.user_migration_mapping (
 **SQL برای انتخاب کاربران**:
 ```sql
 SELECT u.*
-FROM hesabixOld.user u
+FROM abanOld.user u
 WHERE u.active = 1
   AND (u.email IS NOT NULL OR u.mobile IS NOT NULL)
   AND NOT EXISTS (
-    SELECT 1 FROM hesabixpy.users new
+    SELECT 1 FROM abanpy.users new
     WHERE (new.email = u.email AND u.email IS NOT NULL)
        OR (new.mobile = u.mobile AND u.mobile IS NOT NULL)
   )
@@ -345,8 +345,8 @@ python scripts/migrate_users_from_old_db.py [OPTIONS]
 - `--batch-size`: تعداد کاربران در هر batch (پیش‌فرض: 100)
 - `--start-id`: شروع از شناسه خاص
 - `--limit`: محدود کردن تعداد کاربران (برای تست)
-- `--old-db`: نام دیتابیس قدیمی (پیش‌فرض: hesabixOld)
-- `--new-db`: نام دیتابیس جدید (پیش‌فرض: hesabixpy)
+- `--old-db`: نام دیتابیس قدیمی (پیش‌فرض: abanOld)
+- `--new-db`: نام دیتابیس جدید (پیش‌فرض: abanpy)
 - `--db-user`: نام کاربری دیتابیس (پیش‌فرض: root)
 - `--db-password`: رمز عبور دیتابیس (پیش‌فرض: 136431)
 - `--db-host`: آدرس دیتابیس (پیش‌فرض: localhost)
@@ -421,8 +421,8 @@ python scripts/migrate_users_from_old_db.py --batch-size 100
 #### 8.1 آماده‌سازی
 
 1. **پشتیبان‌گیری**:
-   - پشتیبان از دیتابیس `hesabixpy`
-   - پشتیبان از دیتابیس `hesabixOld`
+   - پشتیبان از دیتابیس `abanpy`
+   - پشتیبان از دیتابیس `abanOld`
 
 2. **تست در محیط staging**:
    - اجرای کامل در محیط تست

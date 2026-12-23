@@ -21,14 +21,14 @@
       "name": "Frontend: Flutter Web Server",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/hesabixUI/hesabix_ui/serve_web.py",
-      "cwd": "${workspaceFolder}/hesabixUI/hesabix_ui",
+      "program": "${workspaceFolder}/abanUI/aban_ui/serve_web.py",
+      "cwd": "${workspaceFolder}/abanUI/aban_ui",
       "console": "integratedTerminal"
     }
   ],
   "compounds": [
     {
-      "name": "Run Full Hesabix (Backend + Frontend)",
+      "name": "Run Full Aban (Backend + Frontend)",
       "configurations": [
         "Backend: FastAPI (Uvicorn)",
         "Frontend: Flutter Web Server"

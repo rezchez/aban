@@ -50,16 +50,16 @@ def run_migration_1404():
     print(f"=== Starting Year 1404 Migration for Business: {b.id} ({b.name}) ===")
 
     # 1. Load exported data
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/base_accounts.json', 'r', encoding='utf-8-sig') as f:
         base_accounts_data = {item['code']: item for item in json.load(f)}
 
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/index_codes.json', 'r', encoding='utf-8-sig') as f:
         index_codes_data = {item['code']: item for item in json.load(f)}
 
-    with open('/run/media/hosein/92A816A5A81687BD/hesabix/abanAPI/assets/husha_export/documents_1404.json', 'r', encoding='utf-8-sig') as f:
+    with open('/run/media/hosein/92A816A5A81687BD/aban/abanAPI/assets/husha_export/documents_1404.json', 'r', encoding='utf-8-sig') as f:
         docs_1404 = json.load(f)
 
-    # 2. Existing entities in Hesabix
+    # 2. Existing entities in Aban
     accs = db.query(Account).filter(Account.business_id == BUSINESS_ID).all()
     acc_by_code = {a.code: a for a in accs}
 
@@ -273,7 +273,7 @@ def run_migration_1404():
     print(f"  Balanced:     {total_debit == total_credit}")
 
     # 6. Overall Business Status
-    print("\n=== All Fiscal Years in Hesabix for Business 6674 ===")
+    print("\n=== All Fiscal Years in Aban for Business 6674 ===")
     all_fys = db.query(FiscalYear).filter(FiscalYear.business_id == BUSINESS_ID).order_by(FiscalYear.title).all()
     for f in all_fys:
         d_count = db.query(Document).filter(Document.fiscal_year_id == f.id).count()

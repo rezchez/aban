@@ -1,8 +1,8 @@
 <?php
 /**
- * REST Bridge برای خواندن سفارشات / محصولات / مشتریان توسط سرور حسابیکس.
+ * REST Bridge برای خواندن سفارشات / محصولات / مشتریان توسط سرور آبان.
  *
- * @package Hesabix_V2
+ * @package Aban_V2
  * @since   3.6.0
  */
 
@@ -10,15 +10,15 @@ if (!defined('WPINC')) {
 	die;
 }
 
-class Hesabix_V2_Bridge_Rest
+class Aban_V2_Bridge_Rest
 {
-	const NS = 'hesabix/v1';
+	const NS = 'aban/v1';
 
-	const OPT_ENABLED = 'hesabix_v2_bridge_enabled';
+	const OPT_ENABLED = 'aban_v2_bridge_enabled';
 
-	const OPT_TOKEN_HASH = 'hesabix_v2_bridge_token_hash';
+	const OPT_TOKEN_HASH = 'aban_v2_bridge_token_hash';
 
-	const HEADER_TOKEN = 'X-Hesabix-Bridge-Token';
+	const HEADER_TOKEN = 'X-Aban-Bridge-Token';
 
 	const MAX_PER_PAGE = 50;
 
@@ -33,7 +33,7 @@ class Hesabix_V2_Bridge_Rest
 		if (defined('SECURE_AUTH_KEY') && SECURE_AUTH_KEY !== '') {
 			return (string) SECURE_AUTH_KEY;
 		}
-		return 'hesabix_v2_bridge';
+		return 'aban_v2_bridge';
 	}
 
 	/**
@@ -527,35 +527,35 @@ class Hesabix_V2_Bridge_Rest
 	}
 
 	/**
-	 * خلاصهٔ نگاشت حسابیکس از جدول wp_hesabix_v2 (در صورت پیکربندی نشدن business_id خالی برمی‌گردد).
+	 * خلاصهٔ نگاشت آبان از جدول wp_aban_v2 (در صورت پیکربندی نشدن business_id خالی برمی‌گردد).
 	 *
 	 * @param string   $entity_type   product|customer|order|variation|category
 	 * @param int      $wc_id
 	 * @param int|null $wc_parent_id
 	 * @return array<string, mixed>
 	 */
-	private static function hesabix_mapping_summary($entity_type, $wc_id, $wc_parent_id = null)
+	private static function aban_mapping_summary($entity_type, $wc_id, $wc_parent_id = null)
 	{
 		global $wpdb;
 
 		$empty = array(
-			'hesabix_id'    => null,
+			'aban_id'    => null,
 			'sync_status'   => null,
 			'last_sync_at'  => null,
 			'error_message' => null,
 		);
 
-		$business_id = (int) get_option('hesabix_v2_business_id', 0);
+		$business_id = (int) get_option('aban_v2_business_id', 0);
 		$wc_id       = (int) $wc_id;
 		if ($business_id < 1 || $wc_id < 1) {
 			return $empty;
 		}
 
-		$table = $wpdb->prefix . 'hesabix_v2';
+		$table = $wpdb->prefix . 'aban_v2';
 		if (null !== $wc_parent_id && (int) $wc_parent_id > 0) {
 			$row = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT hesabix_id, sync_status, last_sync_at, error_message FROM {$table}
+					"SELECT aban_id, sync_status, last_sync_at, error_message FROM {$table}
 					WHERE entity_type = %s AND wc_id = %d AND wc_parent_id = %d AND business_id = %d
 					LIMIT 1",
 					$entity_type,
@@ -568,7 +568,7 @@ class Hesabix_V2_Bridge_Rest
 		} else {
 			$row = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT hesabix_id, sync_status, last_sync_at, error_message FROM {$table}
+					"SELECT aban_id, sync_status, last_sync_at, error_message FROM {$table}
 					WHERE entity_type = %s AND wc_id = %d AND wc_parent_id IS NULL AND business_id = %d
 					LIMIT 1",
 					$entity_type,
@@ -583,10 +583,10 @@ class Hesabix_V2_Bridge_Rest
 			return $empty;
 		}
 
-		$hid = isset($row['hesabix_id']) ? (int) $row['hesabix_id'] : 0;
+		$hid = isset($row['aban_id']) ? (int) $row['aban_id'] : 0;
 
 		return array(
-			'hesabix_id'    => $hid > 0 ? $hid : null,
+			'aban_id'    => $hid > 0 ? $hid : null,
 			'sync_status'   => isset($row['sync_status']) ? (string) $row['sync_status'] : null,
 			'last_sync_at'  => isset($row['last_sync_at']) ? (string) $row['last_sync_at'] : null,
 			'error_message' => isset($row['error_message']) && (string) $row['error_message'] !== ''
@@ -602,23 +602,23 @@ class Hesabix_V2_Bridge_Rest
 	public static function permission_with_token($request)
 	{
 		if (!class_exists('WooCommerce')) {
-			return new WP_Error('wc_missing', __('ووکامرس فعال نیست.', 'hesabix-v2'), array('status' => 503));
+			return new WP_Error('wc_missing', __('ووکامرس فعال نیست.', 'aban-v2'), array('status' => 503));
 		}
 		if (!get_option(self::OPT_ENABLED)) {
-			return new WP_Error('bridge_disabled', __('پل REST غیرفعال است.', 'hesabix-v2'), array('status' => 403));
+			return new WP_Error('bridge_disabled', __('پل REST غیرفعال است.', 'aban-v2'), array('status' => 403));
 		}
 		$token = $request->get_header(self::HEADER_TOKEN);
 		if (!$token) {
-			$token = isset($_SERVER['HTTP_X_HESABIX_BRIDGE_TOKEN']) ? sanitize_text_field(wp_unslash((string) $_SERVER['HTTP_X_HESABIX_BRIDGE_TOKEN'])) : '';
+			$token = isset($_SERVER['HTTP_X_ABAN_BRIDGE_TOKEN']) ? sanitize_text_field(wp_unslash((string) $_SERVER['HTTP_X_ABAN_BRIDGE_TOKEN'])) : '';
 		}
 		if (!self::verify_token($token)) {
-			return new WP_Error('invalid_token', __('توکن نامعتبر است.', 'hesabix-v2'), array('status' => 401));
+			return new WP_Error('invalid_token', __('توکن نامعتبر است.', 'aban-v2'), array('status' => 401));
 		}
 		return true;
 	}
 
 	/**
-	 * خلاصهٔ آماری برای گزارش در حسابیکس (تعداد سفارش به تفکیک وضعیت، محصولات، مشتریان).
+	 * خلاصهٔ آماری برای گزارش در آبان (تعداد سفارش به تفکیک وضعیت، محصولات، مشتریان).
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -681,8 +681,8 @@ class Hesabix_V2_Bridge_Rest
 		);
 
 		$customers_total = 0;
-		if (class_exists('Hesabix_V2_Customer_Service')) {
-			$customers_total = (int) Hesabix_V2_Customer_Service::count_sync_customers();
+		if (class_exists('Aban_V2_Customer_Service')) {
+			$customers_total = (int) Aban_V2_Customer_Service::count_sync_customers();
 		} elseif (function_exists('count_users')) {
 			$uc = count_users();
 			if (isset($uc['avail_roles']['customer'])) {
@@ -742,7 +742,7 @@ class Hesabix_V2_Bridge_Rest
 				'success' => true,
 				'data'    => array(
 					'bridge_version' => 4,
-					'plugin_version' => defined('HESABIX_V2_VERSION') ? HESABIX_V2_VERSION : '',
+					'plugin_version' => defined('ABAN_V2_VERSION') ? ABAN_V2_VERSION : '',
 					'wc_version'     => defined('WC_VERSION') ? WC_VERSION : '',
 					'wp_version'     => get_bloginfo('version'),
 					'site_url'       => get_site_url(),
@@ -839,7 +839,7 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	private static function map_order_summary($order)
 	{
-		$map = self::hesabix_mapping_summary('order', (int) $order->get_id(), null);
+		$map = self::aban_mapping_summary('order', (int) $order->get_id(), null);
 
 		return array(
 			'id'            => $order->get_id(),
@@ -853,10 +853,10 @@ class Hesabix_V2_Bridge_Rest
 			'billing_name'  => trim($order->get_formatted_billing_full_name()),
 			'billing_email' => (string) $order->get_billing_email(),
 			'line_count'    => count($order->get_items()),
-			'hesabix_id'    => $map['hesabix_id'],
+			'aban_id'    => $map['aban_id'],
 			'sync_status'   => $map['sync_status'],
-			'hesabix_last_sync_at' => $map['last_sync_at'],
-			'hesabix_error_message' => $map['error_message'],
+			'aban_last_sync_at' => $map['last_sync_at'],
+			'aban_error_message' => $map['error_message'],
 		);
 	}
 
@@ -923,7 +923,7 @@ class Hesabix_V2_Bridge_Rest
 	private static function map_product_summary($p)
 	{
 		$type = $p->get_type();
-		$map  = self::hesabix_mapping_summary('product', (int) $p->get_id(), null);
+		$map  = self::aban_mapping_summary('product', (int) $p->get_id(), null);
 		$row = array(
 			'id'         => $p->get_id(),
 			'name'       => $p->get_name(),
@@ -934,10 +934,10 @@ class Hesabix_V2_Bridge_Rest
 			'sale_price' => (float) $p->get_sale_price(),
 			'stock_quantity' => $p->managing_stock() ? $p->get_stock_quantity() : null,
 			'permalink'  => $p->get_permalink(),
-			'hesabix_id' => $map['hesabix_id'],
+			'aban_id' => $map['aban_id'],
 			'sync_status' => $map['sync_status'],
-			'hesabix_last_sync_at' => $map['last_sync_at'],
-			'hesabix_error_message' => $map['error_message'],
+			'aban_last_sync_at' => $map['last_sync_at'],
+			'aban_error_message' => $map['error_message'],
 		);
 		if ($type === 'variable') {
 			/** @var WC_Product_Variable $p */
@@ -961,8 +961,8 @@ class Hesabix_V2_Bridge_Rest
 		$search   = trim((string) $request->get_param('search'));
 
 		$roles = array('customer', 'subscriber');
-		if (class_exists('Hesabix_V2_Customer_Service')) {
-			$roles = Hesabix_V2_Customer_Service::get_customer_list_roles();
+		if (class_exists('Aban_V2_Customer_Service')) {
+			$roles = Aban_V2_Customer_Service::get_customer_list_roles();
 		}
 		if ($roles === array()) {
 			return new WP_REST_Response(
@@ -1027,7 +1027,7 @@ class Hesabix_V2_Bridge_Rest
 					? gmdate('c', strtotime((string) $u->user_registered))
 					: null;
 			}
-			$map = self::hesabix_mapping_summary('customer', $uid, null);
+			$map = self::aban_mapping_summary('customer', $uid, null);
 			$items[] = array(
 				'id'                      => $uid,
 				'email'                   => $email,
@@ -1035,10 +1035,10 @@ class Hesabix_V2_Bridge_Rest
 				'last_name'               => $last_name,
 				'username'                => $username,
 				'date_created'            => $created,
-				'hesabix_id'              => $map['hesabix_id'],
+				'aban_id'              => $map['aban_id'],
 				'sync_status'             => $map['sync_status'],
-				'hesabix_last_sync_at'    => $map['last_sync_at'],
-				'hesabix_error_message'   => $map['error_message'],
+				'aban_last_sync_at'    => $map['last_sync_at'],
+				'aban_error_message'   => $map['error_message'],
 			);
 		}
 
@@ -1057,14 +1057,14 @@ class Hesabix_V2_Bridge_Rest
 	}
 
 	/**
-	 * خلاصهٔ آمار نگاشت از Hesabix_V2_DB_Service::get_sync_stats.
+	 * خلاصهٔ آمار نگاشت از Aban_V2_DB_Service::get_sync_stats.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response
 	 */
 	public static function route_control_sync_stats($request)
 	{
-		$db = new Hesabix_V2_DB_Service();
+		$db = new Aban_V2_DB_Service();
 		return new WP_REST_Response(
 			array(
 				'success' => true,
@@ -1094,42 +1094,42 @@ class Hesabix_V2_Bridge_Rest
 	}
 
 	/**
-	 * تنظیمات افزونه (بدون کلید کامل API) برای نمایش از راه دور در حسابیکس.
+	 * تنظیمات افزونه (بدون کلید کامل API) برای نمایش از راه دور در آبان.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response
 	 */
 	public static function route_control_settings_summary($request)
 	{
-		$raw_sync = get_option('hesabix_v2_sync_settings', array());
-		$sync     = Hesabix_V2_Invoice_Helper::normalize_sync_settings(is_array($raw_sync) ? $raw_sync : array());
-		$bulk     = get_option('hesabix_v2_bulk_sync', array());
-		$stock    = get_option('hesabix_v2_stock_pull', array());
+		$raw_sync = get_option('aban_v2_sync_settings', array());
+		$sync     = Aban_V2_Invoice_Helper::normalize_sync_settings(is_array($raw_sync) ? $raw_sync : array());
+		$bulk     = get_option('aban_v2_bulk_sync', array());
+		$stock    = get_option('aban_v2_stock_pull', array());
 
 		$data = array(
-			'hesabix_v2_enabled'            => (bool) get_option('hesabix_v2_enabled'),
-			'hesabix_v2_setup_completed'   => (bool) get_option('hesabix_v2_setup_completed'),
-			'hesabix_v2_business_id'       => (int) get_option('hesabix_v2_business_id', 0),
-			'hesabix_v2_fiscal_year_id'    => (int) get_option('hesabix_v2_fiscal_year_id', 0),
-			'hesabix_v2_api_base_url'      => (string) get_option('hesabix_v2_api_base_url', ''),
-			'hesabix_v2_api_key_masked'    => self::mask_api_key_fragment((string) get_option('hesabix_v2_api_key', '')),
-			'hesabix_v2_debug_mode'        => (bool) get_option('hesabix_v2_debug_mode'),
-			'hesabix_v2_bridge_enabled'    => (bool) get_option(self::OPT_ENABLED),
-			'hesabix_v2_add_checkout_fields' => (bool) get_option('hesabix_v2_add_checkout_fields'),
-			'hesabix_v2_default_warehouse_id' => (string) get_option('hesabix_v2_default_warehouse_id', ''),
-			'hesabix_v2_default_bank_id'   => (string) get_option('hesabix_v2_default_bank_id', ''),
-			'hesabix_v2_default_cash_register_id' => (string) get_option('hesabix_v2_default_cash_register_id', ''),
-			'hesabix_v2_currency_id'       => (int) get_option('hesabix_v2_currency_id', 0),
-			'hesabix_v2_invoice_payment_destination' => (string) get_option('hesabix_v2_invoice_payment_destination', 'bank'),
-			'hesabix_v2_opening_inventory_completed' => (bool) get_option('hesabix_v2_opening_inventory_completed'),
+			'aban_v2_enabled'            => (bool) get_option('aban_v2_enabled'),
+			'aban_v2_setup_completed'   => (bool) get_option('aban_v2_setup_completed'),
+			'aban_v2_business_id'       => (int) get_option('aban_v2_business_id', 0),
+			'aban_v2_fiscal_year_id'    => (int) get_option('aban_v2_fiscal_year_id', 0),
+			'aban_v2_api_base_url'      => (string) get_option('aban_v2_api_base_url', ''),
+			'aban_v2_api_key_masked'    => self::mask_api_key_fragment((string) get_option('aban_v2_api_key', '')),
+			'aban_v2_debug_mode'        => (bool) get_option('aban_v2_debug_mode'),
+			'aban_v2_bridge_enabled'    => (bool) get_option(self::OPT_ENABLED),
+			'aban_v2_add_checkout_fields' => (bool) get_option('aban_v2_add_checkout_fields'),
+			'aban_v2_default_warehouse_id' => (string) get_option('aban_v2_default_warehouse_id', ''),
+			'aban_v2_default_bank_id'   => (string) get_option('aban_v2_default_bank_id', ''),
+			'aban_v2_default_cash_register_id' => (string) get_option('aban_v2_default_cash_register_id', ''),
+			'aban_v2_currency_id'       => (int) get_option('aban_v2_currency_id', 0),
+			'aban_v2_invoice_payment_destination' => (string) get_option('aban_v2_invoice_payment_destination', 'bank'),
+			'aban_v2_opening_inventory_completed' => (bool) get_option('aban_v2_opening_inventory_completed'),
 			'sync_settings'                => $sync,
 			'bulk_sync_options'          => is_array($bulk) ? $bulk : array(),
 			'stock_pull'                 => is_array($stock) ? $stock : array(),
-			'inventory_policy'           => class_exists('Hesabix_V2_Inventory_Policy')
-				? Hesabix_V2_Inventory_Policy::get_options()
+			'inventory_policy'           => class_exists('Aban_V2_Inventory_Policy')
+				? Aban_V2_Inventory_Policy::get_options()
 				: array(),
-			'inventory_status'           => class_exists('Hesabix_V2_Inventory_Policy')
-				? Hesabix_V2_Inventory_Policy::status_summary()
+			'inventory_status'           => class_exists('Aban_V2_Inventory_Policy')
+				? Aban_V2_Inventory_Policy::status_summary()
 				: array(),
 		);
 
@@ -1137,7 +1137,7 @@ class Hesabix_V2_Bridge_Rest
 	}
 
 	/**
-	 * لاگ‌های جدول wp_hesabix_v2_sync_log با صفحه‌بندی.
+	 * لاگ‌های جدول wp_aban_v2_sync_log با صفحه‌بندی.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -1150,7 +1150,7 @@ class Hesabix_V2_Bridge_Rest
 		$per_page = min(100, max(1, (int) $request->get_param('per_page')));
 		$offset   = ($page - 1) * $per_page;
 		$action_f = trim((string) $request->get_param('action'));
-		$preview  = (int) apply_filters('hesabix_v2_bridge_control_log_preview_chars', 1500);
+		$preview  = (int) apply_filters('aban_v2_bridge_control_log_preview_chars', 1500);
 		if ($preview < 200) {
 			$preview = 200;
 		}
@@ -1158,7 +1158,7 @@ class Hesabix_V2_Bridge_Rest
 			$preview = 8000;
 		}
 
-		$table = $wpdb->prefix . 'hesabix_v2_sync_log';
+		$table = $wpdb->prefix . 'aban_v2_sync_log';
 
 		if ($action_f !== '') {
 			$total = (int) $wpdb->get_var(
@@ -1254,7 +1254,7 @@ class Hesabix_V2_Bridge_Rest
 					$row['name'] = $row['title'];
 				}
 				if (empty($row['name']) && !empty($row['id'])) {
-					$row['name'] = sprintf(__('کسب‌وکار #%d', 'hesabix-v2'), (int) $row['id']);
+					$row['name'] = sprintf(__('کسب‌وکار #%d', 'aban-v2'), (int) $row['id']);
 				}
 				$conn['business'] = !empty($row['id']) ? $row : null;
 			}
@@ -1274,20 +1274,20 @@ class Hesabix_V2_Bridge_Rest
 	}
 
 	/**
-	 * تست اتصال API حسابیکس از دید افزونه (بدون نمایش کلید).
+	 * تست اتصال API آبان از دید افزونه (بدون نمایش کلید).
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response
 	 */
 	public static function route_control_connection($request)
 	{
-		if (!get_option('hesabix_v2_api_key')) {
+		if (!get_option('aban_v2_api_key')) {
 			return new WP_REST_Response(
 				array(
 					'success' => true,
 					'data'    => array(
 						'ok'      => false,
-						'message' => __('کلید API تنظیم نشده است.', 'hesabix-v2'),
+						'message' => __('کلید API تنظیم نشده است.', 'aban-v2'),
 						'payload' => null,
 					),
 				),
@@ -1295,7 +1295,7 @@ class Hesabix_V2_Bridge_Rest
 			);
 		}
 
-		$api    = new Hesabix_V2_Api();
+		$api    = new Aban_V2_Api();
 		$result = $api->test_connection();
 		$ok     = !empty($result['success']);
 		if ($ok) {
@@ -1323,10 +1323,10 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_plugin($request)
 	{
-		$current = defined('HESABIX_V2_VERSION') ? (string) HESABIX_V2_VERSION : '';
+		$current = defined('ABAN_V2_VERSION') ? (string) ABAN_V2_VERSION : '';
 		$state   = null;
-		if (class_exists('Hesabix_V2_Updater')) {
-			$state = Hesabix_V2_Updater::instance()->get_update_dashboard_state(false);
+		if (class_exists('Aban_V2_Updater')) {
+			$state = Aban_V2_Updater::instance()->get_update_dashboard_state(false);
 		}
 
 		return new WP_REST_Response(
@@ -1357,8 +1357,8 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_sync_product($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params         = self::read_json_body($request);
@@ -1370,10 +1370,10 @@ class Hesabix_V2_Bridge_Rest
 		}
 
 		if ($product_id < 1) {
-			return new WP_Error('invalid_product', __('شناسهٔ محصول نامعتبر است.', 'hesabix-v2'), array('status' => 400));
+			return new WP_Error('invalid_product', __('شناسهٔ محصول نامعتبر است.', 'aban-v2'), array('status' => 400));
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$result       = $sync_service->sync_product($product_id, $variation_id);
 
 		return new WP_REST_Response(
@@ -1391,23 +1391,23 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_sync_orders($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
 		$raw    = isset($params['order_ids']) && is_array($params['order_ids']) ? $params['order_ids'] : array();
 
-		$bulk_opts = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$bulk_opts = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$o_max     = isset($bulk_opts['wc_orders_ajax_batch']) ? (int) $bulk_opts['wc_orders_ajax_batch'] : 40;
-		$o_max     = max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $o_max));
+		$o_max     = max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $o_max));
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, $o_max);
 		if (empty($ids)) {
-			return new WP_Error('empty_orders', __('سفارشی انتخاب نشده است.', 'hesabix-v2'), array('status' => 400));
+			return new WP_Error('empty_orders', __('سفارشی انتخاب نشده است.', 'aban-v2'), array('status' => 400));
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$bulk         = $sync_service->bulk_sync_orders($ids);
 
 		$results = array();
@@ -1426,7 +1426,7 @@ class Hesabix_V2_Bridge_Rest
 			$results[] = array(
 				'order_id' => (int) $oid,
 				'success'  => false,
-				'message'  => sprintf(__('خلاصهٔ نتیجه برای سفارش %d موجود نبود.', 'hesabix-v2'), (int) $oid),
+				'message'  => sprintf(__('خلاصهٔ نتیجه برای سفارش %d موجود نبود.', 'aban-v2'), (int) $oid),
 			);
 		}
 
@@ -1451,23 +1451,23 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_sync_products($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
 		$raw    = isset($params['product_ids']) && is_array($params['product_ids']) ? $params['product_ids'] : array();
 
-		$b_opts = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$b_opts = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$p_max  = isset($b_opts['wc_product_parents_per_ajax']) ? (int) $b_opts['wc_product_parents_per_ajax'] : 35;
-		$p_max  = max(5, min(Hesabix_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $p_max));
+		$p_max  = max(5, min(Aban_V2_Sync_Service::BULK_WC_CHUNK_MAX_ITEMS, $p_max));
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, $p_max);
 		if (empty($ids)) {
-			return new WP_Error('empty_products', __('محصولی انتخاب نشده است.', 'hesabix-v2'), array('status' => 400));
+			return new WP_Error('empty_products', __('محصولی انتخاب نشده است.', 'aban-v2'), array('status' => 400));
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$bulk         = $sync_service->bulk_sync_products($ids);
 
 		$failed_messages = array();
@@ -1501,37 +1501,37 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_sync_customers($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
 		$raw    = isset($params['customer_ids']) && is_array($params['customer_ids']) ? $params['customer_ids'] : array();
 
-		$c_opts = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$c_opts = Aban_V2_Sync_Service::get_bulk_sync_options();
 		$c_max  = isset($c_opts['wc_customers_per_ajax']) ? (int) $c_opts['wc_customers_per_ajax'] : 45;
 		$c_max  = max(5, min(500, $c_max));
 
 		$ids = array_slice(array_filter(array_map('absint', $raw)), 0, $c_max);
 		if (empty($ids)) {
-			return new WP_Error('empty_customers', __('مشتری انتخاب نشده است.', 'hesabix-v2'), array('status' => 400));
+			return new WP_Error('empty_customers', __('مشتری انتخاب نشده است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$eligible  = array();
 		$precheck  = array();
 		foreach ($ids as $uid) {
-			if (! Hesabix_V2_Customer_Service::user_has_customer_list_role((int) $uid)) {
+			if (! Aban_V2_Customer_Service::user_has_customer_list_role((int) $uid)) {
 				$precheck[] = array(
 					'customer_id' => (int) $uid,
 					'success'     => false,
-					'message'     => sprintf(__('شناسه %d جزو نقش‌های مجاز مشتری نیست؛ رد شد.', 'hesabix-v2'), (int) $uid),
+					'message'     => sprintf(__('شناسه %d جزو نقش‌های مجاز مشتری نیست؛ رد شد.', 'aban-v2'), (int) $uid),
 				);
 				continue;
 			}
 			$eligible[] = (int) $uid;
 		}
 
-		$sync_service = new Hesabix_V2_Sync_Service();
+		$sync_service = new Aban_V2_Sync_Service();
 		$r            = empty($eligible) ? array(
 			'success'       => 0,
 			'failed'        => count($precheck),
@@ -1542,7 +1542,7 @@ class Hesabix_V2_Bridge_Rest
 		foreach ($eligible as $cid) {
 			$slot = isset($r['per_customer'][ $cid ]) ? $r['per_customer'][ $cid ] : array(
 				'success' => false,
-				'message' => sprintf(__('نتیجه‌ای برای مشتری %d برنگشت.', 'hesabix-v2'), (int) $cid),
+				'message' => sprintf(__('نتیجه‌ای برای مشتری %d برنگشت.', 'aban-v2'), (int) $cid),
 			);
 			$results[] = array(
 				'customer_id' => (int) $cid,
@@ -1570,7 +1570,7 @@ class Hesabix_V2_Bridge_Rest
 	{
 		global $wpdb;
 
-		$table = $wpdb->prefix . 'hesabix_v2_queue';
+		$table = $wpdb->prefix . 'aban_v2_queue';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table from prefix
 		$rows = $wpdb->get_results("SELECT status, COUNT(*) AS c FROM {$table} GROUP BY status", ARRAY_A);
 
@@ -1590,7 +1590,7 @@ class Hesabix_V2_Bridge_Rest
 				'success' => true,
 				'data'    => array(
 					'by_status'  => $by_status,
-					'batch_size' => Hesabix_V2_Queue_Service::get_batch_size(),
+					'batch_size' => Aban_V2_Queue_Service::get_batch_size(),
 				),
 			),
 			200
@@ -1605,12 +1605,12 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_queue_process_once($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		global $wpdb;
-		$table  = $wpdb->prefix . 'hesabix_v2_queue';
+		$table  = $wpdb->prefix . 'aban_v2_queue';
 		$before = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE status = 'pending'");
 
 		if (function_exists('wp_raise_memory_limit')) {
@@ -1618,7 +1618,7 @@ class Hesabix_V2_Bridge_Rest
 		}
 		@set_time_limit(120);
 
-		Hesabix_V2_Queue_Service::process_due();
+		Aban_V2_Queue_Service::process_due();
 
 		$after = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE status = 'pending'");
 
@@ -1629,7 +1629,7 @@ class Hesabix_V2_Bridge_Rest
 					'pending_before'   => $before,
 					'pending_after'    => $after,
 					'pending_delta'    => max(0, $before - $after),
-					'batch_size_limit' => Hesabix_V2_Queue_Service::get_batch_size(),
+					'batch_size_limit' => Aban_V2_Queue_Service::get_batch_size(),
 				),
 			),
 			200
@@ -1644,12 +1644,12 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_plugin_update_check($request)
 	{
-		if (!class_exists('Hesabix_V2_Updater')) {
+		if (!class_exists('Aban_V2_Updater')) {
 			return new WP_REST_Response(
 				array(
 					'success' => true,
 					'data'    => array(
-						'current_version' => defined('HESABIX_V2_VERSION') ? (string) HESABIX_V2_VERSION : '',
+						'current_version' => defined('ABAN_V2_VERSION') ? (string) ABAN_V2_VERSION : '',
 						'updater'         => null,
 					),
 				),
@@ -1660,13 +1660,13 @@ class Hesabix_V2_Bridge_Rest
 		$params = self::read_json_body($request);
 		$force  = !empty($params['force']);
 
-		$state = Hesabix_V2_Updater::instance()->get_update_dashboard_state($force);
+		$state = Aban_V2_Updater::instance()->get_update_dashboard_state($force);
 
 		return new WP_REST_Response(
 			array(
 				'success' => true,
 				'data'    => array(
-					'current_version' => defined('HESABIX_V2_VERSION') ? (string) HESABIX_V2_VERSION : '',
+					'current_version' => defined('ABAN_V2_VERSION') ? (string) ABAN_V2_VERSION : '',
 					'updater'         => is_array($state) ? $state : null,
 					'force_refresh'   => $force,
 				),
@@ -1683,24 +1683,24 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_settings_patch($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params  = self::read_json_body($request);
 		$applied = array();
 
-		if (array_key_exists('hesabix_v2_debug_mode', $params)) {
-			$applied['hesabix_v2_debug_mode'] = (bool) $params['hesabix_v2_debug_mode'];
-			update_option('hesabix_v2_debug_mode', $applied['hesabix_v2_debug_mode'], false);
+		if (array_key_exists('aban_v2_debug_mode', $params)) {
+			$applied['aban_v2_debug_mode'] = (bool) $params['aban_v2_debug_mode'];
+			update_option('aban_v2_debug_mode', $applied['aban_v2_debug_mode'], false);
 		}
 
-		if (array_key_exists('inventory_policy', $params) && is_array($params['inventory_policy']) && class_exists('Hesabix_V2_Inventory_Policy')) {
-			$applied['inventory_policy'] = Hesabix_V2_Inventory_Policy::sanitize_and_save($params['inventory_policy']);
+		if (array_key_exists('inventory_policy', $params) && is_array($params['inventory_policy']) && class_exists('Aban_V2_Inventory_Policy')) {
+			$applied['inventory_policy'] = Aban_V2_Inventory_Policy::sanitize_and_save($params['inventory_policy']);
 		}
 
-		if (array_key_exists('stock_pull', $params) && is_array($params['stock_pull']) && class_exists('Hesabix_V2_Stock_Pull_Service')) {
-			$cur = Hesabix_V2_Stock_Pull_Service::get_options();
+		if (array_key_exists('stock_pull', $params) && is_array($params['stock_pull']) && class_exists('Aban_V2_Stock_Pull_Service')) {
+			$cur = Aban_V2_Stock_Pull_Service::get_options();
 			$sp = $params['stock_pull'];
 			$scope = isset($sp['warehouse_scope']) ? sanitize_key((string) $sp['warehouse_scope']) : $cur['warehouse_scope'];
 			if (!in_array($scope, array('default', 'selected', 'all'), true)) {
@@ -1727,15 +1727,15 @@ class Hesabix_V2_Bridge_Rest
 				'disable_wc_stock_reduction' => array_key_exists('disable_wc_stock_reduction', $sp) ? !empty($sp['disable_wc_stock_reduction']) : !empty($cur['disable_wc_stock_reduction']),
 				'skip_zero_overwrite' => array_key_exists('skip_zero_overwrite', $sp) ? !empty($sp['skip_zero_overwrite']) : !empty($cur['skip_zero_overwrite']),
 			);
-			update_option('hesabix_v2_stock_pull', $next, false);
-			Hesabix_V2_Stock_Pull_Service::reschedule_cron();
+			update_option('aban_v2_stock_pull', $next, false);
+			Aban_V2_Stock_Pull_Service::reschedule_cron();
 			$applied['stock_pull'] = $next;
 		}
 
 		if (empty($applied)) {
 			return new WP_Error(
 				'no_allowed_keys',
-				__('هیچ فیلد مجاز برای به‌روزرسانی ارسال نشد. کلیدهای مجاز: hesabix_v2_debug_mode، inventory_policy، stock_pull.', 'hesabix-v2'),
+				__('هیچ فیلد مجاز برای به‌روزرسانی ارسال نشد. کلیدهای مجاز: aban_v2_debug_mode، inventory_policy، stock_pull.', 'aban-v2'),
 				array('status' => 400)
 			);
 		}
@@ -1750,24 +1750,24 @@ class Hesabix_V2_Bridge_Rest
 	}
 
 	/**
-	 * کشش موجودی از حسابیکس به ووکامرس (از راه دور / پس از حواله انبار).
+	 * کشش موجودی از آبان به ووکامرس (از راه دور / پس از حواله انبار).
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function route_control_stock_pull_run($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
-		if (!class_exists('Hesabix_V2_Stock_Pull_Service')) {
-			return new WP_Error('missing_service', __('سرویس کشش موجودی در دسترس نیست.', 'hesabix-v2'), array('status' => 500));
+		if (!class_exists('Aban_V2_Stock_Pull_Service')) {
+			return new WP_Error('missing_service', __('سرویس کشش موجودی در دسترس نیست.', 'aban-v2'), array('status' => 500));
 		}
 
 		$params = self::read_json_body($request);
-		$source = isset($params['source']) ? sanitize_key((string) $params['source']) : 'hesabix_push';
-		if (!in_array($source, array('manual', 'ajax', 'hesabix_push'), true)) {
-			$source = 'hesabix_push';
+		$source = isset($params['source']) ? sanitize_key((string) $params['source']) : 'aban_push';
+		if (!in_array($source, array('manual', 'ajax', 'aban_push'), true)) {
+			$source = 'aban_push';
 		}
 
 		$product_ids = array();
@@ -1792,7 +1792,7 @@ class Hesabix_V2_Bridge_Rest
 			$ctx['ignore_source_policy'] = true;
 		}
 
-		$result = Hesabix_V2_Stock_Pull_Service::execute_pull($ctx);
+		$result = Aban_V2_Stock_Pull_Service::execute_pull($ctx);
 		return new WP_REST_Response(
 			array(
 				'success' => true,
@@ -1811,13 +1811,13 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_stock_status($request)
 	{
-		if (!class_exists('Hesabix_V2_Inventory_Policy')) {
-			return new WP_Error('missing_service', __('سیاست موجودی در دسترس نیست.', 'hesabix-v2'), array('status' => 500));
+		if (!class_exists('Aban_V2_Inventory_Policy')) {
+			return new WP_Error('missing_service', __('سیاست موجودی در دسترس نیست.', 'aban-v2'), array('status' => 500));
 		}
 		return new WP_REST_Response(
 			array(
 				'success' => true,
-				'data'    => Hesabix_V2_Inventory_Policy::status_summary(),
+				'data'    => Aban_V2_Inventory_Policy::status_summary(),
 			),
 			200
 		);
@@ -1831,14 +1831,14 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_stock_conflicts($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 		$limit = absint($request->get_param('limit'));
 		if ($limit < 1) {
 			$limit = 25;
 		}
-		$result = Hesabix_V2_Stock_Pull_Service::detect_conflicts($limit);
+		$result = Aban_V2_Stock_Pull_Service::detect_conflicts($limit);
 		return new WP_REST_Response(
 			array(
 				'success' => true,
@@ -1854,7 +1854,7 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	private static function opening_inventory_bridge_user_id()
 	{
-		return Hesabix_V2_Opening_Inventory_Service::BRIDGE_JOB_USER_ID;
+		return Aban_V2_Opening_Inventory_Service::BRIDGE_JOB_USER_ID;
 	}
 
 	/**
@@ -1915,21 +1915,21 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_status($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$uid     = self::opening_inventory_bridge_user_id();
-		$pending = Hesabix_V2_Opening_Inventory_Service::get_pending_job_summary_for_user($uid);
-		$ui      = Hesabix_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
+		$pending = Aban_V2_Opening_Inventory_Service::get_pending_job_summary_for_user($uid);
+		$ui      = Aban_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
 
 		return self::opening_inventory_rest_ok(
 			array(
-				'opening_inventory_completed' => (bool) get_option('hesabix_v2_opening_inventory_completed'),
+				'opening_inventory_completed' => (bool) get_option('aban_v2_opening_inventory_completed'),
 				'pending_job'                   => $pending,
 				'prereq'                        => $ui['prereq'],
 				'checklist'                     => $ui['checklist'],
-				'post_confirm_phrase'           => Hesabix_V2_Opening_Inventory_Service::post_confirm_phrase(),
+				'post_confirm_phrase'           => Aban_V2_Opening_Inventory_Service::post_confirm_phrase(),
 			)
 		);
 	}
@@ -1940,16 +1940,16 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_accounts($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
-		$api = new Hesabix_V2_Api();
-		Hesabix_V2_Opening_Inventory_Service::sync_and_get_stored_fiscal_year_id($api);
+		$api = new Aban_V2_Api();
+		Aban_V2_Opening_Inventory_Service::sync_and_get_stored_fiscal_year_id($api);
 
 		$res   = $api->get_accounts_flat();
 		$items = array();
-		$data  = Hesabix_V2_Opening_Inventory_Service::get_api_data_array($res);
+		$data  = Aban_V2_Opening_Inventory_Service::get_api_data_array($res);
 		$ids_with_children = array();
 		if (is_array($data) && isset($data['items']) && is_array($data['items'])) {
 			foreach ($data['items'] as $row) {
@@ -1982,15 +1982,15 @@ class Hesabix_V2_Bridge_Rest
 			}
 		}
 
-		Hesabix_V2_Opening_Inventory_Service::invalidate_connection_prereq_ui_cache();
-		$ui_snap = Hesabix_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
+		Aban_V2_Opening_Inventory_Service::invalidate_connection_prereq_ui_cache();
+		$ui_snap = Aban_V2_Opening_Inventory_Service::get_connection_prereq_for_ui();
 
 		return self::opening_inventory_rest_ok(
 			array(
 				'accounts'  => $items,
 				'prereq'    => $ui_snap['prereq'],
 				'checklist' => $ui_snap['checklist'],
-				'message'   => empty($items) ? __('حسابی برنگشت؛ دسترسی chart_of_accounts.view و اتصال را بررسی کنید.', 'hesabix-v2') : '',
+				'message'   => empty($items) ? __('حسابی برنگشت؛ دسترسی chart_of_accounts.view و اتصال را بررسی کنید.', 'aban-v2') : '',
 			)
 		);
 	}
@@ -2001,8 +2001,8 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_preview($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
@@ -2017,9 +2017,9 @@ class Hesabix_V2_Bridge_Rest
 			'warehouse_id'   => isset($params['warehouse_id']) ? absint($params['warehouse_id']) : 0,
 		);
 
-		$res = Hesabix_V2_Opening_Inventory_Service::build_preview_payload($post_like);
+		$res = Aban_V2_Opening_Inventory_Service::build_preview_payload($post_like);
 		if (empty($res['success'])) {
-			return self::opening_inventory_rest_fail($res['message'] ?? __('پیش‌نمایش ناموفق', 'hesabix-v2'));
+			return self::opening_inventory_rest_fail($res['message'] ?? __('پیش‌نمایش ناموفق', 'aban-v2'));
 		}
 		unset($res['success']);
 		return self::opening_inventory_rest_ok($res);
@@ -2031,16 +2031,16 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_prepare($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params   = self::read_json_body($request);
 		$options  = self::opening_inventory_prepare_options_from_params($params);
 		$uid      = self::opening_inventory_bridge_user_id();
-		$response = Hesabix_V2_Opening_Inventory_Service::job_prepare($uid, $options);
+		$response = Aban_V2_Opening_Inventory_Service::job_prepare($uid, $options);
 		if (empty($response['success'])) {
-			return self::opening_inventory_rest_fail($response['message'] ?? __('آماده‌سازی ناموفق', 'hesabix-v2'));
+			return self::opening_inventory_rest_fail($response['message'] ?? __('آماده‌سازی ناموفق', 'aban-v2'));
 		}
 		unset($response['success']);
 		return self::opening_inventory_rest_ok($response);
@@ -2052,16 +2052,16 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_batch($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
 		$job_id = isset($params['job_id']) ? sanitize_key((string) $params['job_id']) : '';
 		$uid    = self::opening_inventory_bridge_user_id();
-		$res    = Hesabix_V2_Opening_Inventory_Service::job_run_batch($job_id, $uid);
+		$res    = Aban_V2_Opening_Inventory_Service::job_run_batch($job_id, $uid);
 		if (empty($res['success'])) {
-			return self::opening_inventory_rest_fail($res['message'] ?? __('اجرای دسته ناموفق', 'hesabix-v2'));
+			return self::opening_inventory_rest_fail($res['message'] ?? __('اجرای دسته ناموفق', 'aban-v2'));
 		}
 		return self::opening_inventory_rest_ok($res);
 	}
@@ -2072,33 +2072,33 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_finalize($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
 		$job_id = isset($params['job_id']) ? sanitize_key((string) $params['job_id']) : '';
 		$uid    = self::opening_inventory_bridge_user_id();
-		$job    = Hesabix_V2_Opening_Inventory_Service::get_job($job_id, $uid);
+		$job    = Aban_V2_Opening_Inventory_Service::get_job($job_id, $uid);
 		if (!$job) {
-			return self::opening_inventory_rest_fail(__('نشست کار نامعتبر است.', 'hesabix-v2'));
+			return self::opening_inventory_rest_fail(__('نشست کار نامعتبر است.', 'aban-v2'));
 		}
 		$opts = isset($job['options']) && is_array($job['options']) ? $job['options'] : array();
 		if (!empty($opts['do_post'])) {
 			$typed = isset($params['confirm_post_phrase']) ? trim((string) $params['confirm_post_phrase']) : '';
-			if ($typed !== Hesabix_V2_Opening_Inventory_Service::post_confirm_phrase()) {
+			if ($typed !== Aban_V2_Opening_Inventory_Service::post_confirm_phrase()) {
 				return self::opening_inventory_rest_fail(
 					__(
 						'برای نهایی‌سازی سند، فیلد JSON confirm_post_phrase باید دقیقاً برابر مقدار post_confirm_phrase از پاسخ status باشد.',
-						'hesabix-v2'
+						'aban-v2'
 					)
 				);
 			}
 		}
 
-		$res = Hesabix_V2_Opening_Inventory_Service::job_finalize($job_id, $uid);
+		$res = Aban_V2_Opening_Inventory_Service::job_finalize($job_id, $uid);
 		if (empty($res['success'])) {
-			return self::opening_inventory_rest_fail($res['message'] ?? __('نهایی‌سازی ناموفق', 'hesabix-v2'));
+			return self::opening_inventory_rest_fail($res['message'] ?? __('نهایی‌سازی ناموفق', 'aban-v2'));
 		}
 		return self::opening_inventory_rest_ok($res);
 	}
@@ -2109,16 +2109,16 @@ class Hesabix_V2_Bridge_Rest
 	 */
 	public static function route_control_opening_inventory_cancel($request)
 	{
-		if (!get_option('hesabix_v2_enabled')) {
-			return new WP_Error('plugin_disabled', __('افزونه حسابیکس غیرفعال است.', 'hesabix-v2'), array('status' => 400));
+		if (!get_option('aban_v2_enabled')) {
+			return new WP_Error('plugin_disabled', __('افزونه آبان غیرفعال است.', 'aban-v2'), array('status' => 400));
 		}
 
 		$params = self::read_json_body($request);
 		$job_id = isset($params['job_id']) ? sanitize_key((string) $params['job_id']) : '';
 		$uid    = self::opening_inventory_bridge_user_id();
-		$res    = Hesabix_V2_Opening_Inventory_Service::mark_job_cancel_requested($job_id, $uid);
+		$res    = Aban_V2_Opening_Inventory_Service::mark_job_cancel_requested($job_id, $uid);
 		if (empty($res['success'])) {
-			return self::opening_inventory_rest_fail($res['message'] ?? __('درخواست توقف ناموفق', 'hesabix-v2'));
+			return self::opening_inventory_rest_fail($res['message'] ?? __('درخواست توقف ناموفق', 'aban-v2'));
 		}
 		unset($res['success']);
 		return self::opening_inventory_rest_ok($res);

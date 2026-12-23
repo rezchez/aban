@@ -92,7 +92,7 @@
 ## 🔧 تغییرات فنی انجام شده
 
 ### فایل‌های تغییر یافته:
-1. `/var/www/ark/hesabixUI/hesabix_ui/lib/pages/business/quick_sales_page.dart`
+1. `/var/www/ark/abanUI/aban_ui/lib/pages/business/quick_sales_page.dart`
 
 ### تغییرات کلیدی:
 

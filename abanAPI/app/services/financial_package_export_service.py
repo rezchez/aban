@@ -412,7 +412,7 @@ def build_financial_package_pdf_bytes(
             "#5A6A7A",
         )
     injected = (
-        "<style id=\"hesabix-font-inject\">"
+        "<style id=\"aban-font-inject\">"
         + (font_face_css or "")
         + f"\nhtml, body, body * {{ font-family: {preferred_stack} !important; }}\n</style>"
     )

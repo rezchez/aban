@@ -4,7 +4,7 @@ import '../../models/workflow_editor_models.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/workflow_basalam_guard.dart';
 import '../../utils/workflow_constants.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// Widget برای نمایش یک node در workflow
 class WorkflowNodeWidget extends StatelessWidget {

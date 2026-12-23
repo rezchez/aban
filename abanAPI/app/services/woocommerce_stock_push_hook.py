@@ -103,7 +103,7 @@ def _execute_stock_push(payload: Dict[str, Any]) -> None:
 			return
 
 		body = {
-			"source": "hesabix_push",
+			"source": "aban_push",
 			"product_ids": product_ids,
 			"warehouse_document_id": wh_id,
 		}

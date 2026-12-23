@@ -437,7 +437,7 @@ async def export_zip_endpoint(
 		content=zip_data,
 		media_type="application/zip",
 		headers={
-			"Content-Disposition": f'attachment; filename="hesabix_files_{business_id}.zip"'
+			"Content-Disposition": f'attachment; filename="aban_files_{business_id}.zip"'
 		}
 	)
 

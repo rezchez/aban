@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -418,7 +418,7 @@ String _formatLoanFacilityDateLabel(CalendarController calendar, dynamic apiValu
   if (apiValue == null) return '—';
   final raw = apiValue.toString().trim();
   if (raw.isEmpty) return '—';
-  return HesabixDateUtils.formatApiDateForDisplay(apiValue, calendar.isJalali, fallback: '—');
+  return AbanDateUtils.formatApiDateForDisplay(apiValue, calendar.isJalali, fallback: '—');
 }
 
 double _roundMoney(double value, int moneyDecimalPlaces) {

@@ -1,4 +1,4 @@
-# Fallback: copy Flutter engine, plugins, and assets next to hesabix_ui.exe when
+# Fallback: copy Flutter engine, plugins, and assets next to aban_ui.exe when
 # CMake INSTALL did not populate runner/Release (e.g. old CMAKE_INSTALL_PREFIX).
 
 param(

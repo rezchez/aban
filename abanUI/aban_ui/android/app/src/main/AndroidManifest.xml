@@ -55,11 +55,11 @@
                 <data android:scheme="aban" android:host="wallet" />
                 <data android:scheme="aban" android:host="support" />
                 <data android:scheme="aban" android:host="sms-bank" />
-                <data android:scheme="hesabix" android:host="payment" />
-                <data android:scheme="hesabix" android:host="dashboard" />
+                <data android:scheme="aban" android:host="payment" />
+                <data android:scheme="aban" android:host="dashboard" />
             </intent-filter>
 
-            <!-- باز کردن مستقیم فایل‌های بکاپ آبان/حسابیکس (.hbx) دریافتی از پیام‌رسان‌ها -->
+            <!-- باز کردن مستقیم فایل‌های بکاپ آبان/آبان (.hbx) دریافتی از پیام‌رسان‌ها -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -84,7 +84,7 @@
             android:name=".smsbank.SmsBankActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="ir.hsxn.hesabix_ui.SMS_BANK_DISMISS" />
+                <action android:name="ir.hsxn.aban_ui.SMS_BANK_DISMISS" />
             </intent-filter>
         </receiver>
         <!-- Don't delete the meta-data below.
@@ -94,8 +94,8 @@
             android:value="2" />
         <!-- White silhouette used by flutter_foreground_task NotificationIcon. -->
         <meta-data
-            android:name="com.hesabix.notificationIcon"
-            android:resource="@drawable/ic_stat_hesabix" />
+            android:name="com.aban.notificationIcon"
+            android:resource="@drawable/ic_stat_aban" />
         <!-- Keep-alive + Softphone presence (notifications WS / softphone WS when UI dead). -->
         <service
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"

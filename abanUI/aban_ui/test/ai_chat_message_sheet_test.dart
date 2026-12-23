@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_message_sheet.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_message_sheet.dart';
 
 void main() {
   test('user message shows edit and fork, not assistant feedback', () {

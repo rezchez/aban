@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
+import 'package:aban_ui/config/brand_config.dart';
 import 'ai_chat_design.dart';
 
 class AIChatSuggestion {

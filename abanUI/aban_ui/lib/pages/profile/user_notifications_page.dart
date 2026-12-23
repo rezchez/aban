@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api_client.dart';
@@ -17,7 +17,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/in_app_notification_behavior_section.dart';
 import '../../widgets/android_system_notification_settings_section.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class UserNotificationsPage extends StatefulWidget {
   final CalendarController calendarController;
@@ -862,7 +862,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
                       Expanded(
                         child: Text(
                           t.notificationsTelegramConnectedSince(
-                            HesabixDateUtils.formatForDisplay(
+                            AbanDateUtils.formatForDisplay(
                               DateTime.tryParse(_telegramConnectedAt!),
                               widget.calendarController.isJalali,
                             ),
@@ -1116,7 +1116,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
                     Expanded(
                       child: Text(
                         t.notificationsBaleConnectedSince(
-                          HesabixDateUtils.formatForDisplay(
+                          AbanDateUtils.formatForDisplay(
                             DateTime.tryParse(_baleConnectedAt!),
                             widget.calendarController.isJalali,
                           ),

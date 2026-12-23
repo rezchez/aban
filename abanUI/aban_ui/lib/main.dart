@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'core/hesabix_router_pages.dart';
+import 'core/aban_router_pages.dart';
 import 'core/business_route_paths.dart';
 import 'core/business_nav.dart';
 import 'pages/profile/notifications_settings_page.dart';
@@ -225,7 +225,7 @@ import 'theme/app_theme.dart';
 import 'core/auth_store.dart';
 import 'core/mobile_launcher_prefs.dart';
 import 'core/mobile_launcher_nav.dart';
-import 'core/hesabix_back.dart';
+import 'core/aban_back.dart';
 import 'core/biometric_lock_controller.dart';
 import 'core/biometric_platform.dart';
 import 'core/android_update_platform.dart';
@@ -1253,7 +1253,7 @@ class _MyAppState extends State<MyApp> {
                       state.pathParameters['businessId'] ?? '',
                     );
                     if (businessId == null || businessId <= 0) {
-                      return hesabixNoTransitionPage(
+                      return abanNoTransitionPage(
                         state,
                         Scaffold(
                           body: Center(
@@ -1267,7 +1267,7 @@ class _MyAppState extends State<MyApp> {
                       );
                     }
                     if (!_authStore!.hasBusinessPermission('invoices', 'add')) {
-                      return hesabixNoTransitionPage(
+                      return abanNoTransitionPage(
                         state,
                         PermissionGuard.buildAccessDeniedPage(),
                       );
@@ -1283,7 +1283,7 @@ class _MyAppState extends State<MyApp> {
                         mobileLauncherHomePath: homePath,
                       ),
                     );
-                    return hesabixNoTransitionPage(
+                    return abanNoTransitionPage(
                       state,
                       QuickSalesPage(
                         businessId: businessId,
@@ -1568,7 +1568,7 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_wallet',
                   pageBuilder: (context, state) {
                     if (_authStore == null) {
-                      return hesabixNoTransitionPage(
+                      return abanNoTransitionPage(
                         state,
                         PermissionGuard.buildAccessDeniedPage(),
                       );
@@ -1577,12 +1577,12 @@ class _MyAppState extends State<MyApp> {
                         _authStore!.isSuperAdmin ||
                         _authStore!.hasAppPermission('system_settings');
                     if (!allowed) {
-                      return hesabixNoTransitionPage(
+                      return abanNoTransitionPage(
                         state,
                         PermissionGuard.buildAccessDeniedPage(),
                       );
                     }
-                    return hesabixNoTransitionPage(
+                    return abanNoTransitionPage(
                       state,
                       const WalletSettingsPage(),
                     );
@@ -2408,7 +2408,7 @@ class _MyAppState extends State<MyApp> {
                 return MobileLauncherBackScope(
                   businessId: businessId,
                   authStore: _authStore!,
-                  child: HesabixBackScope(
+                  child: AbanBackScope(
                     businessId: businessId,
                     child: BusinessShell(
                       businessId: businessId,
@@ -2438,7 +2438,7 @@ class _MyAppState extends State<MyApp> {
                           GoRoute(
                             path: 'dashboard',
                             pageBuilder: (context, state) =>
-                                hesabixNoTransitionPage(
+                                abanNoTransitionPage(
                                   state,
                                   BusinessDashboardPage(
                                     businessId: int.parse(
@@ -2455,7 +2455,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 UsersPermissionsPage(
                                   businessId: businessId.toString(),
@@ -2471,7 +2471,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 OpeningBalancePage(
                                   businessId: businessId,
@@ -2486,7 +2486,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 YearEndClosingPage(
                                   businessId: businessId,
@@ -2503,7 +2503,7 @@ class _MyAppState extends State<MyApp> {
                               );
                               if (_authStore == null ||
                                   !_authStore!.isMultiCurrency) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   Scaffold(
                                     appBar: AppBar(
@@ -2522,7 +2522,7 @@ class _MyAppState extends State<MyApp> {
                                   ),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CurrencyRevaluationPage(
                                   businessId: businessId,
@@ -2535,7 +2535,7 @@ class _MyAppState extends State<MyApp> {
                           GoRoute(
                             path: 'chart-of-accounts',
                             pageBuilder: (context, state) =>
-                                hesabixNoTransitionPage(
+                                abanNoTransitionPage(
                                   state,
                                   AccountsPage(
                                     businessId: int.parse(
@@ -2551,7 +2551,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BankAccountsPage(
                                   businessId: businessId,
@@ -2566,7 +2566,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PettyCashPage(
                                   businessId: businessId,
@@ -2581,7 +2581,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CashRegistersPage(
                                   businessId: businessId,
@@ -2596,7 +2596,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WalletPage(
                                   businessId: businessId,
@@ -2611,7 +2611,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 LoanFacilitiesPage(
                                   businessId: businessId,
@@ -2627,7 +2627,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AIChatPage(
                                   businessId: businessId,
@@ -2646,7 +2646,7 @@ class _MyAppState extends State<MyApp> {
                               final sessionId = int.tryParse(
                                 state.pathParameters['sessionId'] ?? '',
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AIChatPage(
                                   businessId: businessId,
@@ -2663,7 +2663,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AISubscriptionPage(
                                   businessId: businessId,
@@ -2678,7 +2678,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AIUsagePage(
                                   businessId: businessId,
@@ -2693,7 +2693,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ZohalInquiriesPage(
                                   businessId: businessId,
@@ -2746,7 +2746,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarrantyManagementPage(
                                   businessId: businessId,
@@ -2762,7 +2762,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarrantySettingsPage(
                                   businessId: businessId,
@@ -2778,7 +2778,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 RepairOrdersListPage(
                                   businessId: businessId,
@@ -2793,7 +2793,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 RepairOrderFormPage(
                                   businessId: businessId,
@@ -2811,7 +2811,7 @@ class _MyAppState extends State<MyApp> {
                               final orderId = int.parse(
                                 state.pathParameters['order_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 RepairOrderDetailPage(
                                   businessId: businessId,
@@ -2827,7 +2827,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 RepairTechniciansPage(
                                   businessId: businessId,
@@ -2842,7 +2842,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 RepairSettingsPage(
                                   businessId: businessId,
@@ -2857,7 +2857,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CustomerClubMainPage(
                                   businessId: businessId,
@@ -2873,7 +2873,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PayrollPluginGate(
                                   businessId: businessId,
@@ -2892,7 +2892,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TelephonyPluginGate(
                                   businessId: businessId,
@@ -2910,7 +2910,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TelephonyPluginGate(
                                   businessId: businessId,
@@ -2928,7 +2928,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TelephonyPluginGate(
                                   businessId: businessId,
@@ -2946,7 +2946,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TelephonyPluginGate(
                                   businessId: businessId,
@@ -2964,7 +2964,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TelephonyPluginGate(
                                   businessId: businessId,
@@ -2982,7 +2982,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TelephonyPluginGate(
                                   businessId: businessId,
@@ -3000,7 +3000,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PayrollPluginGate(
                                   businessId: businessId,
@@ -3019,7 +3019,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PayrollPluginGate(
                                   businessId: businessId,
@@ -3041,7 +3041,7 @@ class _MyAppState extends State<MyApp> {
                               final runId = int.parse(
                                 state.pathParameters['run_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PayrollPluginGate(
                                   businessId: businessId,
@@ -3061,7 +3061,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DistributionPluginGate(
                                   businessId: businessId,
@@ -3080,7 +3080,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BasalamIntegrationPage(
                                   businessId: businessId,
@@ -3095,7 +3095,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WoocommerceIntegrationPage(
                                   businessId: businessId,
@@ -3117,12 +3117,12 @@ class _MyAppState extends State<MyApp> {
                                   ) ||
                                   _authStore!.currentBusiness?.isOwner == true;
                               if (!canWoo) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WoocommerceOpeningInventoryBridgePage(
                                   businessId: businessId,
@@ -3137,7 +3137,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 NotificationTemplatesPage(
                                   businessId: businessId,
@@ -3151,7 +3151,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 NotificationTemplateFormPage(
                                   businessId: businessId,
@@ -3168,7 +3168,7 @@ class _MyAppState extends State<MyApp> {
                               final templateId = int.parse(
                                 state.pathParameters['template_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 NotificationTemplateFormPage(
                                   businessId: businessId,
@@ -3469,7 +3469,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InvoicesListPage(
                                   businessId: businessId,
@@ -3492,12 +3492,12 @@ class _MyAppState extends State<MyApp> {
                                   ) &&
                                   _authStore!.currentBusiness?.isOwner !=
                                       true) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TaxWorkspacePage(
                                   businessId: businessId,
@@ -3528,7 +3528,7 @@ class _MyAppState extends State<MyApp> {
                                       personIdRaw.trim().isNotEmpty
                                   ? int.tryParse(personIdRaw.trim())
                                   : null;
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 NewInvoicePage(
                                   businessId: businessId,
@@ -3549,7 +3549,7 @@ class _MyAppState extends State<MyApp> {
                               final invoiceId = int.parse(
                                 state.pathParameters['invoice_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 EditInvoicePage(
                                   businessId: businessId,
@@ -3566,7 +3566,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReportsPage(
                                   businessId: businessId,
@@ -3621,7 +3621,7 @@ class _MyAppState extends State<MyApp> {
                                   }
                                 }
                               } catch (_) {}
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 KardexPage(
                                   businessId: businessId,
@@ -3637,7 +3637,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DebtorsReportPage(
                                   businessId: businessId,
@@ -3652,7 +3652,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ArAgingReportPage(
                                   businessId: businessId,
@@ -3667,7 +3667,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ApAgingReportPage(
                                   businessId: businessId,
@@ -3682,7 +3682,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PersonBalancesByCurrencyReportPage(
                                   businessId: businessId,
@@ -3697,7 +3697,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CashFlowReportPage(
                                   businessId: businessId,
@@ -3712,7 +3712,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FxRevaluationReportPage(
                                   businessId: businessId,
@@ -3727,7 +3727,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CreditorsReportPage(
                                   businessId: businessId,
@@ -3752,7 +3752,7 @@ class _MyAppState extends State<MyApp> {
                                   personIdsRaw.split(',').first.trim(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PeopleTransactionsReportPage(
                                   businessId: businessId,
@@ -3768,7 +3768,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ItemMovementsReportPage(
                                   businessId: businessId,
@@ -3783,7 +3783,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 SalesByProductReportPage(
                                   businessId: businessId,
@@ -3798,7 +3798,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InventoryKardexReportPage(
                                   businessId: businessId,
@@ -3813,7 +3813,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InventoryStockReportPage(
                                   businessId: businessId,
@@ -3828,7 +3828,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 StockCountReportPage(
                                   businessId: businessId,
@@ -3843,7 +3843,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarehouseDocumentsSummaryReportPage(
                                   businessId: businessId,
@@ -3858,7 +3858,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 SlowMovingItemsReportPage(
                                   businessId: businessId,
@@ -3873,7 +3873,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CriticalStockReportPage(
                                   businessId: businessId,
@@ -3888,7 +3888,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InterWarehouseTransfersReportPage(
                                   businessId: businessId,
@@ -3903,7 +3903,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AdjustmentDocumentsReportPage(
                                   businessId: businessId,
@@ -3918,7 +3918,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarehousePerformanceReportPage(
                                   businessId: businessId,
@@ -3933,7 +3933,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ProductMovementHistoryReportPage(
                                   businessId: businessId,
@@ -3948,7 +3948,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InventoryValuationReportPage(
                                   businessId: businessId,
@@ -3963,7 +3963,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PendingDocumentsReportPage(
                                   businessId: businessId,
@@ -3978,7 +3978,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InventoryTurnoverReportPage(
                                   businessId: businessId,
@@ -3993,7 +3993,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BankAccountsTurnoverReportPage(
                                   businessId: businessId,
@@ -4008,7 +4008,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CashPettyTurnoverReportPage(
                                   businessId: businessId,
@@ -4023,7 +4023,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DistributionPluginGate(
                                   businessId: businessId,
@@ -4041,7 +4041,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DailySalesReportPage(
                                   businessId: businessId,
@@ -4056,7 +4056,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DailyPurchasesReportPage(
                                   businessId: businessId,
@@ -4071,7 +4071,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 MonthlySalesReportPage(
                                   businessId: businessId,
@@ -4086,7 +4086,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TopCustomersReportPage(
                                   businessId: businessId,
@@ -4101,7 +4101,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TopSuppliersReportPage(
                                   businessId: businessId,
@@ -4116,7 +4116,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 MaterialsConsumptionReportPage(
                                   businessId: businessId,
@@ -4131,7 +4131,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ProductionReportPage(
                                   businessId: businessId,
@@ -4146,7 +4146,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TrialBalanceReportPage(
                                   businessId: businessId,
@@ -4164,7 +4164,7 @@ class _MyAppState extends State<MyApp> {
                               final qp = state.uri.queryParameters;
                               final initialAccount = accountFromQueryParams(qp);
                               final filters = reportFiltersFromQueryParams(qp);
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 GeneralLedgerReportPage(
                                   businessId: businessId,
@@ -4185,7 +4185,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 JournalLedgerReportPage(
                                   businessId: businessId,
@@ -4200,7 +4200,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DetailedTafsilReportPage(
                                   businessId: businessId,
@@ -4215,7 +4215,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CumulativeTafsilReportPage(
                                   businessId: businessId,
@@ -4230,7 +4230,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PnlPeriodReportPage(
                                   businessId: businessId,
@@ -4245,7 +4245,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PnlCumulativeReportPage(
                                   businessId: businessId,
@@ -4260,7 +4260,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FinancialReportsPackagePage(
                                   businessId: businessId,
@@ -4275,7 +4275,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BalanceSheetReportPage(
                                   businessId: businessId,
@@ -4290,7 +4290,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AccountReviewReportPage(
                                   businessId: businessId,
@@ -4305,7 +4305,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ActivityLogsPage(
                                   businessId: businessId,
@@ -4320,7 +4320,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BasalamReportsOverviewPage(
                                   businessId: businessId,
@@ -4335,7 +4335,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BasalamSyncedInvoicesReportPage(
                                   businessId: businessId,
@@ -4350,7 +4350,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BasalamDeadLetterReportPage(
                                   businessId: businessId,
@@ -4365,7 +4365,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BasalamProductConflictsReportPage(
                                   businessId: businessId,
@@ -4380,7 +4380,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WooCommerceReportsOverviewPage(
                                   businessId: businessId,
@@ -4395,7 +4395,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WooCommerceRecentOrdersReportPage(
                                   businessId: businessId,
@@ -4410,7 +4410,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WooCommerceCatalogReportPage(
                                   businessId: businessId,
@@ -4425,7 +4425,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WooCommerceBridgeHealthReportPage(
                                   businessId: businessId,
@@ -4445,12 +4445,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 SettingsPage(businessId: businessId),
                               );
@@ -4466,12 +4466,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessBackupPage(businessId: businessId),
                               );
@@ -4487,7 +4487,7 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
@@ -4501,12 +4501,12 @@ class _MyAppState extends State<MyApp> {
                                 'manage_ftp',
                               );
                               if (!isOwner && !hasFtp) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessFtpBackupSettingsPage(
                                   businessId: businessId,
@@ -4529,12 +4529,12 @@ class _MyAppState extends State<MyApp> {
                                 'manage_ai_provider',
                               );
                               if (!isOwner && !hasPerm) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessAIProviderSettingsPage(
                                   businessId: businessId,
@@ -4552,12 +4552,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessRestorePage(businessId: businessId),
                               );
@@ -4573,12 +4573,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessMigrationPage(businessId: businessId),
                               );
@@ -4593,12 +4593,12 @@ class _MyAppState extends State<MyApp> {
                               // فقط مالک می‌تواند حذف کند
                               if (_authStore!.currentBusiness?.isOwner !=
                                   true) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DeleteBusinessPage(businessId: businessId),
                               );
@@ -4621,12 +4621,12 @@ class _MyAppState extends State<MyApp> {
                                     'rollback',
                                   );
                               if (!canRollback) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FiscalYearRollbackPage(businessId: businessId),
                               );
@@ -4642,12 +4642,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessInfoSettingsPage(
                                   businessId: businessId,
@@ -4665,12 +4665,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'business',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessCurrenciesSettingsPage(
                                   businessId: businessId,
@@ -4689,12 +4689,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'business',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FxRevaluationSettingsPage(
                                   businessId: businessId,
@@ -4717,12 +4717,12 @@ class _MyAppState extends State<MyApp> {
                                     'currency_revaluation',
                                     'view',
                                   )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FxAutoSyncSettingsPage(
                                   businessId: businessId,
@@ -4738,7 +4738,7 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['business_id']!,
                               );
                               if (!_authStore!.isMultiCurrency) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   Scaffold(
                                     appBar: AppBar(
@@ -4764,12 +4764,12 @@ class _MyAppState extends State<MyApp> {
                                     'settings',
                                     'business',
                                   )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PeriodEndFxRevaluationPage(
                                   businessId: businessId,
@@ -4788,12 +4788,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'business',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 QuickSalesSettingsPage(
                                   businessId: businessId,
@@ -4812,12 +4812,12 @@ class _MyAppState extends State<MyApp> {
                                 'invoices',
                                 'add',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 QuickSalesPage(
                                   businessId: businessId,
@@ -4837,12 +4837,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CreditSettingsPage(businessId: businessId),
                               );
@@ -4855,12 +4855,12 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['business_id']!,
                               );
                               if (!_authStore!.canReadSection('crm')) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessCrmSettingsPage(
                                   businessId: businessId,
@@ -4880,7 +4880,7 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
@@ -4892,12 +4892,12 @@ class _MyAppState extends State<MyApp> {
                                   ) ||
                                   _authStore!.currentBusiness?.isOwner == true;
                               if (!canBasalam) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BasalamSettingsPage(
                                   businessId: businessId,
@@ -4916,7 +4916,7 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
@@ -4928,12 +4928,12 @@ class _MyAppState extends State<MyApp> {
                                   ) ||
                                   _authStore!.currentBusiness?.isOwner == true;
                               if (!canWoo) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WoocommerceSettingsPage(
                                   businessId: businessId,
@@ -4952,7 +4952,7 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
@@ -4972,12 +4972,12 @@ class _MyAppState extends State<MyApp> {
                                     'manage',
                                   );
                               if (!canAccess) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CustomerClubSettingsPage(
                                   businessId: businessId,
@@ -4996,7 +4996,7 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
@@ -5016,12 +5016,12 @@ class _MyAppState extends State<MyApp> {
                                     'manage',
                                   );
                               if (!canAccess) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PayrollPluginGate(
                                   businessId: businessId,
@@ -5043,12 +5043,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DocumentNumberingSettingsPage(
                                   businessId: businessId,
@@ -5069,12 +5069,12 @@ class _MyAppState extends State<MyApp> {
                                     'moadian',
                                     'manage_settings',
                                   )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TaxSettingsPage(businessId: businessId),
                               );
@@ -5090,12 +5090,12 @@ class _MyAppState extends State<MyApp> {
                                 'fiscal_years',
                                 'edit',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FiscalYearSettingsPage(businessId: businessId),
                               );
@@ -5111,12 +5111,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BusinessPrintSettingsPage(
                                   businessId: businessId,
@@ -5134,12 +5134,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InvoiceSharePaymentSettingsPage(
                                   businessId: businessId,
@@ -5157,12 +5157,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InstallmentPlansPage(businessId: businessId),
                               );
@@ -5178,12 +5178,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 SmsBankAssistantSettingsPage(
                                   businessId: businessId,
@@ -5201,12 +5201,12 @@ class _MyAppState extends State<MyApp> {
                                 'settings',
                                 'join',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DocumentMonetizationBusinessPage(
                                   businessId: businessId,
@@ -5220,7 +5220,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ProductAttributesPage(
                                   businessId: businessId,
@@ -5239,12 +5239,12 @@ class _MyAppState extends State<MyApp> {
                                 'products',
                                 'view',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CatalogSpecFieldsPage(
                                   businessId: businessId,
@@ -5263,12 +5263,12 @@ class _MyAppState extends State<MyApp> {
                                 'products',
                                 'view',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ProductBulkPricesSheetPage(
                                   businessId: businessId,
@@ -5283,7 +5283,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ProductsPage(
                                   businessId: businessId,
@@ -5298,7 +5298,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 OfficeAutomationPage(businessId: businessId),
                               );
@@ -5310,7 +5310,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 FixedAssetsPage(businessId: businessId),
                               );
@@ -5322,7 +5322,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 AdvancedProductionPage(businessId: businessId),
                               );
@@ -5334,7 +5334,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 BarcodeLabelPluginGate(
                                   businessId: businessId,
@@ -5357,7 +5357,7 @@ class _MyAppState extends State<MyApp> {
                                   final h = double.tryParse(q['h'] ?? '');
                                   final roll =
                                       q['roll'] == '1' || q['roll'] == 'true';
-                                  return hesabixNoTransitionPage(
+                                  return abanNoTransitionPage(
                                     state,
                                     BarcodeLabelPluginGate(
                                       businessId: businessId,
@@ -5381,7 +5381,7 @@ class _MyAppState extends State<MyApp> {
                                   final templateId = int.parse(
                                     state.pathParameters['template_id']!,
                                   );
-                                  return hesabixNoTransitionPage(
+                                  return abanNoTransitionPage(
                                     state,
                                     BarcodeLabelPluginGate(
                                       businessId: businessId,
@@ -5400,7 +5400,7 @@ class _MyAppState extends State<MyApp> {
                                   final businessId = int.parse(
                                     state.pathParameters['business_id']!,
                                   );
-                                  return hesabixNoTransitionPage(
+                                  return abanNoTransitionPage(
                                     state,
                                     BarcodeLabelPluginGate(
                                       businessId: businessId,
@@ -5420,7 +5420,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PriceListsPage(
                                   businessId: businessId,
@@ -5438,7 +5438,7 @@ class _MyAppState extends State<MyApp> {
                               final priceListId = int.parse(
                                 state.pathParameters['price_list_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PriceListItemsPage(
                                   businessId: businessId,
@@ -5454,7 +5454,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PersonsPage(
                                   businessId: businessId,
@@ -5469,7 +5469,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ProjectsPage(
                                   businessId: businessId,
@@ -5487,7 +5487,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReceiptsPaymentsListPage(
                                   businessId: businessId,
@@ -5505,7 +5505,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 InstallmentsReportPage(
                                   businessId: businessId,
@@ -5521,7 +5521,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ExpenseIncomeListPage(
                                   businessId: businessId,
@@ -5538,7 +5538,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 TransfersPage(
                                   businessId: businessId,
@@ -5558,7 +5558,7 @@ class _MyAppState extends State<MyApp> {
                               final warehouseId = int.parse(
                                 state.pathParameters['warehouse_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarehouseLocationsPage(
                                   businessId: businessId,
@@ -5573,7 +5573,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarehousesPage(businessId: businessId),
                               );
@@ -5585,7 +5585,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarehouseDocsPage(businessId: businessId),
                               );
@@ -5600,7 +5600,7 @@ class _MyAppState extends State<MyApp> {
                               final docId = int.parse(
                                 state.pathParameters['doc_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 WarehouseDocumentDetailsPage(
                                   businessId: businessId,
@@ -5617,7 +5617,7 @@ class _MyAppState extends State<MyApp> {
                               );
                               final calendarController =
                                   ApiClient.getCalendarController();
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 StockCountPage(
                                   businessId: businessId,
@@ -5632,7 +5632,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 GoodsExpenseIncomeListPage(
                                   businessId: businessId,
@@ -5646,7 +5646,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 DocumentsPage(
                                   businessId: businessId,
@@ -5663,7 +5663,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 StorageFilesPage(businessId: businessId),
                               );
@@ -5675,7 +5675,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 StorageFileManagerPage(businessId: businessId),
                               );
@@ -5687,7 +5687,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReportTemplatesPage(
                                   businessId: businessId,
@@ -5702,7 +5702,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 HScriptReportsPage(
                                   businessId: businessId,
@@ -5717,7 +5717,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 HScriptStudioPage(
                                   businessId: businessId,
@@ -5735,7 +5735,7 @@ class _MyAppState extends State<MyApp> {
                               final reportId = int.parse(
                                 state.pathParameters['report_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 HScriptStudioPage(
                                   businessId: businessId,
@@ -5754,7 +5754,7 @@ class _MyAppState extends State<MyApp> {
                               final reportId = int.parse(
                                 state.pathParameters['report_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 HScriptRunPage(
                                   businessId: businessId,
@@ -5771,7 +5771,7 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['business_id']!,
                               );
                               final q = state.uri.queryParameters;
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReportTemplateStudioPage(
                                   businessId: businessId,
@@ -5791,7 +5791,7 @@ class _MyAppState extends State<MyApp> {
                               final templateId = int.parse(
                                 state.pathParameters['template_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReportTemplateStudioPage(
                                   businessId: businessId,
@@ -5812,7 +5812,7 @@ class _MyAppState extends State<MyApp> {
                                   state.extra is ReportTemplateHtmlEditorSeed
                                   ? state.extra as ReportTemplateHtmlEditorSeed
                                   : null;
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReportTemplateHtmlEditorPage(
                                   businessId: businessId,
@@ -5837,7 +5837,7 @@ class _MyAppState extends State<MyApp> {
                                   state.extra is ReportTemplateHtmlEditorSeed
                                   ? state.extra as ReportTemplateHtmlEditorSeed
                                   : null;
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ReportTemplateHtmlEditorPage(
                                   businessId: businessId,
@@ -5859,14 +5859,14 @@ class _MyAppState extends State<MyApp> {
                                 'marketplace',
                                 'view',
                               )) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
                               final returnTo =
                                   state.uri.queryParameters['returnTo'];
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 PluginMarketplacePage(
                                   businessId: businessId,
@@ -5892,12 +5892,12 @@ class _MyAppState extends State<MyApp> {
                                     'view',
                                   );
                               if (!allowed) {
-                                return hesabixNoTransitionPage(
+                                return abanNoTransitionPage(
                                   state,
                                   PermissionGuard.buildAccessDeniedPage(),
                                 );
                               }
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 MarketplaceInvoicesPage(
                                   businessId: businessId,
@@ -5912,7 +5912,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 ChecksPage(
                                   businessId: businessId,
@@ -5928,7 +5928,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CheckFormPage(
                                   businessId: businessId,
@@ -5947,7 +5947,7 @@ class _MyAppState extends State<MyApp> {
                               final checkId = int.tryParse(
                                 state.pathParameters['check_id'] ?? '0',
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CheckFormPage(
                                   businessId: businessId,
@@ -5964,7 +5964,7 @@ class _MyAppState extends State<MyApp> {
                               final businessId = int.parse(
                                 state.pathParameters['business_id']!,
                               );
-                              return hesabixNoTransitionPage(
+                              return abanNoTransitionPage(
                                 state,
                                 CheckReconciliationPage(
                                   businessId: businessId,

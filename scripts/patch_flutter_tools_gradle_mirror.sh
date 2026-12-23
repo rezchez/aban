@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # پچ repositories در SDK فلاتر: packages/flutter_tools/gradle/settings.gradle.kts
-# (همان سه مخزن آینهٔ Hesabix — upstream از طریق nginx، مثلاً Maven مایکت)
+# (همان سه مخزن آینهٔ Aban — upstream از طریق nginx، مثلاً Maven مایکت)
 #
 # اجرا از روت مخزن:
 #   bash scripts/patch_flutter_tools_gradle_mirror.sh
 #
-# مسیر اندروید پیش‌فرض: hesabixUI/hesabix_ui/android
-# متغیر اختیاری: ANDROID_PROJECT_DIR، HESABIX_GRADLE_MIRROR (نادیده گرفتن gradle.properties)
+# مسیر اندروید پیش‌فرض: abanUI/aban_ui/android
+# متغیر اختیاری: ANDROID_PROJECT_DIR، ABAN_GRADLE_MIRROR (نادیده گرفتن gradle.properties)
 #
 # بازگردانی نسخهٔ قبل از آخرین پچ (پشتیبان همان لحظه قبل از اعمال):
 #   bash scripts/patch_flutter_tools_gradle_mirror.sh --restore
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ANDROID_DIR="${ANDROID_PROJECT_DIR:-${REPO_ROOT}/hesabixUI/hesabix_ui/android}"
+ANDROID_DIR="${ANDROID_PROJECT_DIR:-${REPO_ROOT}/abanUI/aban_ui/android}"
 RESTORE=0
 [[ "${1:-}" == "--restore" ]] && RESTORE=1
 
@@ -34,7 +34,7 @@ if [[ -z "$flutter_sdk" || ! -d "$flutter_sdk" ]]; then
 fi
 
 TARGET="${flutter_sdk}/packages/flutter_tools/gradle/settings.gradle.kts"
-BACKUP="${TARGET}.before_hesabix_mirror"
+BACKUP="${TARGET}.before_aban_mirror"
 
 if [[ ! -f "$TARGET" ]]; then
   echo "فایل flutter_tools یافت نشد: $TARGET — نسخهٔ Flutter را بررسی کنید." >&2
@@ -61,24 +61,24 @@ if [[ "$RESTORE" -eq 1 ]]; then
   exit 0
 fi
 
-mirror="${HESABIX_GRADLE_MIRROR:-}"
+mirror="${ABAN_GRADLE_MIRROR:-}"
 if [[ -z "$mirror" && -f "$GRADLE_PROPS" ]]; then
-  mirror="$(grep '^hesabix\.gradle\.mirror=' "$GRADLE_PROPS" | head -1 | cut -d= -f2- | tr -d '\r' | tr -d ' ')"
+  mirror="$(grep '^aban\.gradle\.mirror=' "$GRADLE_PROPS" | head -1 | cut -d= -f2- | tr -d '\r' | tr -d ' ')"
 fi
 if [[ -z "$mirror" ]]; then
   mirror="https://gradle.mirror.hesabix.ir"
 fi
 mirror="${mirror%/}"
 
-export HESABIX_MIRROR_BASE="$mirror"
-export HESABIX_TARGET_FILE="$TARGET"
+export ABAN_MIRROR_BASE="$mirror"
+export ABAN_TARGET_FILE="$TARGET"
 
 python3 << 'PY'
 import os, re, sys
 from pathlib import Path
 
-base = os.environ["HESABIX_MIRROR_BASE"].rstrip("/")
-path = Path(os.environ["HESABIX_TARGET_FILE"])
+base = os.environ["ABAN_MIRROR_BASE"].rstrip("/")
+path = Path(os.environ["ABAN_TARGET_FILE"])
 text = path.read_text(encoding="utf-8")
 
 if "gradle.mirror.hesabix.ir" in text:

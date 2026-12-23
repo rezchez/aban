@@ -1,12 +1,12 @@
-# تحلیل انتقال default_currency_id از hesabixOld به hesabixpy
+# تحلیل انتقال default_currency_id از abanOld به abanpy
 
 ## خلاصه اجرایی
 
-این سند تحلیل نحوه انتقال `default_currency_id` از دیتابیس قدیمی (`hesabixOld`) به دیتابیس جدید (`hesabixpy`) را ارائه می‌دهد.
+این سند تحلیل نحوه انتقال `default_currency_id` از دیتابیس قدیمی (`abanOld`) به دیتابیس جدید (`abanpy`) را ارائه می‌دهد.
 
 ## وضعیت فعلی
 
-### دیتابیس قدیمی (hesabixOld)
+### دیتابیس قدیمی (abanOld)
 
 #### جدول `money`
 - **تعداد ارزها**: 4 ارز
@@ -35,7 +35,7 @@ id | name | label              | symbol | short_name
   - `money_id = 4` (IQD): 3 کسب و کار (0.07%)
 - **کسب و کارهای بدون money_id**: 0 (همه کسب و کارها money_id دارند)
 
-### دیتابیس جدید (hesabixpy)
+### دیتابیس جدید (abanpy)
 
 #### جدول `currencies`
 - **تعداد ارزها**: 82 ارز
@@ -119,8 +119,8 @@ SELECT
     old_money.id as old_money_id,
     new_currency.id as new_currency_id,
     old_money.name as code
-FROM hesabixOld.money old_money
-INNER JOIN hesabixpy.currencies new_currency 
+FROM abanOld.money old_money
+INNER JOIN abanpy.currencies new_currency 
     ON old_money.name = new_currency.code;
 ```
 
@@ -185,8 +185,8 @@ def create_currency_mapping(db_old, db_new) -> Dict[int, int]:
         SELECT 
             old_money.id as old_money_id,
             new_currency.id as new_currency_id
-        FROM hesabixOld.money old_money
-        INNER JOIN hesabixpy.currencies new_currency 
+        FROM abanOld.money old_money
+        INNER JOIN abanpy.currencies new_currency 
             ON old_money.name = new_currency.code
     """
     
@@ -239,8 +239,8 @@ def get_default_currency_id_for_business(
 ```sql
 -- روش صحیح برای mapping
 SELECT old_money.id, new_currency.id
-FROM hesabixOld.money old_money
-INNER JOIN hesabixpy.currencies new_currency 
+FROM abanOld.money old_money
+INNER JOIN abanpy.currencies new_currency 
     ON BINARY old_money.name = BINARY new_currency.code;
 ```
 
@@ -280,8 +280,8 @@ SELECT
     c.code,
     c.name,
     COUNT(b.id) as business_count
-FROM hesabixpy.businesses b
-INNER JOIN hesabixpy.currencies c ON b.default_currency_id = c.id
+FROM abanpy.businesses b
+INNER JOIN abanpy.currencies c ON b.default_currency_id = c.id
 GROUP BY c.id, c.code, c.name
 ORDER BY business_count DESC;
 ```

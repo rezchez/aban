@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/business_route_paths.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/services/wallet_service.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/business_route_paths.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/services/wallet_service.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/core/aban_back.dart';
 
 class AISubscriptionPage extends StatefulWidget {
   final int? businessId;
@@ -319,7 +319,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
       return Scaffold(
         appBar: AppBar(
           title: const Text('اشتراک هوش مصنوعی'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
           child: Padding(
@@ -358,7 +358,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('اشتراک هوش مصنوعی'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.businessId != null)
             IconButton(
@@ -588,7 +588,7 @@ class _SubscriptionHero extends StatelessWidget {
           if (subscription!.periodEnd != null) ...[
             const SizedBox(height: 12),
             Text(
-              'تاریخ انقضا: ${HesabixDateUtils.formatForDisplay(subscription!.periodEnd!.toLocal(), isJalali)}',
+              'تاریخ انقضا: ${AbanDateUtils.formatForDisplay(subscription!.periodEnd!.toLocal(), isJalali)}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
               ),
@@ -666,7 +666,7 @@ class _UsageSummary extends StatelessWidget {
                     avatar: Icon(Icons.hourglass_bottom,
                         size: 16, color: theme.colorScheme.primary),
                     label: Text(
-                      'تا ${HesabixDateUtils.formatForDisplay(
+                      'تا ${AbanDateUtils.formatForDisplay(
                         subscription!.periodEnd!.toLocal(),
                         isJalali,
                       )}',

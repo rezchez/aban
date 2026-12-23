@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/services/support_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
-import 'package:hesabix_ui/widgets/support/support_activity_chart.dart';
-import 'package:hesabix_ui/widgets/support/operator_inbox_list.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/services/support_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/widgets/support/sla_indicator.dart';
+import 'package:aban_ui/widgets/support/support_activity_chart.dart';
+import 'package:aban_ui/widgets/support/operator_inbox_list.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class OperatorDashboardPage extends StatefulWidget {
   final CalendarController? calendarController;

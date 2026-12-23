@@ -1,4 +1,4 @@
-# Compare Holoo opening nets (ex 005/006) vs Hesabix posted OB by account group.
+# Compare Holoo opening nets (ex 005/006) vs Aban posted OB by account group.
 # Usage: .\compare-opening-balance.ps1 -BusinessId 6823 -FiscalYearId 6894 -ApiKey <key>
 param(
     [int]$BusinessId = 6823,
@@ -14,7 +14,7 @@ $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 if (-not $ApiKey) {
-    $p = if ($env:HESABIX_API_KEY_FILE) { $env:HESABIX_API_KEY_FILE } else { Join-Path $env:USERPROFILE ".hesabix\api_key.txt" }
+    $p = if ($env:ABAN_API_KEY_FILE) { $env:ABAN_API_KEY_FILE } else { Join-Path $env:USERPROFILE ".aban\api_key.txt" }
     if (Test-Path $p) { $ApiKey = (Get-Content $p -Raw).Trim() }
 }
 if (-not $ApiKey) { throw "ApiKey required" }
@@ -45,7 +45,7 @@ foreach ($ln in $ob.data.lines) {
     $hx[$code] += [double]$ln.debit - [double]$ln.credit
 }
 
-# Expected Holoo Col -> Hesabix code groups (nets additive)
+# Expected Holoo Col -> Aban code groups (nets additive)
 $groups = @(
     @{ Name = "cash_petty"; HolooCols = @("101"); HxCodes = @("10202","10201") },
     @{ Name = "banks"; HolooCols = @("102"); HxCodes = @("10203") },
@@ -90,10 +90,10 @@ if ($diffP -gt 1.0) {
 
 $bal = [Math]::Abs([double]$ob.data.total_debit - [double]$ob.data.total_credit)
 if ($bal -gt 0.01) {
-    Write-Host "FAIL: Hesabix OB unbalanced debit-credit=$bal" -ForegroundColor Red
+    Write-Host "FAIL: Aban OB unbalanced debit-credit=$bal" -ForegroundColor Red
     $failed++
 } else {
-    Write-Host ("OK: Hesabix OB balanced total={0:N2} lines={1}" -f [double]$ob.data.total_debit, $ob.data.lines_count)
+    Write-Host ("OK: Aban OB balanced total={0:N2} lines={1}" -f [double]$ob.data.total_debit, $ob.data.lines_count)
 }
 
 if ($failed -gt 0) { Write-Host "`n$failed group(s) failed." -ForegroundColor Red; exit 1 }

@@ -177,7 +177,7 @@ Widget _buildFiscalYearSelector(...) {
 ## 🔧 تغییرات نهایی
 
 ### فایل تغییر یافته:
-- ✅ `hesabixUI/hesabix_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
+- ✅ `abanUI/aban_ui/lib/widgets/workflow/workflow_node_config_dialog.dart`
 
 ### تغییرات:
 1. ✅ بررسی `ui_type` در case `integer` و `number`

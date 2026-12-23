@@ -1,9 +1,9 @@
 <?php
 /**
  * Template Name: پشتیبانی سازمانی
- * قالب صفحه: پشتیبانی تخصصی حسابیکس
+ * قالب صفحه: پشتیبانی تخصصی آبان
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 get_header();
@@ -26,7 +26,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                 پشتیبانی حرفه‌ای برای سازمان‌ها
             </span>
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-800 leading-tight mb-5">پشتیبانی تخصصی حسابیکس</h1>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-800 leading-tight mb-5">پشتیبانی تخصصی آبان</h1>
             <p class="text-xl sm:text-2xl text-slate-600 leading-relaxed mb-4">نرم‌افزار حسابداری ابری، متن‌باز و رایگان با پشتیبانی حرفه‌ای برای کسب‌وکارها</p>
             <p class="text-slate-500 mb-10 max-w-xl mx-auto">برای شرکت‌ها و سازمان‌هایی که به راهنمایی تخصصی، توسعه سفارشی و پشتیبانی شبانه‌روزی نیاز دارند.</p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
@@ -48,14 +48,14 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
     </div>
 </section>
 
-<!-- حسابیکس - نرم‌افزار متن‌باز (دو ستون + تگ‌ها) -->
+<!-- آبان - نرم‌افزار متن‌باز (دو ستون + تگ‌ها) -->
 <section class="py-16 sm:py-20 bg-white border-y border-slate-100">
     <div class="<?php echo $wrap; ?>">
         <div class="grid lg:grid-cols-5 gap-12 lg:gap-16 items-center">
             <div class="lg:col-span-3">
                 <span class="inline-block w-10 h-1 rounded-full bg-brand-500 mb-4"></span>
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">حسابیکس — نرم‌افزار متن‌باز</h2>
-                <p class="text-slate-600 leading-relaxed mb-4">حسابیکس یک نرم‌افزار حسابداری ابری، متن‌باز و کاملاً رایگان است که می‌توانید از آن برای مدیریت مالی کسب‌وکار خود استفاده کنید.</p>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">آبان — نرم‌افزار متن‌باز</h2>
+                <p class="text-slate-600 leading-relaxed mb-4">آبان یک نرم‌افزار حسابداری ابری، متن‌باز و کاملاً رایگان است که می‌توانید از آن برای مدیریت مالی کسب‌وکار خود استفاده کنید.</p>
                 <p class="text-slate-500 leading-relaxed">با جامعه‌ای فعال از توسعه‌دهندگان، امنیت بالا و کدهای باز، بدون هیچ هزینه‌ای در اختیار شماست؛ و در عین حال با پشتیبانی سازمانی ما می‌توانید آن را کاملاً سفارشی و انعطاف‌پذیر کنید.</p>
             </div>
             <div class="lg:col-span-2">
@@ -96,7 +96,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
         <div class="text-center max-w-2xl mx-auto mb-14">
             <span class="inline-block w-10 h-1 rounded-full bg-accent-500 mb-4"></span>
             <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">پشتیبانی تخصصی برای کسب‌وکارها</h2>
-            <p class="text-slate-600 leading-relaxed">اگر شرکت یا کسب‌وکاری دارید و به پشتیبانی حرفه‌ای، قابلیت‌های سفارشی یا خدمات تخصصی برای نرم‌افزار حسابداری حسابیکس نیاز دارید، ما آماده ارائه خدمات زیر هستیم:</p>
+            <p class="text-slate-600 leading-relaxed">اگر شرکت یا کسب‌وکاری دارید و به پشتیبانی حرفه‌ای، قابلیت‌های سفارشی یا خدمات تخصصی برای نرم‌افزار حسابداری آبان نیاز دارید، ما آماده ارائه خدمات زیر هستیم:</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
@@ -148,7 +148,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                     </span>
                     <div>
                         <h3 class="text-xl font-bold text-slate-800 mb-1">آموزش و راهنمایی</h3>
-                        <p class="text-slate-500 text-sm">استفاده بهینه از حسابیکس توسط کارکنان</p>
+                        <p class="text-slate-500 text-sm">استفاده بهینه از آبان توسط کارکنان</p>
                     </div>
                 </div>
                 <p class="text-slate-600 text-sm leading-relaxed mb-5">آموزش حضوری و آنلاین، مستندات و ویدیوهای اختصاصی و پشتیبانی آموزشی مداوم برای تیم شما.</p>
@@ -188,8 +188,8 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
     <div class="<?php echo $wrap; ?>">
         <div class="text-center max-w-2xl mx-auto mb-14">
             <span class="inline-block w-10 h-1 rounded-full bg-violet-500 mb-4"></span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">مزایای پشتیبانی تخصصی حسابیکس</h2>
-            <p class="text-slate-600 leading-relaxed">چرا باید از خدمات پشتیبانی تخصصی ما برای نرم‌افزار حسابداری حسابیکس استفاده کنید؟</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">مزایای پشتیبانی تخصصی آبان</h2>
+            <p class="text-slate-600 leading-relaxed">چرا باید از خدمات پشتیبانی تخصصی ما برای نرم‌افزار حسابداری آبان استفاده کنید؟</p>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div class="enterprise-card-hover rounded-2xl border border-light-200 bg-light-50/80 p-6 shadow-sm flex gap-4">
@@ -217,7 +217,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                 <span class="w-12 h-12 rounded-xl bg-violet-500/15 flex items-center justify-center text-violet-500 font-bold flex-shrink-0">۴</span>
                 <div>
                     <h3 class="text-lg font-bold text-slate-800 mb-2">آموزش کارکنان</h3>
-                    <p class="text-slate-500 text-sm leading-relaxed">آموزش کامل کارکنان برای استفاده بهینه و بدون خطا از حسابیکس.</p>
+                    <p class="text-slate-500 text-sm leading-relaxed">آموزش کامل کارکنان برای استفاده بهینه و بدون خطا از آبان.</p>
                 </div>
             </div>
             <div class="enterprise-card-hover rounded-2xl border border-light-200 bg-light-50/80 p-6 shadow-sm flex gap-4">
@@ -243,7 +243,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
     <div class="<?php echo $wrap; ?>">
         <div class="rounded-3xl bg-gradient-to-br from-brand-500/12 via-white to-accent-500/12 border-2 border-brand-400/30 p-8 sm:p-12 text-center enterprise-cta-glow">
             <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">آماده شروع هستید؟</h2>
-            <p class="text-slate-600 mb-8 max-w-xl mx-auto leading-relaxed">برای دریافت خدمات تخصصی و <strong>مشاوره رایگان</strong> درباره نرم‌افزار حسابداری حسابیکس، همین حالا با ما تماس بگیرید.</p>
+            <p class="text-slate-600 mb-8 max-w-xl mx-auto leading-relaxed">برای دریافت خدمات تخصصی و <strong>مشاوره رایگان</strong> درباره نرم‌افزار حسابداری آبان، همین حالا با ما تماس بگیرید.</p>
             <div class="flex flex-wrap justify-center gap-6 sm:gap-8 mb-10">
                 <div class="flex items-center gap-3 text-slate-700 bg-white/80 rounded-xl px-5 py-3 shadow-sm">
                     <span class="w-10 h-10 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-600 font-bold">✓</span>
@@ -271,7 +271,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
     <div class="<?php echo $wrap; ?>">
         <span class="inline-block w-10 h-1 rounded-full bg-success-500 mb-4"></span>
         <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">سوالات متداول</h2>
-        <p class="text-slate-500 mb-10 max-w-xl">پاسخ به پرسش‌های رایج درباره پشتیبانی سازمانی حسابیکس.</p>
+        <p class="text-slate-500 mb-10 max-w-xl">پاسخ به پرسش‌های رایج درباره پشتیبانی سازمانی آبان.</p>
         <div class="grid md:grid-cols-2 gap-6">
             <div class="rounded-2xl border border-light-200 bg-light-50/50 p-6 enterprise-card-hover">
                 <h3 class="text-lg font-bold text-slate-800 mb-2">چه زمانی به پشتیبانی سازمانی نیاز داریم؟</h3>
@@ -294,8 +294,8 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                 <p class="text-slate-600 text-sm leading-relaxed">آموزش به‌صورت حضوری یا آنلاین (وبینار) انجام می‌شود. علاوه بر آن، مستندات اختصاصی و در صورت نیاز ویدیوهای آموزشی برای تیم شما تهیه می‌شود.</p>
             </div>
             <div class="rounded-2xl border border-light-200 bg-light-50/50 p-6 enterprise-card-hover">
-                <h3 class="text-lg font-bold text-slate-800 mb-2">می‌توانیم حسابیکس را روی سرور خودمان نصب کنیم؟</h3>
-                <p class="text-slate-600 text-sm leading-relaxed">بله. تیم ما نصب، پیکربندی امنیتی و راه‌اندازی حسابیکس روی سرور اختصاصی یا زیرساخت ابری شما را انجام می‌دهد و عملکرد بهینه را تضمین می‌کند.</p>
+                <h3 class="text-lg font-bold text-slate-800 mb-2">می‌توانیم آبان را روی سرور خودمان نصب کنیم؟</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">بله. تیم ما نصب، پیکربندی امنیتی و راه‌اندازی آبان روی سرور اختصاصی یا زیرساخت ابری شما را انجام می‌دهد و عملکرد بهینه را تضمین می‌کند.</p>
             </div>
             <div class="rounded-2xl border border-light-200 bg-light-50/50 p-6 enterprise-card-hover">
                 <h3 class="text-lg font-bold text-slate-800 mb-2">آیا قرارداد پشتیبانی بلندمدت دارید؟</h3>

@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once ST_PLUGIN_DIR . 'includes/class-st-cache.php';
-require_once ST_PLUGIN_DIR . 'includes/class-st-hesabix-api.php';
+require_once ST_PLUGIN_DIR . 'includes/class-st-aban-api.php';
 require_once ST_PLUGIN_DIR . 'includes/class-st-templates.php';
 require_once ST_PLUGIN_DIR . 'includes/class-st-rest.php';
 require_once ST_PLUGIN_DIR . 'includes/class-st-catalog.php';

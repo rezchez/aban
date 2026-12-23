@@ -150,7 +150,7 @@ with get_db_session() as db:
     
     plan = db.query(AIPlan).filter(AIPlan.code == "deepseek_unlimited").first()
     if plan:
-        plan.name = "پلن هوش مصنوعی حسابیکس (بهینه و کم‌مصرف)"
+        plan.name = "پلن هوش مصنوعی آبان (بهینه و کم‌مصرف)"
         plan.pricing_config = pricing_config
         plan.updated_at = datetime.utcnow()
 

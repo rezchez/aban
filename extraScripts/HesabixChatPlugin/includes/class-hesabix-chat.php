@@ -2,26 +2,26 @@
 /**
  * هسته افزونه.
  *
- * @package HesabixChat
+ * @package AbanChat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-require_once HESABIX_CHAT_PATH . 'includes/class-hesabix-chat-admin.php';
-require_once HESABIX_CHAT_PATH . 'includes/class-hesabix-chat-frontend.php';
+require_once ABAN_CHAT_PATH . 'includes/class-aban-chat-admin.php';
+require_once ABAN_CHAT_PATH . 'includes/class-aban-chat-frontend.php';
 
 /**
  * Singleton اصلی.
  */
-final class Hesabix_Chat {
+final class Aban_Chat {
 
 	/**
-	 * @var Hesabix_Chat|null
+	 * @var Aban_Chat|null
 	 */
 	private static $instance = null;
 
 	/**
-	 * @return Hesabix_Chat
+	 * @return Aban_Chat
 	 */
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -32,8 +32,8 @@ final class Hesabix_Chat {
 
 	private function __construct() {
 		if ( is_admin() ) {
-			new Hesabix_Chat_Admin();
+			new Aban_Chat_Admin();
 		}
-		new Hesabix_Chat_Frontend();
+		new Aban_Chat_Frontend();
 	}
 }

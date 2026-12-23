@@ -1,6 +1,6 @@
 [Unit]
-Description=Hesabix API (FastAPI/Uvicorn)
-Documentation=https://hesabix.com/docs/api
+Description=Aban API (FastAPI/Uvicorn)
+Documentation=https://aban.com/docs/api
 After=network.target postgresql.service redis.service
 Requires=postgresql.service
 Wants=redis.service
@@ -26,7 +26,7 @@ Environment="PYTHONHASHSEED=0"  # استفاده از hash randomization برا�
 # با 12 هسته CPU: 24 worker برای بهینه‌سازی عملکرد و کاهش تاخیر
 # ! = اجرا با root: daemon-reload + در صورت نبود وابستگی، نصب از آینه (مثل deploy.sh)
 TimeoutStartSec=300
-ExecStartPre=!/var/www/arc/abanAPI/deployment/systemd/hesabix-api-prestart.sh
+ExecStartPre=!/var/www/arc/abanAPI/deployment/systemd/aban-api-prestart.sh
 ExecStartPre=/var/www/arc/abanAPI/.venv/bin/python -m alembic -c /var/www/arc/abanAPI/alembic.ini upgrade head
 ExecStart=/var/www/arc/abanAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 24 --log-level warning
 
@@ -41,7 +41,7 @@ Environment="LOG_LEVEL=WARNING"
 Environment="LOG_FORMAT=json"
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=hesabix-api
+SyslogIdentifier=aban-api
 
 # Security
 NoNewPrivileges=true

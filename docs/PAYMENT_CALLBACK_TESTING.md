@@ -131,22 +131,22 @@ https://hsxn.hesabix.ir/api/v1/wallet/payments/callback/bitpay?tx_id=XX&trans_id
 ```bash
 # موفق
 adb shell am start -W -a android.intent.action.VIEW \
-  -d "hesabix://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
+  -d "aban://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
 
 # ناموفق
 adb shell am start -W -a android.intent.action.VIEW \
-  -d "hesabix://payment/callback?tx_id=29&status=failed&ref=123457"
+  -d "aban://payment/callback?tx_id=29&status=failed&ref=123457"
 ```
 
 **iOS (Simulator):**
 ```bash
 # موفق
 xcrun simctl openurl booted \
-  "hesabix://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
+  "aban://payment/callback?tx_id=28&status=success&amount=100000&ref=123456"
 
 # ناموفق
 xcrun simctl openurl booted \
-  "hesabix://payment/callback?tx_id=29&status=failed&ref=123457"
+  "aban://payment/callback?tx_id=29&status=failed&ref=123457"
 ```
 
 ---
@@ -156,13 +156,13 @@ xcrun simctl openurl booted \
 ### لاگ‌های API:
 ```bash
 # مشاهده لاگ‌های real-time
-journalctl -u hesabix-api -f
+journalctl -u aban-api -f
 
 # جستجوی تراکنش خاص
-journalctl -u hesabix-api | grep "tx_id.*28"
+journalctl -u aban-api | grep "tx_id.*28"
 
 # بررسی commit های موفق
-journalctl -u hesabix-api | grep "create_top_up_request_completed"
+journalctl -u aban-api | grep "create_top_up_request_completed"
 ```
 
 ### بررسی تراکنش در دیتابیس:
@@ -170,7 +170,7 @@ journalctl -u hesabix-api | grep "create_top_up_request_completed"
 cd /var/www/ark/abanAPI && source .venv/bin/activate
 python3 << 'EOF'
 from sqlalchemy import create_engine, text
-engine = create_engine("mysql+pymysql://root:your_password@localhost:3306/hesabixpy")
+engine = create_engine("mysql+pymysql://root:your_password@localhost:3306/abanpy")
 with engine.connect() as conn:
     result = conn.execute(text("SELECT * FROM wallet_transactions ORDER BY id DESC LIMIT 5"))
     for row in result:
@@ -258,7 +258,7 @@ EOF
 اگر تمام تست‌ها موفق بودند، سیستم پرداخت شما آماده است! 🚀
 
 برای سوالات یا مشکلات، به مستندات زیر مراجعه کنید:
-- `/var/www/ark/hesabixUI/DEEP_LINK_INTEGRATION.md`
+- `/var/www/ark/abanUI/DEEP_LINK_INTEGRATION.md`
 - `/var/www/ark/abanAPI/templates/payment/`
 - `/var/www/ark/abanAPI/app/core/payment_response.py`
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Shared Let's Encrypt helpers for Hesabix deploy, update, nginx, and SSL management.
+# Shared Let's Encrypt helpers for Aban deploy, update, nginx, and SSL management.
 
 # Returns live cert directory path on stdout, or non-zero if none found.
 # Optional env: SSL_LETSENCRYPT_LIVE=/etc/letsencrypt/live/arc.example.com (SAN must include domain)
-hesabix_pick_letsencrypt_live_for_domain() {
+aban_pick_letsencrypt_live_for_domain() {
   local dom="$1"
   [[ -z "${dom}" ]] && return 1
   if [[ -n "${SSL_LETSENCRYPT_LIVE:-}" ]] && [[ -f "${SSL_LETSENCRYPT_LIVE}/fullchain.pem" ]]; then
@@ -27,7 +27,7 @@ hesabix_pick_letsencrypt_live_for_domain() {
   return 1
 }
 
-hesabix_nginx_ssl_block_for_live_dir() {
+aban_nginx_ssl_block_for_live_dir() {
   local live="$1"
   [[ -z "${live}" ]] || [[ ! -f "${live}/fullchain.pem" ]] && return 0
   echo "  listen 443 ssl;"
@@ -41,13 +41,13 @@ hesabix_nginx_ssl_block_for_live_dir() {
   fi
 }
 
-hesabix_domain_has_ssl() {
+aban_domain_has_ssl() {
   local dom="$1"
-  hesabix_pick_letsencrypt_live_for_domain "${dom}" >/dev/null 2>&1
+  aban_pick_letsencrypt_live_for_domain "${dom}" >/dev/null 2>&1
 }
 
-hesabix_resolve_ui_public_scheme() {
-  if hesabix_pick_letsencrypt_live_for_domain "${UI_DOMAIN:-}" >/dev/null 2>&1; then
+aban_resolve_ui_public_scheme() {
+  if aban_pick_letsencrypt_live_for_domain "${UI_DOMAIN:-}" >/dev/null 2>&1; then
     printf '%s' "https"
     return 0
   fi

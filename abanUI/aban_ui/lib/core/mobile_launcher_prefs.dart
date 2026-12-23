@@ -7,7 +7,7 @@ enum MobileBusinessEntryMode { standard, launcher }
 /// تنظیمات محلی لانچر موبایل؛ هر کلید به ازای شناسهٔ کاربر جدا می‌شود (از اشتراک داده بین حساب‌ها جلوگیری می‌شود).
 class MobileLauncherPrefs {
   static const defaultBackgroundArgb = 0xFF0F4C81;
-  static const String themePrimaryFallbackKey = 'hesabix_theme_primary_argb';
+  static const String themePrimaryFallbackKey = 'aban_theme_primary_argb';
   static const int defaultGridColumns = 3;
   static const int defaultGridRows = 4;
 

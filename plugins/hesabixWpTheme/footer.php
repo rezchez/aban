@@ -2,7 +2,7 @@
 /**
  * فوتر — ستون‌ها فقط وقتی ویجت دارند نمایش داده می‌شوند؛ وگرنه تک‌ستونه
  *
- * @package Hesabix2
+ * @package Aban2
  */
 
 $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';

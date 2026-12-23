@@ -4,7 +4,7 @@ Imports Newtonsoft.Json
 
 ''' <summary>
 ''' اجرای بدون UI: اطلاعات پایه + سال مالی/افتتاحیه روی کسب‌وکار تست.
-''' Usage: Holoo2Hesabix.exe --e2e-opening --api-key KEY [--business-id N | --create-business NAME]
+''' Usage: Holoo2Aban.exe --e2e-opening --api-key KEY [--business-id N | --create-business NAME]
 ''' </summary>
 Friend NotInheritable Class E2eOpeningRunner
     Private Sub New()
@@ -27,7 +27,7 @@ Friend NotInheritable Class E2eOpeningRunner
         Dim baseUrl = If(Arg(args, "--api-base"), MigrationSession.DefaultApiBaseUrl)
         Dim outDir = Arg(args, "--out")
         If String.IsNullOrWhiteSpace(outDir) Then
-            outDir = "d:\hesabixArc\.eyeban"
+            outDir = "d:\abanArc\.eyeban"
         End If
         outDir = Path.GetFullPath(outDir)
         Directory.CreateDirectory(outDir)
@@ -80,7 +80,7 @@ Friend NotInheritable Class E2eOpeningRunner
         resultPath As String,
         log As Action(Of String)
     ) As Task(Of Integer)
-        Dim api As New HesabixApiClient()
+        Dim api As New AbanApiClient()
         api.Configure(baseUrl, apiKey)
         Dim currentUser = Await api.GetMeAsync().ConfigureAwait(False)
         log("auth ok user=" & currentUser.DisplayName)
@@ -285,7 +285,7 @@ Friend NotInheritable Class E2eOpeningRunner
             .fiscalYears = If(session.Preflight Is Nothing, New List(Of Object)(),
                 session.Preflight.FiscalYears.Select(Function(y) New With {
                     .title = y.Title,
-                    .hesabixId = y.HesabixId,
+                    .abanId = y.AbanId,
                     .start = y.StartDate.ToString("yyyy-MM-dd"),
                     .end = y.EndDate.ToString("yyyy-MM-dd")
                 }).Cast(Of Object)().ToList())

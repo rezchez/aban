@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hesabix_ui/config/app_config.dart';
+import 'package:aban_ui/config/app_config.dart';
 
 void main() {
   group('AppConfig.resolveApiBaseUrl', () {

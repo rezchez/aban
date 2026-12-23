@@ -3,11 +3,11 @@ param(
     [int]$BusinessId = 6823,
     [int]$TargetInvoices = 22789,
     [int]$MaxHours = 36,
-    [string]$RunScript = "d:\hesabixArc\extraScripts\migration\holoo2hesabix\scripts\run-full-e2e.ps1"
+    [string]$RunScript = "d:\abanArc\extraScripts\migration\holoo2aban\scripts\run-full-e2e.ps1"
 )
 $ErrorActionPreference = "Continue"
-$log = "d:\hesabixArc\.eyeban\e2e-watchdog.txt"
-$pidFile = "d:\hesabixArc\.eyeban\e2e-full-pid.txt"
+$log = "d:\abanArc\.eyeban\e2e-watchdog.txt"
+$pidFile = "d:\abanArc\.eyeban\e2e-full-pid.txt"
 $deadline = (Get-Date).AddHours($MaxHours)
 function Log([string]$m) {
   $line = "$(Get-Date -Format 's') $m"
@@ -16,7 +16,7 @@ function Log([string]$m) {
 }
 function DoneCount() {
   try {
-    $j = Get-Content "$env:LOCALAPPDATA\Holoo2Hesabix\checkpoints\biz${BusinessId}_Holoo1.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    $j = Get-Content "$env:LOCALAPPDATA\Holoo2Aban\checkpoints\biz${BusinessId}_Holoo1.json" -Raw -Encoding UTF8 | ConvertFrom-Json
     return @($j.Modules.Invoices.Done.PSObject.Properties).Count
   } catch { return -1 }
 }

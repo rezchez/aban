@@ -142,7 +142,7 @@ raise ApiError(
 ### **۲. فرانت (Frontend)**
 
 #### **الف) افزودن متد `checkAvailability` به `AIService`**
-**فایل**: `hesabixUI/hesabix_ui/lib/services/ai_service.dart`
+**فایل**: `abanUI/aban_ui/lib/services/ai_service.dart`
 
 ```dart
 Future<Map<String, dynamic>> checkAvailability({
@@ -162,7 +162,7 @@ Future<Map<String, dynamic>> checkAvailability({
 ```
 
 #### **ب) پیاده‌سازی چک پیشگیرانه در `AIChatDialog`**
-**فایل**: `hesabixUI/hesabix_ui/lib/widgets/ai/ai_chat_dialog.dart`
+**فایل**: `abanUI/aban_ui/lib/widgets/ai/ai_chat_dialog.dart`
 
 **ویژگی‌های اضافه شده**:
 

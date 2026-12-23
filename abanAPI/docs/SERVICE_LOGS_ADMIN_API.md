@@ -6,7 +6,7 @@ The UI path **Profile → System settings → Service logs** calls these endpoin
 
 - Linux with **systemd**.
 - `journalctl` and `systemctl` are on `PATH` for the API process.
-- Journald on that host actually contains logs for the allowed units (`hesabix-api`, `hesabix-rq-worker`, `hesabix-notification-moderation`).
+- Journald on that host actually contains logs for the allowed units (`aban-api`, `aban-rq-worker`, `aban-notification-moderation`).
 
 ## When it returns 503
 
@@ -21,13 +21,13 @@ If the API user cannot read journald directly, you can allow a tightly-scoped no
 1) Set:
 
 ```bash
-HESABIX_ALLOW_SUDO_JOURNALCTL=1
+ABAN_ALLOW_SUDO_JOURNALCTL=1
 ```
 
 2) Add a restricted sudoers rule for the API runtime user (example):
 
 ```sudoers
-hesabix ALL=(root) NOPASSWD: /usr/bin/journalctl
+aban ALL=(root) NOPASSWD: /usr/bin/journalctl
 ```
 
 The API uses `sudo -n journalctl ...` only when direct `journalctl` fails with a permission-style error (or when the env is enabled explicitly).
@@ -38,7 +38,7 @@ Mount the host journal socket (preferred on most distros):
 
 ```yaml
 services:
-  hesabix-api:
+  aban-api:
     volumes:
       - /run/systemd/journal/socket:/run/systemd/journal/socket
 ```

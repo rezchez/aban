@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/core/date_utils.dart' as Hd;
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/business_user_model.dart';
-import 'package:hesabix_ui/services/business_user_service.dart';
-import 'package:hesabix_ui/services/distribution_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/distribution/distribution_form_helpers.dart';
-import 'package:hesabix_ui/widgets/distribution/distribution_ui_helpers.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/core/date_utils.dart' as Hd;
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/business_user_model.dart';
+import 'package:aban_ui/services/business_user_service.dart';
+import 'package:aban_ui/services/distribution_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/distribution/distribution_form_helpers.dart';
+import 'package:aban_ui/widgets/distribution/distribution_ui_helpers.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
 
 /// مدیریت هدف فروش ویزیتورها (داخل تب مدیریت).
 class DistributionTargetsSection extends StatefulWidget {
@@ -131,7 +131,7 @@ class _DistributionTargetsSectionState extends State<DistributionTargetsSection>
                   onChanged: (v) => setD(() => metric = v ?? 'amount'),
                 ),
                 ListTile(
-                  title: Text(Hd.HesabixDateUtils.formatForDisplay(periodStart, _jalali)),
+                  title: Text(Hd.AbanDateUtils.formatForDisplay(periodStart, _jalali)),
                   subtitle: Text(t.distributionSelectDate),
                   onTap: () async {
                     final d = await showAdaptiveDatePicker(

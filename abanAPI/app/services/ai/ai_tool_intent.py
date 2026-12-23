@@ -46,7 +46,7 @@ _KEYWORD_CATEGORIES: List[tuple[str, str]] = [
     (r"هزینه|درآمد|expense|income|مالی", "financial"),
     (r"اتوماسیون|automation|workflow|گردش\s*کار|اجرای\s*workflow|تریگر\s*workflow", "workflow"),
     (r"کیف\s*پول|wallet|درگاه\s*پرداخت|سرفصل|حساب\s*کل", "financial"),
-    (r"hscript|اچ[\s\-]*اسکریپت|اسکریپت\s*حسابیکس", "hscript"),
+    (r"hscript|اچ[\s\-]*اسکریپت|اسکریپت\s*آبان", "hscript"),
     (
         r"حافظه\s*دستیار|دستورات\s*همیشگی|چی\s*درباره(?:‌|\s)*من|"
         r"what do you (?:know|remember) about me|از حافظه|"

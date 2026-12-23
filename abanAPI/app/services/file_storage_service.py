@@ -425,13 +425,13 @@ class FileStorageService:
 
     # Helper methods
     async def _get_local_file_path(self, stored_name: str, config_data: Dict) -> str:
-        base_path = config_data.get("base_path", "/tmp/hesabix_files")
+        base_path = config_data.get("base_path", "/tmp/aban_files")
         os.makedirs(base_path, exist_ok=True)
         return os.path.join(base_path, stored_name)
 
     async def _get_ftp_file_path(self, stored_name: str, config_data: Dict) -> str:
         # برای FTP، مسیر نسبی را برمی‌گردانیم
-        base_path = config_data.get("base_path", "/hesabix_files")
+        base_path = config_data.get("base_path", "/aban_files")
         return f"{base_path}/{stored_name}"
 
     async def _save_file_to_storage(self, content: bytes, file_path: str, storage_config: StorageConfig):

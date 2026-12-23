@@ -8,7 +8,7 @@ import '../../models/workflow_editor_state.dart';
 import '../../utils/workflow_constants.dart';
 import 'workflow_connection_painter.dart';
 import 'workflow_node_widget.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 /// Canvas اصلی برای نمایش و ویرایش workflow
 class WorkflowCanvas extends StatefulWidget {

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/widgets/date_input_field.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/widgets/date_input_field.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/business_subpage_back_leading.dart';
+import 'package:aban_ui/services/list_filter_preferences_service.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class ActivityLogsPage extends StatefulWidget {
   final int businessId;
@@ -92,7 +92,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
     if (value == null) return '';
     
     // استفاده از helper موجود
-    return HesabixDateUtils.formatForDisplay(
+    return AbanDateUtils.formatForDisplay(
       value is DateTime ? value : (value is String ? DateTime.tryParse(value) : null),
       widget.calendarController.isJalali,
     );

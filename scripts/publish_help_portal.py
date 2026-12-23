@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish help articles via hesabix-portal login (captcha required).
+"""Publish help articles via aban-portal login (captcha required).
 
 Usage:
   python3 scripts/publish_help_portal.py CAPTCHA_CODE [article...]
@@ -22,7 +22,7 @@ from pathlib import Path
 
 USER = "support@hesabix.ir"
 PWD = "@@babaK24055"
-REST_PORTAL = "https://hesabix.ir/wp-json/hesabix-portal/v1"
+REST_PORTAL = "https://hesabix.ir/wp-json/aban-portal/v1"
 REST_HELP = "https://hesabix.ir/wp-json/wp/v2/help"
 
 

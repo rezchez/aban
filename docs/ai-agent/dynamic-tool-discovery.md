@@ -31,7 +31,7 @@
 
 ## 2. Current Architecture
 
-پروژه یک بک‌اند FastAPI (`abanAPI`) و کلاینت Flutter (`hesabixUI`) است. Agent داخل بک‌اند اجرا می‌شود؛ UI فقط SSE/REST مصرف می‌کند.
+پروژه یک بک‌اند FastAPI (`abanAPI`) و کلاینت Flutter (`abanUI`) است. Agent داخل بک‌اند اجرا می‌شود؛ UI فقط SSE/REST مصرف می‌کند.
 
 ```mermaid
 flowchart TB
@@ -569,7 +569,7 @@ MAX_TOOLS_AUTONOMOUS = 128      # supervised/autonomous؛ write حذف نمی‌
 3. **دو سطح افشا:** (الف) نام + یک خط توضیح برای جستجو؛ (ب) Schema کامل فقط برای Top-K.
 4. **Keyword فعلی را دور نریزید؛** آن را لایهٔ ارزان اول کنید.
 5. **Embedding را روی زیرساخت دانشنامهٔ موجود بگذارید** نه Vector DB جدید در Phase اول.
-6. **Provider-agnostic بماند:** کشف داخل Hesabix؛ به LLM فقط OpenAI-shaped subset.
+6. **Provider-agnostic بماند:** کشف داخل Aban؛ به LLM فقط OpenAI-shaped subset.
 
 ```mermaid
 flowchart TB

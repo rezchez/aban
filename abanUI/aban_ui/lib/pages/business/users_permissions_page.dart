@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -13,7 +13,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
 import '../../widgets/jalali_date_picker.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 DateTime _membershipEndOfLocalDayUtc(DateTime d) {
   final endLocal = DateTime(d.year, d.month, d.day, 23, 59, 59);
@@ -332,7 +332,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
               ),
               child: Row(
                 children: [
-                  HesabixBackButton(businessId: int.parse(widget.businessId)),
+                  AbanBackButton(businessId: int.parse(widget.businessId)),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -542,7 +542,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
                   child: Text(
                     _addMembershipEndDate == null
                         ? t.businessMembershipLimited
-                        : HesabixDateUtils.formatForDisplay(
+                        : AbanDateUtils.formatForDisplay(
                             _addMembershipEndDate!,
                             widget.calendarController.isJalali,
                           ),
@@ -840,7 +840,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     if (d == null) {
       return t.businessMembershipUnlimited;
     }
-    final formatted = HesabixDateUtils.formatForDisplay(d, widget.calendarController.isJalali);
+    final formatted = AbanDateUtils.formatForDisplay(d, widget.calendarController.isJalali);
     return t.businessMembershipUntil(formatted);
   }
 
@@ -1462,7 +1462,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
                 child: Text(
                   _membershipEndDate == null
                       ? t.businessMembershipLimited
-                      : HesabixDateUtils.formatForDisplay(
+                      : AbanDateUtils.formatForDisplay(
                           _membershipEndDate!,
                           widget.calendarController.isJalali,
                         ),

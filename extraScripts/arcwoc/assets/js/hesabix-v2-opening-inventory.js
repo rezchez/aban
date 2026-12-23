@@ -6,44 +6,44 @@
 
 	function resetActiveJob() {
 		activeJobId = '';
-		$('#hesabix_v2_obinv_cancel').hide().prop('disabled', false);
-		$('#hesabix_v2_obinv_cancel_hint').hide();
+		$('#aban_v2_obinv_cancel').hide().prop('disabled', false);
+		$('#aban_v2_obinv_cancel_hint').hide();
 	}
 
 	function s(key) {
-		return (window.hesabix_v2_ob_inv && window.hesabix_v2_ob_inv.strings && window.hesabix_v2_ob_inv.strings[key]) || '';
+		return (window.aban_v2_ob_inv && window.aban_v2_ob_inv.strings && window.aban_v2_ob_inv.strings[key]) || '';
 	}
 
 	function prereq() {
-		return (window.hesabix_v2_ob_inv && window.hesabix_v2_ob_inv.prereq) || {};
+		return (window.aban_v2_ob_inv && window.aban_v2_ob_inv.prereq) || {};
 	}
 
 	function checklist() {
-		if (!window.hesabix_v2_ob_inv) {
+		if (!window.aban_v2_ob_inv) {
 			return {};
 		}
-		if (!window.hesabix_v2_ob_inv.checklist) {
-			window.hesabix_v2_ob_inv.checklist = {};
+		if (!window.aban_v2_ob_inv.checklist) {
+			window.aban_v2_ob_inv.checklist = {};
 		}
-		return window.hesabix_v2_ob_inv.checklist;
+		return window.aban_v2_ob_inv.checklist;
 	}
 
 	function setPrereqFromResponse(data) {
-		if (!window.hesabix_v2_ob_inv || !data) {
+		if (!window.aban_v2_ob_inv || !data) {
 			return;
 		}
 		if (data.prereq) {
-			window.hesabix_v2_ob_inv.prereq = data.prereq;
+			window.aban_v2_ob_inv.prereq = data.prereq;
 		}
 		if (data.checklist) {
-			window.hesabix_v2_ob_inv.checklist = data.checklist;
+			window.aban_v2_ob_inv.checklist = data.checklist;
 		}
 		refreshChecklistUi();
 	}
 
 	function refreshWarehouseRowOnly() {
 		var c = checklist();
-		var def = parseInt($('#hesabix_v2_default_warehouse_id').val() || '0', 10);
+		var def = parseInt($('#aban_v2_default_warehouse_id').val() || '0', 10);
 		var ov = parseInt($('#ob_inv_warehouse_override').val() || '0', 10);
 		c.warehouse = ov > 0 || def > 0;
 		refreshChecklistUi();
@@ -51,7 +51,7 @@
 
 	function refreshChecklistUi() {
 		var c = checklist();
-		$('#hesabix_v2_obinv_checklist li[data-key]').each(function () {
+		$('#aban_v2_obinv_checklist li[data-key]').each(function () {
 			var k = $(this).attr('data-key');
 			var ok = !!c[k];
 			$(this).toggleClass('is-ok', ok).toggleClass('is-bad', !ok);
@@ -59,17 +59,17 @@
 	}
 
 	function logLine(t) {
-		var $log = $('#hesabix_v2_obinv_log');
+		var $log = $('#aban_v2_obinv_log');
 		$log.show().append(document.createTextNode(t + '\n'));
 	}
 
 	function toggleEquityRow() {
 		var on = $('#ob_inv_auto_balance').is(':checked');
-		$('.hesabix-v2-obinv-equity-row').toggle(on);
+		$('.aban-v2-obinv-equity-row').toggle(on);
 	}
 
 	function accountSearchQuery() {
-		return ($('#hesabix_v2_obinv_account_search').val() || '').trim().toLowerCase();
+		return ($('#aban_v2_obinv_account_search').val() || '').trim().toLowerCase();
 	}
 
 	function filterAccountsList(all, q) {
@@ -132,7 +132,7 @@
 		var eqSel = $('#ob_inv_equity_account_id');
 		var invKeep = invSel.val();
 		var eqKeep = eqSel.val();
-		var $ini = $('#hesabix-v2-obinv-initial');
+		var $ini = $('#aban-v2-obinv-initial');
 		var invInit = parseInt($ini.attr('data-inventory-id') || '0', 10);
 		var eqInit = parseInt($ini.attr('data-equity-id') || '0', 10);
 		var q = accountSearchQuery();
@@ -161,10 +161,10 @@
 	}
 
 	function loadAccounts(cb) {
-		$('#hesabix_v2_obinv_status').text(s('loadAccounts'));
-		$.post(window.hesabix_v2_ob_inv.ajax_url, {
-			action: 'hesabix_v2_opening_inventory_accounts',
-			nonce: window.hesabix_v2_ob_inv.nonce,
+		$('#aban_v2_obinv_status').text(s('loadAccounts'));
+		$.post(window.aban_v2_ob_inv.ajax_url, {
+			action: 'aban_v2_opening_inventory_accounts',
+			nonce: window.aban_v2_ob_inv.nonce,
 		})
 			.done(function (res) {
 				if (res && res.success && res.data && res.data.accounts) {
@@ -212,7 +212,7 @@
 		}
 		var wh = parseInt($('#ob_inv_warehouse_override').val() || '0', 10);
 		if (wh < 1) {
-			var savedWh = $('#hesabix_v2_default_warehouse_id').val();
+			var savedWh = $('#aban_v2_default_warehouse_id').val();
 			if (!savedWh || savedWh === '0' || savedWh === '') {
 				return s('needWarehouse');
 			}
@@ -263,7 +263,7 @@
 	}
 
 	function renderPreview(data) {
-		var $box = $('#hesabix_v2_obinv_preview_box');
+		var $box = $('#aban_v2_obinv_preview_box');
 		if (!data) {
 			$box.empty().attr('hidden', true);
 			return;
@@ -298,9 +298,9 @@
 	}
 
 	function updateProgress(cursor, total) {
-		var $wrap = $('#hesabix_v2_obinv_progress_wrap');
-		var $p = $('#hesabix_v2_obinv_progress');
-		var $lbl = $('#hesabix_v2_obinv_progress_label');
+		var $wrap = $('#aban_v2_obinv_progress_wrap');
+		var $p = $('#aban_v2_obinv_progress');
+		var $lbl = $('#aban_v2_obinv_progress_label');
 		if (cursor == null || total == null || total < 1) {
 			$wrap.hide();
 			return;
@@ -312,16 +312,16 @@
 	}
 
 	function hideProgress() {
-		$('#hesabix_v2_obinv_progress_wrap').hide();
-		$('#hesabix_v2_obinv_progress').attr('value', 0);
+		$('#aban_v2_obinv_progress_wrap').hide();
+		$('#aban_v2_obinv_progress').attr('value', 0);
 	}
 
 	function confirmPostIfNeeded() {
 		if (!$('#ob_inv_do_post').is(':checked')) {
 			return true;
 		}
-		var phrase = (window.hesabix_v2_ob_inv && window.hesabix_v2_ob_inv.post_confirm_phrase)
-			? String(window.hesabix_v2_ob_inv.post_confirm_phrase).trim()
+		var phrase = (window.aban_v2_ob_inv && window.aban_v2_ob_inv.post_confirm_phrase)
+			? String(window.aban_v2_ob_inv.post_confirm_phrase).trim()
 			: '';
 		if (!phrase) {
 			return window.confirm(s('confirmPostDanger'));
@@ -336,13 +336,13 @@
 
 	function runBatches(jobId, onDone) {
 		activeJobId = jobId;
-		$('#hesabix_v2_obinv_cancel').show();
-		$('#hesabix_v2_obinv_cancel_hint').show();
+		$('#aban_v2_obinv_cancel').show();
+		$('#aban_v2_obinv_cancel_hint').show();
 		function one() {
-			$('#hesabix_v2_obinv_status').text(s('running'));
-			$.post(window.hesabix_v2_ob_inv.ajax_url, {
-				action: 'hesabix_v2_opening_inventory_batch',
-				nonce: window.hesabix_v2_ob_inv.nonce,
+			$('#aban_v2_obinv_status').text(s('running'));
+			$.post(window.aban_v2_ob_inv.ajax_url, {
+				action: 'aban_v2_opening_inventory_batch',
+				nonce: window.aban_v2_ob_inv.nonce,
 				job_id: jobId,
 			})
 				.done(function (res) {
@@ -354,8 +354,8 @@
 								logLine('#' + r.wc_id + ' — ' + (r.message || '') + (r.ok ? ' ✓' : ' ✗'));
 							});
 						}
-						$('#hesabix_v2_obinv_status').text(msg);
-						$('#hesabix_v2_obinv_run').prop('disabled', false);
+						$('#aban_v2_obinv_status').text(msg);
+						$('#aban_v2_obinv_run').prop('disabled', false);
 						hideProgress();
 						resetActiveJob();
 						return;
@@ -365,8 +365,8 @@
 						hideProgress();
 						var cmsg = d.message || s('stoppedBetweenBatches');
 						logLine(cmsg);
-						$('#hesabix_v2_obinv_status').text(cmsg);
-						$('#hesabix_v2_obinv_run').prop('disabled', false);
+						$('#aban_v2_obinv_status').text(cmsg);
+						$('#aban_v2_obinv_run').prop('disabled', false);
 						resetActiveJob();
 						return;
 					}
@@ -397,8 +397,8 @@
 							logLine('#' + r.wc_id + ' — ' + (r.message || ''));
 						});
 					}
-					$('#hesabix_v2_obinv_status').text(msg);
-					$('#hesabix_v2_obinv_run').prop('disabled', false);
+					$('#aban_v2_obinv_status').text(msg);
+					$('#aban_v2_obinv_run').prop('disabled', false);
 					hideProgress();
 					resetActiveJob();
 				});
@@ -408,20 +408,20 @@
 
 	function finalizeJob(jobId, onDone) {
 		resetActiveJob();
-		$('#hesabix_v2_obinv_status').text(s('finalizing'));
-		$.post(window.hesabix_v2_ob_inv.ajax_url, {
-			action: 'hesabix_v2_opening_inventory_finalize',
-			nonce: window.hesabix_v2_ob_inv.nonce,
+		$('#aban_v2_obinv_status').text(s('finalizing'));
+		$.post(window.aban_v2_ob_inv.ajax_url, {
+			action: 'aban_v2_opening_inventory_finalize',
+			nonce: window.aban_v2_ob_inv.nonce,
 			job_id: jobId,
 		})
 			.done(function (res) {
 				if (!res || !res.success) {
 					var msg = (res && res.data && res.data.message) || s('genericFail');
-					$('#hesabix_v2_obinv_status').text(msg);
-					$('#hesabix_v2_obinv_run').prop('disabled', false);
+					$('#aban_v2_obinv_status').text(msg);
+					$('#aban_v2_obinv_run').prop('disabled', false);
 					return;
 				}
-				$('#hesabix_v2_obinv_status').text(res.data && res.data.message ? res.data.message : s('done'));
+				$('#aban_v2_obinv_status').text(res.data && res.data.message ? res.data.message : s('done'));
 				if (onDone) {
 					onDone();
 				}
@@ -431,16 +431,16 @@
 				if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
 					msg = xhr.responseJSON.data.message;
 				}
-				$('#hesabix_v2_obinv_status').text(msg);
-				$('#hesabix_v2_obinv_run').prop('disabled', false);
+				$('#aban_v2_obinv_status').text(msg);
+				$('#aban_v2_obinv_run').prop('disabled', false);
 			});
 	}
 
 	$(function () {
-		if (!window.hesabix_v2_ob_inv) {
+		if (!window.aban_v2_ob_inv) {
 			return;
 		}
-		if (window.hesabix_v2_ob_inv.completed) {
+		if (window.aban_v2_ob_inv.completed) {
 			return;
 		}
 
@@ -450,23 +450,23 @@
 		$('#ob_inv_auto_balance').on('change', toggleEquityRow);
 		toggleEquityRow();
 
-		$('#hesabix_v2_default_warehouse_id').on('change', refreshWarehouseRowOnly);
+		$('#aban_v2_default_warehouse_id').on('change', refreshWarehouseRowOnly);
 		$('#ob_inv_warehouse_override').on('input change', refreshWarehouseRowOnly);
 
-		$('#hesabix_v2_obinv_load_accounts').on('click', function () {
+		$('#aban_v2_obinv_load_accounts').on('click', function () {
 			loadAccounts(function (ok, err) {
-				$('#hesabix_v2_obinv_status').text(ok ? '' : err || s('accountsError'));
+				$('#aban_v2_obinv_status').text(ok ? '' : err || s('accountsError'));
 			});
 		});
 
-		$('#hesabix_v2_obinv_preview').on('click', function () {
+		$('#aban_v2_obinv_preview').on('click', function () {
 			var $btn = $(this);
 			$btn.prop('disabled', true);
-			$('#hesabix_v2_obinv_status').text(s('previewLoading'));
+			$('#aban_v2_obinv_status').text(s('previewLoading'));
 			$.post(
-				window.hesabix_v2_ob_inv.ajax_url,
+				window.aban_v2_ob_inv.ajax_url,
 				$.extend(
-					{ action: 'hesabix_v2_opening_inventory_preview', nonce: window.hesabix_v2_ob_inv.nonce },
+					{ action: 'aban_v2_opening_inventory_preview', nonce: window.aban_v2_ob_inv.nonce },
 					collectPreviewPayload()
 				)
 			)
@@ -474,12 +474,12 @@
 					$btn.prop('disabled', false);
 					if (!res || !res.success || !res.data) {
 						var msg = (res && res.data && res.data.message) || s('genericFail');
-						$('#hesabix_v2_obinv_status').text(msg);
+						$('#aban_v2_obinv_status').text(msg);
 						return;
 					}
 					setPrereqFromResponse(res.data);
 					renderPreview(res.data);
-					$('#hesabix_v2_obinv_status').text('');
+					$('#aban_v2_obinv_status').text('');
 				})
 				.fail(function (xhr) {
 					$btn.prop('disabled', false);
@@ -487,18 +487,18 @@
 					if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
 						msg = xhr.responseJSON.data.message;
 					}
-					$('#hesabix_v2_obinv_status').text(msg);
+					$('#aban_v2_obinv_status').text(msg);
 				});
 		});
 
-		$('#hesabix_v2_obinv_account_search').on('input', function () {
+		$('#aban_v2_obinv_account_search').on('input', function () {
 			if (accountsCache.length) {
 				fillAccountSelects();
 			}
 		});
 
-		$('#hesabix_v2_obinv_copy_log').on('click', function () {
-			var el = document.getElementById('hesabix_v2_obinv_log');
+		$('#aban_v2_obinv_copy_log').on('click', function () {
+			var el = document.getElementById('aban_v2_obinv_log');
 			if (!el || !el.textContent || !el.textContent.trim()) {
 				window.alert(s('copyLogEmpty'));
 				return;
@@ -524,13 +524,13 @@
 			}
 		});
 
-		$('.hesabix-v2-settings-tabs').on('click', 'a[data-tab="opening_inv"]', function () {
+		$('.aban-v2-settings-tabs').on('click', 'a[data-tab="opening_inv"]', function () {
 			loadAccounts(function () {
-				$('#hesabix_v2_obinv_status').text('');
+				$('#aban_v2_obinv_status').text('');
 			});
 		});
 
-		$('#hesabix_v2_obinv_run').on('click', function () {
+		$('#aban_v2_obinv_run').on('click', function () {
 			var err = validateBeforeConfirm();
 			if (err) {
 				window.alert(err);
@@ -543,17 +543,17 @@
 				return;
 			}
 			resetActiveJob();
-			$('#hesabix_v2_obinv_log').empty().hide();
-			$('#hesabix_v2_obinv_preview_box').empty().attr('hidden', true);
+			$('#aban_v2_obinv_log').empty().hide();
+			$('#aban_v2_obinv_preview_box').empty().attr('hidden', true);
 			hideProgress();
-			$('#hesabix_v2_obinv_run').prop('disabled', true);
+			$('#aban_v2_obinv_run').prop('disabled', true);
 			var payload = collectPayload();
-			$.post(window.hesabix_v2_ob_inv.ajax_url, $.extend({ action: 'hesabix_v2_opening_inventory_prepare', nonce: window.hesabix_v2_ob_inv.nonce }, payload))
+			$.post(window.aban_v2_ob_inv.ajax_url, $.extend({ action: 'aban_v2_opening_inventory_prepare', nonce: window.aban_v2_ob_inv.nonce }, payload))
 				.done(function (res) {
 					if (!res || !res.success || !res.data || !res.data.job_id) {
 						var msg = (res && res.data && res.data.message) || s('genericFail');
-						$('#hesabix_v2_obinv_status').text(msg);
-						$('#hesabix_v2_obinv_run').prop('disabled', false);
+						$('#aban_v2_obinv_status').text(msg);
+						$('#aban_v2_obinv_run').prop('disabled', false);
 						resetActiveJob();
 						return;
 					}
@@ -568,7 +568,7 @@
 					}
 					if (d.needs_finalize) {
 						if (d.message) {
-							$('#hesabix_v2_obinv_status').text(d.message);
+							$('#aban_v2_obinv_status').text(d.message);
 						}
 						hideProgress();
 						finalizeJob(d.job_id, function () {
@@ -585,21 +585,21 @@
 					if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
 						msg = xhr.responseJSON.data.message;
 					}
-					$('#hesabix_v2_obinv_status').text(msg);
-					$('#hesabix_v2_obinv_run').prop('disabled', false);
+					$('#aban_v2_obinv_status').text(msg);
+					$('#aban_v2_obinv_run').prop('disabled', false);
 					resetActiveJob();
 				});
 		});
 
-		$('#hesabix_v2_obinv_cancel').on('click', function () {
+		$('#aban_v2_obinv_cancel').on('click', function () {
 			if (!activeJobId) {
 				return;
 			}
 			var $btn = $(this);
 			$btn.prop('disabled', true);
-			$.post(window.hesabix_v2_ob_inv.ajax_url, {
-				action: 'hesabix_v2_opening_inventory_cancel',
-				nonce: window.hesabix_v2_ob_inv.nonce,
+			$.post(window.aban_v2_ob_inv.ajax_url, {
+				action: 'aban_v2_opening_inventory_cancel',
+				nonce: window.aban_v2_ob_inv.nonce,
 				job_id: activeJobId,
 			})
 				.done(function (res) {
@@ -607,7 +607,7 @@
 					if (res && res.success) {
 						var m = (res.data && res.data.message) || s('cancelRequestSent');
 						logLine(m);
-						$('#hesabix_v2_obinv_status').text(s('cancelRequestSent'));
+						$('#aban_v2_obinv_status').text(s('cancelRequestSent'));
 					} else {
 						var err = (res && res.data && res.data.message) || s('cancelRunFail');
 						window.alert(err);

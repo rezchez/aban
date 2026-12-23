@@ -6,11 +6,11 @@
  * با دیباگ خاموش: فقط خطاها در فایل و جدول لاگ.
  *
  * @since      2.0.0
- * @package    Hesabix_V2
- * @subpackage Hesabix_V2/admin/services
+ * @package    Aban_V2
+ * @subpackage Aban_V2/admin/services
  */
 
-class Hesabix_V2_Log_Service
+class Aban_V2_Log_Service
 {
 	/** @var string */
 	private static $log_dir;
@@ -25,14 +25,14 @@ class Hesabix_V2_Log_Service
 	 */
 	private static function is_debug_mode_on()
 	{
-		return (bool) get_option('hesabix_v2_debug_mode');
+		return (bool) get_option('aban_v2_debug_mode');
 	}
 
 	private static function init()
 	{
 		if (!self::$log_dir) {
 			$upload_dir = wp_upload_dir();
-			self::$log_dir = $upload_dir['basedir'] . '/hesabix-v2-logs';
+			self::$log_dir = $upload_dir['basedir'] . '/aban-v2-logs';
 
 			if (!file_exists(self::$log_dir)) {
 				wp_mkdir_p(self::$log_dir);
@@ -100,7 +100,7 @@ class Hesabix_V2_Log_Service
 			return null;
 		}
 		$prepared = self::sanitize_log_recursive($payload);
-		$max = (int) apply_filters('hesabix_v2_log_payload_max_json_chars', self::MAX_JSON_CHARS);
+		$max = (int) apply_filters('aban_v2_log_payload_max_json_chars', self::MAX_JSON_CHARS);
 		if ($max < 4096) {
 			$max = 4096;
 		}
@@ -125,7 +125,7 @@ class Hesabix_V2_Log_Service
 		if ($json === false) {
 			return '';
 		}
-		$max = (int) apply_filters('hesabix_v2_log_file_preview_max_chars', self::MAX_JSON_CHARS);
+		$max = (int) apply_filters('aban_v2_log_file_preview_max_chars', self::MAX_JSON_CHARS);
 		if ($max < 8192) {
 			$max = 8192;
 		}
@@ -227,7 +227,7 @@ class Hesabix_V2_Log_Service
 		}
 
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_sync_log';
+		$table = $wpdb->prefix . 'aban_v2_sync_log';
 
 		$cols = self::derive_request_response_columns($level, $context);
 
@@ -318,7 +318,7 @@ class Hesabix_V2_Log_Service
 	public static function get_recent_logs($limit = 100, $level = null)
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_sync_log';
+		$table = $wpdb->prefix . 'aban_v2_sync_log';
 
 		if ($level) {
 			$query = $wpdb->prepare(
@@ -340,7 +340,7 @@ class Hesabix_V2_Log_Service
 	public static function clear_all_logs()
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_sync_log';
+		$table = $wpdb->prefix . 'aban_v2_sync_log';
 		$wpdb->query("TRUNCATE TABLE $table");
 
 		self::init();
@@ -360,7 +360,7 @@ class Hesabix_V2_Log_Service
 	public static function clean_old_logs($days = 30)
 	{
 		global $wpdb;
-		$table = $wpdb->prefix . 'hesabix_v2_sync_log';
+		$table = $wpdb->prefix . 'aban_v2_sync_log';
 
 		$date = date('Y-m-d H:i:s', strtotime('-' . absint($days) . ' days'));
 		$wpdb->query($wpdb->prepare("DELETE FROM $table WHERE created_at < %s", $date));
@@ -375,13 +375,13 @@ class Hesabix_V2_Log_Service
 	}
 
 	/**
-	 * Cron: پاکسازی لاگ‌های قدیمی (فیلتر روزها: hesabix_v2_log_retention_days، حداقل ۷).
+	 * Cron: پاکسازی لاگ‌های قدیمی (فیلتر روزها: aban_v2_log_retention_days، حداقل ۷).
 	 *
 	 * @return void
 	 */
 	public static function cron_clean_old_logs()
 	{
-		$days = (int) apply_filters('hesabix_v2_log_retention_days', 30);
+		$days = (int) apply_filters('aban_v2_log_retention_days', 30);
 		if ($days < 7) {
 			$days = 7;
 		}

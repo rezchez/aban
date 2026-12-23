@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/widgets/ai/ai_chat_turn.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/widgets/ai/ai_chat_turn.dart';
 
 DateTime chatSessionRecency(AIChatSession session) {
   return session.updatedAt ??

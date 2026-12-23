@@ -1,6 +1,6 @@
 [Unit]
-Description=Hesabix Notification Moderation Worker
-Documentation=https://hesabix.com/docs/notification-moderation
+Description=Aban Notification Moderation Worker
+Documentation=https://aban.com/docs/notification-moderation
 After=network.target postgresql.service redis.service
 Requires=postgresql.service
 
@@ -27,7 +27,7 @@ StartLimitBurst=3
 # Logging
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=hesabix-notification-moderation
+SyslogIdentifier=aban-notification-moderation
 
 # Security
 NoNewPrivileges=true

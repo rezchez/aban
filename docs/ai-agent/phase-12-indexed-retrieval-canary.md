@@ -223,11 +223,11 @@ Case A healthy → ۱۰٪. Case B miss بالا → HOLD/investigate. Case C tas
 بدون deploy کد:
 
 ```text
-HESABIX_INDEXED_CANDIDATE_KILL=1
+ABAN_INDEXED_CANDIDATE_KILL=1
 # or
-HESABIX_INDEXED_CANDIDATE_RETRIEVAL=0
+ABAN_INDEXED_CANDIDATE_RETRIEVAL=0
 # or
-HESABIX_INDEXED_CANDIDATE_ROLLOUT_PERCENT=0
+ABAN_INDEXED_CANDIDATE_ROLLOUT_PERCENT=0
 ```
 
 ثابت `INDEXED_CANDIDATE_RETRIEVAL = False` یعنی **نه ۱۰۰٪**؛ canary از percent است. Kill مستقل Adaptive K / Hybrid / Progressive را لمس نمی‌کند.

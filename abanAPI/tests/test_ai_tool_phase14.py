@@ -237,7 +237,7 @@ def test_tool_execution_split_by_class_and_high_risk_authorization():
 
 
 def test_channel_hold_forces_control_without_global_kill(monkeypatch):
-    monkeypatch.setenv("HESABIX_INDEXED_CANDIDATE_CHANNEL_HOLD", "ticket")
+    monkeypatch.setenv("ABAN_INDEXED_CANDIDATE_CHANNEL_HOLD", "ticket")
     bid = None
     for i in range(1, 400):
         assigned = resolve_indexed_assignment(business_id=i, user_id=1, channel="chat")
@@ -256,12 +256,12 @@ def test_channel_hold_forces_control_without_global_kill(monkeypatch):
 
 
 def test_kill_switch_still_stops_experiment_without_restart(monkeypatch):
-    monkeypatch.setenv("HESABIX_INDEXED_CANDIDATE_KILL", "1")
+    monkeypatch.setenv("ABAN_INDEXED_CANDIDATE_KILL", "1")
     assigned = resolve_indexed_assignment(business_id=1, user_id=1, channel="chat")
     assert assigned.enabled is False
     assert assigned.killed is True
-    monkeypatch.delenv("HESABIX_INDEXED_CANDIDATE_KILL")
-    monkeypatch.setenv("HESABIX_INDEXED_CANDIDATE_RETRIEVAL", "0")
+    monkeypatch.delenv("ABAN_INDEXED_CANDIDATE_KILL")
+    monkeypatch.setenv("ABAN_INDEXED_CANDIDATE_RETRIEVAL", "0")
     assigned = resolve_indexed_assignment(business_id=1, user_id=1, channel="chat")
     assert assigned.enabled is False
     assert assigned.killed is True

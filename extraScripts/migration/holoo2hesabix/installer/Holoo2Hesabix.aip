@@ -8,10 +8,10 @@
     <ROW Property="ALLUSERS" Value="1"/>
     <ROW Property="ARPCOMMENTS" Value="This installer database contains the logic and data required to install [|ProductName]." ValueLocId="*"/>
     <ROW Property="ARPPRODUCTICON" Value="icon.exe" Type="8"/>
-    <ROW Property="Manufacturer" Value="Hesabix"/>
+    <ROW Property="Manufacturer" Value="Aban"/>
     <ROW Property="ProductCode" Value="1033:{AB5E1A00-E9C2-4770-8E2F-5496840C8A5B} " Type="16"/>
     <ROW Property="ProductLanguage" Value="1033"/>
-    <ROW Property="ProductName" Value="Holoo2Hesabix"/>
+    <ROW Property="ProductName" Value="Holoo2Aban"/>
     <ROW Property="ProductVersion" Value="1.1.0" Options="32"/>
     <ROW Property="SecureCustomProperties" Value="OLDPRODUCTS;AI_NEWERPRODUCTFOUND"/>
     <ROW Property="UpgradeCode" Value="{0AB50DF3-E74A-4CCD-A2C9-AC2FC11E79BE}"/>
@@ -38,8 +38,8 @@
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiCompsComponent">
     <ROW Component="APPDIR" ComponentId="{0D80ECDA-2CFF-4499-A8FA-E476323FF82E}" Directory_="APPDIR" Attributes="0"/>
-    <ROW Component="Holoo2Hesabix.exe" ComponentId="{D02A0C64-B1A0-4FEF-A0D6-FF54286C4464}" Directory_="APPDIR" Attributes="0" KeyPath="Holoo2Hesabix.exe"/>
-    <ROW Component="Holoo2Hesabix.exe.config" ComponentId="{9A8675B9-24B7-4F28-8A4E-E0AA5C56D57B}" Directory_="APPDIR" Attributes="0" KeyPath="Holoo2Hesabix.exe.config" Type="0"/>
+    <ROW Component="Holoo2Aban.exe" ComponentId="{D02A0C64-B1A0-4FEF-A0D6-FF54286C4464}" Directory_="APPDIR" Attributes="0" KeyPath="Holoo2Aban.exe"/>
+    <ROW Component="Holoo2Aban.exe.config" ComponentId="{9A8675B9-24B7-4F28-8A4E-E0AA5C56D57B}" Directory_="APPDIR" Attributes="0" KeyPath="Holoo2Aban.exe.config" Type="0"/>
     <ROW Component="Newtonsoft.Json.dll" ComponentId="{AB5F3F4F-A563-45D1-8493-4F10AF82D613}" Directory_="APPDIR" Attributes="0" KeyPath="Newtonsoft.Json.dll"/>
     <ROW Component="ProductInformation" ComponentId="{4659ABF1-C8EF-431D-A909-90AC4D2EBEEA}" Directory_="APPDIR" Attributes="4" KeyPath="Version"/>
     <ROW Component="SHORTCUTDIR" ComponentId="{67A986B2-39D5-4181-B4E3-537C22C46AE6}" Directory_="SHORTCUTDIR" Attributes="0"/>
@@ -49,16 +49,16 @@
     <ATTRIBUTE name="CurrentFeature" value="MainFeature"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFilesComponent">
-    <ROW File="Holoo2Hesabix.exe" Component_="Holoo2Hesabix.exe" FileName="HOLOO2~1.EXE|Holoo2Hesabix.exe" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\Holoo2Hesabix.exe" SelfReg="false" DigSign="true"/>
-    <ROW File="Holoo2Hesabix.exe.config" Component_="Holoo2Hesabix.exe.config" FileName="HOLOO2~1.CON|Holoo2Hesabix.exe.config" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\Holoo2Hesabix.exe.config" SelfReg="false"/>
+    <ROW File="Holoo2Aban.exe" Component_="Holoo2Aban.exe" FileName="HOLOO2~1.EXE|Holoo2Aban.exe" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\Holoo2Aban.exe" SelfReg="false" DigSign="true"/>
+    <ROW File="Holoo2Aban.exe.config" Component_="Holoo2Aban.exe.config" FileName="HOLOO2~1.CON|Holoo2Aban.exe.config" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\Holoo2Aban.exe.config" SelfReg="false"/>
     <ROW File="Newtonsoft.Json.dll" Component_="Newtonsoft.Json.dll" FileName="NEWTON~1.DLL|Newtonsoft.Json.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\Newtonsoft.Json.dll" SelfReg="false"/>
-    <ROW File="icon.ico" Component_="Holoo2Hesabix.exe.config" FileName="icon.ico" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\icon.ico" SelfReg="false"/>
+    <ROW File="icon.ico" Component_="Holoo2Aban.exe.config" FileName="icon.ico" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Release\icon.ico" SelfReg="false"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.BootstrapperUISequenceComponent">
     <ROW Action="AI_DetectSoftware" Sequence="151"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.BuildComponent">
-    <ROW BuildKey="DefaultBuild" BuildName="DefaultBuild" BuildOrder="1" BuildType="0" PackageFolder="output" PackageFileName="Holoo2Hesabix-Setup" Languages="en" InstallationType="4" UseLargeSchema="true"/>
+    <ROW BuildKey="DefaultBuild" BuildName="DefaultBuild" BuildOrder="1" BuildType="0" PackageFolder="output" PackageFileName="Holoo2Aban-Setup" Languages="en" InstallationType="4" UseLargeSchema="true"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.DictionaryComponent">
     <ROW Path="&lt;AI_DICTS&gt;ui.ail"/>
@@ -130,8 +130,8 @@
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatCompsComponent">
     <ROW Feature_="MainFeature" Component_="APPDIR"/>
     <ROW Feature_="MainFeature" Component_="ProductInformation"/>
-    <ROW Feature_="MainFeature" Component_="Holoo2Hesabix.exe"/>
-    <ROW Feature_="MainFeature" Component_="Holoo2Hesabix.exe.config"/>
+    <ROW Feature_="MainFeature" Component_="Holoo2Aban.exe"/>
+    <ROW Feature_="MainFeature" Component_="Holoo2Aban.exe.config"/>
     <ROW Feature_="MainFeature" Component_="Newtonsoft.Json.dll"/>
     <ROW Feature_="MainFeature" Component_="SHORTCUTDIR"/>
   </COMPONENT>
@@ -171,8 +171,8 @@
     <ROW Registry="Version" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Version" Value="[ProductVersion]" Component_="ProductInformation"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiShortsComponent">
-    <ROW Shortcut="Holoo2Hesabix" Directory_="DesktopFolder" Name="HOLOO2~1|Holoo2Hesabix" Component_="Holoo2Hesabix.exe" Target="[#Holoo2Hesabix.exe]" Description="Holoo to Hesabix data migration" Hotkey="0" Icon_="icon.exe" IconIndex="0" ShowCmd="1" WkDir="APPDIR"/>
-    <ROW Shortcut="Holoo2Hesabix_1" Directory_="SHORTCUTDIR" Name="HOLOO2~1|Holoo2Hesabix" Component_="Holoo2Hesabix.exe" Target="[#Holoo2Hesabix.exe]" Description="Holoo to Hesabix data migration" Hotkey="0" Icon_="icon.exe" IconIndex="0" ShowCmd="1" WkDir="APPDIR"/>
+    <ROW Shortcut="Holoo2Aban" Directory_="DesktopFolder" Name="HOLOO2~1|Holoo2Aban" Component_="Holoo2Aban.exe" Target="[#Holoo2Aban.exe]" Description="Holoo to Aban data migration" Hotkey="0" Icon_="icon.exe" IconIndex="0" ShowCmd="1" WkDir="APPDIR"/>
+    <ROW Shortcut="Holoo2Aban_1" Directory_="SHORTCUTDIR" Name="HOLOO2~1|Holoo2Aban" Component_="Holoo2Aban.exe" Target="[#Holoo2Aban.exe]" Description="Holoo to Aban data migration" Hotkey="0" Icon_="icon.exe" IconIndex="0" ShowCmd="1" WkDir="APPDIR"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiThemeComponent">
     <ATTRIBUTE name="UsedTheme" value="classic"/>

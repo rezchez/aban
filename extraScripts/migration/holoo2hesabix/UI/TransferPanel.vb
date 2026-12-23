@@ -4,7 +4,7 @@ Friend Class TransferPanel
     Inherits UserControl
 
     Private ReadOnly _session As MigrationSession
-    Private ReadOnly _api As HesabixApiClient
+    Private ReadOnly _api As AbanApiClient
     Private ReadOnly _baseTransfer As New BaseDataTransferService()
     Private ReadOnly _docTransfer As New DocumentTransferService()
 
@@ -19,7 +19,7 @@ Friend Class TransferPanel
     Private _cts As CancellationTokenSource
     Private _running As Boolean
 
-    Public Sub New(session As MigrationSession, api As HesabixApiClient)
+    Public Sub New(session As MigrationSession, api As AbanApiClient)
         _session = session
         _api = api
 
@@ -158,7 +158,7 @@ Friend Class TransferPanel
     Private Async Sub OnStartClick(sender As Object, e As EventArgs)
         If _running Then Return
         If _session.SelectedBusiness Is Nothing OrElse Not _session.CanProceedFromHolooSql Then
-            MessageBox.Show(Me, "ابتدا حسابیکس و دیتابیس هلو را کامل کنید.", "شروع ممکن نیست",
+            MessageBox.Show(Me, "ابتدا آبان و دیتابیس هلو را کامل کنید.", "شروع ممکن نیست",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, AppTheme.MsgRtl)
             Return
         End If
@@ -170,7 +170,7 @@ Friend Class TransferPanel
                             MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, AppTheme.MsgRtl)
             Return
         End If
-        Dim currencyId = If(_session.Preflight IsNot Nothing, _session.Preflight.HesabixCurrencyId, 0)
+        Dim currencyId = If(_session.Preflight IsNot Nothing, _session.Preflight.AbanCurrencyId, 0)
         If currencyId <= 0 Then
             MessageBox.Show(Me, "شناسه ارز کسب‌وکار مشخص نیست. ابتدا بازبینی تطبیقی را اجرا کنید.", "شروع ممکن نیست",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, AppTheme.MsgRtl)

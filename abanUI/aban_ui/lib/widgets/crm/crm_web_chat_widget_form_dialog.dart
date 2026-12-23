@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
 
 /// دیالوگ ایجاد / ویرایش ویجت چت وب CRM.
 class CrmWebChatWidgetFormDialog extends StatefulWidget {

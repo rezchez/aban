@@ -5,36 +5,36 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/core/fiscal_year_controller.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/models/person_social_platforms.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/core/fiscal_year_controller.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/models/person_social_platforms.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:hesabix_ui/models/person_share_link.dart';
-import 'package:hesabix_ui/services/business_dashboard_service.dart';
-import 'package:hesabix_ui/services/business_storage_service.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/services/person_service.dart';
-import 'package:hesabix_ui/services/warranty_service.dart';
-import 'package:hesabix_ui/models/warranty_models.dart';
-import 'package:hesabix_ui/widgets/attached_files/attached_files_widget.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
-import 'package:hesabix_ui/widgets/document/document_details_dialog.dart';
-import 'package:hesabix_ui/widgets/warranty/warranty_code_details_dialog.dart';
-import 'package:hesabix_ui/core/date_utils.dart';
-import 'package:hesabix_ui/widgets/jalali_date_picker.dart';
+import 'package:aban_ui/models/person_share_link.dart';
+import 'package:aban_ui/services/business_dashboard_service.dart';
+import 'package:aban_ui/services/business_storage_service.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/services/person_service.dart';
+import 'package:aban_ui/services/warranty_service.dart';
+import 'package:aban_ui/models/warranty_models.dart';
+import 'package:aban_ui/widgets/attached_files/attached_files_widget.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/widgets/document/document_details_dialog.dart';
+import 'package:aban_ui/widgets/warranty/warranty_code_details_dialog.dart';
+import 'package:aban_ui/core/date_utils.dart';
+import 'package:aban_ui/widgets/jalali_date_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:hesabix_ui/widgets/person/person_balances_by_currency_card.dart';
-import 'package:hesabix_ui/utils/currency_display_utils.dart';
-import 'package:hesabix_ui/utils/number_formatters.dart';
+import 'package:aban_ui/widgets/person/person_balances_by_currency_card.dart';
+import 'package:aban_ui/utils/currency_display_utils.dart';
+import 'package:aban_ui/utils/number_formatters.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 String? _firstNonEmptyPersonMobile(Person? p) {
   if (p == null) return null;
@@ -150,7 +150,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
 
   String _activityDateDisplayLabel(DateTime date) {
     final isJalali = _calendarController?.isJalali ?? true;
-    return HesabixDateUtils.formatForDisplay(date.toLocal(), isJalali);
+    return AbanDateUtils.formatForDisplay(date.toLocal(), isJalali);
   }
 
   Future<void> _loadFiscalYearInfo() async {
@@ -865,7 +865,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       true;
 
   String _formatKardexDocumentDate(Map<String, dynamic> item) {
-    return HesabixDateUtils.formatApiDateForDisplay(
+    return AbanDateUtils.formatApiDateForDisplay(
       item['document_date'] ?? item['document_date_formatted'],
       _isJalaliCalendar,
       rawValue: item['document_date_raw'],
@@ -1133,7 +1133,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             Text('سریال: ${warranty.warrantySerial}'),
             Text('وضعیت: ${_getStatusLabel(warranty.status, t)}'),
             if (warranty.activatedAt != null)
-              Text('فعال شده: ${HesabixDateUtils.formatDateTime(warranty.activatedAt!, _calendarController?.isJalali ?? true)}'),
+              Text('فعال شده: ${AbanDateUtils.formatDateTime(warranty.activatedAt!, _calendarController?.isJalali ?? true)}'),
           ],
         ),
         trailing: IconButton(
@@ -1697,8 +1697,8 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   Widget _buildActiveShareLinkCard(AppLocalizations t, ThemeData theme, PersonShareLink link, bool canEditPeople) {
     final formatter = NumberFormat('#,##0');
     final isJalali = _calendarController?.isJalali ?? true;
-    final expiryText = link.expiresAt != null ? HesabixDateUtils.formatDateTime(link.expiresAt, isJalali) : t.personShareNoExpiry;
-    final lastViewText = link.lastViewAt != null ? HesabixDateUtils.formatDateTime(link.lastViewAt, isJalali) : t.personShareNotSet;
+    final expiryText = link.expiresAt != null ? AbanDateUtils.formatDateTime(link.expiresAt, isJalali) : t.personShareNoExpiry;
+    final lastViewText = link.lastViewAt != null ? AbanDateUtils.formatDateTime(link.lastViewAt, isJalali) : t.personShareNotSet;
     final viewCount = formatter.format(link.viewCount);
 
     Color statusColor;

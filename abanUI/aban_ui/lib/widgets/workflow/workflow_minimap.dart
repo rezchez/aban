@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../models/workflow_editor_state.dart';
-import 'package:hesabix_ui/theme/tokens/semantic_colors.dart';
+import 'package:aban_ui/theme/tokens/semantic_colors.dart';
 
 /// Mini-map برای نمایش نمای کلی workflow
 class WorkflowMinimap extends StatelessWidget {

@@ -37,8 +37,8 @@ Options:
   --clean            Clean build directory before building.
   --install-deps     Install dependencies before building.
   --offline          Use offline cache for pub dependencies (no network access).
-  --branding MODE    UI branding: default (Hesabix) or custom (default: from BRANDING_MODE env / .deploy_env).
-  --branding-dir DIR Branding pack directory (default: BRANDING_DIR or /opt/hesabix/branding).
+  --branding MODE    UI branding: default (Aban) or custom (default: from BRANDING_MODE env / .deploy_env).
+  --branding-dir DIR Branding pack directory (default: BRANDING_DIR or /opt/aban/branding).
   --app-name-fa NAME Persian display name for custom branding.
   --app-name-en NAME English display name for custom branding.
   -h, --help         Show help.
@@ -46,10 +46,10 @@ Options:
 Usage examples:
   ./build_web.sh
   ./build_web.sh --mode debug --clean
-  ./build_web.sh --project hesabixUI/hesabix_ui
+  ./build_web.sh --project abanUI/aban_ui
   ./build_web.sh --api-base-url https://hsxn.hesabix.ir
   ./build_web.sh --offline
-  ./build_web.sh --branding custom --branding-dir /opt/hesabix/branding
+  ./build_web.sh --branding custom --branding-dir /opt/aban/branding
 EOF
 }
 
@@ -86,7 +86,7 @@ is_flutter_project_dir() {
 }
 
 auto_detect_project_dir() {
-  # Priority: user argument → environment variable → common path → search in hesabixUI
+  # Priority: user argument → environment variable → common path → search in abanUI
   if [ -n "$USER_PROJECT" ]; then
     local p="$USER_PROJECT"
     [ -d "$p" ] || die "Project path does not exist: $p"
@@ -104,14 +104,14 @@ auto_detect_project_dir() {
   fi
 
   # Common path in this repo
-  local common_path="$REPO_ROOT/hesabixUI/hesabix_ui"
+  local common_path="$REPO_ROOT/abanUI/aban_ui"
   if [ -d "$common_path" ] && is_flutter_project_dir "$common_path"; then
     echo "$common_path"
     return 0
   fi
 
-  # Search in hesabixUI for nearest pubspec.yaml
-  local search_root="$REPO_ROOT/hesabixUI"
+  # Search in abanUI for nearest pubspec.yaml
+  local search_root="$REPO_ROOT/abanUI"
   if [ -d "$search_root" ]; then
     # Limited to depth 3 for speed
     local found
@@ -187,12 +187,12 @@ echo "Mode: $MODE"
 echo "Build path: $BUILD_DIR"
 echo "API URL: $API_BASE_URL"
 
-# Load saved deploy branding when present (hesabix -update / -domains rebuild).
-if [[ -r "${APP_ROOT:-/opt/hesabix}/.deploy_env" ]]; then
+# Load saved deploy branding when present (aban -update / -domains rebuild).
+if [[ -r "${APP_ROOT:-/opt/aban}/.deploy_env" ]]; then
   # shellcheck disable=SC1090
   set -a
   # shellcheck source=/dev/null
-  source "${APP_ROOT:-/opt/hesabix}/.deploy_env"
+  source "${APP_ROOT:-/opt/aban}/.deploy_env"
   set +a
 fi
 # CLI overrides win over .deploy_env
@@ -201,17 +201,17 @@ fi
 [[ -n "$APP_NAME_FA_CLI" ]] && export APP_NAME_FA_OVERRIDE="$APP_NAME_FA_CLI"
 [[ -n "$APP_NAME_EN_CLI" ]] && export APP_NAME_EN_OVERRIDE="$APP_NAME_EN_CLI"
 
-# shellcheck source=scripts/lib/hesabix_branding.sh
-BRANDING_LIB="${REPO_ROOT}/scripts/lib/hesabix_branding.sh"
+# shellcheck source=scripts/lib/aban_branding.sh
+BRANDING_LIB="${REPO_ROOT}/scripts/lib/aban_branding.sh"
 if [[ -r "$BRANDING_LIB" ]]; then
   # shellcheck disable=SC1091
   source "$BRANDING_LIB"
 else
   warn "Branding library missing: $BRANDING_LIB (continuing without custom branding)"
-  hesabix_branding_apply() { :; }
-  hesabix_branding_restore() { :; }
-  hesabix_branding_append_dart_defines() { :; }
-  hesabix_branding_stamp_build_output() { :; }
+  aban_branding_apply() { :; }
+  aban_branding_restore() { :; }
+  aban_branding_append_dart_defines() { :; }
+  aban_branding_stamp_build_output() { :; }
 fi
 
 cd "$APP_DIR"
@@ -224,8 +224,8 @@ if [[ -r "${REPO_ROOT}/scripts/mirror_config.sh" ]]; then
   # shellcheck disable=SC1091
   source "${REPO_ROOT}/scripts/mirror_config.sh"
   # Prefer a reachable pub host (pub.dev 403 → "authorization failed") and storage base.
-  hesabix_resolve_flutter_pub_hosted_url || true
-  hesabix_resolve_flutter_storage_base_url || true
+  aban_resolve_flutter_pub_hosted_url || true
+  aban_resolve_flutter_storage_base_url || true
 fi
 # اگر --offline داده نشده و آینهٔ انتخاب‌شده در دسترس نبود، مثل حالت آفلاین رفتار کن
 if [ "$USE_OFFLINE_CACHE" != true ]; then
@@ -279,11 +279,11 @@ fi
 
 # Configure dart-define arguments for API URL (+ optional branding names)
 DART_DEFINE_ARGS=(--dart-define "API_BASE_URL=$API_BASE_URL")
-hesabix_branding_append_dart_defines DART_DEFINE_ARGS
+aban_branding_append_dart_defines DART_DEFINE_ARGS
 
 # Apply UI branding overlay (restored on EXIT so git tree stays clean)
-trap 'hesabix_branding_restore "$APP_DIR" || true' EXIT
-hesabix_branding_apply "$APP_DIR"
+trap 'aban_branding_restore "$APP_DIR" || true' EXIT
+aban_branding_apply "$APP_DIR"
 
 # Determine PWA strategy and optimizations based on mode
 BUILD_FLAGS=()
@@ -385,7 +385,7 @@ if [ ! -f "$BUILD_DIR/index.html" ]; then
   die "flutter build web did not produce index.html. Flutter SDK may be broken (e.g. Dart SDK download failed). Try: rm -rf /opt/flutter && re-run deploy with mirror set."
 fi
 
-hesabix_branding_stamp_build_output "$BUILD_DIR"
+aban_branding_stamp_build_output "$BUILD_DIR"
 
 # همان آینهٔ gstatic را روی خروجی نهایی هم بنویس (با هرس خانواده‌های نادر مگر SYNC_FONT_INCLUDE_RARE=1)
 if [ -f "$SYNC_FONT_MIRROR" ]; then
@@ -540,7 +540,7 @@ echo "  cd $BUILD_DIR && python3 -m http.server 8080"
 echo "or use nginx/apache for serving."
 echo ""
 
-# اگر روی همان میزبان nginx و hesabix-ui.conf وجود داشته باشد، بلاک‌های version.json / SW اعمال می‌شود.
+# اگر روی همان میزبان nginx و aban-ui.conf وجود داشته باشد، بلاک‌های version.json / SW اعمال می‌شود.
 if [[ "${SKIP_NGINX_ENSURE:-}" != "1" ]]; then
   ENSURE_NGINX_SCRIPT="$REPO_ROOT/scripts/ensure_nginx_ui_version_probe.sh"
   if [[ -f "$ENSURE_NGINX_SCRIPT" ]]; then

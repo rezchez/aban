@@ -3,27 +3,27 @@ set -euo pipefail
 IFS=$'\n\t'
 
 # ============================================================================
-# Hesabix - Comprehensive Open Source Accounting System
+# Aban - Comprehensive Open Source Accounting System
 # ============================================================================
 #
-# Hesabix is a complete, modern accounting system with a powerful API
+# Aban is a complete, modern accounting system with a powerful API
 # (FastAPI + PostgreSQL) and a Flutter Web user interface.
 #
 # This software is distributed under the GNU General Public License v3.0.
 # Full license text:
 # http://www.gnu.org/licenses/gpl-3.0.txt
 #
-# Developers: Hesabix Team
+# Developers: Aban Team
 # Website: https://hesabix.ir
-# Repository: https://source.hesabix.ir/hesabix/arc.git
+# Repository: https://source.hesabix.ir/aban/arc.git
 # Support: https://hesabix.ir/support
 #
 # ============================================================================
 # Deployment Script
 # ============================================================================
 #
-# This script installs and configures Hesabix automatically:
-# - Clone from: https://source.hesabix.ir/hesabix/arc.git
+# This script installs and configures Aban automatically:
+# - Clone from: https://source.hesabix.ir/aban/arc.git
 # - Prompt for API and UI domains
 # - Install prerequisites, database (PostgreSQL), backend (FastAPI),
 #   frontend (Flutter Web), Nginx, and SSL
@@ -39,19 +39,19 @@ IFS=$'\n\t'
 # - Standalone curl|bash: deploy.sh must not require sibling files before clone.
 #   Python/mirror helpers are inlined when scripts/ is missing; after clone,
 #   DEPLOY_SCRIPT_DIR is rebound to ${APP_ROOT}/app so scripts/ resolve.
-# - Nginx/domains: after install, use `sudo hesabix -domains set` or `sudo hesabix -domains apply`;
-#   legacy: scripts/update_nginx_domains.sh. SSL: `sudo hesabix -ssl enable`. Let's Encrypt or SSL_LETSENCRYPT_LIVE in .deploy_env.
+# - Nginx/domains: after install, use `sudo aban -domains set` or `sudo aban -domains apply`;
+#   legacy: scripts/update_nginx_domains.sh. SSL: `sudo aban -ssl enable`. Let's Encrypt or SSL_LETSENCRYPT_LIVE in .deploy_env.
 # - Web build API URL: auto http/https from certificate at
 #   /etc/letsencrypt/live/<API_DOMAIN>; for TLS without that path, export API_PUBLIC_SCHEME.
-#   Manual hesabix-api HTTP-only config can send https traffic to the wrong default 443 vhost (e.g. pgAdmin).
+#   Manual aban-api HTTP-only config can send https traffic to the wrong default 443 vhost (e.g. pgAdmin).
 # - Resume from failure: if a step fails, re-run the script to continue from that step
 #   (completed steps are skipped using .deploy_state)
 # - Saved inputs: last entered domain, branch, pgAdmin4 options, etc. are stored in .deploy_saved_vars
 #   and used as defaults on next run (override by env vars or leave blank to be prompted again).
 # - For full re-run/upgrade (e.g. pull latest code and rebuild): use RESET_STATE=y
-# - pip / Flutter mirrors: interactive choice in prompt_vars (scripts/mirror_config.sh) — Hesabix, official,
-#   China mirrors, pub-azs.ir, or custom URL. Non-interactive: PIP_MIRROR=hesabix|official|tuna|aliyun|custom
-#   and FLUTTER_MIRROR=hesabix|pub_azs|flutter_io_cn|tuna|sjtu|official|custom. Saved in .deploy_saved_vars and .deploy_env.
+# - pip / Flutter mirrors: interactive choice in prompt_vars (scripts/mirror_config.sh) — Aban, official,
+#   China mirrors, pub-azs.ir, or custom URL. Non-interactive: PIP_MIRROR=aban|official|tuna|aliyun|custom
+#   and FLUTTER_MIRROR=aban|pub_azs|flutter_io_cn|tuna|sjtu|official|custom. Saved in .deploy_saved_vars and .deploy_env.
 #   Direct URL override: PIP_INDEX_URL, PUB_HOSTED_URL, FLUTTER_STORAGE_BASE_URL.
 #   Aliyun (China) is always attached as pip extra-index unless PIP_DISABLE_CHINA_FALLBACK=1.
 # - Flutter SDK tarball: shell.hesabix.ir (internal); pub packages use selected FLUTTER_MIRROR.
@@ -61,27 +61,27 @@ IFS=$'\n\t'
 #   FLUTTER_SDK_DOWNLOAD_MAX_TIME (default 0 = no overall time limit; was 120s and caused false failures).
 #   Unreliable links: FLUTTER_SDK_TARBALL_ATTEMPTS (default 3), post-download tar test, optional FLUTTER_SDK_TARBALL_SHA256,
 #   FLUTTER_SDK_CURL_HTTP11=1 (default) sends --http1.1 to reduce flaky proxy/CDN issues.
-# - Flutter PATH: /etc/profile.d/hesabix-flutter.sh (+ one line in /etc/bash.bashrc for non-login interactive shells).
+# - Flutter PATH: /etc/profile.d/aban-flutter.sh (+ one line in /etc/bash.bashrc for non-login interactive shells).
 # - Ubuntu APT mirror (only when ID=ubuntu): UBUNTU_APT_MIRROR=keep|arvan|official (non-interactive);
 #   default keep. arvan uses http://mirror.arvancloud.ir/ubuntu for archive.ubuntu.com and security.ubuntu.com.
 #   official restores those URLs from Arvan (per-stanza: *-security → security.ubuntu.com).
 # - Debian: mirror prompt skipped; sources unchanged.
 # - PostgreSQL pgvector: scripts/ensure_pgvector.sh installs postgresql-N-pgvector when available
-#   (deploy install_prereqs + deploy_backend; hesabix -update before migrations). Non-fatal if missing.
+#   (deploy install_prereqs + deploy_backend; aban -update before migrations). Non-fatal if missing.
 # - AI voice chat (local STT/TTS): scripts/ensure_voice_chat.sh — optional at prompt (INSTALL_VOICE);
 #   libav dev packages + pip install -e ".[voice]" (no cloud speech APIs).
 # - Apt/needrestart: by default NEEDRESTART_SUSPEND=1 during deploy so post-install service
 #   restarts (e.g. fwupd-refresh) do not run and fail on headless VPS. Set NEEDRESTART_SUSPEND=0
 #   to allow needrestart behavior.
 # - Install telemetry (optional): after a successful deploy, a non-blocking POST is sent to
-#   https://hesabix.ir/wp-json/hesabix-stats/v1/event with domain, public IP, RAM/CPU, OS, branch.
-#   Opt out: HESABIX_TELEMETRY=0. Override endpoint/token: HESABIX_STATS_URL / HESABIX_STATS_TOKEN.
-#   Persistent anonymous id: INSTALL_ID in ${APP_ROOT}/.deploy_env (see scripts/hesabix_telemetry.sh).
+#   https://hesabix.ir/wp-json/aban-stats/v1/event with domain, public IP, RAM/CPU, OS, branch.
+#   Opt out: ABAN_TELEMETRY=0. Override endpoint/token: ABAN_STATS_URL / ABAN_STATS_TOKEN.
+#   Persistent anonymous id: INSTALL_ID in ${APP_ROOT}/.deploy_env (see scripts/aban_telemetry.sh).
 #
 # ============================================================================
 
-REPO_URL="https://source.hesabix.ir/hesabix/arc.git"
-APP_ROOT="/opt/hesabix"
+REPO_URL="https://source.hesabix.ir/aban/arc.git"
+APP_ROOT="/opt/aban"
 # Internal Flutter SDK tarball mirror; pub packages use selected FLUTTER_MIRROR
 FLUTTER_SDK_TARBALL_URL_INTERNAL="https://shell.hesabix.ir/flutter_linux_3.41.1-stable.tar.xz"
 # Large SDK tarball; 0 = no overall download time limit (avoids premature abort)
@@ -99,14 +99,14 @@ DEPLOY_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # When deploy.sh is curl'd to /tmp/installer.sh, DEPLOY_SCRIPT_DIR is /tmp and has no scripts/.
 # After the repo is cloned (or already present), rebind to the app tree so scripts/ resolve.
-hesabix_bind_deploy_script_dir_to_repo() {
+aban_bind_deploy_script_dir_to_repo() {
   if [[ -d "${APP_ROOT}/app/scripts" ]]; then
     DEPLOY_SCRIPT_DIR="${APP_ROOT}/app"
   fi
 }
 
 # Prefer cloned repo scripts, then the directory beside this deploy.sh (dev checkout).
-hesabix_find_repo_script() {
+aban_find_repo_script() {
   local name="$1"
   local f
   for f in \
@@ -121,15 +121,15 @@ hesabix_find_repo_script() {
 }
 
 # If already installed (resume / re-run), bind early so helper sources can use repo scripts.
-hesabix_bind_deploy_script_dir_to_repo
+aban_bind_deploy_script_dir_to_repo
 
 # shellcheck source=scripts/api_public_scheme.sh
 if [[ -r "${DEPLOY_SCRIPT_DIR}/scripts/api_public_scheme.sh" ]]; then
   # shellcheck disable=SC1091
   source "${DEPLOY_SCRIPT_DIR}/scripts/api_public_scheme.sh"
 fi
-if ! declare -F hesabix_resolve_api_public_scheme >/dev/null 2>&1; then
-  hesabix_resolve_api_public_scheme() {
+if ! declare -F aban_resolve_api_public_scheme >/dev/null 2>&1; then
+  aban_resolve_api_public_scheme() {
     if [[ -n "${API_DOMAIN:-}" ]] && [[ -d "/etc/letsencrypt/live/${API_DOMAIN}" ]]; then
       printf '%s' "https"; return 0
     fi
@@ -139,24 +139,24 @@ if ! declare -F hesabix_resolve_api_public_scheme >/dev/null 2>&1; then
     printf '%s' "http"
   }
 fi
-# shellcheck source=scripts/hesabix_python.sh
-for _hesabix_py_lib in \
-  "${DEPLOY_SCRIPT_DIR}/scripts/hesabix_python.sh" \
-  "${APP_ROOT}/app/scripts/hesabix_python.sh"; do
-  if [[ -r "${_hesabix_py_lib}" ]]; then
+# shellcheck source=scripts/aban_python.sh
+for _aban_py_lib in \
+  "${DEPLOY_SCRIPT_DIR}/scripts/aban_python.sh" \
+  "${APP_ROOT}/app/scripts/aban_python.sh"; do
+  if [[ -r "${_aban_py_lib}" ]]; then
     # shellcheck disable=SC1090
-    source "${_hesabix_py_lib}"
+    source "${_aban_py_lib}"
     break
   fi
 done
-unset _hesabix_py_lib
-if ! declare -F hesabix_resolve_backend_python >/dev/null 2>&1; then
+unset _aban_py_lib
+if ! declare -F aban_resolve_backend_python >/dev/null 2>&1; then
   # Standalone: curl raw deploy.sh to /tmp — no scripts/ beside installer.sh
   # shellcheck disable=SC1091
-  source /dev/stdin <<'HESABIX_PYTHON_INLINE'
-: "${HESABIX_MIN_PYTHON_MAJOR:=3}"
-: "${HESABIX_MIN_PYTHON_MINOR:=11}"
-hesabix_python_version_ge() {
+  source /dev/stdin <<'ABAN_PYTHON_INLINE'
+: "${ABAN_MIN_PYTHON_MAJOR:=3}"
+: "${ABAN_MIN_PYTHON_MINOR:=11}"
+aban_python_version_ge() {
   local ver="${1#Python }"
   ver="${ver%% *}"
   local req_major="$2" req_minor="$3"
@@ -168,37 +168,37 @@ hesabix_python_version_ge() {
   if [[ "${major}" -lt "${req_major}" ]]; then return 1; fi
   [[ "${minor}" -ge "${req_minor}" ]]
 }
-hesabix_python_cmd_version() {
+aban_python_cmd_version() {
   local cmd="$1"
   "$cmd" --version 2>&1 | awk '{print $2}'
 }
-hesabix_python_cmd_meets_minimum() {
+aban_python_cmd_meets_minimum() {
   local cmd="$1" ver
   command -v "${cmd}" >/dev/null 2>&1 || return 1
-  ver=$(hesabix_python_cmd_version "${cmd}")
-  hesabix_python_version_ge "${ver}" "${HESABIX_MIN_PYTHON_MAJOR}" "${HESABIX_MIN_PYTHON_MINOR}"
+  ver=$(aban_python_cmd_version "${cmd}")
+  aban_python_version_ge "${ver}" "${ABAN_MIN_PYTHON_MAJOR}" "${ABAN_MIN_PYTHON_MINOR}"
 }
-hesabix_resolve_backend_python() {
+aban_resolve_backend_python() {
   local cmd ver path
-  if [[ -n "${HESABIX_PYTHON:-}" ]]; then
-    if [[ -x "${HESABIX_PYTHON}" ]] && hesabix_python_cmd_meets_minimum "${HESABIX_PYTHON}"; then
-      printf '%s' "${HESABIX_PYTHON}"
+  if [[ -n "${ABAN_PYTHON:-}" ]]; then
+    if [[ -x "${ABAN_PYTHON}" ]] && aban_python_cmd_meets_minimum "${ABAN_PYTHON}"; then
+      printf '%s' "${ABAN_PYTHON}"
       return 0
     fi
     return 1
   fi
   for cmd in python3.13 python3.12 python3.11 python3; do
-    if hesabix_python_cmd_meets_minimum "${cmd}"; then
+    if aban_python_cmd_meets_minimum "${cmd}"; then
       path=$(command -v "${cmd}")
-      HESABIX_PYTHON="${path}"
+      ABAN_PYTHON="${path}"
       printf '%s' "${path}"
       return 0
     fi
   done
   return 1
 }
-hesabix_install_backend_python_packages() {
-  if hesabix_resolve_backend_python >/dev/null 2>&1; then return 0; fi
+aban_install_backend_python_packages() {
+  if aban_resolve_backend_python >/dev/null 2>&1; then return 0; fi
   if ! command -v apt-get >/dev/null 2>&1; then return 1; fi
   export DEBIAN_FRONTEND=noninteractive
   local minor pkgs=()
@@ -210,37 +210,37 @@ hesabix_install_backend_python_packages() {
   done
   return 1
 }
-hesabix_ensure_backend_python() {
-  if hesabix_resolve_backend_python >/dev/null 2>&1; then return 0; fi
-  hesabix_install_backend_python_packages || return 1
-  hesabix_resolve_backend_python >/dev/null 2>&1
+aban_ensure_backend_python() {
+  if aban_resolve_backend_python >/dev/null 2>&1; then return 0; fi
+  aban_install_backend_python_packages || return 1
+  aban_resolve_backend_python >/dev/null 2>&1
 }
-hesabix_ensure_backend_venv() {
+aban_ensure_backend_venv() {
   local api_dir="$1" python_bin="$2"
   local venv_dir="${api_dir}/.venv"
   local venv_py="${venv_dir}/bin/python"
-  HESABIX_VENV_RECREATED=0
+  ABAN_VENV_RECREATED=0
   if [[ ! -x "${python_bin}" ]]; then return 1; fi
-  if ! hesabix_python_cmd_meets_minimum "${python_bin}"; then return 1; fi
+  if ! aban_python_cmd_meets_minimum "${python_bin}"; then return 1; fi
   if [[ -d "${venv_dir}" ]] && [[ -x "${venv_py}" ]]; then
     local venv_ver
-    venv_ver=$(hesabix_python_cmd_version "${venv_py}")
-    if ! hesabix_python_version_ge "${venv_ver}" "${HESABIX_MIN_PYTHON_MAJOR}" "${HESABIX_MIN_PYTHON_MINOR}"; then
+    venv_ver=$(aban_python_cmd_version "${venv_py}")
+    if ! aban_python_version_ge "${venv_ver}" "${ABAN_MIN_PYTHON_MAJOR}" "${ABAN_MIN_PYTHON_MINOR}"; then
       rm -rf "${venv_dir}"
-      HESABIX_VENV_RECREATED=1
+      ABAN_VENV_RECREATED=1
     fi
   fi
   if [[ ! -d "${venv_dir}" ]]; then
     "${python_bin}" -m venv "${venv_dir}" || return 1
-    HESABIX_VENV_RECREATED=1
+    ABAN_VENV_RECREATED=1
   fi
   [[ -x "${venv_py}" ]]
 }
-HESABIX_PYTHON_INLINE
+ABAN_PYTHON_INLINE
 fi
 # Load PyPI/Flutter mirror helpers: repo scripts/mirror_config.sh, or inline fallback for curl installer.
-hesabix_load_mirror_config() {
-  if declare -F configure_pip_hesabix_mirror >/dev/null 2>&1; then
+aban_load_mirror_config() {
+  if declare -F configure_pip_aban_mirror >/dev/null 2>&1; then
     return 0
   fi
   local f
@@ -255,74 +255,74 @@ hesabix_load_mirror_config() {
   done
   # Standalone: curl raw deploy.sh to /tmp — no scripts/ beside installer.sh
   # shellcheck disable=SC1091
-  source /dev/stdin <<'HESABIX_MIRROR_CONFIG_INLINE'
-HESABIX_PIP_INDEX_URL="https://p.mirror.hesabix.ir/simple"
-HESABIX_PIP_TRUSTED_HOST="p.mirror.hesabix.ir"
-HESABIX_PIP_CHINA_INDEX_URL="https://mirrors.aliyun.com/pypi/simple"
-HESABIX_PIP_CHINA_TRUSTED_HOST="mirrors.aliyun.com"
-HESABIX_PIP_CHINA_SECONDARY_INDEX_URL="https://mirrors.cloud.tencent.com/pypi/simple"
-HESABIX_PUB_HOSTED_URL="https://f.mirror.hesabix.ir/pub"
-HESABIX_FLUTTER_STORAGE_BASE_URL="https://f.mirror.hesabix.ir/gcs"
-hesabix_mirror_log_info() {
+  source /dev/stdin <<'ABAN_MIRROR_CONFIG_INLINE'
+ABAN_PIP_INDEX_URL="https://p.mirror.hesabix.ir/simple"
+ABAN_PIP_TRUSTED_HOST="p.mirror.hesabix.ir"
+ABAN_PIP_CHINA_INDEX_URL="https://mirrors.aliyun.com/pypi/simple"
+ABAN_PIP_CHINA_TRUSTED_HOST="mirrors.aliyun.com"
+ABAN_PIP_CHINA_SECONDARY_INDEX_URL="https://mirrors.cloud.tencent.com/pypi/simple"
+ABAN_PUB_HOSTED_URL="https://f.mirror.hesabix.ir/pub"
+ABAN_FLUTTER_STORAGE_BASE_URL="https://f.mirror.hesabix.ir/gcs"
+aban_mirror_log_info() {
   if declare -F log_info >/dev/null 2>&1; then log_info "$@"; else echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; fi
 }
-hesabix_mirror_log_warning() {
+aban_mirror_log_warning() {
   if declare -F log_warning >/dev/null 2>&1; then log_warning "$@"
   elif declare -F log_warn >/dev/null 2>&1; then log_warn "$@"
   else echo "WARNING: $*" >&2; fi
 }
-hesabix_normalize_pip_index_url() {
+aban_normalize_pip_index_url() {
   local url="${1%/}"
   case "${url}" in */simple) printf '%s' "${url}" ;; *) printf '%s/simple' "${url}" ;; esac
 }
-hesabix_pip_trusted_host_from_url() {
+aban_pip_trusted_host_from_url() {
   local index_url="$1"
   [[ "${index_url}" == *"pypi.org"* ]] && return 0
   echo "${index_url}" | sed -n 's|https\?://\([^/]*\).*|\1|p'
 }
-hesabix_set_pip_mirror_for_url() {
+aban_set_pip_mirror_for_url() {
   local index_url
-  index_url="$(hesabix_normalize_pip_index_url "$1")"
+  index_url="$(aban_normalize_pip_index_url "$1")"
   export PIP_INDEX_URL="${index_url}"
   if [[ "${index_url}" != *"pypi.org"* ]]; then
-    export PIP_TRUSTED_HOST="$(hesabix_pip_trusted_host_from_url "${index_url}")"
+    export PIP_TRUSTED_HOST="$(aban_pip_trusted_host_from_url "${index_url}")"
   else unset PIP_TRUSTED_HOST; fi
 }
-hesabix_pip_append_trusted_host() {
+aban_pip_append_trusted_host() {
   local host="$1"; [[ -n "${host}" ]] || return 0
   case " ${PIP_TRUSTED_HOST:-} " in *" ${host} "*) return 0 ;; esac
   if [[ -n "${PIP_TRUSTED_HOST:-}" ]]; then export PIP_TRUSTED_HOST="${PIP_TRUSTED_HOST} ${host}"
   else export PIP_TRUSTED_HOST="${host}"; fi
 }
-hesabix_apply_pip_china_fallback() {
+aban_apply_pip_china_fallback() {
   [[ "${PIP_DISABLE_CHINA_FALLBACK:-0}" == "1" ]] && return 0
-  local china="${HESABIX_PIP_CHINA_INDEX_URL}" primary="${PIP_INDEX_URL:-}"
+  local china="${ABAN_PIP_CHINA_INDEX_URL}" primary="${PIP_INDEX_URL:-}"
   if [[ -z "${PIP_EXTRA_INDEX_URL:-}" ]]; then
     if [[ "${primary}" == "${china}" ]]; then
-      export PIP_EXTRA_INDEX_URL="${HESABIX_PIP_CHINA_SECONDARY_INDEX_URL}"
-      hesabix_pip_append_trusted_host "mirrors.cloud.tencent.com"
+      export PIP_EXTRA_INDEX_URL="${ABAN_PIP_CHINA_SECONDARY_INDEX_URL}"
+      aban_pip_append_trusted_host "mirrors.cloud.tencent.com"
     else
       export PIP_EXTRA_INDEX_URL="${china}"
-      hesabix_pip_append_trusted_host "${HESABIX_PIP_CHINA_TRUSTED_HOST}"
+      aban_pip_append_trusted_host "${ABAN_PIP_CHINA_TRUSTED_HOST}"
     fi
   else
-    local extra_host; extra_host="$(hesabix_pip_trusted_host_from_url "${PIP_EXTRA_INDEX_URL%% *}")"
-    [[ -n "${extra_host}" ]] && hesabix_pip_append_trusted_host "${extra_host}"
+    local extra_host; extra_host="$(aban_pip_trusted_host_from_url "${PIP_EXTRA_INDEX_URL%% *}")"
+    [[ -n "${extra_host}" ]] && aban_pip_append_trusted_host "${extra_host}"
   fi
-  hesabix_mirror_log_info "PyPI extra index (China fallback): ${PIP_EXTRA_INDEX_URL}"
+  aban_mirror_log_info "PyPI extra index (China fallback): ${PIP_EXTRA_INDEX_URL}"
 }
-hesabix_pip_index_fallback_urls() {
+aban_pip_index_fallback_urls() {
   local -a urls=(); local u
   [[ -n "${PIP_INDEX_URL:-}" ]] && urls+=("${PIP_INDEX_URL}")
   [[ -n "${PIP_EXTRA_INDEX_URL:-}" ]] && urls+=("${PIP_EXTRA_INDEX_URL%% *}")
-  urls+=("${HESABIX_PIP_CHINA_INDEX_URL}" "${HESABIX_PIP_CHINA_SECONDARY_INDEX_URL}" "${HESABIX_PIP_INDEX_URL}")
+  urls+=("${ABAN_PIP_CHINA_INDEX_URL}" "${ABAN_PIP_CHINA_SECONDARY_INDEX_URL}" "${ABAN_PIP_INDEX_URL}")
   local -A seen=()
   for u in "${urls[@]}"; do
     u="${u%/}"; [[ -n "$u" && -z "${seen[$u]:-}" ]] || continue
     seen[$u]=1; printf '%s\n' "$u"
   done
 }
-hesabix_pip_cmd_with_fallback() {
+aban_pip_cmd_with_fallback() {
   local pip_bin="$1"; shift
   if [[ "${PIP_DISABLE_CHINA_FALLBACK:-0}" == "1" ]]; then "${pip_bin}" "$@"; return $?; fi
   "${pip_bin}" "$@" && return 0
@@ -330,42 +330,42 @@ hesabix_pip_cmd_with_fallback() {
   orig_index="${PIP_INDEX_URL:-}"; orig_extra="${PIP_EXTRA_INDEX_URL:-}"; orig_trust="${PIP_TRUSTED_HOST:-}"
   while IFS= read -r url; do
     [[ -n "$url" && "$url" != "${orig_index}" ]] || continue
-    hesabix_mirror_log_warning "pip failed on ${orig_index:-<unset>}; retrying ${url}"
-    hesabix_set_pip_mirror_for_url "$url"
-    if [[ "$url" == "${HESABIX_PIP_CHINA_INDEX_URL}" ]]; then export PIP_EXTRA_INDEX_URL="${HESABIX_PIP_CHINA_SECONDARY_INDEX_URL}"
-    else export PIP_EXTRA_INDEX_URL="${HESABIX_PIP_CHINA_INDEX_URL}"; fi
-    hesabix_pip_append_trusted_host "$(hesabix_pip_trusted_host_from_url "${PIP_EXTRA_INDEX_URL}")"
-    if "${pip_bin}" "$@"; then hesabix_mirror_log_info "pip succeeded from ${url}"; return 0; fi
-  done < <(hesabix_pip_index_fallback_urls)
+    aban_mirror_log_warning "pip failed on ${orig_index:-<unset>}; retrying ${url}"
+    aban_set_pip_mirror_for_url "$url"
+    if [[ "$url" == "${ABAN_PIP_CHINA_INDEX_URL}" ]]; then export PIP_EXTRA_INDEX_URL="${ABAN_PIP_CHINA_SECONDARY_INDEX_URL}"
+    else export PIP_EXTRA_INDEX_URL="${ABAN_PIP_CHINA_INDEX_URL}"; fi
+    aban_pip_append_trusted_host "$(aban_pip_trusted_host_from_url "${PIP_EXTRA_INDEX_URL}")"
+    if "${pip_bin}" "$@"; then aban_mirror_log_info "pip succeeded from ${url}"; return 0; fi
+  done < <(aban_pip_index_fallback_urls)
   export PIP_INDEX_URL="${orig_index}" PIP_EXTRA_INDEX_URL="${orig_extra}" PIP_TRUSTED_HOST="${orig_trust}"
   return 1
 }
-hesabix_resolve_pip_mirror_from_preset() {
-  local preset="${1:-hesabix}"; preset="${preset,,}"
+aban_resolve_pip_mirror_from_preset() {
+  local preset="${1:-aban}"; preset="${preset,,}"
   case "${preset}" in
-    hesabix|default) hesabix_set_pip_mirror_for_url "${HESABIX_PIP_INDEX_URL}" ;;
-    official|pypi) hesabix_set_pip_mirror_for_url "https://pypi.org/simple" ;;
-    tuna|tsinghua) hesabix_set_pip_mirror_for_url "https://pypi.tuna.tsinghua.edu.cn/simple" ;;
-    aliyun) hesabix_set_pip_mirror_for_url "https://mirrors.aliyun.com/pypi/simple" ;;
+    aban|default) aban_set_pip_mirror_for_url "${ABAN_PIP_INDEX_URL}" ;;
+    official|pypi) aban_set_pip_mirror_for_url "https://pypi.org/simple" ;;
+    tuna|tsinghua) aban_set_pip_mirror_for_url "https://pypi.tuna.tsinghua.edu.cn/simple" ;;
+    aliyun) aban_set_pip_mirror_for_url "https://mirrors.aliyun.com/pypi/simple" ;;
     custom)
       if [[ -z "${PIP_INDEX_URL:-}" ]]; then
-        hesabix_mirror_log_warning "PIP_MIRROR=custom but PIP_INDEX_URL empty; using Hesabix."
-        PIP_MIRROR=hesabix; export PIP_MIRROR
-        hesabix_set_pip_mirror_for_url "${HESABIX_PIP_INDEX_URL}"; return 0
+        aban_mirror_log_warning "PIP_MIRROR=custom but PIP_INDEX_URL empty; using Aban."
+        PIP_MIRROR=aban; export PIP_MIRROR
+        aban_set_pip_mirror_for_url "${ABAN_PIP_INDEX_URL}"; return 0
       fi
-      hesabix_set_pip_mirror_for_url "${PIP_INDEX_URL}" ;;
+      aban_set_pip_mirror_for_url "${PIP_INDEX_URL}" ;;
     *)
-      hesabix_mirror_log_warning "Unknown PIP_MIRROR='${preset}'; using Hesabix."
-      PIP_MIRROR=hesabix; export PIP_MIRROR
-      hesabix_set_pip_mirror_for_url "${HESABIX_PIP_INDEX_URL}" ;;
+      aban_mirror_log_warning "Unknown PIP_MIRROR='${preset}'; using Aban."
+      PIP_MIRROR=aban; export PIP_MIRROR
+      aban_set_pip_mirror_for_url "${ABAN_PIP_INDEX_URL}" ;;
   esac
 }
-hesabix_resolve_flutter_mirror_from_preset() {
-  local preset="${1:-hesabix}"; preset="${preset,,}"
+aban_resolve_flutter_mirror_from_preset() {
+  local preset="${1:-aban}"; preset="${preset,,}"
   case "${preset}" in
-    hesabix|default)
-      export PUB_HOSTED_URL="${HESABIX_PUB_HOSTED_URL}"
-      export FLUTTER_STORAGE_BASE_URL="${HESABIX_FLUTTER_STORAGE_BASE_URL}" ;;
+    aban|default)
+      export PUB_HOSTED_URL="${ABAN_PUB_HOSTED_URL}"
+      export FLUTTER_STORAGE_BASE_URL="${ABAN_FLUTTER_STORAGE_BASE_URL}" ;;
     pub_azs|pub-azs|azs)
       export PUB_HOSTED_URL="https://pub-azs.ir"
       export FLUTTER_STORAGE_BASE_URL="https://pub-azs.ir" ;;
@@ -383,56 +383,56 @@ hesabix_resolve_flutter_mirror_from_preset() {
       export FLUTTER_STORAGE_BASE_URL="https://storage.googleapis.com" ;;
     custom)
       if [[ -z "${PUB_HOSTED_URL:-}" || -z "${FLUTTER_STORAGE_BASE_URL:-}" ]]; then
-        hesabix_mirror_log_warning "FLUTTER_MIRROR=custom but URLs missing; using Hesabix."
-        FLUTTER_MIRROR=hesabix; export FLUTTER_MIRROR
-        export PUB_HOSTED_URL="${HESABIX_PUB_HOSTED_URL}"
-        export FLUTTER_STORAGE_BASE_URL="${HESABIX_FLUTTER_STORAGE_BASE_URL}"; return 0
+        aban_mirror_log_warning "FLUTTER_MIRROR=custom but URLs missing; using Aban."
+        FLUTTER_MIRROR=aban; export FLUTTER_MIRROR
+        export PUB_HOSTED_URL="${ABAN_PUB_HOSTED_URL}"
+        export FLUTTER_STORAGE_BASE_URL="${ABAN_FLUTTER_STORAGE_BASE_URL}"; return 0
       fi
       export PUB_HOSTED_URL FLUTTER_STORAGE_BASE_URL ;;
     *)
-      hesabix_mirror_log_warning "Unknown FLUTTER_MIRROR='${preset}'; using Hesabix."
-      FLUTTER_MIRROR=hesabix; export FLUTTER_MIRROR
-      export PUB_HOSTED_URL="${HESABIX_PUB_HOSTED_URL}"
-      export FLUTTER_STORAGE_BASE_URL="${HESABIX_FLUTTER_STORAGE_BASE_URL}" ;;
+      aban_mirror_log_warning "Unknown FLUTTER_MIRROR='${preset}'; using Aban."
+      FLUTTER_MIRROR=aban; export FLUTTER_MIRROR
+      export PUB_HOSTED_URL="${ABAN_PUB_HOSTED_URL}"
+      export FLUTTER_STORAGE_BASE_URL="${ABAN_FLUTTER_STORAGE_BASE_URL}" ;;
   esac
 }
-hesabix_apply_pip_mirror_env() {
+aban_apply_pip_mirror_env() {
   if [[ -n "${PIP_INDEX_URL:-}" ]]; then
-    hesabix_mirror_log_info "Using PyPI index from environment: PIP_INDEX_URL=${PIP_INDEX_URL}"
-    hesabix_set_pip_mirror_for_url "${PIP_INDEX_URL}"
-    hesabix_apply_pip_china_fallback; return 0
+    aban_mirror_log_info "Using PyPI index from environment: PIP_INDEX_URL=${PIP_INDEX_URL}"
+    aban_set_pip_mirror_for_url "${PIP_INDEX_URL}"
+    aban_apply_pip_china_fallback; return 0
   fi
-  PIP_MIRROR="${PIP_MIRROR:-hesabix}"; export PIP_MIRROR
-  hesabix_resolve_pip_mirror_from_preset "${PIP_MIRROR}"
-  hesabix_apply_pip_china_fallback
-  hesabix_mirror_log_info "Using PyPI mirror (${PIP_MIRROR}): ${PIP_INDEX_URL}"
+  PIP_MIRROR="${PIP_MIRROR:-aban}"; export PIP_MIRROR
+  aban_resolve_pip_mirror_from_preset "${PIP_MIRROR}"
+  aban_apply_pip_china_fallback
+  aban_mirror_log_info "Using PyPI mirror (${PIP_MIRROR}): ${PIP_INDEX_URL}"
 }
-hesabix_apply_flutter_mirror_env() {
+aban_apply_flutter_mirror_env() {
   if [[ -n "${PUB_HOSTED_URL:-}" && -n "${FLUTTER_STORAGE_BASE_URL:-}" ]]; then
     export PUB_HOSTED_URL FLUTTER_STORAGE_BASE_URL
-    hesabix_mirror_log_info "Using Flutter mirrors from environment: PUB_HOSTED_URL=${PUB_HOSTED_URL}"; return 0
+    aban_mirror_log_info "Using Flutter mirrors from environment: PUB_HOSTED_URL=${PUB_HOSTED_URL}"; return 0
   fi
-  FLUTTER_MIRROR="${FLUTTER_MIRROR:-hesabix}"; export FLUTTER_MIRROR
-  hesabix_resolve_flutter_mirror_from_preset "${FLUTTER_MIRROR}"
-  hesabix_mirror_log_info "Flutter pub/storage (${FLUTTER_MIRROR}): PUB_HOSTED_URL=${PUB_HOSTED_URL}"
+  FLUTTER_MIRROR="${FLUTTER_MIRROR:-aban}"; export FLUTTER_MIRROR
+  aban_resolve_flutter_mirror_from_preset "${FLUTTER_MIRROR}"
+  aban_mirror_log_info "Flutter pub/storage (${FLUTTER_MIRROR}): PUB_HOSTED_URL=${PUB_HOSTED_URL}"
 }
-hesabix_configure_pip_mirror() {
+aban_configure_pip_mirror() {
   command -v python3 >/dev/null 2>&1 || return 0
-  hesabix_apply_pip_mirror_env
+  aban_apply_pip_mirror_env
   python3 -m pip config --user set global.index "${PIP_INDEX_URL}" 2>/dev/null || true
   python3 -m pip config --user set global.index-url "${PIP_INDEX_URL}" 2>/dev/null || true
-  local primary_host; primary_host="$(hesabix_pip_trusted_host_from_url "${PIP_INDEX_URL}")"
+  local primary_host; primary_host="$(aban_pip_trusted_host_from_url "${PIP_INDEX_URL}")"
   [[ -n "${primary_host}" ]] && python3 -m pip config --user set global.trusted-host "${primary_host}" 2>/dev/null || true
   [[ -n "${PIP_EXTRA_INDEX_URL:-}" ]] && python3 -m pip config --user set global.extra-index-url "${PIP_EXTRA_INDEX_URL%% *}" 2>/dev/null || true
-  hesabix_mirror_log_info "pip user config: ${PIP_INDEX_URL}"
+  aban_mirror_log_info "pip user config: ${PIP_INDEX_URL}"
 }
-hesabix_prompt_pip_mirror() {
+aban_prompt_pip_mirror() {
   [[ -n "${PIP_INDEX_URL:-}" ]] && return 0
   PIP_MIRROR="${PIP_MIRROR:-}"; PIP_MIRROR="${PIP_MIRROR,,}"
   [[ -n "${PIP_MIRROR}" ]] && return 0
   echo
   echo "Python package index (pip / PyPI) — for backend dependencies:"
-  echo "  [1] Hesabix — p.mirror.hesabix.ir (default; recommended for Iran)"
+  echo "  [1] Aban — p.mirror.hesabix.ir (default; recommended for Iran)"
   echo "  [2] Official — pypi.org"
   echo "  [3] Tsinghua mirror (China) — pypi.tuna.tsinghua.edu.cn"
   echo "  [4] Aliyun mirror (China) — mirrors.aliyun.com/pypi"
@@ -442,18 +442,18 @@ hesabix_prompt_pip_mirror() {
   case "${_pip_choice}" in
     2) PIP_MIRROR=official ;; 3) PIP_MIRROR=tuna ;; 4) PIP_MIRROR=aliyun ;;
     5) PIP_MIRROR=custom; read -rp "Index URL (e.g. https://my.mirror/simple): " _pip_custom
-       [[ -n "${_pip_custom}" ]] && { PIP_INDEX_URL="$(hesabix_normalize_pip_index_url "${_pip_custom}")"; export PIP_INDEX_URL; } ;;
-    *) PIP_MIRROR=hesabix ;;
+       [[ -n "${_pip_custom}" ]] && { PIP_INDEX_URL="$(aban_normalize_pip_index_url "${_pip_custom}")"; export PIP_INDEX_URL; } ;;
+    *) PIP_MIRROR=aban ;;
   esac
   export PIP_MIRROR
 }
-hesabix_prompt_flutter_mirror() {
+aban_prompt_flutter_mirror() {
   [[ -n "${PUB_HOSTED_URL:-}" && -n "${FLUTTER_STORAGE_BASE_URL:-}" ]] && return 0
   FLUTTER_MIRROR="${FLUTTER_MIRROR:-}"; FLUTTER_MIRROR="${FLUTTER_MIRROR,,}"
   [[ -n "${FLUTTER_MIRROR}" ]] && return 0
   echo
   echo "Flutter/Dart package mirror (pub get and engine) — for UI build:"
-  echo "  [1] Hesabix — f.mirror.hesabix.ir (default; recommended for Iran)"
+  echo "  [1] Aban — f.mirror.hesabix.ir (default; recommended for Iran)"
   echo "  [2] pub-azs.ir — direct (Iran)"
   echo "  [3] China — pub.flutter-io.cn / storage.flutter-io.cn"
   echo "  [4] Tsinghua mirror (China)"
@@ -470,40 +470,40 @@ hesabix_prompt_flutter_mirror() {
        read -rp "FLUTTER_STORAGE_BASE_URL (e.g. https://storage.example): " _storage_url
        [[ -n "${_pub_url}" && -n "${_storage_url}" ]] && {
          export PUB_HOSTED_URL="${_pub_url%/}"; export FLUTTER_STORAGE_BASE_URL="${_storage_url%/}"; } ;;
-    *) FLUTTER_MIRROR=hesabix ;;
+    *) FLUTTER_MIRROR=aban ;;
   esac
   export FLUTTER_MIRROR
 }
-hesabix_mirror_summary_pip() {
-  hesabix_apply_pip_mirror_env >/dev/null 2>&1 || true
+aban_mirror_summary_pip() {
+  aban_apply_pip_mirror_env >/dev/null 2>&1 || true
   if [[ "${PIP_MIRROR:-}" == "custom" ]]; then
     echo "  • PyPI (pip):     custom — ${PIP_INDEX_URL:-}"
-  else echo "  • PyPI (pip):     ${PIP_MIRROR:-hesabix} — ${PIP_INDEX_URL:-}"; fi
+  else echo "  • PyPI (pip):     ${PIP_MIRROR:-aban} — ${PIP_INDEX_URL:-}"; fi
   if [[ -n "${PIP_EXTRA_INDEX_URL:-}" && "${PIP_DISABLE_CHINA_FALLBACK:-0}" != "1" ]]; then
     echo "  • PyPI extra:     ${PIP_EXTRA_INDEX_URL}"; fi
 }
-hesabix_mirror_summary_flutter() {
-  hesabix_apply_flutter_mirror_env >/dev/null 2>&1 || true
+aban_mirror_summary_flutter() {
+  aban_apply_flutter_mirror_env >/dev/null 2>&1 || true
   if [[ "${FLUTTER_MIRROR:-}" == "custom" ]]; then
     echo "  • Flutter pub:    custom — ${PUB_HOSTED_URL:-}"
     echo "  • Flutter storage: ${FLUTTER_STORAGE_BASE_URL:-}"
   else
-    echo "  • Flutter pub:    ${FLUTTER_MIRROR:-hesabix} — ${PUB_HOSTED_URL:-}"
+    echo "  • Flutter pub:    ${FLUTTER_MIRROR:-aban} — ${PUB_HOSTED_URL:-}"
     echo "  • Flutter storage: ${FLUTTER_STORAGE_BASE_URL:-}"
   fi
 }
-configure_pip_hesabix_mirror() { hesabix_configure_pip_mirror "$@"; }
-set_pip_mirror_env() { hesabix_apply_pip_mirror_env "$@"; }
-set_flutter_mirror_env() { hesabix_apply_flutter_mirror_env "$@"; }
-HESABIX_MIRROR_CONFIG_INLINE
+configure_pip_aban_mirror() { aban_configure_pip_mirror "$@"; }
+set_pip_mirror_env() { aban_apply_pip_mirror_env "$@"; }
+set_flutter_mirror_env() { aban_apply_flutter_mirror_env "$@"; }
+ABAN_MIRROR_CONFIG_INLINE
 }
-hesabix_load_mirror_config
+aban_load_mirror_config
 
 # Initialize log file
 init_log_file() {
   mkdir -p "${APP_ROOT}"
   local log_header="========================================
-Hesabix Deployment Log
+Aban Deployment Log
 Started: $(date '+%Y-%m-%d %H:%M:%S')
 ========================================"
   echo "${log_header}" > "${LOG_FILE}"
@@ -604,7 +604,7 @@ get_mem_total_kb() {
   fi
 }
 
-# Minimum 5.5 GiB RAM required for Hesabix install
+# Minimum 5.5 GiB RAM required for Aban install
 check_minimum_ram() {
   local mem_kb min_kb mem_mb min_mb
   mem_kb=$(get_mem_total_kb)
@@ -617,7 +617,7 @@ check_minimum_ram() {
   mem_mb=$((mem_kb / 1024))
   min_mb=$((min_kb / 1024))
   if [[ "${mem_kb}" -lt "${min_kb}" ]]; then
-    log_error "Hesabix requires at least ${min_mb} MB RAM (~5.5 GiB). MemTotal is ~${mem_mb} MB."
+    log_error "Aban requires at least ${min_mb} MB RAM (~5.5 GiB). MemTotal is ~${mem_mb} MB."
     log_error "Upgrade the server or add sufficient swap/RAM, then run again."
     exit 1
   fi
@@ -693,8 +693,8 @@ tune_deployment_for_system_ram() {
   log_info "Final RAM-based tuning: workers=${UVICORN_WORKERS}, pool_size=${DB_POOL_SIZE}, max_overflow=${DB_MAX_OVERFLOW}, suggested PG connection cap≈${cap}"
 }
 
-# Write conf.d/hesabix-optimization.conf from RAM profile and computed load
-write_postgresql_hesabix_optimization_conf() {
+# Write conf.d/aban-optimization.conf from RAM profile and computed load
+write_postgresql_aban_optimization_conf() {
   local pg_version="$1"
   local mem_kb max_conn pg_conf_dest tmpf workers pool ov
   mem_kb=$(get_mem_total_kb)
@@ -709,14 +709,14 @@ write_postgresql_hesabix_optimization_conf() {
   if [[ "${max_conn}" -lt $((pool + ov + 20)) ]]; then
     max_conn=$((pool + ov + 20))
   fi
-  pg_conf_dest="/etc/postgresql/${pg_version}/main/conf.d/hesabix-optimization.conf"
+  pg_conf_dest="/etc/postgresql/${pg_version}/main/conf.d/aban-optimization.conf"
   sudo mkdir -p "/etc/postgresql/${pg_version}/main/conf.d"
   tmpf="$(mktemp)"
   {
-    echo "# Generated by Hesabix deploy.sh — do not edit by hand (re-run deploy or adjust deploy.sh)."
+    echo "# Generated by Aban deploy.sh — do not edit by hand (re-run deploy or adjust deploy.sh)."
     echo "# MemTotal ~ $((mem_kb / 1024)) MB — profile shared_buffers=${PG_SHARED_BUFFERS}"
     echo ""
-    echo "# Hesabix app: uvicorn workers × (pool_size + max_overflow) + headroom"
+    echo "# Aban app: uvicorn workers × (pool_size + max_overflow) + headroom"
     echo "max_connections = ${max_conn}"
     echo ""
     echo "shared_buffers = ${PG_SHARED_BUFFERS}"
@@ -821,8 +821,8 @@ wait_for_db() {
   return 1
 }
 
-# Create or alter PostgreSQL role hesabix with password (any characters; uses dollar-quoting + format %L).
-apply_postgres_hesabix_password() {
+# Create or alter PostgreSQL role aban with password (any characters; uses dollar-quoting + format %L).
+apply_postgres_aban_password() {
   DB_PASSWORD="${DB_PASSWORD}" python3 <<'PY'
 import os, subprocess, secrets
 pw = os.environ["DB_PASSWORD"]
@@ -837,10 +837,10 @@ lit = boundary + pw + boundary
 sql = (
     "DO $do$\n"
     "BEGIN\n"
-    "  IF NOT EXISTS (SELECT FROM pg_user WHERE usename = 'hesabix') THEN\n"
-    "    EXECUTE format('CREATE USER hesabix WITH PASSWORD %L', " + lit + ");\n"
+    "  IF NOT EXISTS (SELECT FROM pg_user WHERE usename = 'aban') THEN\n"
+    "    EXECUTE format('CREATE USER aban WITH PASSWORD %L', " + lit + ");\n"
     "  ELSE\n"
-    "    EXECUTE format('ALTER USER hesabix WITH PASSWORD %L', " + lit + ");\n"
+    "    EXECUTE format('ALTER USER aban WITH PASSWORD %L', " + lit + ");\n"
     "  END IF;\n"
     "END\n"
     "$do$;"
@@ -853,7 +853,7 @@ PY
 }
 
 # Merge production keys into abanAPI .env (values with special chars are quoted for dotenv).
-merge_hesabix_api_env_file() {
+merge_aban_api_env_file() {
   local env_file="$1"
   export MERGE_ENV_PATH="${env_file}"
   export MERGE_DB_PASSWORD="${DB_PASSWORD}"
@@ -873,11 +873,11 @@ def fmt_val(v: str) -> str:
 updates = {
     "ENVIRONMENT": "production",
     "DEBUG": "false",
-    "DB_USER": "hesabix",
+    "DB_USER": "aban",
     "DB_PASSWORD": os.environ["MERGE_DB_PASSWORD"],
     "DB_HOST": "127.0.0.1",
     "DB_PORT": "5432",
-    "DB_NAME": "hesabix",
+    "DB_NAME": "aban",
     "LOG_LEVEL": "INFO",
     "DB_POOL_SIZE": os.environ["MERGE_DB_POOL_SIZE"],
     "DB_MAX_OVERFLOW": os.environ["MERGE_DB_MAX_OVERFLOW"],
@@ -1032,8 +1032,8 @@ save_deploy_saved_vars() {
     echo "PGADMIN4_PASSWORD=${PGADMIN4_PASSWORD:-}"
     echo "UBUNTU_APT_MIRROR=${UBUNTU_APT_MIRROR:-}"
     echo "INSTALL_VOICE=${INSTALL_VOICE:-N}"
-    echo "PIP_MIRROR=${PIP_MIRROR:-hesabix}"
-    echo "FLUTTER_MIRROR=${FLUTTER_MIRROR:-hesabix}"
+    echo "PIP_MIRROR=${PIP_MIRROR:-aban}"
+    echo "FLUTTER_MIRROR=${FLUTTER_MIRROR:-aban}"
     echo "PIP_INDEX_URL=${PIP_INDEX_URL:-}"
     echo "PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL:-}"
     echo "PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST:-}"
@@ -1098,7 +1098,7 @@ configure_ubuntu_apt_mirror() {
     return 0
   fi
 
-  local backup_dir="/etc/apt/hesabix-apt-mirror-backup-$(date +%Y%m%d%H%M%S)"
+  local backup_dir="/etc/apt/aban-apt-mirror-backup-$(date +%Y%m%d%H%M%S)"
   mkdir -p "${backup_dir}"
 
   local candidates=()
@@ -1130,11 +1130,11 @@ configure_ubuntu_apt_mirror() {
   local apt_file_list
   apt_file_list=$(printf '%s\n' "${files_to_edit[@]}")
 
-  UBUNTU_APT_MIRROR_MODE="${UBUNTU_APT_MIRROR}" HESABIX_APT_FILE_LIST="${apt_file_list}" python3 <<'PY'
+  UBUNTU_APT_MIRROR_MODE="${UBUNTU_APT_MIRROR}" ABAN_APT_FILE_LIST="${apt_file_list}" python3 <<'PY'
 import os, re, sys
 
 mode = os.environ.get("UBUNTU_APT_MIRROR_MODE", "")
-paths = [p for p in os.environ.get("HESABIX_APT_FILE_LIST", "").splitlines() if p.strip()]
+paths = [p for p in os.environ.get("ABAN_APT_FILE_LIST", "").splitlines() if p.strip()]
 ARVAN = "http://mirror.arvancloud.ir/ubuntu"
 ARCHIVE = "http://archive.ubuntu.com/ubuntu"
 SECURITY = "http://security.ubuntu.com/ubuntu"
@@ -1222,22 +1222,22 @@ PY
   return 0
 }
 
-# Save deployment config for hesabix CLI (-update, -services, …) and install /usr/local/bin/hesabix
-install_hesabix_command() {
+# Save deployment config for aban CLI (-update, -services, …) and install /usr/local/bin/aban
+install_aban_command() {
   mkdir -p "${APP_ROOT}"
   local env_file="${APP_ROOT}/.deploy_env"
-  if declare -F hesabix_apply_pip_mirror_env >/dev/null 2>&1; then
-    hesabix_apply_pip_mirror_env
-    hesabix_apply_flutter_mirror_env
+  if declare -F aban_apply_pip_mirror_env >/dev/null 2>&1; then
+    aban_apply_pip_mirror_env
+    aban_apply_flutter_mirror_env
   fi
 
   # Stable anonymous install id for telemetry (preserve across re-deploys).
   local telem=""
-  if telem="$(hesabix_find_repo_script hesabix_telemetry.sh 2>/dev/null)"; then
-    # shellcheck source=scripts/hesabix_telemetry.sh
+  if telem="$(aban_find_repo_script aban_telemetry.sh 2>/dev/null)"; then
+    # shellcheck source=scripts/aban_telemetry.sh
     # shellcheck disable=SC1090
     source "${telem}"
-    hesabix_ensure_install_id || true
+    aban_ensure_install_id || true
   elif [[ -z "${INSTALL_ID:-}" ]]; then
     if command -v uuidgen >/dev/null 2>&1; then
       INSTALL_ID="$(uuidgen | tr '[:upper:]' '[:lower:]')"
@@ -1252,8 +1252,8 @@ UI_DOMAIN=${UI_DOMAIN}
 BRANCH=${BRANCH}
 REPO_URL=${REPO_URL}
 INSTALL_VOICE=${INSTALL_VOICE:-N}
-PIP_MIRROR=${PIP_MIRROR:-hesabix}
-FLUTTER_MIRROR=${FLUTTER_MIRROR:-hesabix}
+PIP_MIRROR=${PIP_MIRROR:-aban}
+FLUTTER_MIRROR=${FLUTTER_MIRROR:-aban}
 PIP_INDEX_URL=${PIP_INDEX_URL:-}
 PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL:-}
 PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST:-}
@@ -1264,19 +1264,19 @@ ENV
   chmod 600 "${env_file}"
   log_info "Saved deployment config to ${env_file}"
 
-  local bin_hesabix="/usr/local/bin/hesabix"
+  local bin_aban="/usr/local/bin/aban"
   local cli_src=""
-  if ! cli_src="$(hesabix_find_repo_script hesabix)"; then
-    log_error "CLI source not found: scripts/hesabix (expected at ${APP_ROOT}/app/scripts/hesabix)"
+  if ! cli_src="$(aban_find_repo_script aban)"; then
+    log_error "CLI source not found: scripts/aban (expected at ${APP_ROOT}/app/scripts/aban)"
     return 1
   fi
   if command -v install >/dev/null 2>&1; then
-    install -m 755 "${cli_src}" "${bin_hesabix}"
+    install -m 755 "${cli_src}" "${bin_aban}"
   else
-    cp -f "${cli_src}" "${bin_hesabix}"
-    chmod 755 "${bin_hesabix}" 2>/dev/null || true
+    cp -f "${cli_src}" "${bin_aban}"
+    chmod 755 "${bin_aban}" 2>/dev/null || true
   fi
-  log_success "Command installed: hesabix (e.g. sudo hesabix -update | sudo hesabix -domains show | sudo hesabix -ssl status | sudo hesabix -cli reload)"
+  log_success "Command installed: aban (e.g. sudo aban -update | sudo aban -domains show | sudo aban -ssl status | sudo aban -cli reload)"
 }
 
 reset_deployment_state() {
@@ -1297,23 +1297,23 @@ show_license_info() {
   cat <<LICENSE
 
 ╔═══════════════════════════════════════════════════════════════════════╗
-║                  Hesabix - Comprehensive Accounting System            ║
+║                  Aban - Comprehensive Accounting System            ║
 ║                    Open Source Software under GPL v3                  ║
 ╚═══════════════════════════════════════════════════════════════════════╝
 
 📋 About the Software:
-   Hesabix is a complete and modern accounting system that includes:
+   Aban is a complete and modern accounting system that includes:
    • Powerful API (FastAPI + PostgreSQL)
    • Beautiful User Interface (Flutter Web)
    • Open source and free
 
 👨‍💻 Developers:
-   Hesabix Team
+   Aban Team
    Website: https://hesabix.ir
    Support: https://hesabix.ir/support
 
 📦 Project Repository:
-   https://source.hesabix.ir/hesabix/arc.git
+   https://source.hesabix.ir/aban/arc.git
 
 📄 License:
    This software is distributed under the GNU General Public License v3.0 (GPL-3.0).
@@ -1335,7 +1335,7 @@ show_license_info() {
 ║                     GNU GENERAL PUBLIC LICENSE                        ║
 ║                           Version 3, 29 June 2007                     ║
 ║                                                                       ║
-║  Copyright (C) 2024 Hesabix Team <https://hesabix.ir>                ║
+║  Copyright (C) 2024 Aban Team <https://hesabix.ir>                ║
 ║                                                                       ║
 ║  This program is free software: you can redistribute it and/or       ║
 ║  modify it under the terms of the GNU General Public License as      ║
@@ -1487,11 +1487,11 @@ prompt_vars() {
     INSTALL_VOICE=${INSTALL_VOICE:-N}
   fi
 
-  if declare -F hesabix_prompt_pip_mirror >/dev/null 2>&1; then
-    hesabix_prompt_pip_mirror
-    hesabix_prompt_flutter_mirror
-    hesabix_apply_pip_mirror_env
-    hesabix_apply_flutter_mirror_env
+  if declare -F aban_prompt_pip_mirror >/dev/null 2>&1; then
+    aban_prompt_pip_mirror
+    aban_prompt_flutter_mirror
+    aban_apply_pip_mirror_env
+    aban_apply_flutter_mirror_env
   fi
   
   save_deploy_saved_vars
@@ -1514,8 +1514,8 @@ show_config_summary() {
   echo "  • Repository:     ${REPO_URL}"
   echo
   echo "Database Settings:"
-  echo "  • Database Name:  hesabix"
-  echo "  • Database User:  hesabix"
+  echo "  • Database Name:  aban"
+  echo "  • Database User:  aban"
   echo "  • Database Host:  127.0.0.1:5432"
   if [[ -f "${APP_ROOT}/.db_password" ]]; then
     echo "  • Password:       (Using existing password)"
@@ -1540,18 +1540,18 @@ show_config_summary() {
   fi
   if [[ "${INSTALL_VOICE}" =~ ^[Yy]$ ]]; then
     echo "AI Voice Chat:     Enabled (local Whisper + Coqui TTS)"
-    echo "  • Data dir:       /var/lib/hesabix/voice-data"
+    echo "  • Data dir:       /var/lib/aban/voice-data"
   else
     echo "AI Voice Chat:     Not installed (optional)"
     echo
   fi
   echo "Package mirrors:"
-  if declare -F hesabix_mirror_summary_pip >/dev/null 2>&1; then
-    hesabix_mirror_summary_pip
-    hesabix_mirror_summary_flutter
+  if declare -F aban_mirror_summary_pip >/dev/null 2>&1; then
+    aban_mirror_summary_pip
+    aban_mirror_summary_flutter
   else
-    echo "  • PyPI (pip):     hesabix (default)"
-    echo "  • Flutter:        hesabix (default)"
+    echo "  • PyPI (pip):     aban (default)"
+    echo "  • Flutter:        aban (default)"
   fi
   echo
   echo "Installation Paths:"
@@ -1599,8 +1599,8 @@ install_prereqs() {
   log_info "Updating package list..."
   apt-get update -y
   
-  # hesabix-api requires Python >= 3.11 (pyproject.toml). Ubuntu 24.04: python3=3.12;
-  # Ubuntu 22.04: python3=3.10 — install python3.11 when needed (scripts/hesabix_python.sh).
+  # aban-api requires Python >= 3.11 (pyproject.toml). Ubuntu 24.04: python3=3.12;
+  # Ubuntu 22.04: python3=3.10 — install python3.11 when needed (scripts/aban_python.sh).
   # WeasyPrint (PDF) requires: libcairo2, libpango*, libgdk-pixbuf-2.0-0 (note: hyphen in package name on Ubuntu 24)
   log_info "Installing: git, curl, unzip, xz-utils, ca-certificates, rsync, python3, python3-venv, python3-pip, build-essential, nginx, postgresql, postgresql-contrib, postgresql-client, redis-server, WeasyPrint system deps (libpango/cairo)..."
   apt-get install -y git curl unzip xz-utils ca-certificates rsync \
@@ -1608,12 +1608,12 @@ install_prereqs() {
     nginx postgresql postgresql-contrib postgresql-client redis-server \
     libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libffi-dev shared-mime-info
 
-  if ! hesabix_ensure_backend_python; then
-    log_error "hesabix-api requires Python >= 3.11. Install python3.11 (or newer) and re-run deploy."
+  if ! aban_ensure_backend_python; then
+    log_error "aban-api requires Python >= 3.11. Install python3.11 (or newer) and re-run deploy."
     exit 1
   fi
   local backend_python backend_py_ver
-  backend_python=$(hesabix_resolve_backend_python)
+  backend_python=$(aban_resolve_backend_python)
   backend_py_ver=$("${backend_python}" --version 2>&1)
   log_info "Backend Python: ${backend_py_ver} (${backend_python})"
   if command -v python3 >/dev/null 2>&1; then
@@ -1649,7 +1649,7 @@ install_prereqs() {
 
   # pgvector for semantic RAG search (optional; non-fatal if apt package missing)
   local pgvector_script=""
-  if pgvector_script="$(hesabix_find_repo_script ensure_pgvector.sh)"; then
+  if pgvector_script="$(aban_find_repo_script ensure_pgvector.sh)"; then
     chmod +x "${pgvector_script}" 2>/dev/null || true
     log_info "Ensuring PostgreSQL pgvector package (optional)..."
     if bash "${pgvector_script}"; then
@@ -1730,7 +1730,7 @@ clone_repo() {
   actual_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
   log_success "Repository ready at ${APP_ROOT}/app (branch: ${actual_branch})"
   # Standalone curl installs: switch script root from /tmp to the cloned tree.
-  hesabix_bind_deploy_script_dir_to_repo
+  aban_bind_deploy_script_dir_to_repo
 }
 
 setup_db() {
@@ -1743,7 +1743,7 @@ setup_db() {
   pg_ver_early=$(detect_postgresql_major_version_for_config 2>/dev/null || true)
   if [[ -n "${pg_ver_early}" ]] && [[ "${pg_ver_early}" =~ ^[0-9]+$ ]]; then
     log_info "Applying preventive PostgreSQL settings (version ${pg_ver_early}) so the service starts with valid conf..."
-    write_postgresql_hesabix_optimization_conf "${pg_ver_early}"
+    write_postgresql_aban_optimization_conf "${pg_ver_early}"
     restart_postgresql_after_config_change "${pg_ver_early}" ""
     pg_opt_applied_early=true
   fi
@@ -1838,38 +1838,38 @@ setup_db() {
   # Allow password authentication for localhost connections
   # Use scram-sha-256 (more secure than md5) if PostgreSQL version supports it
   # For PostgreSQL 10+, scram-sha-256 is the default and recommended method
-  if [[ -f "${pg_hba}" ]] && ! grep -q "host.*hesabix.*127.0.0.1/32" "${pg_hba}"; then
+  if [[ -f "${pg_hba}" ]] && ! grep -q "host.*aban.*127.0.0.1/32" "${pg_hba}"; then
     # Try scram-sha-256 first (PostgreSQL 10+), fallback to md5 for older versions
     if [[ "${pg_version}" -ge 10 ]]; then
-      echo "host    hesabix    hesabix    127.0.0.1/32    scram-sha-256" >> "${pg_hba}"
+      echo "host    aban    aban    127.0.0.1/32    scram-sha-256" >> "${pg_hba}"
     else
-      echo "host    hesabix    hesabix    127.0.0.1/32    md5" >> "${pg_hba}"
+      echo "host    aban    aban    127.0.0.1/32    md5" >> "${pg_hba}"
     fi
     systemctl reload postgresql || true
   fi
   
   # Create database and user (password may contain quotes/special characters)
-  if ! apply_postgres_hesabix_password; then
-    log_error "Failed to create/update PostgreSQL user hesabix (password apply failed)."
+  if ! apply_postgres_aban_password; then
+    log_error "Failed to create/update PostgreSQL user aban (password apply failed)."
     exit 1
   fi
 
   # Create database separately to avoid issues with conditional creation
-  if ! sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname = 'hesabix'" | grep -q 1; then
-    sudo -u postgres createdb -O hesabix -E UTF8 -T template0 hesabix
+  if ! sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname = 'aban'" | grep -q 1; then
+    sudo -u postgres createdb -O aban -E UTF8 -T template0 aban
   fi
   
   # Grant privileges
-  sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE hesabix TO hesabix;"
-  # hesabix must own public schema so pg_restore/CREATE TABLE works (Ubuntu default owner is postgres).
-  sudo -u postgres psql -d hesabix -v ON_ERROR_STOP=1 <<'SQL'
-ALTER SCHEMA public OWNER TO hesabix;
-GRANT ALL ON SCHEMA public TO hesabix;
-GRANT CREATE ON SCHEMA public TO hesabix;
+  sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE aban TO aban;"
+  # aban must own public schema so pg_restore/CREATE TABLE works (Ubuntu default owner is postgres).
+  sudo -u postgres psql -d aban -v ON_ERROR_STOP=1 <<'SQL'
+ALTER SCHEMA public OWNER TO aban;
+GRANT ALL ON SCHEMA public TO aban;
+GRANT CREATE ON SCHEMA public TO aban;
 SQL
   
   # Verify connection
-  if PGPASSWORD="${DB_PASSWORD}" psql -U hesabix -h 127.0.0.1 -d hesabix -c "SELECT 1" >/dev/null 2>&1; then
+  if PGPASSWORD="${DB_PASSWORD}" psql -U aban -h 127.0.0.1 -d aban -c "SELECT 1" >/dev/null 2>&1; then
     log_success "Database and user created, connection verified."
   else
     log_warning "Connection test failed, but database may still be accessible. Continuing..."
@@ -1877,32 +1877,32 @@ SQL
 
   if [[ "${pg_opt_applied_early}" != "true" ]]; then
     log_info "Applying PostgreSQL settings after service is up (version ${pg_version})..."
-    write_postgresql_hesabix_optimization_conf "${pg_version}"
+    write_postgresql_aban_optimization_conf "${pg_version}"
     restart_postgresql_after_config_change "${pg_version}" "${pg_service:-}"
   fi
 }
 
-hesabix_db_table_exists() {
+aban_db_table_exists() {
   local table="$1"
   # Use postgres superuser: pg_restore --no-owner leaves objects owned by postgres;
-  # hesabix cannot see them in information_schema until grants/ownership are fixed.
-  sudo -u postgres psql -d hesabix -tAc \
+  # aban cannot see them in information_schema until grants/ownership are fixed.
+  sudo -u postgres psql -d aban -tAc \
     "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='${table}');" \
     2>/dev/null | tr -d '[:space:]'
 }
 
-hesabix_current_alembic_revision() {
-  if [[ "$(hesabix_db_table_exists alembic_version)" != "t" ]]; then
+aban_current_alembic_revision() {
+  if [[ "$(aban_db_table_exists alembic_version)" != "t" ]]; then
     return 0
   fi
-  PGPASSWORD="${DB_PASSWORD}" psql -h 127.0.0.1 -p 5432 -U hesabix -d hesabix -tAc \
+  PGPASSWORD="${DB_PASSWORD}" psql -h 127.0.0.1 -p 5432 -U aban -d aban -tAc \
     "SELECT version_num FROM alembic_version LIMIT 1;" 2>/dev/null | tr -d '[:space:]'
 }
 
-hesabix_validate_seed_schema() {
+aban_validate_seed_schema() {
   local t missing=()
   for t in documents document_lines businesses users accounts; do
-    if [[ "$(hesabix_db_table_exists "${t}")" != "t" ]]; then
+    if [[ "$(aban_db_table_exists "${t}")" != "t" ]]; then
       missing+=("${t}")
     fi
   done
@@ -1914,13 +1914,13 @@ hesabix_validate_seed_schema() {
 }
 
 # True when seed/base schema is present (not just alembic_version from a failed run).
-hesabix_db_is_fully_initialized() {
-  [[ "$(hesabix_db_table_exists businesses)" == "t" ]] \
-    && [[ "$(hesabix_db_table_exists document_lines)" == "t" ]] \
-    && [[ "$(hesabix_db_table_exists documents)" == "t" ]]
+aban_db_is_fully_initialized() {
+  [[ "$(aban_db_table_exists businesses)" == "t" ]] \
+    && [[ "$(aban_db_table_exists document_lines)" == "t" ]] \
+    && [[ "$(aban_db_table_exists documents)" == "t" ]]
 }
 
-hesabix_dump_archive_format_version() {
+aban_dump_archive_format_version() {
   local dump="$1"
   python3 - "${dump}" <<'PY'
 import struct, sys
@@ -1937,7 +1937,7 @@ PY
 }
 
 # Minimum pg_restore major required to read a custom archive format (not the dump source version).
-hesabix_pg_major_for_archive_format() {
+aban_pg_major_for_archive_format() {
   local fmt="${1:-}"
   case "${fmt}" in
     1.16) printf '%s' "17" ;;
@@ -1949,7 +1949,7 @@ hesabix_pg_major_for_archive_format() {
   esac
 }
 
-hesabix_detect_postgresql_server_major() {
+aban_detect_postgresql_server_major() {
   local ver_num v
   ver_num=$(sudo -u postgres psql -tAc "SHOW server_version_num;" 2>/dev/null | tr -d '[:space:]')
   if [[ -n "${ver_num}" ]] && [[ "${ver_num}" =~ ^[0-9]+$ ]]; then
@@ -1959,7 +1959,7 @@ hesabix_detect_postgresql_server_major() {
   detect_postgresql_major_version_for_config 2>/dev/null || return 1
 }
 
-hesabix_list_installed_pg_client_majors() {
+aban_list_installed_pg_client_majors() {
   local m bin
   for m in 18 17 16 15 14 13; do
     bin="/usr/lib/postgresql/${m}/bin/pg_restore"
@@ -1967,7 +1967,7 @@ hesabix_list_installed_pg_client_majors() {
   done
 }
 
-hesabix_ensure_pgdg_apt_repo() {
+aban_ensure_pgdg_apt_repo() {
   if [[ -f /etc/apt/sources.list.d/pgdg.list ]]; then
     return 0
   fi
@@ -1987,30 +1987,30 @@ hesabix_ensure_pgdg_apt_repo() {
   apt-get update -y >/dev/null 2>&1 || return 1
 }
 
-hesabix_ensure_postgresql_client_major() {
+aban_ensure_postgresql_client_major() {
   local major="$1"
   local bin="/usr/lib/postgresql/${major}/bin/pg_restore"
   [[ -x "${bin}" ]] && return 0
   log_info "Installing postgresql-client-${major} (required to read seed dump format)..."
-  hesabix_ensure_pgdg_apt_repo || return 1
+  aban_ensure_pgdg_apt_repo || return 1
   apt-get install -y "postgresql-client-${major}" || return 1
   [[ -x "${bin}" ]]
 }
 
 # Pick pg_restore that can read the dump and preferably matches the target server major
 # (pg_restore newer than server may emit SET transaction_timeout on PG < 17).
-hesabix_resolve_pg_restore_for_dump() {
+aban_resolve_pg_restore_for_dump() {
   local dump="$1" fmt min_major server_major m bin install_m
   local -a installed=()
-  fmt=$(hesabix_dump_archive_format_version "${dump}")
+  fmt=$(aban_dump_archive_format_version "${dump}")
   min_major=""
   if [[ -n "${fmt}" ]]; then
-    min_major=$(hesabix_pg_major_for_archive_format "${fmt}" 2>/dev/null) || min_major=""
+    min_major=$(aban_pg_major_for_archive_format "${fmt}" 2>/dev/null) || min_major=""
   fi
-  server_major=$(hesabix_detect_postgresql_server_major 2>/dev/null) || server_major=""
+  server_major=$(aban_detect_postgresql_server_major 2>/dev/null) || server_major=""
   while IFS= read -r m; do
     [[ -n "${m}" ]] && installed+=("${m}")
-  done < <(hesabix_list_installed_pg_client_majors)
+  done < <(aban_list_installed_pg_client_majors)
 
   if [[ -n "${min_major}" ]]; then
     if [[ -n "${server_major}" ]] && [[ "${server_major}" -ge "${min_major}" ]]; then
@@ -2043,7 +2043,7 @@ hesabix_resolve_pg_restore_for_dump() {
     if [[ -n "${server_major}" ]] && [[ "${server_major}" -ge "${min_major}" ]]; then
       install_m="${server_major}"
     fi
-    hesabix_ensure_postgresql_client_major "${install_m}" || true
+    aban_ensure_postgresql_client_major "${install_m}" || true
     bin="/usr/lib/postgresql/${install_m}/bin/pg_restore"
     if [[ -x "${bin}" ]]; then
       printf '%s' "${bin}"
@@ -2051,7 +2051,7 @@ hesabix_resolve_pg_restore_for_dump() {
     fi
     for m in 18 17 16 15 14 13; do
       [[ "${m}" -ge "${min_major}" ]] || continue
-      hesabix_ensure_postgresql_client_major "${m}" || continue
+      aban_ensure_postgresql_client_major "${m}" || continue
       bin="/usr/lib/postgresql/${m}/bin/pg_restore"
       if [[ -x "${bin}" ]]; then
         if [[ -n "${server_major}" ]] && [[ "${m}" -gt "${server_major}" ]]; then
@@ -2075,13 +2075,13 @@ hesabix_resolve_pg_restore_for_dump() {
 }
 
 # Revision bundled with seed dump (sidecar file, env, or embedded alembic_version data).
-hesabix_read_seed_alembic_revision() {
+aban_read_seed_alembic_revision() {
   local dump="$1" backup_dir="$2" rev="" f pg_restore_bin
-  if [[ -n "${HESABIX_SEED_ALEMBIC_REVISION:-}" ]]; then
-    printf '%s' "${HESABIX_SEED_ALEMBIC_REVISION}"
+  if [[ -n "${ABAN_SEED_ALEMBIC_REVISION:-}" ]]; then
+    printf '%s' "${ABAN_SEED_ALEMBIC_REVISION}"
     return 0
   fi
-  for f in "${dump}.revision" "${backup_dir}/hesabix_seed.revision"; do
+  for f in "${dump}.revision" "${backup_dir}/aban_seed.revision"; do
     if [[ -f "${f}" ]]; then
       rev=$(tr -d '[:space:]' < "${f}")
       if [[ -n "${rev}" ]]; then
@@ -2091,7 +2091,7 @@ hesabix_read_seed_alembic_revision() {
     fi
   done
   if [[ -f "${dump}" ]]; then
-    pg_restore_bin=$(hesabix_resolve_pg_restore_for_dump "${dump}")
+    pg_restore_bin=$(aban_resolve_pg_restore_for_dump "${dump}")
     if [[ -n "${pg_restore_bin}" && -x "${pg_restore_bin}" ]]; then
       rev=$(
         "${pg_restore_bin}" -a -t alembic_version "${dump}" 2>/dev/null | awk '
@@ -2109,9 +2109,9 @@ hesabix_read_seed_alembic_revision() {
   return 1
 }
 
-hesabix_ensure_alembic_version_schema() {
+aban_ensure_alembic_version_schema() {
   log_info "Ensuring alembic_version schema compatibility..."
-  sudo -u postgres psql -d hesabix -v ON_ERROR_STOP=0 <<'SQL' 2>/dev/null || true
+  sudo -u postgres psql -d aban -v ON_ERROR_STOP=0 <<'SQL' 2>/dev/null || true
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version') THEN
@@ -2124,65 +2124,65 @@ END $$;
 SQL
 }
 
-hesabix_reset_public_schema_for_seed() {
+aban_reset_public_schema_for_seed() {
   local table_count="$1"
   log_warning "Database is not fully initialized (${table_count} table(s), core schema missing)."
-  log_warning "Resetting public schema before seed import (safe for fresh install; no Hesabix data yet)."
-  sudo -u postgres psql -d hesabix -v ON_ERROR_STOP=1 <<'SQL'
+  log_warning "Resetting public schema before seed import (safe for fresh install; no Aban data yet)."
+  sudo -u postgres psql -d aban -v ON_ERROR_STOP=1 <<'SQL'
 DROP SCHEMA IF EXISTS public CASCADE;
-CREATE SCHEMA public AUTHORIZATION hesabix;
-GRANT ALL ON SCHEMA public TO hesabix;
+CREATE SCHEMA public AUTHORIZATION aban;
+GRANT ALL ON SCHEMA public TO aban;
 GRANT ALL ON SCHEMA public TO public;
 SQL
 }
 
-hesabix_run_pg_restore_seed() {
+aban_run_pg_restore_seed() {
   local seed_dump="$1" restore_log="$2"
   local pg_restore_bin
-  pg_restore_bin=$(hesabix_resolve_pg_restore_for_dump "${seed_dump}")
+  pg_restore_bin=$(aban_resolve_pg_restore_for_dump "${seed_dump}")
   if [[ -z "${pg_restore_bin}" || ! -x "${pg_restore_bin}" ]]; then
     log_error "pg_restore not found."
     return 1
   fi
   log_info "Using $(${pg_restore_bin} --version 2>&1 | head -1)"
-  sudo -u postgres "${pg_restore_bin}" -d hesabix --no-owner --no-acl "${seed_dump}" >>"${restore_log}" 2>&1
+  sudo -u postgres "${pg_restore_bin}" -d aban --no-owner --no-acl "${seed_dump}" >>"${restore_log}" 2>&1
 }
 
-hesabix_seed_restore_failed_fatal() {
+aban_seed_restore_failed_fatal() {
   local restore_log="$1"
   [[ -f "${restore_log}" ]] || return 1
   grep -qE 'unsupported version|could not read from input file|input file appears to be a text format|unrecognized configuration parameter .transaction_timeout' "${restore_log}" 2>/dev/null
 }
 
-hesabix_seed_restore_client_server_mismatch() {
+aban_seed_restore_client_server_mismatch() {
   local restore_log="$1"
   [[ -f "${restore_log}" ]] || return 1
   grep -qE 'unrecognized configuration parameter .transaction_timeout' "${restore_log}" 2>/dev/null
 }
 
-hesabix_ensure_public_schema_owner() {
-  sudo -u postgres psql -d hesabix -v ON_ERROR_STOP=1 <<'SQL' 2>/dev/null || true
-ALTER SCHEMA public OWNER TO hesabix;
-GRANT ALL ON SCHEMA public TO hesabix;
-GRANT CREATE ON SCHEMA public TO hesabix;
+aban_ensure_public_schema_owner() {
+  sudo -u postgres psql -d aban -v ON_ERROR_STOP=1 <<'SQL' 2>/dev/null || true
+ALTER SCHEMA public OWNER TO aban;
+GRANT ALL ON SCHEMA public TO aban;
+GRANT CREATE ON SCHEMA public TO aban;
 SQL
 }
 
 # pg_restore --no-owner leaves objects owned by postgres without ACLs.
-# Grant and reassign owners so hesabix (app user) can run Alembic and the API.
-hesabix_fixup_seed_object_privileges() {
+# Grant and reassign owners so aban (app user) can run Alembic and the API.
+aban_fixup_seed_object_privileges() {
   local fixup_script=""
-  if fixup_script="$(hesabix_find_repo_script hesabix_fixup_db_privileges.sh)"; then
+  if fixup_script="$(aban_find_repo_script aban_fixup_db_privileges.sh)"; then
     chmod +x "${fixup_script}" 2>/dev/null || true
     bash "${fixup_script}"
     return 0
   fi
-  sudo -u postgres psql -d hesabix -v ON_ERROR_STOP=1 <<'SQL'
-ALTER SCHEMA public OWNER TO hesabix;
-GRANT ALL ON SCHEMA public TO hesabix;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO hesabix;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO hesabix;
-GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO hesabix;
+  sudo -u postgres psql -d aban -v ON_ERROR_STOP=1 <<'SQL'
+ALTER SCHEMA public OWNER TO aban;
+GRANT ALL ON SCHEMA public TO aban;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO aban;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO aban;
+GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO aban;
 DO $$
 DECLARE r RECORD;
 BEGIN
@@ -2194,22 +2194,22 @@ BEGIN
       AND c.relkind IN ('r', 'p', 'v', 'm')
       AND pg_get_userbyid(c.relowner) = 'postgres'
   LOOP
-    EXECUTE format('ALTER TABLE public.%I OWNER TO hesabix', r.relname);
+    EXECUTE format('ALTER TABLE public.%I OWNER TO aban', r.relname);
   END LOOP;
 END $$;
 SQL
 }
 
-hesabix_import_seed_database() {
+aban_import_seed_database() {
   local seed_dump="$1" backup_dir="$2"
   local restore_log="${APP_ROOT}/pg_restore_seed.log"
   echo "Importing seed database from: ${seed_dump}"
   : > "${restore_log}"
-  if hesabix_run_pg_restore_seed "${seed_dump}" "${restore_log}"; then
+  if aban_run_pg_restore_seed "${seed_dump}" "${restore_log}"; then
     log_success "Seed database imported successfully."
   else
-    if hesabix_seed_restore_failed_fatal "${restore_log}"; then
-      if hesabix_seed_restore_client_server_mismatch "${restore_log}"; then
+    if aban_seed_restore_failed_fatal "${restore_log}"; then
+      if aban_seed_restore_client_server_mismatch "${restore_log}"; then
         log_error "pg_restore client is newer than the PostgreSQL server (see ${restore_log})."
         log_error "Use a pg_restore matching the server major (e.g. postgresql-client-16 on Ubuntu 24.04), or upgrade PostgreSQL."
         log_error "Alternatively regenerate the seed dump with pg_dump from the same major as the target server."
@@ -2219,26 +2219,26 @@ hesabix_import_seed_database() {
       fi
       exit 1
     fi
-    if PGPASSWORD="${DB_PASSWORD}" psql -h 127.0.0.1 -p 5432 -U hesabix -d hesabix -c "SELECT 1" >/dev/null 2>&1; then
+    if PGPASSWORD="${DB_PASSWORD}" psql -h 127.0.0.1 -p 5432 -U aban -d aban -c "SELECT 1" >/dev/null 2>&1; then
       log_warning "Seed import finished with warnings (see ${restore_log})."
     else
       log_error "Error importing seed database. Check ${restore_log}"
       exit 1
     fi
   fi
-  hesabix_fixup_seed_object_privileges
-  hesabix_validate_seed_schema
-  hesabix_ensure_alembic_revision_after_seed "${seed_dump}" "${backup_dir}"
+  aban_fixup_seed_object_privileges
+  aban_validate_seed_schema
+  aban_ensure_alembic_revision_after_seed "${seed_dump}" "${backup_dir}"
 }
 
-hesabix_ensure_alembic_revision_after_seed() {
+aban_ensure_alembic_revision_after_seed() {
   local seed_dump="$1" backup_dir="$2" current rev
-  current=$(hesabix_current_alembic_revision)
+  current=$(aban_current_alembic_revision)
   if [[ -n "${current}" ]]; then
     log_info "Alembic revision after seed: ${current}"
     return 0
   fi
-  if ! rev=$(hesabix_read_seed_alembic_revision "${seed_dump}" "${backup_dir}"); then
+  if ! rev=$(aban_read_seed_alembic_revision "${seed_dump}" "${backup_dir}"); then
     log_warning "alembic_version empty after seed; Alembic will run incremental migrations from base."
     return 0
   fi
@@ -2260,31 +2260,31 @@ deploy_backend() {
   
   cd "${api_dir}"
 
-  configure_pip_hesabix_mirror
+  configure_pip_aban_mirror
   set_pip_mirror_env
 
   local backend_python
-  if ! backend_python=$(hesabix_resolve_backend_python); then
+  if ! backend_python=$(aban_resolve_backend_python); then
     log_info "Python >= 3.11 not found; installing packages..."
-    if ! hesabix_install_backend_python_packages || ! backend_python=$(hesabix_resolve_backend_python); then
-      log_error "hesabix-api requires Python >= 3.11. Could not install or locate a suitable interpreter."
+    if ! aban_install_backend_python_packages || ! backend_python=$(aban_resolve_backend_python); then
+      log_error "aban-api requires Python >= 3.11. Could not install or locate a suitable interpreter."
       exit 1
     fi
   fi
-  if ! hesabix_ensure_backend_venv "${api_dir}" "${backend_python}"; then
+  if ! aban_ensure_backend_venv "${api_dir}" "${backend_python}"; then
     log_error "Failed to create backend virtualenv with ${backend_python}"
     exit 1
   fi
-  if [[ "${HESABIX_VENV_RECREATED:-0}" == "1" ]]; then
+  if [[ "${ABAN_VENV_RECREATED:-0}" == "1" ]]; then
     log_info "Backend virtualenv created/rebuilt with Python >= 3.11."
   fi
   # shellcheck disable=SC1091
   source .venv/bin/activate
   log_info "Installing backend deps from PyPI: ${PIP_INDEX_URL}"
   local backend_pip_ok=0
-  if declare -F hesabix_pip_cmd_with_fallback >/dev/null 2>&1; then
-    if hesabix_pip_cmd_with_fallback pip install --upgrade pip setuptools wheel \
-      && hesabix_pip_cmd_with_fallback pip install -e .; then
+  if declare -F aban_pip_cmd_with_fallback >/dev/null 2>&1; then
+    if aban_pip_cmd_with_fallback pip install --upgrade pip setuptools wheel \
+      && aban_pip_cmd_with_fallback pip install -e .; then
       backend_pip_ok=1
     fi
   elif pip install --upgrade pip setuptools wheel && pip install -e .; then
@@ -2306,9 +2306,9 @@ deploy_backend() {
       : > "${env_file}"
     fi
   fi
-  merge_hesabix_api_env_file "${env_file}"
+  merge_aban_api_env_file "${env_file}"
   local ensure_secrets=""
-  if ! ensure_secrets="$(hesabix_find_repo_script ensure_api_production_secrets.sh)"; then
+  if ! ensure_secrets="$(aban_find_repo_script ensure_api_production_secrets.sh)"; then
     log_error "ensure_api_production_secrets.sh not found (expected under ${APP_ROOT}/app/scripts after clone)."
     log_error "Standalone install must complete the repository clone step first."
     exit 1
@@ -2324,7 +2324,7 @@ deploy_backend() {
 
   if [[ "${INSTALL_VOICE:-N}" =~ ^[Yy]$ ]]; then
     local voice_script=""
-    if voice_script="$(hesabix_find_repo_script ensure_voice_chat.sh)"; then
+    if voice_script="$(aban_find_repo_script ensure_voice_chat.sh)"; then
       chmod +x "${voice_script}" 2>/dev/null || true
       log_info "Installing AI voice chat prerequisites (local STT/TTS)..."
       if INSTALL_VOICE=Y bash "${voice_script}" --non-interactive; then
@@ -2362,30 +2362,30 @@ print('Connection successful')
   # Import seed when DB is empty, then always run migrations
   local backup_dir="${APP_ROOT}/app/backup"
   local seed_dump
-  seed_dump=$(ls -t "${backup_dir}"/hesabix_seed*.dump 2>/dev/null | head -1)
+  seed_dump=$(ls -t "${backup_dir}"/aban_seed*.dump 2>/dev/null | head -1)
   local table_count
-  table_count=$(sudo -u postgres psql -d hesabix -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';" 2>/dev/null | tr -d '[:space:]')
+  table_count=$(sudo -u postgres psql -d aban -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';" 2>/dev/null | tr -d '[:space:]')
   if [[ ! "${table_count}" =~ ^[0-9]+$ ]]; then
     table_count=999
   fi
 
   if [[ -n "${seed_dump}" && -f "${seed_dump}" ]]; then
-    hesabix_ensure_public_schema_owner
-    if hesabix_db_is_fully_initialized; then
+    aban_ensure_public_schema_owner
+    if aban_db_is_fully_initialized; then
       log_info "Database already initialized (${table_count} tables). Skipping seed import."
     else
       if [[ "${table_count}" -gt 0 ]]; then
-        hesabix_reset_public_schema_for_seed "${table_count}"
+        aban_reset_public_schema_for_seed "${table_count}"
         table_count=0
       fi
-      hesabix_import_seed_database "${seed_dump}" "${backup_dir}"
-      table_count=$(sudo -u postgres psql -d hesabix -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';" 2>/dev/null | tr -d '[:space:]')
+      aban_import_seed_database "${seed_dump}" "${backup_dir}"
+      table_count=$(sudo -u postgres psql -d aban -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';" 2>/dev/null | tr -d '[:space:]')
     fi
   elif [[ "${table_count}" -eq 0 ]]; then
-    echo "$WARNING_MARK Seed dump not found in ${backup_dir}/hesabix_seed*.dump"
-  elif ! hesabix_db_is_fully_initialized; then
+    echo "$WARNING_MARK Seed dump not found in ${backup_dir}/aban_seed*.dump"
+  elif ! aban_db_is_fully_initialized; then
     log_error "Database has ${table_count} tables but core schema is missing and no seed dump was found."
-    log_error "Add hesabix_seed*.dump under ${backup_dir} or drop/recreate the hesabix database."
+    log_error "Add aban_seed*.dump under ${backup_dir} or drop/recreate the aban database."
     exit 1
   else
     log_info "Database already initialized (${table_count} tables). Skipping seed import."
@@ -2393,21 +2393,21 @@ print('Connection successful')
 
   # pgvector (for servers where prereqs step was skipped earlier)
   local pgvector_script=""
-  if pgvector_script="$(hesabix_find_repo_script ensure_pgvector.sh)"; then
+  if pgvector_script="$(aban_find_repo_script ensure_pgvector.sh)"; then
     chmod +x "${pgvector_script}" 2>/dev/null || true
     log_info "Ensuring PostgreSQL pgvector package before migrations..."
     bash "${pgvector_script}" || log_warning "pgvector install skipped (non-fatal)."
   fi
 
   # Always run migrations (after optional seed import, or when DB was already initialized)
-  if ! hesabix_db_is_fully_initialized && [[ "${table_count}" -gt 0 ]]; then
+  if ! aban_db_is_fully_initialized && [[ "${table_count}" -gt 0 ]]; then
     log_error "Core schema still missing after seed/migration prep (${table_count} tables)."
-    log_error "Check ${APP_ROOT}/pg_restore_seed.log or recreate the hesabix database."
+    log_error "Check ${APP_ROOT}/pg_restore_seed.log or recreate the aban database."
     exit 1
   fi
-  log_info "Ensuring hesabix owns public schema objects (Alembic/API access)..."
-  hesabix_fixup_seed_object_privileges
-  hesabix_ensure_alembic_version_schema
+  log_info "Ensuring aban owns public schema objects (Alembic/API access)..."
+  aban_fixup_seed_object_privileges
+  aban_ensure_alembic_version_schema
   log_step "Running Alembic migrations..."
   if ! alembic upgrade head; then
     echo "$CROSS_MARK Error running migrations"
@@ -2423,14 +2423,14 @@ print('Connection successful')
 
   # Set ownership
   chown -R www-data:www-data "${api_dir}"
-  chmod +x "${api_dir}/deployment/systemd/hesabix-api-prestart.sh" 2>/dev/null || true
+  chmod +x "${api_dir}/deployment/systemd/aban-api-prestart.sh" 2>/dev/null || true
 
   # systemd service
   # Type=simple: uvicorn does not send sd_notify; Type=notify would cause start timeout.
   # TimeoutStartSec=300: app startup (WeasyPrint/imports) can take 60-90+ seconds.
-  cat > /etc/systemd/system/hesabix-api.service <<UNIT
+  cat > /etc/systemd/system/aban-api.service <<UNIT
 [Unit]
-Description=Hesabix API (FastAPI/Uvicorn)
+Description=Aban API (FastAPI/Uvicorn)
 After=network.target postgresql.service
 Wants=postgresql.service
 
@@ -2444,7 +2444,7 @@ Environment=PATH=/usr/bin:/usr/local/bin:${api_dir}/.venv/bin
 Environment=PYTHONUNBUFFERED=1
 Environment=TZ=UTC
 # ! = run as root: daemon-reload + pip from deploy mirrors if needed (before alembic)
-ExecStartPre=!${api_dir}/deployment/systemd/hesabix-api-prestart.sh
+ExecStartPre=!${api_dir}/deployment/systemd/aban-api-prestart.sh
 # Before start/restart: run migrations; service does not start if migrations fail
 ExecStartPre=${api_dir}/.venv/bin/python -m alembic -c ${api_dir}/alembic.ini upgrade head
 ExecStart=${api_dir}/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS}
@@ -2460,22 +2460,22 @@ UNIT
   systemctl daemon-reload
 
   # Stop service if running so the new unit definition is used on next start
-  if check_service hesabix-api; then
-    systemctl stop hesabix-api
+  if check_service aban-api; then
+    systemctl stop aban-api
   fi
 
-  systemctl enable hesabix-api
-  systemctl start hesabix-api
+  systemctl enable aban-api
+  systemctl start aban-api
 
   # Wait for service to become active (startup with WeasyPrint can take 30-90s)
-  log_info "Waiting for hesabix-api to become active (up to 120s)..."
+  log_info "Waiting for aban-api to become active (up to 120s)..."
   for i in $(seq 1 24); do
-    if systemctl is-active --quiet hesabix-api 2>/dev/null; then
-      log_success "Backend started (service: hesabix-api)."
+    if systemctl is-active --quiet aban-api 2>/dev/null; then
+      log_success "Backend started (service: aban-api)."
       break
     fi
     if [ "$i" -eq 24 ]; then
-      log_error "Backend failed to start within 120s. Check logs: journalctl -xeu hesabix-api"
+      log_error "Backend failed to start within 120s. Check logs: journalctl -xeu aban-api"
       exit 1
     fi
     sleep 5
@@ -2483,9 +2483,9 @@ UNIT
 
   # RQ Worker service for background jobs
   # redis-server.service = Debian/Ubuntu; redis.service = other distros
-  cat > /etc/systemd/system/hesabix-rq-worker.service <<UNIT
+  cat > /etc/systemd/system/aban-rq-worker.service <<UNIT
 [Unit]
-Description=Hesabix RQ Worker (Background Jobs)
+Description=Aban RQ Worker (Background Jobs)
 After=network.target postgresql.service redis-server.service redis.service
 Wants=redis-server.service redis.service
 
@@ -2510,29 +2510,29 @@ UNIT
   systemctl daemon-reload
   
   # Stop service if running to avoid conflicts
-  if check_service hesabix-rq-worker; then
-    systemctl stop hesabix-rq-worker
+  if check_service aban-rq-worker; then
+    systemctl stop aban-rq-worker
   fi
   
-  systemctl enable hesabix-rq-worker
+  systemctl enable aban-rq-worker
   
   # Always start RQ worker: if Redis is disabled in system settings, the script exits 0
   # and Restart=on-failure no longer causes a pointless restart loop.
-  systemctl start hesabix-rq-worker
+  systemctl start aban-rq-worker
   sleep 2
-  if systemctl is-active --quiet hesabix-rq-worker 2>/dev/null; then
-    log_success "RQ Worker is running (hesabix-rq-worker)."
+  if systemctl is-active --quiet aban-rq-worker 2>/dev/null; then
+    log_success "RQ Worker is running (aban-rq-worker)."
   else
-    log_warning "RQ Worker is not active. If Redis is disabled in system settings, this is expected; enable Redis then: systemctl start hesabix-rq-worker"
-    log_warning "Otherwise check: journalctl -u hesabix-rq-worker -n 50"
+    log_warning "RQ Worker is not active. If Redis is disabled in system settings, this is expected; enable Redis then: systemctl start aban-rq-worker"
+    log_warning "Otherwise check: journalctl -u aban-rq-worker -n 50"
   fi
 
   # Notification Moderation Worker service
   # redis-server.service = Debian/Ubuntu; redis.service = other distros
-  cat > /etc/systemd/system/hesabix-notification-moderation.service <<UNIT
+  cat > /etc/systemd/system/aban-notification-moderation.service <<UNIT
 [Unit]
-Description=Hesabix Notification Moderation Worker
-Documentation=https://hesabix.com/docs/notification-moderation
+Description=Aban Notification Moderation Worker
+Documentation=https://aban.com/docs/notification-moderation
 After=network.target postgresql.service redis-server.service redis.service
 Wants=postgresql.service
 
@@ -2552,7 +2552,7 @@ StartLimitInterval=5min
 StartLimitBurst=3
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=hesabix-notification-moderation
+SyslogIdentifier=aban-notification-moderation
 
 # Security
 NoNewPrivileges=true
@@ -2569,19 +2569,19 @@ UNIT
   systemctl daemon-reload
   
   # Stop service if running to avoid conflicts
-  if check_service hesabix-notification-moderation; then
-    systemctl stop hesabix-notification-moderation
+  if check_service aban-notification-moderation; then
+    systemctl stop aban-notification-moderation
   fi
   
-  systemctl enable hesabix-notification-moderation
+  systemctl enable aban-notification-moderation
   
   # Start notification moderation worker (uses DB; not the same as RQ/Redis)
-  systemctl start hesabix-notification-moderation
+  systemctl start aban-notification-moderation
   sleep 2
-  if check_service hesabix-notification-moderation; then
-    log_success "Notification Moderation Worker started (service: hesabix-notification-moderation)."
+  if check_service aban-notification-moderation; then
+    log_success "Notification Moderation Worker started (service: aban-notification-moderation)."
   else
-    log_warning "Notification Moderation Worker failed to start. Check logs: journalctl -u hesabix-notification-moderation"
+    log_warning "Notification Moderation Worker failed to start. Check logs: journalctl -u aban-notification-moderation"
   fi
 }
 
@@ -2589,12 +2589,12 @@ UNIT
 
 # Persist Flutter PATH for new shells (login / bash --login). POSIX-sh file for /etc/profile.d.
 persist_flutter_path_in_profile_d() {
-  local f="/etc/profile.d/hesabix-flutter.sh"
+  local f="/etc/profile.d/aban-flutter.sh"
   if [[ ! -x /opt/flutter/bin/flutter && ! -x /snap/bin/flutter ]]; then
     return 0
   fi
   cat > "${f}" <<'PROFILE'
-# Hesabix: add Flutter to PATH for login shells (deploy.sh / update.sh); avoid manual edits if possible.
+# Aban: add Flutter to PATH for login shells (deploy.sh / update.sh); avoid manual edits if possible.
 if [ -x /opt/flutter/bin/flutter ]; then
   case ":${PATH}:" in
     *:/opt/flutter/bin:*) ;;
@@ -2612,15 +2612,15 @@ PROFILE
   log_success "Flutter added to PATH for login shells: ${f}"
 
   # Graphical Ubuntu/Debian terminals are usually non-login; idempotent line in bash.bashrc
-  local marker="# hesabix-flutter-PATH (deploy.sh)"
+  local marker="# aban-flutter-PATH (deploy.sh)"
   if [[ -f /etc/bash.bashrc ]] && ! grep -qF "${marker}" /etc/bash.bashrc 2>/dev/null; then
-    printf '\n%s\n[ -r /etc/profile.d/hesabix-flutter.sh ] && . /etc/profile.d/hesabix-flutter.sh\n' "${marker}" >> /etc/bash.bashrc
+    printf '\n%s\n[ -r /etc/profile.d/aban-flutter.sh ] && . /etc/profile.d/aban-flutter.sh\n' "${marker}" >> /etc/bash.bashrc
     log_success "Interactive bash: sourced ${f} from /etc/bash.bashrc."
   fi
 }
 
 # After curl, validate .tar.xz (truncated or corrupted transfers can still exit 0).
-hesabix_verify_flutter_sdk_tarball() {
+aban_verify_flutter_sdk_tarball() {
   local f="$1"
   local err
   [[ -f "$f" ]] || return 1
@@ -2719,7 +2719,7 @@ ensure_flutter_sdk() {
         rm -f "${flutter_tb}"
         continue
       fi
-      if ! hesabix_verify_flutter_sdk_tarball "${flutter_tb}"; then
+      if ! aban_verify_flutter_sdk_tarball "${flutter_tb}"; then
         log_warning "Removing corrupt/incomplete tarball; retrying download (attempt ${tb_attempt}/${tb_max})."
         rm -f "${flutter_tb}"
         continue
@@ -2816,8 +2816,8 @@ ensure_flutter_sdk() {
     fi
   else
     local ensure_flutter_script=""
-    export HESABIX_UPDATE_FLUTTER_SDK="${HESABIX_UPDATE_FLUTTER_SDK:-1}"
-    if ensure_flutter_script="$(hesabix_find_repo_script ensure_flutter_sdk_for_update.sh)"; then
+    export ABAN_UPDATE_FLUTTER_SDK="${ABAN_UPDATE_FLUTTER_SDK:-1}"
+    if ensure_flutter_script="$(aban_find_repo_script ensure_flutter_sdk_for_update.sh)"; then
       chmod +x "${ensure_flutter_script}" 2>/dev/null || true
       if ! bash "${ensure_flutter_script}"; then
         log_warning "Flutter SDK ensure failed after git update; trying flutter doctor..."
@@ -2875,11 +2875,11 @@ ensure_swap_for_flutter_build() {
 install_flutter_and_build_frontend() {
   log_step "Building Flutter frontend..."
   set_flutter_mirror_env
-  if declare -F hesabix_resolve_flutter_pub_hosted_url >/dev/null 2>&1; then
-    hesabix_resolve_flutter_pub_hosted_url || true
+  if declare -F aban_resolve_flutter_pub_hosted_url >/dev/null 2>&1; then
+    aban_resolve_flutter_pub_hosted_url || true
   fi
-  if declare -F hesabix_resolve_flutter_storage_base_url >/dev/null 2>&1; then
-    hesabix_resolve_flutter_storage_base_url || true
+  if declare -F aban_resolve_flutter_storage_base_url >/dev/null 2>&1; then
+    aban_resolve_flutter_storage_base_url || true
   fi
   ensure_flutter_sdk
   ensure_swap_for_flutter_build
@@ -2906,7 +2906,7 @@ install_flutter_and_build_frontend() {
   chmod +x "${build_script}"
 
   local api_scheme
-  api_scheme="$(hesabix_resolve_api_public_scheme)"
+  api_scheme="$(aban_resolve_api_public_scheme)"
   local api_url="${api_scheme}://${API_DOMAIN}"
 
   echo "Building Flutter web with:"
@@ -2936,7 +2936,7 @@ install_flutter_and_build_frontend() {
   log_success "Flutter web build succeeded"
   
   # Find the build output directory
-  local ui_project_dir="${app_dir}/hesabixUI/hesabix_ui"
+  local ui_project_dir="${app_dir}/abanUI/aban_ui"
   local build_output="${ui_project_dir}/build/web"
   
   log_info "Checking build output..."
@@ -3010,7 +3010,7 @@ RATELIMIT
   fi
   
   # Create API-specific configuration
-  cat > /etc/nginx/sites-available/hesabix-api.conf <<NGINX
+  cat > /etc/nginx/sites-available/aban-api.conf <<NGINX
 # Backend API
 server {
   listen 80;
@@ -3068,9 +3068,9 @@ server {
   # Named location fallback so /index.html does not hit location / { return 404; }
   location /public/ {
     root /var/www/${UI_DOMAIN};
-    try_files \$uri \$uri/ @hesabix_public_spa;
+    try_files \$uri \$uri/ @aban_public_spa;
   }
-  location @hesabix_public_spa {
+  location @aban_public_spa {
     root /var/www/${UI_DOMAIN};
     rewrite ^ /index.html break;
   }
@@ -3164,9 +3164,9 @@ server {
 
   location /assets/ {
     root /var/www/${UI_DOMAIN};
-    try_files \$uri \$uri/ @hesabix_api_assets_fallback;
+    try_files \$uri \$uri/ @aban_api_assets_fallback;
   }
-  location @hesabix_api_assets_fallback {
+  location @aban_api_assets_fallback {
     proxy_pass http://127.0.0.1:8000;
     proxy_http_version 1.1;
     proxy_set_header Host \$host;
@@ -3261,7 +3261,7 @@ server {
 }
 NGINX
 
-  ln -sf /etc/nginx/sites-available/hesabix-api.conf /etc/nginx/sites-enabled/hesabix-api.conf
+  ln -sf /etc/nginx/sites-available/aban-api.conf /etc/nginx/sites-enabled/aban-api.conf
   
   # Test nginx configuration
   if ! nginx -t; then
@@ -3288,7 +3288,7 @@ configure_nginx_ui() {
   fi
   
   # Create UI-specific configuration
-  cat > /etc/nginx/sites-available/hesabix-ui.conf <<NGINX
+  cat > /etc/nginx/sites-available/aban-ui.conf <<NGINX
 # Frontend (Flutter Web)
 server {
   listen 80;
@@ -3512,7 +3512,7 @@ server {
 }
 NGINX
 
-  ln -sf /etc/nginx/sites-available/hesabix-ui.conf /etc/nginx/sites-enabled/hesabix-ui.conf
+  ln -sf /etc/nginx/sites-available/aban-ui.conf /etc/nginx/sites-enabled/aban-ui.conf
   
   # Test nginx configuration
   if ! nginx -t; then
@@ -3641,7 +3641,7 @@ install_pgadmin4() {
     return 0
   fi
   
-  configure_pip_hesabix_mirror
+  configure_pip_aban_mirror
   set_pip_mirror_env
   export DEBIAN_FRONTEND=noninteractive
   apt-get install -y -qq python3-venv python3-pip libpq-dev >/dev/null 2>&1
@@ -3652,9 +3652,9 @@ install_pgadmin4() {
     python3 -m venv "${pgadmin_venv}"
     log_info "Installing pgAdmin4 from PyPI: ${PIP_INDEX_URL}"
     local pgadmin_pip_ok=0
-    if declare -F hesabix_pip_cmd_with_fallback >/dev/null 2>&1; then
-      if hesabix_pip_cmd_with_fallback "${pgadmin_venv}/bin/pip" install -U pip -q \
-        && hesabix_pip_cmd_with_fallback "${pgadmin_venv}/bin/pip" install pgadmin4 gunicorn -q; then
+    if declare -F aban_pip_cmd_with_fallback >/dev/null 2>&1; then
+      if aban_pip_cmd_with_fallback "${pgadmin_venv}/bin/pip" install -U pip -q \
+        && aban_pip_cmd_with_fallback "${pgadmin_venv}/bin/pip" install pgadmin4 gunicorn -q; then
         pgadmin_pip_ok=1
       fi
     elif "${pgadmin_venv}/bin/pip" install -U pip -q && "${pgadmin_venv}/bin/pip" install pgadmin4 gunicorn -q; then
@@ -3862,7 +3862,7 @@ main() {
   fi
 
   # Unattended apt: avoid needrestart restarting services at end of install (fwupd-refresh etc.
-  # often fail or hang on minimal/headless servers; unrelated to Hesabix). Override: NEEDRESTART_SUSPEND=0
+  # often fail or hang on minimal/headless servers; unrelated to Aban). Override: NEEDRESTART_SUSPEND=0
   export DEBIAN_FRONTEND=noninteractive
   export APT_LISTCHANGES_FRONTEND=none
   export NEEDRESTART_SUSPEND="${NEEDRESTART_SUSPEND:-1}"
@@ -3884,7 +3884,7 @@ main() {
   
   echo
   echo "=========================================="
-  echo "  Hesabix Deployment Script"
+  echo "  Aban Deployment Script"
   echo "=========================================="
   echo
   log_info "Starting deployment process..."
@@ -3944,7 +3944,7 @@ main() {
     echo "$CHECK_MARK Repository already cloned/updated. Skipping..."
   fi
   # Critical for curl|bash installs: DEPLOY_SCRIPT_DIR must point at cloned app (not /tmp).
-  hesabix_bind_deploy_script_dir_to_repo
+  aban_bind_deploy_script_dir_to_repo
   if [[ ! -d "${DEPLOY_SCRIPT_DIR}/scripts" ]]; then
     log_error "App scripts directory missing after clone: ${APP_ROOT}/app/scripts"
     log_error "Cannot continue standalone deploy without repository scripts."
@@ -4056,8 +4056,8 @@ main() {
     echo
   fi
   
-  # Save config and install hesabix command for future updates
-  install_hesabix_command
+  # Save config and install aban command for future updates
+  install_aban_command
   echo
   
   # Clear state file on successful completion
@@ -4069,7 +4069,7 @@ main() {
   echo
   log_info "Access URLs:"
   local _api_s _ui_s
-  _api_s="$(hesabix_resolve_api_public_scheme)"
+  _api_s="$(aban_resolve_api_public_scheme)"
   if [[ -d "/etc/letsencrypt/live/${UI_DOMAIN}" ]]; then _ui_s=https; else _ui_s=http; fi
   echo "  API:  ${_api_s}://${API_DOMAIN}/api/v1/health"
   echo "  UI:   ${_ui_s}://${UI_DOMAIN}/"
@@ -4085,34 +4085,34 @@ main() {
   fi
   echo
   log_info "Service management:"
-  echo "  systemctl status hesabix-api                      # API status"
-  echo "  systemctl restart hesabix-api                      # Restart API"
-  echo "  journalctl -u hesabix-api -f                       # View API logs"
-  echo "  systemctl status hesabix-rq-worker                 # RQ Worker status"
-  echo "  systemctl status hesabix-notification-moderation   # Notification Moderation Worker status"
+  echo "  systemctl status aban-api                      # API status"
+  echo "  systemctl restart aban-api                      # Restart API"
+  echo "  journalctl -u aban-api -f                       # View API logs"
+  echo "  systemctl status aban-rq-worker                 # RQ Worker status"
+  echo "  systemctl status aban-notification-moderation   # Notification Moderation Worker status"
   echo "  systemctl status nginx                             # Nginx status"
   echo
   log_info "Deployment log file:"
   echo "  ${LOG_FILE}"
   echo
   log_info "To update (pull, migrate, rebuild, restart):"
-  echo "  sudo hesabix -update"
-  echo "  sudo hesabix -update -source https://source.hesabix.ir/hesabix/arc.git   # override repo"
-  echo "  sudo hesabix -cli reload                              # update /usr/local/bin/hesabix from repo"
+  echo "  sudo aban -update"
+  echo "  sudo aban -update -source https://source.hesabix.ir/aban/arc.git   # override repo"
+  echo "  sudo aban -cli reload                              # update /usr/local/bin/aban from repo"
   echo
   log_info "To change domains or SSL after install:"
-  echo "  sudo hesabix -domains show"
-  echo "  sudo hesabix -domains set --api api.example.com --ui app.example.com --ssl"
-  echo "  sudo hesabix -domains apply                           # refresh Nginx from .deploy_env"
-  echo "  sudo hesabix -ssl status"
-  echo "  sudo hesabix -ssl enable --all"
+  echo "  sudo aban -domains show"
+  echo "  sudo aban -domains set --api api.example.com --ui app.example.com --ssl"
+  echo "  sudo aban -domains apply                           # refresh Nginx from .deploy_env"
+  echo "  sudo aban -ssl status"
+  echo "  sudo aban -ssl enable --all"
   echo
-  log_info "To start/stop/restart all Hesabix app services (systemd):"
-  echo "  sudo hesabix -services start"
-  echo "  sudo hesabix -services stop"
-  echo "  sudo hesabix -services restart"
-  echo "  sudo hesabix -services status   # alias: show"
-  echo "  # includes hesabix-api-media (Softphone Media Edge) when installed"
+  log_info "To start/stop/restart all Aban app services (systemd):"
+  echo "  sudo aban -services start"
+  echo "  sudo aban -services stop"
+  echo "  sudo aban -services restart"
+  echo "  sudo aban -services status   # alias: show"
+  echo "  # includes aban-api-media (Softphone Media Edge) when installed"
   echo
   log_info "To re-run deploy (resume from last step or full upgrade):"
   echo "  BRANCH=${BRANCH} API_DOMAIN=${API_DOMAIN} UI_DOMAIN=${UI_DOMAIN} sudo -E bash deploy.sh"
@@ -4123,17 +4123,17 @@ main() {
   echo
 
   # Anonymous install telemetry (non-blocking; never fails the deploy).
-  # Opt out: HESABIX_TELEMETRY=0
+  # Opt out: ABAN_TELEMETRY=0
   local telem_script=""
-  if telem_script="$(hesabix_find_repo_script hesabix_telemetry.sh 2>/dev/null)"; then
-    # shellcheck source=scripts/hesabix_telemetry.sh
+  if telem_script="$(aban_find_repo_script aban_telemetry.sh 2>/dev/null)"; then
+    # shellcheck source=scripts/aban_telemetry.sh
     # shellcheck disable=SC1090
     source "${telem_script}"
-    if hesabix_telemetry_enabled; then
-      log_info "Sending anonymous install stats to hesabix.ir (set HESABIX_TELEMETRY=0 to disable)..."
-      hesabix_telemetry_send "install" "deploy" || true
+    if aban_telemetry_enabled; then
+      log_info "Sending anonymous install stats to hesabix.ir (set ABAN_TELEMETRY=0 to disable)..."
+      aban_telemetry_send "install" "deploy" || true
     else
-      log_info "Install telemetry disabled (HESABIX_TELEMETRY=0)."
+      log_info "Install telemetry disabled (ABAN_TELEMETRY=0)."
     fi
   fi
 }

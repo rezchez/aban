@@ -34,7 +34,7 @@ class _CompiledRule:
 
 
 def is_firewall_globally_disabled() -> bool:
-	v = os.getenv("HESABIX_FIREWALL_DISABLED", "").strip().lower()
+	v = os.getenv("ABAN_FIREWALL_DISABLED", "").strip().lower()
 	return v in {"1", "true", "yes", "on"}
 
 

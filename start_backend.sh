@@ -12,6 +12,6 @@ if [ ! -d ".venv" ]; then
 fi
 
 source .venv/bin/activate
-echo "Starting Hesabix API on http://localhost:8000 ..."
+echo "Starting Aban API on http://localhost:8000 ..."
 echo "Swagger docs at: http://localhost:8000/docs"
 exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

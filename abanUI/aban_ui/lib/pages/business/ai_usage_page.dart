@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/config/brand_config.dart';
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/services/ai_service.dart';
-import 'package:hesabix_ui/models/ai_models.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
-import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
+import 'package:aban_ui/config/brand_config.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/services/ai_service.dart';
+import 'package:aban_ui/models/ai_models.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/widgets/data_table/data_table_config.dart';
+import 'package:aban_ui/widgets/data_table/data_table_widget.dart';
 import 'package:intl/intl.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/core/hesabix_back.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/aban_back.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class AIUsagePage extends StatefulWidget {
   final int? businessId;
@@ -130,7 +130,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
       return Scaffold(
         appBar: AppBar(
           title: const Text('آمار استفاده از AI'),
-          leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+          leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -139,7 +139,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('آمار استفاده از AI'),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -489,7 +489,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
             const FilterOption(value: 'azure', label: 'Azure OpenAI'),
             const FilterOption(value: 'anthropic', label: 'Anthropic'),
             const FilterOption(value: 'local', label: 'Local'),
-            FilterOption(value: 'hesabix', label: BrandConfig.displayName(languageCode: 'en')),
+            FilterOption(value: 'aban', label: BrandConfig.displayName(languageCode: 'en')),
           ],
           formatter: (item) => _providerLabel((item as AIUsageLog).provider),
         ),
@@ -631,7 +631,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
         return 'Anthropic';
       case 'local':
         return 'مدل محلی';
-      case 'hesabix':
+      case 'aban':
         return BrandConfig.displayName(languageCode: 'en');
       default:
         return provider ?? '-';

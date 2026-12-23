@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../services/wallet_service.dart';
 import '../../core/api_client.dart';
 import '../../utils/error_extractor.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class WalletPaymentResultPage extends StatefulWidget {
   final AuthStore authStore;
@@ -134,7 +134,7 @@ class _WalletPaymentResultPageState extends State<WalletPaymentResultPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.walletPaymentResultTitle),
-        leading: HesabixBackButton(onPressed: _goBackToWallet),
+        leading: AbanBackButton(onPressed: _goBackToWallet),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),

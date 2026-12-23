@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
@@ -10,7 +10,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../utils/api_datetime_display.dart';
 import '../../widgets/business_subpage_back_leading.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 class PriceListItemsPage extends StatefulWidget {
   final int businessId;
@@ -63,7 +63,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.priceListName ?? t.priceLists),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: abanBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
           IconButton(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:aban_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../core/api_client.dart';
 import '../../models/business_dashboard_models.dart';
@@ -8,7 +8,7 @@ import '../../services/business_api_service.dart';
 import '../../services/business_user_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:aban_ui/theme/semantic_color_resolver.dart';
 
 typedef BusinessHubRefreshCallback = VoidCallback;
 

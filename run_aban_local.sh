@@ -2,10 +2,10 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PG_BIN="/home/hosein/hesabix_env/bin"
-PG_DATA="/home/hosein/hesabix_data"
-PG_LOG="/home/hosein/hesabix_pg.log"
-UVICORN_BIN="/home/hosein/hesabix_env/bin/uvicorn"
+PG_BIN="/home/hosein/aban_env/bin"
+PG_DATA="/home/hosein/aban_data"
+PG_LOG="/home/hosein/aban_pg.log"
+UVICORN_BIN="/home/hosein/aban_env/bin/uvicorn"
 NODE_BIN="/home/hosein/.local/node/bin"
 
 API_DIR="$ROOT_DIR/abanAPI"

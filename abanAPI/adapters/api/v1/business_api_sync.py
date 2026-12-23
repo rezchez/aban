@@ -14,7 +14,7 @@ from app.core.responses import ApiError, success_response
 from app.services.job_manager import JobManager
 from app.services.legacy_import.preview_service import LegacyImportOptions, preview_legacy_import
 from app.services.legacy_import.v2_client import (
-    HesabixV2Client,
+    AbanV2Client,
     DEFAULT_ABAN_SERVER_URL,
 )
 
@@ -37,10 +37,10 @@ def is_v2_api(server_url: str, api_key: str) -> bool:
 
 
 class ApiSyncPreviewRequest(BaseModel):
-    provider: str = Field(default="hesabix", description="سرویس مبدأ (مثلاً hesabix)")
+    provider: str = Field(default="aban", description="سرویس مبدأ (مثلاً aban)")
     server_url: str = Field(default=DEFAULT_ABAN_SERVER_URL, description="آدرس API آبان")
     api_key: str = Field(..., description="کلید API جهت اتصال")
-    source_business_id: Optional[int] = Field(default=None, description="شناسه کسب‌وکار مبدأ در حسابیکس")
+    source_business_id: Optional[int] = Field(default=None, description="شناسه کسب‌وکار مبدأ در آبان")
 
 
 class ApiSyncOptionsSchema(BaseModel):
@@ -53,10 +53,10 @@ class ApiSyncOptionsSchema(BaseModel):
 
 
 class ApiSyncExecuteRequest(BaseModel):
-    provider: str = Field(default="hesabix", description="سرویس مبدأ (مثلاً hesabix)")
+    provider: str = Field(default="aban", description="سرویس مبدأ (مثلاً aban)")
     server_url: str = Field(default=DEFAULT_ABAN_SERVER_URL, description="آدرس API آبان")
     api_key: str = Field(..., description="کلید API جهت اتصال")
-    source_business_id: Optional[int] = Field(default=None, description="شناسه کسب‌وکار مبدأ در حسابیکس")
+    source_business_id: Optional[int] = Field(default=None, description="شناسه کسب‌وکار مبدأ در آبان")
     options: Optional[ApiSyncOptionsSchema] = Field(default=None, description="بخش‌های انتخابی برای همگام‌سازی")
 
 
@@ -72,11 +72,11 @@ async def preview_api_sync(
     ctx: AuthContext = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """بررسی اتصال به API حسابیکس و شمارش داده‌های آماده دریافت و بروزرسانی."""
-    if payload.provider != "hesabix":
+    """بررسی اتصال به API آبان و شمارش داده‌های آماده دریافت و بروزرسانی."""
+    if payload.provider != "aban":
         raise ApiError(
             "UNSUPPORTED_PROVIDER",
-            f"ارائه‌دهنده '{payload.provider}' در حال حاضر پشتیبانی نمی‌شود. لطفاً hesabix را انتخاب کنید.",
+            f"ارائه‌دهنده '{payload.provider}' در حال حاضر پشتیبانی نمی‌شود. لطفاً aban را انتخاب کنید.",
             http_status=400,
         )
 
@@ -84,16 +84,16 @@ async def preview_api_sync(
     source_bid = payload.source_business_id or business_id
     if is_v2_api(payload.server_url, payload.api_key):
         try:
-            v2 = HesabixV2Client(payload.server_url, payload.api_key)
+            v2 = AbanV2Client(payload.server_url, payload.api_key)
             data = v2.get_preview(source_bid)
-            return success_response(data, request=request, message="اطلاعات حسابیکس ابری با موفقیت بررسی شد")
+            return success_response(data, request=request, message="اطلاعات آبان ابری با موفقیت بررسی شد")
         except ApiError:
             raise
         except Exception as exc:
             logger.exception("V2 API preview failed: %s", exc)
             raise ApiError(
                 "API_CONNECTION_FAILED",
-                f"خطا در اتصال به حسابیکس ابری: {str(exc)}",
+                f"خطا در اتصال به آبان ابری: {str(exc)}",
                 http_status=400,
             )
 
@@ -109,9 +109,9 @@ async def preview_api_sync(
         )
         if err_code in ("LEGACY_API_UNAUTHORIZED", "API_CONNECTION_FAILED"):
             try:
-                v2 = HesabixV2Client(DEFAULT_ABAN_SERVER_URL, payload.api_key)
+                v2 = AbanV2Client(DEFAULT_ABAN_SERVER_URL, payload.api_key)
                 data = v2.get_preview(source_bid)
-                return success_response(data, request=request, message="اطلاعات حسابیکس ابری با موفقیت بررسی شد")
+                return success_response(data, request=request, message="اطلاعات آبان ابری با موفقیت بررسی شد")
             except Exception:
                 pass
         raise
@@ -138,10 +138,10 @@ async def execute_api_sync(
     db: Session = Depends(get_db),
 ):
     """اجرای عملیات اتصال به API و دریافت داده‌ها و بروزرسانی در کسب‌وکار آبان جاری به صورت پس‌زمینه."""
-    if payload.provider != "hesabix":
+    if payload.provider != "aban":
         raise ApiError(
             "UNSUPPORTED_PROVIDER",
-            f"ارائه‌دهنده '{payload.provider}' در حال حاضر پشتیبانی نمی‌شود. لطفاً hesabix را انتخاب کنید.",
+            f"ارائه‌دهنده '{payload.provider}' در حال حاضر پشتیبانی نمی‌شود. لطفاً aban را انتخاب کنید.",
             http_status=400,
         )
 
@@ -151,7 +151,7 @@ async def execute_api_sync(
     server_url = payload.server_url
     api_key = payload.api_key
 
-    # حالت نسخه ۲ (حسابیکس ابری / API v2)
+    # حالت نسخه ۲ (آبان ابری / API v2)
     source_bid = payload.source_business_id or business_id
     if is_v2_api(server_url, api_key):
         def task_v2():
@@ -159,9 +159,9 @@ async def execute_api_sync(
 
             with get_db_session() as task_db:
                 try:
-                    jm.start(job_id, "شروع ارتباط با حسابیکس ابری و دریافت نسخه پشتیبان")
-                    v2 = HesabixV2Client(server_url, api_key)
-                    jm.update(job_id, 25, "در حال استخراج نسخه پشتیبان از حسابیکس ابری")
+                    jm.start(job_id, "شروع ارتباط با آبان ابری و دریافت نسخه پشتیبان")
+                    v2 = AbanV2Client(server_url, api_key)
+                    jm.update(job_id, 25, "در حال استخراج نسخه پشتیبان از آبان ابری")
                     zip_bytes = v2.download_latest_backup_bytes(source_bid)
                     jm.update(job_id, 45, "نسخه پشتیبان دریافت شد؛ در حال به‌روزرسانی داده‌ها")
 
@@ -176,7 +176,7 @@ async def execute_api_sync(
                         jm=jm,
                         job_id=job_id,
                     )
-                    jm.succeed(job_id, res, "همگام‌سازی و بروزرسانی داده‌های کسب‌وکار از حسابیکس با موفقیت انجام شد")
+                    jm.succeed(job_id, res, "همگام‌سازی و بروزرسانی داده‌های کسب‌وکار از آبان با موفقیت انجام شد")
                 except Exception as e:
                     logger.exception("V2 API sync job %s failed: %s", job_id, e)
                     jm.fail(job_id, str(e), f"خطا در همگام‌سازی: {str(e)}")
@@ -185,10 +185,10 @@ async def execute_api_sync(
         return success_response(
             {"job_id": job_id},
             request=request,
-            message="عملیات همگام‌سازی با حسابیکس در پس‌زمینه آغاز شد",
+            message="عملیات همگام‌سازی با آبان در پس‌زمینه آغاز شد",
         )
 
-    # حالت نسخه قدیم حسابیکس v1
+    # حالت نسخه قدیم آبان v1
     from app.services.legacy_import.importer import LegacyBusinessImporter
 
     opts_schema = payload.options
@@ -206,7 +206,7 @@ async def execute_api_sync(
 
         with get_db_session() as task_db:
             try:
-                jm.start(job_id, "شروع اتصال به API حسابیکس و استخراج اطلاعات")
+                jm.start(job_id, "شروع اتصال به API آبان و استخراج اطلاعات")
 
                 def on_progress(pct: int, msg: str) -> None:
                     jm.update(job_id, pct, msg)
@@ -221,7 +221,7 @@ async def execute_api_sync(
                     target_business_id=business_id,
                 )
                 result = importer.run()
-                jm.succeed(job_id, result, "بروزرسانی اطلاعات از طریق API حسابیکس با موفقیت انجام شد")
+                jm.succeed(job_id, result, "بروزرسانی اطلاعات از طریق API آبان با موفقیت انجام شد")
             except Exception as e:
                 from app.services.legacy_import.errors import format_legacy_import_exception
 
@@ -234,5 +234,5 @@ async def execute_api_sync(
     return success_response(
         {"job_id": job_id},
         request=request,
-        message="عملیات همگام‌سازی با حسابیکس در پس‌زمینه آغاز شد",
+        message="عملیات همگام‌سازی با آبان در پس‌زمینه آغاز شد",
     )

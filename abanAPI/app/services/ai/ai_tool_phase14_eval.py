@@ -30,8 +30,8 @@ from app.services.ai.ai_tool_indexed_evidence import (
     offline_performance_evidence,
 )
 
-PHASE13_JSON = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-13/latest.json")
-PHASE14_DIR = Path("/opt/hesabix/app/docs/ai-agent/evals/phase-14")
+PHASE13_JSON = Path("/opt/aban/app/docs/ai-agent/evals/phase-13/latest.json")
+PHASE14_DIR = Path("/opt/aban/app/docs/ai-agent/evals/phase-14")
 
 
 def _offline_gold() -> Dict[str, Any]:

@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
+import 'package:aban_ui/core/api_client.dart';
+import 'package:aban_ui/models/support_models.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
 import 'package:dio/dio.dart';
 
 class SupportService {

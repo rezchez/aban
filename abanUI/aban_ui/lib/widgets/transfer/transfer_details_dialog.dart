@@ -4,9 +4,9 @@ import '../../core/calendar_controller.dart';
 import '../../core/api_client.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
-import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
-import 'package:hesabix_ui/widgets/transfer/transfer_form_dialog.dart';
-import 'package:hesabix_ui/services/transfer_service.dart';
+import 'package:aban_ui/services/bytes_export/bytes_export_service.dart';
+import 'package:aban_ui/widgets/transfer/transfer_form_dialog.dart';
+import 'package:aban_ui/services/transfer_service.dart';
 import '../../main.dart' show navigatorKey;
 
 class TransferDetailsDialog extends StatefulWidget {
@@ -127,7 +127,7 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                 children: [
                   Row(
                     children: [
-                      Chip(label: Text('تاریخ: ${HesabixDateUtils.formatForDisplay(date, widget.calendarController.isJalali)}')),
+                      Chip(label: Text('تاریخ: ${AbanDateUtils.formatForDisplay(date, widget.calendarController.isJalali)}')),
                       const SizedBox(width: 8),
                       Chip(label: Text('مبلغ کل: $total $currencyCode')),
                     ],

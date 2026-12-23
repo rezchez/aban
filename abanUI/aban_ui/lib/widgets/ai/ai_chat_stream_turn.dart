@@ -1,5 +1,5 @@
-import 'package:hesabix_ui/models/ai_stream_event.dart';
-import 'package:hesabix_ui/utils/ai_content_sanitize.dart';
+import 'package:aban_ui/models/ai_stream_event.dart';
+import 'package:aban_ui/utils/ai_content_sanitize.dart';
 
 enum AIChatStreamTurnStatus { success, empty, chunkError }
 

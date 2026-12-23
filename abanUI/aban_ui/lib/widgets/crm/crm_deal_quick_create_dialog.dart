@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hesabix_ui/core/auth_store.dart';
-import 'package:hesabix_ui/core/calendar_controller.dart';
-import 'package:hesabix_ui/models/person_model.dart';
-import 'package:hesabix_ui/services/crm_service.dart';
-import 'package:hesabix_ui/utils/error_extractor.dart';
-import 'package:hesabix_ui/utils/snackbar_helper.dart';
-import 'package:hesabix_ui/widgets/crm/crm_follow_up_field.dart';
-import 'package:hesabix_ui/widgets/crm/crm_responsive_dialog.dart';
-import 'package:hesabix_ui/widgets/crm/crm_section_card.dart';
-import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
+import 'package:aban_ui/core/auth_store.dart';
+import 'package:aban_ui/core/calendar_controller.dart';
+import 'package:aban_ui/models/person_model.dart';
+import 'package:aban_ui/services/crm_service.dart';
+import 'package:aban_ui/utils/error_extractor.dart';
+import 'package:aban_ui/utils/snackbar_helper.dart';
+import 'package:aban_ui/widgets/crm/crm_follow_up_field.dart';
+import 'package:aban_ui/widgets/crm/crm_responsive_dialog.dart';
+import 'package:aban_ui/widgets/crm/crm_section_card.dart';
+import 'package:aban_ui/widgets/invoice/person_combobox_widget.dart';
 
 /// ایجاد سریع فرصت فروش: مشتری، عنوان، مبلغ، پایپلاین/مرحله، پیگیری.
 class CrmDealQuickCreateDialog extends StatefulWidget {
