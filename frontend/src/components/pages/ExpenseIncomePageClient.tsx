@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+
+const ExpenseIncomeDetailsModal = dynamic(
+  () =>
+    import("./expense-income/ExpenseIncomeDetailsModal").then(
+      (mod) => mod.ExpenseIncomeDetailsModal
+    ),
+  { ssr: false }
+);
 import {
   AlertTriangle,
   CheckCircle2,
@@ -1335,100 +1344,18 @@ export default function ExpenseIncomePage() {
         </div>
       )}
 
-      {/* Details Modal */}
+      {/* Details Modal (lazy-loaded) */}
       {detailsDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-slate-800">
-                جزئیات سند {detailsDoc.code || `#${detailsDoc.id}`}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setDetailsDoc(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="space-y-4 p-5 text-xs">
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
-                <div>
-                  <span className="text-slate-500">نوع: </span>
-                  <span className="font-semibold text-slate-800">
-                    {isPettyCashReportDoc(detailsDoc)
-                      ? "روکش تنخواه"
-                      : detailsDoc.document_type === "income"
-                      ? "درآمد"
-                      : "هزینه"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500">تاریخ: </span>
-                  <span className="font-semibold text-slate-800">
-                    {formatDateFa(detailsDoc.document_date)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500">مبلغ کل: </span>
-                  <span className="font-bold text-indigo-700">
-                    {formatAmount(detailsDoc.total_amount)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500">شرح: </span>
-                  <span className="font-medium text-slate-800">{detailsDoc.description || "—"}</span>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="mb-2 font-bold text-slate-700">ردیف‌های هزینه / درآمد</h4>
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
-                  {(detailsDoc.item_lines ?? []).map((l, idx) => (
-                    <div key={idx} className="flex items-center justify-between px-3 py-2">
-                      <span>{l.account_name || `حساب #${l.account_id}`}</span>
-                      <span className="font-semibold">{formatAmount(l.amount)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="mb-2 font-bold text-slate-700">طرف‌حساب‌ها / تنخواه‌گردان</h4>
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
-                  {(detailsDoc.counterparty_lines ?? []).map((l, idx) => (
-                    <div key={idx} className="flex items-center justify-between px-3 py-2">
-                      <span>
-                        {getTransactionTypeLabel(l.transaction_type)} — {getCounterpartyDisplayName(l)}
-                      </span>
-                      <span className="font-semibold">{formatAmount(l.amount)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
-              <button
-                type="button"
-                onClick={() => {
-                  const target = detailsDoc;
-                  setDetailsDoc(null);
-                  openEditModal(target);
-                }}
-                className="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
-              >
-                ویرایش
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailsDoc(null)}
-                className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-              >
-                بستن
-              </button>
-            </div>
-          </div>
-        </div>
+        <ExpenseIncomeDetailsModal
+          doc={detailsDoc}
+          onClose={() => setDetailsDoc(null)}
+          onEdit={(target) => {
+            setDetailsDoc(null);
+            openEditModal(target);
+          }}
+          formatAmount={formatAmount}
+          formatDateFa={formatDateFa}
+        />
       )}
 
       {/* Delete Confirm Modal */}

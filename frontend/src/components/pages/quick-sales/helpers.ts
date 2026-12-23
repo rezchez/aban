@@ -1,4 +1,4 @@
-import type { QuickSalesCartItem } from "@/lib/quick-sales";
+import type { QuickSalesCartItem } from "@/components/quick-sales/types";
 
 export type SaveAction = "none" | "save" | "saveAndPrint";
 

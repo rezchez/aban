@@ -54,7 +54,7 @@ def _get_document_type_name(doc_type: str | None) -> str:
         'opening_balance': 'تراز افتتاحیه',
         'manual': 'سند دستی',
         'manual_document': 'سند دستی',
-        'check_endorse': 'پاسخگویی چک',
+        'check_endorse': 'واگذاری چک',
         'check_clear': 'وصول چک',
         'check_pay': 'پرداخت چک',
         'check_return': 'برگشت چک',
@@ -63,6 +63,110 @@ def _get_document_type_name(doc_type: str | None) -> str:
         'check_delete': 'حذف چک',
     }
     return mapping.get(doc_type, doc_type)
+
+
+def _period_key_for_group_by(doc_date: Any, group_by: str) -> tuple[str, str, date | None]:
+    """محاسبه کلید دوره زمانی برای تجمیع اسناد (روزانه، ماهانه، فصلی)."""
+    if doc_date is None:
+        return ("unknown", "نامشخص", None)
+    d = _parse_iso_date(doc_date) if not isinstance(doc_date, date) else doc_date
+    try:
+        import jdatetime
+        jd = jdatetime.date.fromgregorian(date=d)
+        if group_by == "daily":
+            label = f"{jd.year:04d}/{jd.month:02d}/{jd.day:02d}"
+            return (label, f"تجمیع روزانه {label}", d)
+        if group_by == "monthly":
+            label = f"{jd.year:04d}/{jd.month:02d}"
+            return (label, f"تجمیع ماهانه {label}", d)
+        if group_by == "quarterly":
+            quarter = ((jd.month - 1) // 3) + 1
+            label = f"{jd.year:04d}-Q{quarter}"
+            return (label, f"تجمیع سه‌ماهه {quarter} سال {jd.year}", d)
+    except Exception:
+        pass
+    if group_by == "daily":
+        label = d.isoformat()
+        return (label, f"تجمیع روزانه {label}", d)
+    if group_by == "monthly":
+        label = f"{d.year:04d}-{d.month:02d}"
+        return (label, f"تجمیع ماهانه {label}", d)
+    if group_by == "quarterly":
+        quarter = ((d.month - 1) // 3) + 1
+        label = f"{d.year:04d}-Q{quarter}"
+        return (label, f"تجمیع سه‌ماهه {quarter} سال {d.year}", d)
+    return (d.isoformat(), d.isoformat(), d)
+
+
+def _aggregate_journal_items(items: List[Dict[str, Any]], group_by: str) -> List[Dict[str, Any]]:
+    """تجمیع سطرهای دفتر روزنامه در بازه‌های روزانه، ماهانه یا سه‌ماهه (مشابه حسابفا)."""
+    mode = (group_by or "none").strip().lower()
+    if mode not in ("daily", "monthly", "quarterly"):
+        return items
+
+    buckets: Dict[tuple, Dict[str, Any]] = {}
+    for item in items:
+        debit = Decimal(str(item.get("debit_amount") or 0))
+        credit = Decimal(str(item.get("credit_amount") or 0))
+        if debit == 0 and credit == 0:
+            continue
+        period_code, period_label, period_date = _period_key_for_group_by(item.get("document_date"), mode)
+        side = "D" if debit > 0 else "C"
+        gen_code = item.get("general_account_code") or ""
+        sub_code = item.get("subsidiary_account_code") or ""
+        key = (period_code, gen_code, sub_code, side)
+        if key not in buckets:
+            acc_id = item.get("debit_account_id") if side == "D" else item.get("credit_account_id")
+            acc_code = item.get("debit_account_code") if side == "D" else item.get("credit_account_code")
+            acc_name = item.get("debit_account_name") if side == "D" else item.get("credit_account_name")
+            buckets[key] = {
+                "document_id": None,
+                "document_code": f"AGG-{period_code}",
+                "document_date": period_date,
+                "document_type": f"aggregated_{mode}",
+                "document_type_name": "سند تجمیعی",
+                "description": period_label,
+                "general_account_code": item.get("general_account_code"),
+                "general_account_name": item.get("general_account_name"),
+                "subsidiary_account_code": item.get("subsidiary_account_code"),
+                "subsidiary_account_name": item.get("subsidiary_account_name"),
+                "detail_account_code": None,
+                "detail_account_name": None,
+                "debit_account_id": acc_id if side == "D" else None,
+                "debit_account_code": acc_code if side == "D" else None,
+                "debit_account_name": acc_name if side == "D" else None,
+                "debit_amount": Decimal(0),
+                "credit_account_id": acc_id if side == "C" else None,
+                "credit_account_code": acc_code if side == "C" else None,
+                "credit_account_name": acc_name if side == "C" else None,
+                "credit_amount": Decimal(0),
+                "native_debit_amount": Decimal(0),
+                "native_credit_amount": Decimal(0),
+                "document_currency_id": item.get("document_currency_id"),
+                "document_currency_code": item.get("document_currency_code"),
+                "document_currency_symbol": item.get("document_currency_symbol"),
+                "document_currency_decimal_places": item.get("document_currency_decimal_places", 0),
+                "amounts_in_base": item.get("amounts_in_base", True),
+                "person_id": None,
+                "person_name": None,
+                "person_code": None,
+            }
+        bucket = buckets[key]
+        bucket["debit_amount"] += debit
+        bucket["credit_amount"] += credit
+        bucket["native_debit_amount"] += Decimal(str(item.get("native_debit_amount") or 0))
+        bucket["native_credit_amount"] += Decimal(str(item.get("native_credit_amount") or 0))
+
+    sorted_keys = sorted(buckets.keys(), key=lambda k: (k[0], 0 if k[3] == "D" else 1, k[1], k[2]))
+    result: List[Dict[str, Any]] = []
+    for k in sorted_keys:
+        row = buckets[k]
+        row["debit_amount"] = float(row["debit_amount"])
+        row["credit_amount"] = float(row["credit_amount"])
+        row["native_debit_amount"] = float(row["native_debit_amount"])
+        row["native_credit_amount"] = float(row["native_credit_amount"])
+        result.append(row)
+    return result
 
 
 def get_journal_ledger_report(
@@ -78,6 +182,8 @@ def get_journal_ledger_report(
     skip: int = 0,
     take: int = 50,
     disable_pagination: bool = False,
+    use_base_for_all: bool = False,
+    group_by: str = "none",
 ) -> Dict[str, Any]:
     """
     گزارش دفتر روزنامه
@@ -153,7 +259,7 @@ def get_journal_ledger_report(
     if fiscal_year_id:
         lines_query = lines_query.filter(Document.fiscal_year_id == fy_id)
     
-    if currency_id:
+    if currency_id and not use_base_for_all:
         lines_query = lines_query.filter(Document.currency_id == currency_id)
     
     if document_type:
@@ -163,15 +269,61 @@ def get_journal_ledger_report(
     if project_id:
         lines_query = lines_query.filter(Document.project_id == project_id)
     
-    # مرتب‌سازی بر اساس تاریخ سند و سپس شناسه سند و خط
+    # محاسبه تعداد کل و جمع‌های بدهکار/بستانکار در SQL (بدون بارگذاری کل خطوط در حافظه)
+    use_base_amounts = True if use_base_for_all else (currency_id is None)
+    if use_base_amounts:
+        debit_expr = func.coalesce(DocumentLine.debit_base, DocumentLine.debit, 0)
+        credit_expr = func.coalesce(DocumentLine.credit_base, DocumentLine.credit, 0)
+    else:
+        debit_expr = func.coalesce(DocumentLine.debit, 0)
+        credit_expr = func.coalesce(DocumentLine.credit, 0)
+
+    totals_row = lines_query.with_entities(
+        func.count(DocumentLine.id),
+        func.coalesce(func.sum(debit_expr), 0),
+        func.coalesce(func.sum(credit_expr), 0),
+    ).one()
+    total = int(totals_row[0] or 0)
+    total_debit = Decimal(str(totals_row[1] or 0))
+    total_credit = Decimal(str(totals_row[2] or 0))
+
+    # مرتب‌سازی استاندارد دفتر روزنامه: تاریخ، کد/شناسه سند، ابتدا بدهکار سپس بستانکار، شناسه خط
+    from sqlalchemy import case
     lines_query = lines_query.order_by(
         Document.document_date.asc(),
+        Document.code.asc(),
         Document.id.asc(),
+        case((DocumentLine.debit > 0, 0), else_=1).asc(),
         DocumentLine.id.asc()
     )
-    
-    # دریافت تمام خطوط (برای محاسبه summary)
-    all_lines = lines_query.all()
+
+    normalized_group_by = (group_by or "none").strip().lower()
+    is_aggregated = normalized_group_by in ("daily", "monthly", "quarterly")
+
+    if disable_pagination or is_aggregated:
+        all_lines = lines_query.all()
+        current_page = 1
+        total_pages = 1
+        brought_forward_debit = Decimal(0)
+        brought_forward_credit = Decimal(0)
+    else:
+        current_page = (skip // take) + 1 if take > 0 else 1
+        total_pages = (total + take - 1) // take if take > 0 else 1
+        if skip > 0:
+            prev_subq = lines_query.with_entities(
+                debit_expr.label("d"),
+                credit_expr.label("c"),
+            ).limit(skip).subquery()
+            prev_row = db.query(
+                func.coalesce(func.sum(prev_subq.c.d), 0),
+                func.coalesce(func.sum(prev_subq.c.c), 0),
+            ).one()
+            brought_forward_debit = Decimal(str(prev_row[0] or 0))
+            brought_forward_credit = Decimal(str(prev_row[1] or 0))
+        else:
+            brought_forward_debit = Decimal(0)
+            brought_forward_credit = Decimal(0)
+        all_lines = lines_query.offset(skip).limit(take).all()
     
     # استخراج شناسه‌های حساب و شخص
     account_ids = list(set(
@@ -199,16 +351,16 @@ def get_journal_ledger_report(
         }
     branch_max_depths = _compute_branch_max_depths(accounts_full_map)
     
-    # دریافت اطلاعات حساب‌های استفاده شده (برای نمایش در خروجی)
-    accounts_map = {}
-    if account_ids:
-        accounts = db.query(Account).filter(Account.id.in_(account_ids)).all()
-        for acc in accounts:
-            accounts_map[acc.id] = {
-                'id': acc.id,
-                'code': acc.code,
-                'name': acc.name,
-            }
+    # ساخت دیکشنری حساب‌های استفاده شده از accounts_full_map (بدون کوئری تکراری)
+    accounts_map = {
+        aid: {
+            'id': accounts_full_map[aid]['id'],
+            'code': accounts_full_map[aid]['code'],
+            'name': accounts_full_map[aid]['name'],
+        }
+        for aid in account_ids
+        if aid in accounts_full_map
+    }
     
     # دریافت اطلاعات اشخاص
     persons_map = {}
@@ -236,9 +388,6 @@ def get_journal_ledger_report(
 
     # ساخت آیتم‌ها
     items = []
-    total_debit = Decimal(0)
-    total_credit = Decimal(0)
-    use_base_amounts = currency_id is None
     
     for line, doc in all_lines:
         if use_base_amounts:
@@ -251,9 +400,6 @@ def get_journal_ledger_report(
             credit = Decimal(str(line.credit or 0))
             native_debit = debit
             native_credit = credit
-        
-        total_debit += debit
-        total_credit += credit
         
         # تعیین حساب بدهکار و بستانکار
         debit_account = None
@@ -361,16 +507,29 @@ def get_journal_ledger_report(
             'person_code': person_info['code'] if person_info else None,
         })
     
-    # Pagination
-    total = len(items)
-    if disable_pagination:
-        paginated_items = items
-        current_page = 1
-        total_pages = 1
+    # تجمیع اسناد در صورت درخواست کاربر (روزانه / ماهانه / سه‌ماهه)
+    if is_aggregated:
+        items = _aggregate_journal_items(items, normalized_group_by)
+        total = len(items)
+        if disable_pagination:
+            paginated_items = items
+            current_page = 1
+            total_pages = 1
+        else:
+            current_page = (skip // take) + 1 if take > 0 else 1
+            total_pages = (total + take - 1) // take if take > 0 else 1
+            if skip > 0:
+                brought_forward_debit = sum((Decimal(str(it.get("debit_amount") or 0)) for it in items[:skip]), Decimal(0))
+                brought_forward_credit = sum((Decimal(str(it.get("credit_amount") or 0)) for it in items[:skip]), Decimal(0))
+            paginated_items = items[skip:skip + take]
     else:
-        current_page = (skip // take) + 1
-        total_pages = (total + take - 1) // take if take > 0 else 1
-        paginated_items = items[skip:skip + take]
+        # Pagination قبلاً در سطح SQL اعمال شده است
+        paginated_items = items
+
+    page_debit = sum((Decimal(str(it.get("debit_amount") or 0)) for it in paginated_items), Decimal(0))
+    page_credit = sum((Decimal(str(it.get("credit_amount") or 0)) for it in paginated_items), Decimal(0))
+    carry_forward_debit = brought_forward_debit + page_debit
+    carry_forward_credit = brought_forward_credit + page_credit
     
     # بررسی تراز (Trial Balance Check)
     balance_valid = True
@@ -378,8 +537,70 @@ def get_journal_ledger_report(
     tolerance = Decimal('0.01')  # تحمل خطای گرد کردن
     
     balance_diff = abs(total_debit - total_credit)
+    unbalanced_documents: List[Dict[str, Any]] = []
     if balance_diff > tolerance:
         balance_valid = False
+        try:
+            unbal_q = (
+                db.query(
+                    Document.id,
+                    Document.code,
+                    Document.document_date,
+                    Document.document_type,
+                    Document.description,
+                    func.coalesce(func.sum(debit_expr), 0).label("doc_debit"),
+                    func.coalesce(func.sum(credit_expr), 0).label("doc_credit"),
+                )
+                .join(DocumentLine, DocumentLine.document_id == Document.id)
+                .filter(
+                    and_(
+                        Document.business_id == business_id,
+                        DocumentLine.account_id.isnot(None),
+                        Document.document_date >= date_from_obj,
+                        Document.document_date <= date_to_obj,
+                    )
+                )
+            )
+            if not include_proforma:
+                unbal_q = unbal_q.filter(Document.is_proforma == False)
+            if fiscal_year_id:
+                unbal_q = unbal_q.filter(Document.fiscal_year_id == fy_id)
+            if currency_id and not use_base_for_all:
+                unbal_q = unbal_q.filter(Document.currency_id == currency_id)
+            if document_type:
+                unbal_q = unbal_q.filter(Document.document_type == document_type)
+            if project_id:
+                unbal_q = unbal_q.filter(Document.project_id == project_id)
+
+            unbal_rows = (
+                unbal_q.group_by(
+                    Document.id,
+                    Document.code,
+                    Document.document_date,
+                    Document.document_type,
+                    Document.description,
+                )
+                .having(func.abs(func.coalesce(func.sum(debit_expr), 0) - func.coalesce(func.sum(credit_expr), 0)) > float(tolerance))
+                .order_by(func.abs(func.coalesce(func.sum(debit_expr), 0) - func.coalesce(func.sum(credit_expr), 0)).desc())
+                .limit(50)
+                .all()
+            )
+            for u in unbal_rows:
+                ud = Decimal(str(u.doc_debit or 0))
+                uc = Decimal(str(u.doc_credit or 0))
+                unbalanced_documents.append({
+                    "document_id": int(u.id),
+                    "document_code": u.code or "",
+                    "document_date": u.document_date.isoformat() if u.document_date else None,
+                    "document_type": u.document_type or "",
+                    "document_type_name": _get_document_type_name(u.document_type),
+                    "description": u.description or "",
+                    "debit_amount": float(ud),
+                    "credit_amount": float(uc),
+                    "diff_amount": float(ud - uc),
+                })
+        except Exception:
+            unbalanced_documents = []
     
     return {
         'items': paginated_items,
@@ -389,6 +610,12 @@ def get_journal_ledger_report(
             'balance_valid': balance_valid,
             'balance_diff': float(balance_diff),
             'amounts_in_base': use_base_amounts,
+            'group_by': normalized_group_by,
+            'brought_forward_debit': float(brought_forward_debit),
+            'brought_forward_credit': float(brought_forward_credit),
+            'carry_forward_debit': float(carry_forward_debit),
+            'carry_forward_credit': float(carry_forward_credit),
+            'unbalanced_documents': unbalanced_documents,
         },
         'pagination': {
             'total': total,

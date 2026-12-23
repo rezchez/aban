@@ -1,7 +1,7 @@
 "use client";
 
 import { Printer, X } from "lucide-react";
-import { calculateLineAmounts, formatMoney } from "@/lib/quick-sales";
+import { calculateLineAmounts, formatMoney } from "@/components/quick-sales/types";
 import type { SavedInvoiceSummary } from "./helpers";
 
 interface QuickSalesReceiptModalProps {

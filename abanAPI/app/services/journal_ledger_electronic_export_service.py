@@ -185,7 +185,7 @@ def build_electronic_journal_excel_bytes(rows: List[List[Any]]) -> bytes:
             if col_idx in (8, 9) and isinstance(value, int):
                 cell.number_format = "0"
             if col_idx == 2 and value:
-                cell.number_format = "0"
+                cell.number_format = "@"
 
     buffer = io.BytesIO()
     wb.save(buffer)
@@ -218,10 +218,12 @@ def export_electronic_journal_books(
     date_to: Optional[str],
     document_type: Optional[str],
     include_proforma: bool,
+    project_id: Optional[int] = None,
     export_format: str = "auto",
 ) -> Response:
     _ensure_rial_currency(db, currency_id)
 
+    # در دفتر روزنامه قانونی/الکترونیکی، تمام اسناد (شامل اسناد ارزی) باید با مبالغ پایه ریالی لحاظ شوند
     result = get_journal_ledger_report(
         db=db,
         business_id=business_id,
@@ -230,10 +232,12 @@ def export_electronic_journal_books(
         date_from=date_from,
         date_to=date_to,
         document_type=document_type,
+        project_id=project_id,
         include_proforma=include_proforma,
         skip=0,
         take=1,
         disable_pagination=True,
+        use_base_for_all=True,
     )
 
     summary = result.get("summary") or {}

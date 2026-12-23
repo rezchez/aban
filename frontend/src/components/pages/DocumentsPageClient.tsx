@@ -116,9 +116,19 @@ export default function DocumentsPage() {
   const [formRows, setFormRows] = useState<JournalRowForm[]>([makeEmptyRow(1), makeEmptyRow(2)]);
   const [formSaving, setFormSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [rowSearch, setRowSearch] = useState("");
 
   // Accounts list for journal rows
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
+  // Tafsil options for journal rows
+  const [tafsilPersons, setTafsilPersons] = useState<Array<{ id: number; name: string }>>([]);
+  const [tafsilProducts, setTafsilProducts] = useState<Array<{ id: number; name: string }>>([]);
+  const [tafsilBankAccounts, setTafsilBankAccounts] = useState<Array<{ id: number; name: string }>>([]);
+  const [tafsilCashRegisters, setTafsilCashRegisters] = useState<Array<{ id: number; name: string }>>([]);
+  const [tafsilPettyCashes, setTafsilPettyCashes] = useState<Array<{ id: number; name: string }>>([]);
+  const [tafsilChecks, setTafsilChecks] = useState<Array<{ id: number; name: string }>>([]);
+  const [tafsil2Options, setTafsil2Options] = useState<Array<{ id: number; code?: string; name: string }>>([]);
+  const [tafsil3Options, setTafsil3Options] = useState<Array<{ id: number; code?: string; name: string }>>([]);
   // ارز پایه کسب‌وکار (برای ایجاد سند دستی لازم است)
   const [baseCurrencyId, setBaseCurrencyId] = useState<number | null>(null);
 
@@ -214,6 +224,150 @@ export default function DocumentsPage() {
       .catch(() => {
         setAccounts([]);
       });
+
+    apiRequest<{ items?: Array<{ id: number; alias_name?: string; name?: string; first_name?: string; last_name?: string }> }>(
+      `/api/v1/persons/businesses/${businessId}/persons?page=1&limit=500`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.items) ? res.items : [];
+        setTafsilPersons(
+          list
+            .filter((p) => p && p.id)
+            .map((p) => ({
+              id: p.id,
+              name:
+                p.alias_name ||
+                p.name ||
+                [p.first_name, p.last_name].filter(Boolean).join(" ") ||
+                `شخص #${p.id}`,
+            }))
+        );
+      })
+      .catch(() => setTafsilPersons([]));
+
+    apiRequest<{ items?: Array<{ id: number; name?: string; bank_name?: string; account_number?: string }> }>(
+      `/api/v1/bank-accounts/businesses/${businessId}/bank-accounts?page=1&limit=200`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.items) ? res.items : [];
+        setTafsilBankAccounts(
+          list
+            .filter((b) => b && b.id)
+            .map((b) => ({
+              id: b.id,
+              name:
+                b.name ||
+                [b.bank_name, b.account_number].filter(Boolean).join(" - ") ||
+                `بانک #${b.id}`,
+            }))
+        );
+      })
+      .catch(() => setTafsilBankAccounts([]));
+
+    apiRequest<{ items?: Array<{ id: number; name?: string; title?: string; code?: string }> } | Array<{ id: number; name?: string; title?: string; code?: string }>>(
+      `/api/v1/products/business/${businessId}/search?limit=500`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
+        setTafsilProducts(
+          list
+            .filter((p) => p && p.id)
+            .map((p) => ({
+              id: p.id,
+              name:
+                (p.code ? `${p.code} – ` : "") + (p.name || p.title || `کالا #${p.id}`),
+            }))
+        );
+      })
+      .catch(() => setTafsilProducts([]));
+
+    apiRequest<{ items?: Array<{ id: number; name?: string; title?: string }> }>(
+      `/api/v1/cash-registers/businesses/${businessId}/cash-registers?page=1&limit=200`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.items) ? res.items : [];
+        setTafsilCashRegisters(
+          list
+            .filter((c) => c && c.id)
+            .map((c) => ({ id: c.id, name: c.name || c.title || `صندوق #${c.id}` }))
+        );
+      })
+      .catch(() => setTafsilCashRegisters([]));
+
+    apiRequest<{ items?: Array<{ id: number; name?: string; title?: string }> }>(
+      `/api/v1/petty-cash/businesses/${businessId}/petty-cash?page=1&limit=200`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.items) ? res.items : [];
+        setTafsilPettyCashes(
+          list
+            .filter((p) => p && p.id)
+            .map((p) => ({ id: p.id, name: p.name || p.title || `تنخواه #${p.id}` }))
+        );
+      })
+      .catch(() => setTafsilPettyCashes([]));
+
+    apiRequest<{ items?: Array<{ id: number; check_number?: string; serial_number?: string }> }>(
+      `/api/v1/checks/businesses/${businessId}/checks?page=1&limit=200`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.items) ? res.items : [];
+        setTafsilChecks(
+          list
+            .filter((ch) => ch && ch.id)
+            .map((ch) => ({
+              id: ch.id,
+              name: ch.check_number
+                ? `چک ${ch.check_number}`
+                : ch.serial_number
+                ? `چک ${ch.serial_number}`
+                : `چک #${ch.id}`,
+            }))
+        );
+      })
+      .catch(() => setTafsilChecks([]));
+
+    apiRequest<{ data?: { items?: Array<{ id: number; code?: string; name?: string }> }; items?: Array<{ id: number; code?: string; name?: string }> }>(
+      `/api/v1/businesses/${businessId}/floating-tafsils?level=2&take=500`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.data?.items)
+          ? res.data.items
+          : Array.isArray(res?.items)
+          ? res.items
+          : [];
+        setTafsil2Options(
+          list
+            .filter((t) => t && t.id && t.name)
+            .map((t) => ({ id: t.id, code: t.code, name: t.name as string }))
+        );
+      })
+      .catch(() => setTafsil2Options([]));
+
+    apiRequest<{ data?: { items?: Array<{ id: number; code?: string; name?: string }> }; items?: Array<{ id: number; code?: string; name?: string }> }>(
+      `/api/v1/businesses/${businessId}/floating-tafsils?level=3&take=500`,
+      { method: "GET" }
+    )
+      .then((res) => {
+        const list = Array.isArray(res?.data?.items)
+          ? res.data.items
+          : Array.isArray(res?.items)
+          ? res.items
+          : [];
+        setTafsil3Options(
+          list
+            .filter((t) => t && t.id && t.name)
+            .map((t) => ({ id: t.id, code: t.code, name: t.name as string }))
+        );
+      })
+      .catch(() => setTafsil3Options([]));
   }, [businessId]);
 
   const loadDocuments = useCallback(async () => {
@@ -329,9 +483,15 @@ export default function DocumentsPage() {
           setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
         }
         return true;
-      } catch {
+      } catch (err) {
+        setFormOpen(false);
         setFormRows([makeEmptyRow(1), makeEmptyRow(2)]);
-        return true;
+        setError(
+          err instanceof Error && err.message
+            ? `خطا در بارگذاری ردیف‌های سند برای ویرایش: ${err.message}`
+            : "خطا در بارگذاری ردیف‌های سند برای ویرایش. لطفاً دوباره تلاش کنید."
+        );
+        return false;
       }
     },
     []
@@ -381,8 +541,13 @@ export default function DocumentsPage() {
         { method: "GET" }
       );
       setDetailLines(res.lines ?? res.items ?? []);
-    } catch {
+    } catch (err) {
       setDetailLines([]);
+      setError(
+        err instanceof Error && err.message
+          ? `خطا در بارگذاری جزئیات سند: ${err.message}`
+          : "خطا در بارگذاری جزئیات سند."
+      );
     } finally {
       setDetailLoading(false);
     }
@@ -1076,22 +1241,81 @@ export default function DocumentsPage() {
 
                 {/* Section 2: Journal Entry Rows */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-xs font-bold text-slate-800">سطرهای سند</h4>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormRows((prev) => [...prev, makeEmptyRow(prev.length + 1)])
-                      }
-                      className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      افزودن سطر
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          value={rowSearch}
+                          onChange={(e) => setRowSearch(e.target.value)}
+                          placeholder="جستجو در سطرها..."
+                          className="w-48 rounded-lg border border-slate-300 bg-white py-1.5 pl-7 pr-8 text-xs outline-none focus:border-blue-500"
+                        />
+                        {rowSearch && (
+                          <button
+                            type="button"
+                            onClick={() => setRowSearch("")}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            title="پاک کردن جستجو"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormRows((prev) => [...prev, makeEmptyRow(prev.length + 1)])
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        افزودن سطر
+                      </button>
+                    </div>
                   </div>
 
                   <div className="space-y-2.5">
-                    {formRows.map((row, idx) => (
+                    {formRows
+                      .map((row, idx) => ({ row, idx }))
+                      .filter(({ row }) => {
+                        const q = rowSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        const acc = accounts.find((a) => String(a.id) === row.account_id);
+                        const person = tafsilPersons.find((p) => String(p.id) === row.person_id);
+                        const product = tafsilProducts.find((p) => String(p.id) === row.product_id);
+                        const bank = tafsilBankAccounts.find((b) => String(b.id) === row.bank_account_id);
+                        const cash = tafsilCashRegisters.find((c) => String(c.id) === row.cash_register_id);
+                        const petty = tafsilPettyCashes.find((p) => String(p.id) === row.petty_cash_id);
+                        const check = tafsilChecks.find((c) => String(c.id) === row.check_id);
+                        const t2 = tafsil2Options.find((t) => String(t.id) === row.tafsil2_id);
+                        const t3 = tafsil3Options.find((t) => String(t.id) === row.tafsil3_id);
+                        const haystack = [
+                          acc?.code,
+                          acc?.name,
+                          row.description,
+                          row.debit,
+                          row.credit,
+                          person?.name,
+                          product?.name,
+                          bank?.name,
+                          cash?.name,
+                          petty?.name,
+                          check?.name,
+                          t2?.code,
+                          t2?.name,
+                          t3?.code,
+                          t3?.name,
+                          row.tafsir_label,
+                        ]
+                          .filter(Boolean)
+                          .join(" ")
+                          .toLowerCase();
+                        return haystack.includes(q);
+                      })
+                      .map(({ row, idx }) => (
                       <div
                         key={row.key}
                         className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
@@ -1183,9 +1407,170 @@ export default function DocumentsPage() {
                             />
                           </div>
                         </div>
+                        {(() => {
+                          const tafsil1Type = row.person_id
+                            ? "person"
+                            : row.product_id
+                            ? "product"
+                            : row.bank_account_id
+                            ? "bank_account"
+                            : row.cash_register_id
+                            ? "cash_register"
+                            : row.petty_cash_id
+                            ? "petty_cash"
+                            : row.check_id
+                            ? "check"
+                            : "";
+                          const tafsil1Value =
+                            tafsil1Type === "person"
+                              ? row.person_id
+                              : tafsil1Type === "product"
+                              ? row.product_id
+                              : tafsil1Type === "bank_account"
+                              ? row.bank_account_id
+                              : tafsil1Type === "cash_register"
+                              ? row.cash_register_id
+                              : tafsil1Type === "petty_cash"
+                              ? row.petty_cash_id
+                              : tafsil1Type === "check"
+                              ? row.check_id
+                              : "";
+                          const tafsil1Options =
+                            tafsil1Type === "person"
+                              ? tafsilPersons
+                              : tafsil1Type === "product"
+                              ? tafsilProducts
+                              : tafsil1Type === "bank_account"
+                              ? tafsilBankAccounts
+                              : tafsil1Type === "cash_register"
+                              ? tafsilCashRegisters
+                              : tafsil1Type === "petty_cash"
+                              ? tafsilPettyCashes
+                              : tafsil1Type === "check"
+                              ? tafsilChecks
+                              : [];
+                          const clearTafsil1 = {
+                            person_id: "",
+                            product_id: "",
+                            bank_account_id: "",
+                            cash_register_id: "",
+                            petty_cash_id: "",
+                            check_id: "",
+                          };
+                          return (
+                            <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                              <div className="sm:col-span-3">
+                                <label className="mb-1 block text-[11px] text-slate-500">نوع تفضیل ۱</label>
+                                <select
+                                  value={tafsil1Type}
+                                  onChange={(e) => {
+                                    const nextType = e.target.value;
+                                    setFormRows((prev) =>
+                                      prev.map((r) =>
+                                        r.key === row.key
+                                          ? {
+                                              ...r,
+                                              ...clearTafsil1,
+                                              ...(nextType === "person" ? { person_id: "" } : {}),
+                                            }
+                                          : r
+                                      )
+                                    );
+                                    if (nextType) {
+                                      // set placeholder selection via first item? No, keep empty until user selects
+                                    }
+                                  }}
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                                >
+                                  <option value="">بدون تفضیل ۱</option>
+                                  <option value="person">شخص</option>
+                                  <option value="product">کالا</option>
+                                  <option value="bank_account">حساب بانکی</option>
+                                  <option value="cash_register">صندوق</option>
+                                  <option value="petty_cash">تنخواه</option>
+                                  <option value="check">چک</option>
+                                </select>
+                              </div>
+                              <div className="sm:col-span-3">
+                                <label className="mb-1 block text-[11px] text-slate-500">انتخاب تفضیل ۱</label>
+                                <select
+                                  disabled={!tafsil1Type}
+                                  value={tafsil1Value}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setFormRows((prev) =>
+                                      prev.map((r) => {
+                                        if (r.key !== row.key) return r;
+                                        if (tafsil1Type === "person") return { ...r, ...clearTafsil1, person_id: val };
+                                        if (tafsil1Type === "product") return { ...r, ...clearTafsil1, product_id: val };
+                                        if (tafsil1Type === "bank_account") return { ...r, ...clearTafsil1, bank_account_id: val };
+                                        if (tafsil1Type === "cash_register") return { ...r, ...clearTafsil1, cash_register_id: val };
+                                        if (tafsil1Type === "petty_cash") return { ...r, ...clearTafsil1, petty_cash_id: val };
+                                        if (tafsil1Type === "check") return { ...r, ...clearTafsil1, check_id: val };
+                                        return { ...r, ...clearTafsil1 };
+                                      })
+                                    );
+                                  }}
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none disabled:bg-slate-100 disabled:text-slate-400"
+                                >
+                                  <option value="">{tafsil1Type ? "انتخاب کنید..." : "ابتدا نوع تفضیل ۱ را انتخاب کنید"}</option>
+                                  {tafsil1Options.map((opt) => (
+                                    <option key={opt.id} value={opt.id}>
+                                      {opt.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="sm:col-span-3">
+                                <label className="mb-1 block text-[11px] text-slate-500">تفضیل شناور ۲</label>
+                                <select
+                                  value={row.tafsil2_id}
+                                  onChange={(e) =>
+                                    setFormRows((prev) =>
+                                      prev.map((r) =>
+                                        r.key === row.key ? { ...r, tafsil2_id: e.target.value } : r
+                                      )
+                                    )
+                                  }
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                                >
+                                  <option value="">بدون تفضیل ۲</option>
+                                  {tafsil2Options.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                      {t.code ? `${t.code} – ` : ""}
+                                      {t.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="sm:col-span-3">
+                                <label className="mb-1 block text-[11px] text-slate-500">تفضیل شناور ۳</label>
+                                <select
+                                  value={row.tafsil3_id}
+                                  onChange={(e) =>
+                                    setFormRows((prev) =>
+                                      prev.map((r) =>
+                                        r.key === row.key ? { ...r, tafsil3_id: e.target.value } : r
+                                      )
+                                    )
+                                  }
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                                >
+                                  <option value="">بدون تفضیل ۳</option>
+                                  {tafsil3Options.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                      {t.code ? `${t.code} – ` : ""}
+                                      {t.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+                          );
+                        })()}
                         {row.tafsir_label ? (
                           <div className="mt-2 text-[11px] text-slate-500">
-                            تفصیل مرتبط (هنگام ذخیره حفظ می‌شود):{" "}
+                            تفضیل قبلی:{" "}
                             <span className="font-medium text-slate-700">{row.tafsir_label}</span>
                           </div>
                         ) : null}

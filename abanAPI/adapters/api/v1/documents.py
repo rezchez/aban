@@ -6570,8 +6570,16 @@ async def journal_ledger_report_endpoint(
     date_to = body.get('date_to')
     currency_id = body.get('currency_id')
     document_type = body.get('document_type')
+    project_id = body.get('project_id')
     include_proforma = body.get('include_proforma', False)
+    group_by = str(body.get('group_by') or 'none').strip().lower()
     
+    if project_id is not None:
+        try:
+            project_id = int(project_id)
+        except (ValueError, TypeError):
+            project_id = None
+
     if currency_id is not None:
         try:
             currency_id = int(currency_id)
@@ -6607,7 +6615,9 @@ async def journal_ledger_report_endpoint(
             "date_from": date_from,
             "date_to": date_to,
             "document_type": document_type,
+            "project_id": project_id,
             "include_proforma": include_proforma,
+            "group_by": group_by,
             "skip": skip,
             "take": take,
         }
@@ -6631,9 +6641,11 @@ async def journal_ledger_report_endpoint(
         date_from=date_from,
         date_to=date_to,
         document_type=document_type,
+        project_id=project_id,
         include_proforma=include_proforma,
         skip=skip,
         take=take,
+        group_by=group_by,
     )
     
     items = result.get('items', [])
@@ -6705,8 +6717,16 @@ async def export_journal_ledger_report_excel(
     date_to = body.get('date_to')
     currency_id = body.get('currency_id')
     document_type = body.get('document_type')
+    project_id = body.get('project_id')
     include_proforma = body.get('include_proforma', False)
+    group_by = str(body.get('group_by') or 'none').strip().lower()
     
+    if project_id is not None:
+        try:
+            project_id = int(project_id)
+        except (ValueError, TypeError):
+            project_id = None
+
     if currency_id is not None:
         try:
             currency_id = int(currency_id)
@@ -7124,8 +7144,15 @@ async def export_journal_ledger_electronic_books(
     date_to = body.get("date_to")
     currency_id = body.get("currency_id")
     document_type = body.get("document_type")
+    project_id = body.get("project_id")
     include_proforma = body.get("include_proforma", False)
     export_format = body.get("format", "auto")
+
+    if project_id is not None:
+        try:
+            project_id = int(project_id)
+        except (ValueError, TypeError):
+            project_id = None
 
     if currency_id is not None:
         try:
@@ -7142,6 +7169,7 @@ async def export_journal_ledger_electronic_books(
         date_to=date_to,
         document_type=document_type,
         include_proforma=include_proforma,
+        project_id=project_id,
         export_format=str(export_format),
     )
 
@@ -7198,8 +7226,16 @@ async def export_journal_ledger_report_pdf(
     date_to = body.get('date_to')
     currency_id = body.get('currency_id')
     document_type = body.get('document_type')
+    project_id = body.get('project_id')
     include_proforma = body.get('include_proforma', False)
+    group_by = str(body.get('group_by') or 'none').strip().lower()
     
+    if project_id is not None:
+        try:
+            project_id = int(project_id)
+        except (ValueError, TypeError):
+            project_id = None
+
     if currency_id is not None:
         try:
             currency_id = int(currency_id)

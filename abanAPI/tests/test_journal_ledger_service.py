@@ -105,3 +105,57 @@ class TestThreeLevelChart:
 
         assert general["code"] == "11"
         assert subsidiary is None
+
+
+def test_check_endorse_document_type_name() -> None:
+    from app.services.journal_ledger_service import _get_document_type_name
+
+    assert _get_document_type_name("check_endorse") == "واگذاری چک"
+
+
+def test_aggregate_journal_items_monthly() -> None:
+    from datetime import date
+    from app.services.journal_ledger_service import _aggregate_journal_items
+
+    items = [
+        {
+            "document_date": date(2024, 3, 20),
+            "general_account_code": "11",
+            "general_account_name": "موجودی نقد",
+            "subsidiary_account_code": "1101",
+            "subsidiary_account_name": "صندوق",
+            "debit_account_id": 1,
+            "debit_account_code": "1101",
+            "debit_account_name": "صندوق",
+            "debit_amount": 1000.0,
+            "credit_account_id": None,
+            "credit_account_code": None,
+            "credit_account_name": None,
+            "credit_amount": 0.0,
+            "native_debit_amount": 1000.0,
+            "native_credit_amount": 0.0,
+        },
+        {
+            "document_date": date(2024, 3, 25),
+            "general_account_code": "11",
+            "general_account_name": "موجودی نقد",
+            "subsidiary_account_code": "1101",
+            "subsidiary_account_name": "صندوق",
+            "debit_account_id": 1,
+            "debit_account_code": "1101",
+            "debit_account_name": "صندوق",
+            "debit_amount": 2500.0,
+            "credit_account_id": None,
+            "credit_account_code": None,
+            "credit_account_name": None,
+            "credit_amount": 0.0,
+            "native_debit_amount": 2500.0,
+            "native_credit_amount": 0.0,
+        },
+    ]
+
+    aggregated = _aggregate_journal_items(items, "monthly")
+    assert len(aggregated) == 1
+    assert aggregated[0]["document_type_name"] == "سند تجمیعی"
+    assert aggregated[0]["debit_amount"] == 3500.0
+    assert aggregated[0]["credit_amount"] == 0.0
