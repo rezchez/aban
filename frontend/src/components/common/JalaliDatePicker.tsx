@@ -147,7 +147,7 @@ export function JalaliDatePicker({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open, viewMode]);
+  }, [open]);
 
   const daysInMonth = getJalaliMonthLength(viewYear, viewMonth);
   const startOffset = getFirstWeekdayOfJalaliMonth(viewYear, viewMonth);

@@ -1,4 +1,3 @@
-"use client";
 
 import { Landmark, Plus } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";

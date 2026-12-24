@@ -168,7 +168,7 @@ export default function AiUsagePage() {
   useEffect(() => {
     void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [businessId, appliedRange.start, appliedRange.end]);
+  }, [loadAll]);
 
   useEffect(() => {
     if (businessId == null) return;
@@ -183,7 +183,7 @@ export default function AiUsagePage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dailyPage, logsPage]);
+  }, [dailyPage, logsPage, loadLogs, loadDaily, businessId]);
 
   function applyRange(e: React.FormEvent) {
     e.preventDefault();

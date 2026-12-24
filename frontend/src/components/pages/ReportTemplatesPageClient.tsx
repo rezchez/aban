@@ -91,7 +91,6 @@ import {
   ENGINE_LABELS,
   PAPER_SIZES,
   STATUS_LABELS,
-  STATUS_STYLES,
   formatDate,
   numericMargins,
   parseScopeId,
@@ -158,7 +157,7 @@ export default function ReportTemplatesPage() {
     (key: string) => {
       if (isOwner) return true;
       if (typeof rtPerms === "boolean") return rtPerms;
-      return Boolean(rtPerms?.[key] || rtPerms?.["all"]);
+      return Boolean(rtPerms?.[key] || rtPerms?.all);
     },
     [isOwner, rtPerms]
   );
@@ -543,7 +542,7 @@ export default function ReportTemplatesPage() {
     }
   }
 
-  async function useGalleryItem(item: TemplateGalleryItem) {
+  async function applyGalleryItem(item: TemplateGalleryItem) {
     if (businessId == null) return;
     setGalleryUsingId(item.id);
     setGalleryError(null);
@@ -1284,7 +1283,7 @@ export default function ReportTemplatesPage() {
           galleryError={galleryError}
           galleryUsingId={galleryUsingId}
           canWrite={canWrite}
-          onUseItem={(item) => void useGalleryItem(item)}
+          onUseItem={(item) => void applyGalleryItem(item)}
           onClose={() => setGalleryOpen(false)}
         />
       )}

@@ -1,4 +1,3 @@
-"use client";
 
 import { Code2 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";

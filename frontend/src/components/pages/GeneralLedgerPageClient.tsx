@@ -8,19 +8,17 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Columns3,
   Laptop,
   LayoutList,
-  Loader2,
   RefreshCw,
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
-import { accountingApi, AccountNode } from "@/lib/api/accounting";
+import { accountingApi, type AccountNode } from "@/lib/api/accounting";
 import { apiDownloadFile, apiRequest } from "@/lib/api/client";
 import { buildBusinessPath, useRequiredBusinessId } from "@/lib/business-route";
 import { isoToJalali, toApiDate } from "@/lib/jalali";
@@ -28,25 +26,25 @@ import { GeneralLedgerFilters } from "@/components/reports/general-ledger/Genera
 import { GeneralLedgerSummaryGrid } from "@/components/reports/general-ledger/GeneralLedgerSummaryGrid";
 import { GeneralLedgerTable } from "@/components/reports/general-ledger/GeneralLedgerTable";
 import {
-  BalanceScope,
-  BreadcrumbEntry,
-  ColumnVisibility,
-  CurrencyItem,
+  type BalanceScope,
+  type BreadcrumbEntry,
+  type ColumnVisibility,
+  type CurrencyItem,
   DEFAULT_COLUMN_VISIBILITY,
-  DescriptionMode,
-  DetailMode,
-  ElectronicMode,
-  ElectronicPreviewData,
-  FlatAccountOption,
-  GeneralLedgerGroup,
-  GeneralLedgerPageSummary,
-  GeneralLedgerRow,
-  GeneralLedgerSummary,
-  PaginationMeta,
-  ReviewLevel,
-  SimpleOption,
-  TableDensity,
-  ViewMode,
+  type DescriptionMode,
+  type DetailMode,
+  type ElectronicMode,
+  type ElectronicPreviewData,
+  type FlatAccountOption,
+  type GeneralLedgerGroup,
+  type GeneralLedgerPageSummary,
+  type GeneralLedgerRow,
+  type GeneralLedgerSummary,
+  type PaginationMeta,
+  type ReviewLevel,
+  type SimpleOption,
+  type TableDensity,
+  type ViewMode,
   balanceNatureLabel,
   formatLedgerNumber,
   natureBadgeClasses,
@@ -669,7 +667,7 @@ export default function GeneralLedgerPage() {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accounts]);
+  }, [accounts, searchParams.get, loadData, fiscalYearId, businessId]);
 
   const handleToggleAccount = (acc: FlatAccountOption) => {
     setSelectedAccounts((prev) =>

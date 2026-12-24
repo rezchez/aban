@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, RefreshCw, AlertCircle, CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
 import { ProfileShell } from "@/components/profile/ProfileShell";

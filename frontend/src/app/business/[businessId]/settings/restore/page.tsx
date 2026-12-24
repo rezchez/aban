@@ -106,7 +106,7 @@ function BusinessRestoreContent() {
   useEffect(() => {
     void loadBackups();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [businessId]);
+  }, [loadBackups]);
 
   const startPolling = useCallback(
     (activeJobId: string) => {

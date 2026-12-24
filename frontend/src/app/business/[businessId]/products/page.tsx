@@ -21,10 +21,7 @@ import {
   Search,
   SlidersHorizontal,
   Square,
-  Tag,
   Trash2,
-  Upload,
-  Warehouse,
   X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
@@ -122,7 +119,7 @@ export default function BusinessProductsPage() {
 
   useEffect(() => {
     setSelectedIds([]);
-  }, [products]);
+  }, []);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 

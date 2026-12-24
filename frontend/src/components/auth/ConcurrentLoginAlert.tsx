@@ -55,7 +55,7 @@ function parseTimestamp(value?: string | null): number {
 }
 
 function formatDeviceLabel(session: SessionItem): string {
-  if (session.device_name && session.device_name.trim()) {
+  if (session.device_name?.trim()) {
     return session.device_name.trim();
   }
   const parts = [session.os, session.browser].filter(Boolean);

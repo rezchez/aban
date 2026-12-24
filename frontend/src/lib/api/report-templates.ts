@@ -213,7 +213,7 @@ export const reportTemplatesApi = {
     reason?: string
   ) {
     const body: Record<string, string> = { to_status: toStatus };
-    if (reason && reason.trim()) body.reason = reason.trim();
+    if (reason?.trim()) body.reason = reason.trim();
     return apiRequest<{ id: number; status: string }>(
       `/api/v1/report-templates/${templateId}/business/${businessId}/transition`,
       { skipCacheInvalidation: true, method: "POST", body: JSON.stringify(body) }

@@ -153,7 +153,7 @@ export default function CrmLeadsPage() {
 
   useEffect(() => {
     setFilterStageId("");
-  }, [filterProcessId]);
+  }, []);
 
   const filterStages = useMemo(() => {
     if (!filterProcessId) return [];

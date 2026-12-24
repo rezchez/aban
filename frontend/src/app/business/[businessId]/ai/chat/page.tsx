@@ -132,7 +132,7 @@ export default function AiChatPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, sending]);
+  }, []);
 
   async function handleCreateSession() {
     if (businessId == null) return;

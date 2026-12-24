@@ -331,7 +331,7 @@ export default function ChartOfAccountsPage() {
 
         {hasChildren &&
           isExpanded &&
-          node.children!.map((child) => renderNode(child, depth + 1))}
+          node.children?.map((child) => renderNode(child, depth + 1))}
       </div>
     );
   };

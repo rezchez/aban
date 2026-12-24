@@ -13,13 +13,6 @@ import {
   Settings,
   Sliders,
   UserCog,
-  Palette,
-  Bell,
-  PenTool,
-  KeyRound,
-  ShieldCheck,
-  Key,
-  MonitorSmartphone,
   ChevronDown,
   LogOut,
   Menu,
@@ -221,7 +214,7 @@ export function ProfileShell({
                 </button>
                 {isOpen && (
                   <div className="mr-4 space-y-0.5 border-r pr-2.5">
-                    {item.children!.map((child) => {
+                    {item.children?.map((child) => {
                       const ChildIcon = child.icon;
                       const childActive = pathname === child.href;
                       return (

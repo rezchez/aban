@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import {
   Check,
   Loader2,
-  Map,
+  Map as MapIcon,
   Package,
   RefreshCw,
   RotateCcw,
@@ -92,7 +92,7 @@ const TABS: { key: TabKey; label: string; icon: React.ComponentType<{ className?
   { key: "routes", label: "مسیرها و مناطق", icon: Route },
   { key: "vans", label: "ون‌ها", icon: Truck },
   { key: "trips", label: "سفرهای تحویل", icon: Package },
-  { key: "visits", label: "ویزیت‌ها", icon: Map },
+  { key: "visits", label: "ویزیت‌ها", icon: MapIcon },
   { key: "settlements", label: "تسویه‌ها", icon: Wallet },
   { key: "returns", label: "مرجوعی‌ها", icon: RotateCcw },
   { key: "promotions", label: "تخفیف‌ها", icon: Tag },
@@ -138,7 +138,7 @@ export default function DistributionPage() {
       {
         label: "ویزیت‌های امروز",
         value: summary ? formatNumber(summary.visits_today) : "—",
-        icon: Map,
+        icon: MapIcon,
       },
       {
         label: "ویزیت‌های تکمیل‌شده امروز",

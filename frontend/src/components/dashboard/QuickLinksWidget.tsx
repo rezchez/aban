@@ -25,7 +25,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { buildBusinessPath } from "@/lib/business-route";
-import { type QuickLinkResolvedItem } from "@/lib/api/dashboard";
+import type { QuickLinkResolvedItem } from "@/lib/api/dashboard";
 
 const QuickLinksEditorModal = dynamic(
   () =>
@@ -103,7 +103,6 @@ function getIconComponent(iconName: string) {
       return Settings;
     case "hub":
       return Network;
-    case "link":
     default:
       return ExternalLink;
   }

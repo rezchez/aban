@@ -421,7 +421,7 @@ export function InvoiceForm({
   });
   const [personQuery, setPersonQuery] = useState("");
   const [personOpen, setPersonOpen] = useState(false);
-  const [personsLoading, setPersonsLoading] = useState(false);
+  const [personsLoading, _setPersonsLoading] = useState(false);
 
   const [globalDiscountType, setGlobalDiscountType] = useState<"percent" | "amount">(
     (initialInvoice?.extra_info?.global_discount as { type?: "percent" | "amount" } | undefined)
@@ -497,7 +497,7 @@ export function InvoiceForm({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [businessId]);
+  }, [businessId, personId, currencyId]);
 
   const typeMeta = invoiceTypeMeta(invoiceType);
 

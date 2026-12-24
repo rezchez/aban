@@ -2,14 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useSidebarState } from "@/lib/use-sidebar-state";
 import { useOptionalBusiness } from "@/components/business/BusinessContext";
 import { buildBusinessPath, parseBusinessId } from "@/lib/business-route";
 import { authApi, type LoginResponse } from "@/lib/api/auth";
 import { hasClientSession } from "@/lib/auth";
-import { AbanLogo } from "@/components/ui/AbanLogo";
 import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar";
 import {
   DashboardSidebar,
@@ -32,14 +30,8 @@ import {
   SlidersHorizontal,
   ListChecks,
   QrCode,
-  Menu,
-  X,
   Calendar,
   RefreshCw,
-  Building2,
-  LogIn,
-  User,
-  ChevronDown,
   Search,
   ShoppingBag,
   Wallet,
@@ -1152,7 +1144,7 @@ export function DashboardShell({
       setExpandedGroups((prev) => ({ ...prev, ...activeGroupKeys }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, businessId]);
+  }, [isTailActive]);
 
   const toggleGroup = (key: string) => {
     setExpandedGroups((prev) => ({ ...prev, [key]: !prev[key] }));

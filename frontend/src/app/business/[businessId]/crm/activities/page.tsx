@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   Check,
@@ -498,8 +498,7 @@ export default function CrmActivitiesPage() {
                         ) : (
                           <>
                             {canAddSection("crm") && activity.is_task && (
-                              <>
-                                {activity.status !== "done" ? (
+                              activity.status !== "done" ? (
                                   <button
                                     type="button"
                                     onClick={() => void setStatus(activity, "done")}
@@ -517,8 +516,7 @@ export default function CrmActivitiesPage() {
                                   >
                                     <RotateCcw className="h-3.5 w-3.5" />
                                   </button>
-                                )}
-                              </>
+                                )
                             )}
                             {canAddSection("crm") && (
                               <button

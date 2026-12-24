@@ -14,14 +14,14 @@ import {
 import { buildBusinessPath } from "@/lib/business-route";
 import { isoToJalali } from "@/lib/jalali";
 import {
-  ColumnVisibility,
-  ElectronicMode,
-  ElectronicPreviewData,
-  GeneralLedgerPageSummary,
-  GeneralLedgerRow,
-  GeneralLedgerSummary,
-  TableDensity,
-  ViewMode,
+  type ColumnVisibility,
+  type ElectronicMode,
+  type ElectronicPreviewData,
+  type GeneralLedgerPageSummary,
+  type GeneralLedgerRow,
+  type GeneralLedgerSummary,
+  type TableDensity,
+  type ViewMode,
   balanceNatureLabel,
   floatingTafsilTypeLabel,
   formatLedgerNumber,
@@ -313,7 +313,7 @@ export function GeneralLedgerTable({
 
   const totalColSpan = labelColSpan + 2 + (effectiveRunning ? 2 : 0);
 
-  const SortHeader = ({ field, label, className = "" }: { field: string; label: string; className?: string }) => {
+  const renderSortHeader = ({ field, label, className = "" }: { field: string; label: string; className?: string }) => {
     const active = sortBy === field;
     return (
       <th
@@ -379,21 +379,21 @@ export function GeneralLedgerTable({
                   ردیف
                 </th>
               )}
-              <SortHeader field="document_date" label="تاریخ" className="w-24 whitespace-nowrap" />
-              <SortHeader field="document_code" label="شماره سند" className="w-24 whitespace-nowrap" />
+              {renderSortHeader({ field: "document_date", label: "تاریخ", className: "w-24 whitespace-nowrap" })}
+              {renderSortHeader({ field: "document_code", label: "شماره سند", className: "w-24 whitespace-nowrap" })}
               {columns.referenceCode && (
                 <th scope="col" className="w-20 whitespace-nowrap border-b-2 border-l border-border px-2 py-2.5 text-center font-bold">
                   عطف
                 </th>
               )}
               {columns.documentType && (
-                <SortHeader field="document_type_name" label="نوع سند" className="w-28 whitespace-nowrap" />
+                renderSortHeader({ field: "document_type_name", label: "نوع سند", className: "w-28 whitespace-nowrap" })
               )}
               {columns.accountHierarchy && (
-                <SortHeader field="account_code" label="کل / معین / تفصیلی" className="min-w-[175px]" />
+                renderSortHeader({ field: "account_code", label: "کل / معین / تفصیلی", className: "min-w-[175px]" })
               )}
               {columns.floatingTafsil && (
-                <SortHeader field="counterpart_name" label="تفصیلی / طرف حساب" className="min-w-[140px]" />
+                renderSortHeader({ field: "counterpart_name", label: "تفصیلی / طرف حساب", className: "min-w-[140px]" })
               )}
               {columns.tafsil23 && (
                 <th scope="col" className="min-w-[125px] border-b-2 border-l border-border px-2 py-2.5 font-bold">
@@ -405,8 +405,8 @@ export function GeneralLedgerTable({
                   شرح
                 </th>
               )}
-              <SortHeader field="debit" label="بدهکار" className="min-w-[135px] whitespace-nowrap" />
-              <SortHeader field="credit" label="بستانکار" className="min-w-[135px] whitespace-nowrap" />
+              {renderSortHeader({ field: "debit", label: "بدهکار", className: "min-w-[135px] whitespace-nowrap" })}
+              {renderSortHeader({ field: "credit", label: "بستانکار", className: "min-w-[135px] whitespace-nowrap" })}
               {effectiveRunning && (
                 <>
                   <th scope="col" className="w-16 whitespace-nowrap border-b-2 border-l border-border px-1.5 py-2.5 text-center font-bold">
@@ -469,8 +469,8 @@ export function GeneralLedgerTable({
                 const ftName = row.floating_tafsil_name || row.counterpart_name || "";
                 const ftType = floatingTafsilTypeLabel(row.floating_tafsil_type);
                 const t23Parts = [
-                  row.tafsil2_name ? `ت۲: ${row.tafsil2_code ? row.tafsil2_code + " - " : ""}${row.tafsil2_name}` : "",
-                  row.tafsil3_name ? `ت۳: ${row.tafsil3_code ? row.tafsil3_code + " - " : ""}${row.tafsil3_name}` : "",
+                  row.tafsil2_name ? `ت۲: ${row.tafsil2_code ? `${row.tafsil2_code} - ` : ""}${row.tafsil2_name}` : "",
+                  row.tafsil3_name ? `ت۳: ${row.tafsil3_code ? `${row.tafsil3_code} - ` : ""}${row.tafsil3_name}` : "",
                 ].filter(Boolean);
 
                 return (
@@ -529,7 +529,7 @@ export function GeneralLedgerTable({
                           </div>
                         )}
                         <div className="truncate font-medium text-foreground" title={subLabel || row.account_name || ""}>
-                          {subLabel || `${row.account_code ? row.account_code + " - " : ""}${row.account_name || "—"}`}
+                          {subLabel || `${row.account_code ? `${row.account_code} - ` : ""}${row.account_name || "—"}`}
                         </div>
                         {detLabel && (
                           <div className="truncate text-[10px] text-muted-foreground" title={detLabel}>

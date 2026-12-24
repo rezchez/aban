@@ -10,12 +10,9 @@ import {
   Calendar,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   Columns3,
   Eye,
-  FileSpreadsheet,
   FileText,
   Filter,
   MoreVertical,
@@ -233,7 +230,7 @@ export default function DocumentsPage() {
         const list = Array.isArray(res?.items) ? res.items : [];
         setTafsilPersons(
           list
-            .filter((p) => p && p.id)
+            .filter((p) => p?.id)
             .map((p) => ({
               id: p.id,
               name:
@@ -254,7 +251,7 @@ export default function DocumentsPage() {
         const list = Array.isArray(res?.items) ? res.items : [];
         setTafsilBankAccounts(
           list
-            .filter((b) => b && b.id)
+            .filter((b) => b?.id)
             .map((b) => ({
               id: b.id,
               name:
@@ -274,7 +271,7 @@ export default function DocumentsPage() {
         const list = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
         setTafsilProducts(
           list
-            .filter((p) => p && p.id)
+            .filter((p) => p?.id)
             .map((p) => ({
               id: p.id,
               name:
@@ -292,7 +289,7 @@ export default function DocumentsPage() {
         const list = Array.isArray(res?.items) ? res.items : [];
         setTafsilCashRegisters(
           list
-            .filter((c) => c && c.id)
+            .filter((c) => c?.id)
             .map((c) => ({ id: c.id, name: c.name || c.title || `صندوق #${c.id}` }))
         );
       })
@@ -306,7 +303,7 @@ export default function DocumentsPage() {
         const list = Array.isArray(res?.items) ? res.items : [];
         setTafsilPettyCashes(
           list
-            .filter((p) => p && p.id)
+            .filter((p) => p?.id)
             .map((p) => ({ id: p.id, name: p.name || p.title || `تنخواه #${p.id}` }))
         );
       })
@@ -320,7 +317,7 @@ export default function DocumentsPage() {
         const list = Array.isArray(res?.items) ? res.items : [];
         setTafsilChecks(
           list
-            .filter((ch) => ch && ch.id)
+            .filter((ch) => ch?.id)
             .map((ch) => ({
               id: ch.id,
               name: ch.check_number
@@ -345,7 +342,7 @@ export default function DocumentsPage() {
           : [];
         setTafsil2Options(
           list
-            .filter((t) => t && t.id && t.name)
+            .filter((t) => t?.id && t.name)
             .map((t) => ({ id: t.id, code: t.code, name: t.name as string }))
         );
       })
@@ -363,7 +360,7 @@ export default function DocumentsPage() {
           : [];
         setTafsil3Options(
           list
-            .filter((t) => t && t.id && t.name)
+            .filter((t) => t?.id && t.name)
             .map((t) => ({ id: t.id, code: t.code, name: t.name as string }))
         );
       })
@@ -686,7 +683,7 @@ export default function DocumentsPage() {
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const _totalPages = Math.max(1, Math.ceil(total / pageSize));
   const activeFiscalYear = fiscalYears.find((fy) => fy.id === selectedFiscalYearId);
 
   return (

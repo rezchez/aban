@@ -150,12 +150,12 @@ export default function BusinessCurrenciesPage() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [businessId]);
+  }, [load]);
 
   useEffect(() => {
     if (!loading) void loadRates(rateFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rateFilter]);
+  }, [rateFilter, loading, loadRates]);
 
   async function handleAddCurrency() {
     if (!addCurrencyId) {

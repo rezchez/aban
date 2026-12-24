@@ -154,13 +154,13 @@ export function getDisplayProductCode(p: QuickSalesProduct): string | null {
 
 export function roundMoney(value: number, decimalPlaces = 0): number {
   if (decimalPlaces <= 0) return Math.round(value);
-  const f = Math.pow(10, decimalPlaces);
+  const f = 10 ** decimalPlaces;
   return Math.round(value * f) / f;
 }
 
 export function getPaymentEpsilon(decimalPlaces = 0): number {
   if (decimalPlaces <= 0) return 0.5;
-  return Math.pow(10, -decimalPlaces) / 2;
+  return 10 ** -decimalPlaces / 2;
 }
 
 export function canAddPaymentLine(
@@ -206,7 +206,7 @@ export function applyPaymentAmount(
     }
     if (excess > eps) {
       const capped = roundMoney(next[index].amount - excess, decimalPlaces);
-      next[index].amount = capped < 0 ? 0 : capped;
+      next[index].amount = Math.max(capped , 0);
     }
   }
 

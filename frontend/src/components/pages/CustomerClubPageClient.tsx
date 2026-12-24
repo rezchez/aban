@@ -151,7 +151,7 @@ export default function CustomerClubPage() {
     } finally {
       setSettingsLoading(false);
     }
-  }, [businessId]);
+  }, [businessId, notify]);
 
   useEffect(() => {
     void loadSettings();
@@ -172,7 +172,7 @@ export default function CustomerClubPage() {
     } catch (e) {
       notify("error", errMsg(e, "خطا در دریافت خلاصه RFM"));
     }
-  }, [businessId]);
+  }, [businessId, notify]);
 
   const loadRfmPersons = useCallback(async () => {
     if (businessId == null) return;
@@ -193,7 +193,7 @@ export default function CustomerClubPage() {
     } finally {
       setRfmLoading(false);
     }
-  }, [businessId, rfmSkip, rfmSegment, rfmQ, rfmSort, rfmSortDir]);
+  }, [businessId, rfmSkip, rfmSegment, rfmQ, rfmSort, rfmSortDir, notify]);
 
   useEffect(() => {
     void loadSummary();
@@ -219,7 +219,7 @@ export default function CustomerClubPage() {
     } finally {
       setLedgerLoading(false);
     }
-  }, [businessId, ledgerPersonId, ledgerSkip]);
+  }, [businessId, ledgerPersonId, ledgerSkip, notify]);
 
   useEffect(() => {
     if (tab === "ledger") void loadLedger();
@@ -239,7 +239,7 @@ export default function CustomerClubPage() {
         setBalanceLoading(false);
       }
     },
-    [businessId]
+    [businessId, notify]
   );
 
   useEffect(() => {
@@ -257,7 +257,7 @@ export default function CustomerClubPage() {
     } finally {
       setTiersLoading(false);
     }
-  }, [businessId]);
+  }, [businessId, notify]);
 
   useEffect(() => {
     if (tab === "tiers") void loadTiers();

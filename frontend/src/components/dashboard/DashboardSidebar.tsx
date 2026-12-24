@@ -87,7 +87,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
     } catch {
       // ignore
     }
-  }, [sidebarOpen]);
+  }, []);
 
   const toggleTheme = () => {
     const next = !isDark;

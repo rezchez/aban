@@ -16,7 +16,12 @@ import {
 import { personsApi } from "@/lib/api/persons";
 import type { PersonGroupRecord } from "@/types/person";
 import { apiRequest } from "@/lib/api/client";
-import { PersonGroupsModal } from "@/components/persons/PersonGroupsModal";
+import dynamic from "next/dynamic";
+
+const PersonGroupsModal = dynamic(
+  () => import("@/components/persons/PersonGroupsModal").then((m) => m.PersonGroupsModal),
+  { ssr: false },
+);
 
 interface QuickPersonModalProps {
   businessId: number;

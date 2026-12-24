@@ -213,7 +213,7 @@ export function ReportPageTemplate({
     const qs = params.toString();
     router.replace(qs ? `?${qs}` : "?", { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromDate, toDate]);
+  }, [fromDate, toDate, showDateFilter, searchParams.toString, router.replace]);
 
   const effectiveColumns: ReportColumnDef[] = useMemo(() => {
     if (customColumns && customColumns.length > 0) return customColumns;
@@ -277,7 +277,7 @@ export function ReportPageTemplate({
         })
         .join(",")
     );
-    const csv = "\uFEFF" + [header, ...body].join("\n");
+    const csv = `\uFEFF${[header, ...body].join("\n")}`;
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

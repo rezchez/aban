@@ -8,10 +8,7 @@ import {
   AlertTriangle,
   Building2,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Columns3,
-  Download,
   Edit3,
   FileSpreadsheet,
   FileText,
@@ -74,7 +71,7 @@ const emptyForm: FormState = {
 };
 
 export default function BankAccountsPage() {
-  const topBarSticky = useTopBarSticky();
+  const _topBarSticky = useTopBarSticky();
   const businessId = useRequiredBusinessId();
 
   const [items, setItems] = useState<TreasuryAccount[]>([]);
@@ -144,7 +141,7 @@ export default function BankAccountsPage() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const currencyMap = useMemo(() => {
+  const _currencyMap = useMemo(() => {
     const map: Record<number, string> = {};
     for (const c of currencies) {
       map[c.id] = `${c.title} (${c.code})`;
@@ -334,7 +331,7 @@ export default function BankAccountsPage() {
     void apiDownloadFile(url, { method: "POST", body: JSON.stringify({}) });
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const _totalPages = Math.max(1, Math.ceil(total / pageSize));
   const activeCount = useMemo(
     () => items.filter((a) => a.is_active !== false).length,
     [items]

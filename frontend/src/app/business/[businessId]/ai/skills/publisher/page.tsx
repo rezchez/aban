@@ -9,7 +9,6 @@ import {
   GitBranch,
   Loader2,
   Plus,
-  RefreshCw,
   Rocket,
   Upload,
 } from "lucide-react";

@@ -77,7 +77,7 @@ export default function WarrantyPage() {
   const [productMap, setProductMap] = useState<Record<number, string>>({});
 
   /* Settings */
-  const [settings, setSettings] = useState<WarrantySettings | null>(null);
+  const [_settings, setSettings] = useState<WarrantySettings | null>(null);
   const [settingsDraft, setSettingsDraft] = useState<Record<string, string | boolean>>({});
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [settingsSaving, setSettingsSaving] = useState(false);
@@ -161,7 +161,7 @@ export default function WarrantyPage() {
     } finally {
       setSettingsLoading(false);
     }
-  }, [businessId]);
+  }, [businessId, notify]);
 
   useEffect(() => {
     void loadSettings();
@@ -204,7 +204,7 @@ export default function WarrantyPage() {
     } finally {
       setCodesLoading(false);
     }
-  }, [businessId, statusFilter, productFilter, codesSkip]);
+  }, [businessId, statusFilter, productFilter, codesSkip, notify]);
 
   useEffect(() => {
     if (tab === "codes") void loadCodes();

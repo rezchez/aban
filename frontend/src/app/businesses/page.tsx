@@ -164,7 +164,7 @@ export default function BusinessesPage() {
   const [sortMode, setSortMode] = useState<SortMode>("recent");
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [openRowMenuId, setOpenRowMenuId] = useState<number | null>(null);
-  const [lastUsedIds, setLastUsedIds] = useState<number[]>([]);
+  const [_lastUsedIds, setLastUsedIds] = useState<number[]>([]);
   const [activeBusinessId, setActiveBusinessId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -173,7 +173,7 @@ export default function BusinessesPage() {
     setActiveBusinessId(getSelectedBusinessId());
   }, []);
 
-  const apiSort = useMemo(() => {
+  const _apiSort = useMemo(() => {
     if (sortMode === "name") return { sort_by: "name", sort_desc: false };
     return { sort_by: "created_at", sort_desc: true };
   }, [sortMode]);
@@ -182,7 +182,9 @@ export default function BusinessesPage() {
     (items: UserBusinessItem[], mode: SortMode, usedIds: number[], activeId: number | null) => {
       if (mode !== "recent" || items.length < 2) return items;
       const rank = new Map<number, number>();
-      usedIds.forEach((id, idx) => rank.set(id, idx));
+      usedIds.forEach((id, idx) => {
+        rank.set(id, idx);
+      });
 
       const score = (b: UserBusinessItem) => {
         if (activeId !== null && b.id === activeId) return -2;
@@ -274,7 +276,7 @@ export default function BusinessesPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [searchQuery, sortMode, skip, orderForDisplay]
+    [searchQuery, sortMode, skip, orderForDisplay, businesses.length]
   );
 
   useEffect(() => {
@@ -284,7 +286,7 @@ export default function BusinessesPage() {
     }
     fetchBusinesses({ reset: true, soft: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
+  }, [router, fetchBusinesses]);
 
   // Debounced search (320ms, matching Flutter)
   useEffect(() => {
@@ -300,7 +302,7 @@ export default function BusinessesPage() {
     }, 320);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput]);
+  }, [searchInput, fetchBusinesses, searchQuery, businesses.length]);
 
   // Keyboard shortcut: "/" focuses search
   useEffect(() => {

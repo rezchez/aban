@@ -5,8 +5,6 @@ import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Coins,
   Edit3,
   FileSpreadsheet,
@@ -56,7 +54,7 @@ const emptyForm: FormState = {
 };
 
 export default function PettyCashPage() {
-  const topBarSticky = useTopBarSticky();
+  const _topBarSticky = useTopBarSticky();
   const businessId = useRequiredBusinessId();
 
   const [items, setItems] = useState<TreasuryAccount[]>([]);
@@ -86,7 +84,7 @@ export default function PettyCashPage() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const currencyMap = useMemo(() => {
+  const _currencyMap = useMemo(() => {
     const map: Record<number, string> = {};
     for (const c of currencies) {
       map[c.id] = `${c.title} (${c.code})`;
@@ -247,7 +245,7 @@ export default function PettyCashPage() {
     void apiDownloadFile(url, { method: "POST", body: JSON.stringify({}) });
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const _totalPages = Math.max(1, Math.ceil(total / pageSize));
   const activeCount = useMemo(
     () => items.filter((a) => a.is_active !== false).length,
     [items]

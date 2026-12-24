@@ -653,7 +653,7 @@ export default function JournalLedgerPage() {
     if (!hasGenerated) return;
     void loadData(page, pageSize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize]);
+  }, [page, pageSize, loadData, hasGenerated]);
 
   const activeCurrencyUnit = useMemo(() => {
     if (selectedCurrencyId !== null) {

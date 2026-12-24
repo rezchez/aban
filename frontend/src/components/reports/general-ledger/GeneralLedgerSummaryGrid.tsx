@@ -14,12 +14,12 @@ import {
 import { buildBusinessPath } from "@/lib/business-route";
 import { isoToJalali } from "@/lib/jalali";
 import {
-  GeneralLedgerGroup,
-  GeneralLedgerRow,
-  GeneralLedgerSummary,
+  type GeneralLedgerGroup,
+  type GeneralLedgerRow,
+  type GeneralLedgerSummary,
   REVIEW_LEVEL_OPTIONS,
-  ReviewLevel,
-  TableDensity,
+  type ReviewLevel,
+  type TableDensity,
   balanceNatureLabel,
   formatLedgerNumber,
   natureBadgeClasses,

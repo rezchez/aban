@@ -7,8 +7,6 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
   Columns3,
   FileSpreadsheet,
   FileText,
@@ -310,25 +308,24 @@ export default function KardexReportPage() {
       amounts_in_base: !selectedCurrencyId,
     };
   }, [
-    page,
-    pageSize,
-    searchQuery,
-    fromDate,
-    toDate,
-    selectedPersonIds,
-    initialProductIds,
-    initialProductIds,
-    selectedBankIds,
-    initialCashRegisterIds,
-    initialPettyCashIds,
-    initialAccountIds,
-    initialCheckIds,
-    initialWarehouseIds,
-    matchMode,
-    resultScope,
-    includeRunningBalance,
-    includePreviousBalance,
-    selectedCurrencyId,
+    page, 
+    pageSize, 
+    searchQuery, 
+    fromDate, 
+    toDate, 
+    selectedPersonIds, 
+    initialProductIds, 
+    selectedBankIds, 
+    initialCashRegisterIds, 
+    initialPettyCashIds, 
+    initialAccountIds, 
+    initialCheckIds, 
+    initialWarehouseIds, 
+    matchMode, 
+    resultScope, 
+    includeRunningBalance, 
+    includePreviousBalance, 
+    selectedCurrencyId
   ]);
 
   const loadLines = useCallback(async () => {
@@ -402,7 +399,7 @@ export default function KardexReportPage() {
     [items]
   );
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const _totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   if (businessId == null) return null;
 

@@ -23,7 +23,6 @@ import {
   crmApi,
   type CrmCloseReason,
   type CrmDeal,
-  type CrmDealLine,
   type CrmProcessDefinition,
   type CrmProcessStage,
   type CrmTag,
@@ -207,7 +206,7 @@ export default function CrmDealsPage() {
 
   useEffect(() => {
     setFilterStageId("");
-  }, [filterProcessId]);
+  }, []);
 
   const filterStages = useMemo(() => {
     if (!filterProcessId) return [];
@@ -323,8 +322,12 @@ export default function CrmDealsPage() {
         await crmApi.updateDeal(businessId, editing.id, payload);
         setInfo("فرصت فروش بروزرسانی شد.");
       } else {
+        if (!selectedPerson) {
+          setFormError("انتخاب مشتری الزامی است.");
+          return;
+        }
         await crmApi.createDeal(businessId, {
-          person_id: selectedPerson!.id,
+          person_id: selectedPerson.id,
           process_definition_id: Number(formProcessId),
           stage_id: Number(formStageId),
           title: formTitle.trim(),

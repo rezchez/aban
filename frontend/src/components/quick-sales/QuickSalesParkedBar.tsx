@@ -3,7 +3,7 @@
 import { Clock, PauseCircle, Plus, X } from "lucide-react";
 import {
   MAX_PARKED_SALES,
-  QuickSalesParkedSale,
+  type QuickSalesParkedSale,
   formatMoney,
 } from "./types";
 

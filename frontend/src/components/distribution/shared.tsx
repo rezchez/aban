@@ -1,4 +1,3 @@
-"use client";
 
 import type { PersonRecord } from "@/types/person";
 import type { OrderStatus } from "@/lib/api/distribution";

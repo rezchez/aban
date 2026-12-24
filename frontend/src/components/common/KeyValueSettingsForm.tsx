@@ -108,7 +108,9 @@ export function KeyValueSettingsForm({
                   readOnly={isReadOnly}
                   dir={
                     /url|token|key|secret|id$/i.test(key) ||
-                    (typeof val === "string" && /^[\x00-\x7F]+$/.test(val))
+                    (typeof val === "string" &&
+                      val.length > 0 &&
+                      Array.from(val).every((c) => c.charCodeAt(0) <= 127))
                       ? "ltr"
                       : undefined
                   }

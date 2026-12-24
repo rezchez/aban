@@ -12,7 +12,6 @@ import {
   Moon,
   Pin,
   PinOff,
-  RefreshCw,
   Sun,
   User,
   X,

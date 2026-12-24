@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 import {
   MAX_PAYMENT_LINES,
-  PaymentMethodType,
-  QuickSalesAccountOption,
-  QuickSalesPaymentLine,
+  type PaymentMethodType,
+  type QuickSalesAccountOption,
+  type QuickSalesPaymentLine,
   canAddPaymentLine,
   formatMoney,
   parseNumberInput,

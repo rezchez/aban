@@ -19,11 +19,11 @@ import {
 import { JalaliDatePicker } from "@/components/common/JalaliDatePicker";
 import { gregorianToJalali, jalaliToGregorian } from "@/lib/jalali";
 import {
-  BalanceScope,
-  CurrencyItem,
+  type BalanceScope,
+  type CurrencyItem,
   DOCUMENT_TYPES,
-  FlatAccountOption,
-  SimpleOption,
+  type FlatAccountOption,
+  type SimpleOption,
 } from "@/components/reports/general-ledger/types";
 
 interface FiscalYearOption {

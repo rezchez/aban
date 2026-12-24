@@ -84,7 +84,7 @@ export default function SystemUsersPage() {
   const [auditLoading, setAuditLoading] = useState(false);
 
   // Common UI state
-  const topBarSticky = useTopBarSticky();
+  const _topBarSticky = useTopBarSticky();
   const [deleteTargetUser, setDeleteTargetUser] = useState<AdminUserItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

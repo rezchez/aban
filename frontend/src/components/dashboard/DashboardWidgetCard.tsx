@@ -12,7 +12,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  Layers,
   LineChart,
   Loader2,
   Package,

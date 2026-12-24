@@ -1,4 +1,3 @@
-"use client";
 
 import { ReportPageTemplate } from "@/components/reports/ReportPageTemplate";
 
