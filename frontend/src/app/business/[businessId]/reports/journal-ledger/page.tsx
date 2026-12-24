@@ -1451,11 +1451,7 @@ export default function JournalLedgerPage() {
                               type="button"
                               onClick={() => handleSort(col.sortField)}
                               className={`inline-flex w-full items-center gap-1 hover:text-indigo-700 ${
-                                col.align === "text-left"
-                                  ? "justify-end"
-                                  : col.align === "text-center"
-                                  ? "justify-center"
-                                  : "justify-start"
+                                col.align === "text-left" ? "justify-end" : "justify-start"
                               }`}
                             >
                               <span className="truncate">{col.label}</span>
