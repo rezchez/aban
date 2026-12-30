@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useTopBarSticky } from "@/lib/use-topbar-sticky";
 import { useSyncedTableScroll } from "@/lib/use-synced-table-scroll";
 import {
   AlertCircle,
@@ -65,7 +64,6 @@ import {
 } from "./documents/helpers";
 
 export default function DocumentsPage() {
-  const topBarSticky = useTopBarSticky();
   const {
     headerTableRef: detailHeaderRef,
     bodyScrollRef: detailBodyRef,
@@ -1146,7 +1144,6 @@ export default function DocumentsPage() {
           detailDoc={detailDoc}
           detailLoading={detailLoading}
           detailLines={detailLines}
-          topBarSticky={topBarSticky}
           detailHeaderRef={detailHeaderRef}
           detailBodyRef={detailBodyRef}
           handleDetailBodyScroll={handleDetailBodyScroll}

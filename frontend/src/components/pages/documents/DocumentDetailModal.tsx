@@ -13,7 +13,6 @@ interface DocumentDetailModalProps {
   detailDoc: AccountingDocument;
   detailLoading: boolean;
   detailLines: DocumentLine[];
-  topBarSticky: boolean;
   detailHeaderRef: RefObject<HTMLTableElement | null>;
   detailBodyRef: RefObject<HTMLDivElement | null>;
   handleDetailBodyScroll: UIEventHandler<HTMLDivElement>;
@@ -25,7 +24,6 @@ export function DocumentDetailModal({
   detailDoc,
   detailLoading,
   detailLines,
-  topBarSticky,
   detailHeaderRef,
   detailBodyRef,
   handleDetailBodyScroll,
@@ -67,11 +65,9 @@ export function DocumentDetailModal({
                 </div>
               </div>
               <div className="rounded-xl border border-slate-200">
-                <div
-                  className={`sticky z-10 overflow-hidden rounded-t-xl border-b border-slate-200 bg-slate-50/95 backdrop-blur ${
-                    topBarSticky ? "top-14 sm:top-16" : "top-0"
-                  }`}
-                >
+                {/* Sticky inside the modal's own scroll area: no page top-bar offset,
+                    otherwise rows scroll into the gap above the header. */}
+                <div className="sticky top-0 z-10 overflow-hidden rounded-t-xl border-b border-slate-200 bg-slate-50/95 backdrop-blur">
                   <table
                     ref={detailHeaderRef}
                     className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs will-change-transform"
