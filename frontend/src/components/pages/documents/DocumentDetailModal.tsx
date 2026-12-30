@@ -45,11 +45,14 @@ export function DocumentDetailModal({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-6">
+        {/* No top padding on the scroll container itself: it would stay as a
+            gap above the sticky table header, with rows visible in it. The
+            top spacing lives on the inner wrapper instead. */}
+        <div className="flex-1 overflow-y-auto px-6 pb-6">
           {detailLoading ? (
             <div className="py-10 text-center text-sm text-slate-400">در حال بارگذاری...</div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-4 pt-6">
               <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-3">
                 <div>
                   <span className="text-slate-500">تاریخ: </span>
@@ -67,7 +70,7 @@ export function DocumentDetailModal({
               <div className="rounded-xl border border-slate-200">
                 {/* Sticky inside the modal's own scroll area: no page top-bar offset,
                     otherwise rows scroll into the gap above the header. */}
-                <div className="sticky top-0 z-10 overflow-hidden rounded-t-xl border-b border-slate-200 bg-slate-50/95 backdrop-blur">
+                <div className="sticky top-0 z-10 overflow-hidden rounded-t-xl border-b border-slate-200 bg-slate-50">
                   <table
                     ref={detailHeaderRef}
                     className="w-full min-w-max sm:min-w-full table-fixed text-right text-xs will-change-transform"
