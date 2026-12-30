@@ -249,6 +249,9 @@ export const DashboardSidebar = memo(function DashboardSidebar({
             </div>
           </div>
 
+          {/* prefetch={false} on nav links: ~97 sidebar links would otherwise
+              flood the auth proxy/backend with RSC prefetches when the menu
+              opens, queueing the actual tap navigation behind them. */}
           <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-3 [-webkit-overflow-scrolling:touch]">
             {visibleEntries.length === 0 ? (
               <p className="px-3 py-4 text-center text-xs text-muted-foreground">
@@ -329,6 +332,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                                   >
                                     <Link
                                       href={href}
+                                      prefetch={false}
                                       onClick={onCloseMobileSidebar}
                                       className={`flex min-h-[40px] min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5 ${
                                         isActive
@@ -358,6 +362,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                                 <Link
                                   key={child.key}
                                   href={href}
+                                  prefetch={false}
                                   onClick={onCloseMobileSidebar}
                                   className={`flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5 ${
                                     isActive
@@ -390,6 +395,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                     <div key={entry.key} className="flex items-center gap-1">
                       <Link
                         href={href}
+                        prefetch={false}
                         onClick={onCloseMobileSidebar}
                         className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           isActive
@@ -419,6 +425,7 @@ export const DashboardSidebar = memo(function DashboardSidebar({
                   <Link
                     key={entry.key}
                     href={href}
+                    prefetch={false}
                     onClick={onCloseMobileSidebar}
                     className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
