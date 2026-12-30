@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams, usePathname } from "next/navigation";
 import { useSidebarState } from "@/lib/use-sidebar-state";
@@ -1108,15 +1108,23 @@ export function DashboardShell({
   const [menuSearch, setMenuSearch] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
-  const isTailActive = (tail: string) => {
-    if (businessId == null) return false;
-    const cleanTail = tail.split("?")[0];
-    const href = buildBusinessPath(businessId, cleanTail);
-    if (cleanTail === "dashboard" || cleanTail === "reports") {
-      return pathname === href;
-    }
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  // Stable identity: this feeds an effect dependency below. A fresh function
+  // on every render re-ran that effect after every render, and the effect's
+  // setExpandedGroups (new object each time) rendered again — an endless
+  // re-render loop on any page with an active nav group, which made sidebar
+  // taps laggy/unreliable on mobile.
+  const isTailActive = useCallback(
+    (tail: string) => {
+      if (businessId == null) return false;
+      const cleanTail = tail.split("?")[0];
+      const href = buildBusinessPath(businessId, cleanTail);
+      if (cleanTail === "dashboard" || cleanTail === "reports") {
+        return pathname === href;
+      }
+      return pathname === href || pathname.startsWith(`${href}/`);
+    },
+    [businessId, pathname]
+  );
 
   useEffect(() => {
     const activeGroupKeys: Record<string, boolean> = {};
@@ -1141,14 +1149,19 @@ export function DashboardShell({
       }
     }
     if (Object.keys(activeGroupKeys).length > 0) {
-      setExpandedGroups((prev) => ({ ...prev, ...activeGroupKeys }));
+      setExpandedGroups((prev) => {
+        const missing = Object.keys(activeGroupKeys).filter((k) => !prev[k]);
+        if (missing.length === 0) return prev;
+        const next = { ...prev };
+        for (const k of missing) next[k] = true;
+        return next;
+      });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTailActive]);
 
-  const toggleGroup = (key: string) => {
+  const toggleGroup = useCallback((key: string) => {
     setExpandedGroups((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
+  }, []);
 
   const visibleEntries = useMemo(() => {
     const query = menuSearch.trim().toLowerCase();
@@ -1204,6 +1217,15 @@ export function DashboardShell({
   }, [menuSearch, businessCtx]);
 
   const [quickPersonModalOpen, setQuickPersonModalOpen] = useState(false);
+  const closeMobileSidebar = useCallback(
+    () => setSidebarOpen(false),
+    [setSidebarOpen]
+  );
+  const handleQuickAction = useCallback((key: string) => {
+    if (key === "persons") {
+      setQuickPersonModalOpen(true);
+    }
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -1211,7 +1233,7 @@ export function DashboardShell({
         businessId={businessId}
         businessName={businessName}
         sidebarOpen={sidebarOpen}
-        onCloseMobileSidebar={() => setSidebarOpen(false)}
+        onCloseMobileSidebar={closeMobileSidebar}
         desktopSidebarOpen={desktopSidebarOpen}
         menuSearch={menuSearch}
         onMenuSearchChange={setMenuSearch}
@@ -1219,11 +1241,7 @@ export function DashboardShell({
         expandedGroups={expandedGroups}
         onToggleGroup={toggleGroup}
         isTailActive={isTailActive}
-        onQuickAction={(key) => {
-          if (key === "persons") {
-            setQuickPersonModalOpen(true);
-          }
-        }}
+        onQuickAction={handleQuickAction}
       />
 
       {businessId != null && quickPersonModalOpen && (
