@@ -59,8 +59,8 @@ const ACCOUNT_CARDS = [
     color: "text-indigo-600 bg-indigo-500/10",
   },
   {
-    title: "تغییر رمز عبور",
-    description: "تغییر رمز عبور فعلی به رمز عبور جدید",
+    title: "امنیت حساب",
+    description: "تغییر رمز عبور و مدیریت کلیدهای عبور (Passkey)",
     href: "/user/profile/change-password",
     icon: KeyRound,
     color: "text-amber-600 bg-amber-500/10",

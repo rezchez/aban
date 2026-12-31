@@ -44,8 +44,8 @@ const SETTINGS_ITEMS = [
     color: "text-fuchsia-600 bg-fuchsia-500/10",
   },
   {
-    title: "تغییر رمز عبور",
-    description: "به‌روزرسانی رمز عبور حساب کاربری",
+    title: "امنیت حساب",
+    description: "تغییر رمز عبور و مدیریت کلیدهای عبور (Passkey)",
     href: "/user/profile/change-password",
     icon: KeyRound,
     color: "text-amber-600 bg-amber-500/10",

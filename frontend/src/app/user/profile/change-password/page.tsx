@@ -5,6 +5,7 @@ import { KeyRound, Loader2, Check, AlertCircle } from "lucide-react";
 import { ProfileShell } from "@/components/profile/ProfileShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { profileSettingsApi } from "@/lib/api/profile-settings";
+import { PasskeyManagerCard } from "@/components/auth/PasskeyManagerCard";
 
 export default function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -46,13 +47,13 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <ProfileShell title="تغییر رمز عبور">
-      <div className="mx-auto max-w-lg">
+    <ProfileShell title="امنیت حساب">
+      <div className="mx-auto max-w-2xl space-y-5">
         <Card>
           <CardHeader className="flex flex-row items-center gap-2 border-b px-5 py-4">
             <KeyRound className="h-4 w-4 text-primary" />
             <CardTitle className="text-sm font-semibold">
-              به‌روزرسانی رمز عبور
+              تغییر رمز عبور
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5">
@@ -114,6 +115,8 @@ export default function ChangePasswordPage() {
             </form>
           </CardContent>
         </Card>
+
+        <PasskeyManagerCard />
       </div>
     </ProfileShell>
   );

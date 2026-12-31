@@ -236,8 +236,6 @@ export default function SessionsPage() {
             )}
           </CardContent>
         </Card>
-
-        <PasskeyManagerCard />
       </div>
     </ProfileShell>
   );
