@@ -86,6 +86,8 @@ export function formatBackupDate(iso: string | null | undefined): string {
   }).format(d);
 }
 
+const BACKUP_RESTORE_TIMEOUT_MS = 10 * 60 * 1000;
+
 export const businessBackupApi = {
   async list(businessId: number): Promise<BusinessBackupItem[]> {
     const data = await apiRequest<{ items?: BusinessBackupItem[] }>(
@@ -140,6 +142,7 @@ export const businessBackupApi = {
       { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: JSON.stringify({ backup_id: backupId, mode }),
+        timeoutMs: BACKUP_RESTORE_TIMEOUT_MS,
       }
     );
     return data?.job_id ?? "";
@@ -158,6 +161,7 @@ export const businessBackupApi = {
       { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
         body: form,
+        timeoutMs: BACKUP_RESTORE_TIMEOUT_MS,
       }
     );
     return data?.job_id ?? "";
