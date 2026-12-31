@@ -244,8 +244,10 @@ def list_users(
             pass
 
     if role:
-        r = role.strip().lower()
-        if r in ("general_manager", "superadmin", "مدیر کل"):
+        r = role.strip()
+        r_low = r.lower()
+        from adapters.db.models.permission_workgroup import PermissionWorkgroup, PermissionWorkgroupMember
+        if r_low in ("general_manager", "superadmin", "مدیر کل"):
             stmt = stmt.where(
                 or_(
                     User.app_permissions.contains({"superadmin": True}),
@@ -253,7 +255,41 @@ def list_users(
                     User.app_permissions.contains({"مدیر کل": True}),
                 )
             )
-        elif r == "support_operator":
+        elif r_low == "normal":
+            member_subq = (
+                select(PermissionWorkgroupMember.user_id)
+                .join(PermissionWorkgroup, PermissionWorkgroup.id == PermissionWorkgroupMember.workgroup_id)
+                .where(
+                    PermissionWorkgroupMember.is_active == True,
+                    PermissionWorkgroupMember.business_id.is_(None),
+                    PermissionWorkgroup.is_active == True,
+                )
+            )
+            stmt = stmt.where(
+                ~User.app_permissions.contains({"superadmin": True}),
+                ~User.app_permissions.contains({"general_manager": True}),
+                ~User.app_permissions.contains({"مدیر کل": True}),
+                ~User.id.in_(member_subq),
+            )
+        elif r_low.startswith("wg:"):
+            wg_key = r[3:].strip()
+            wg_cond = (
+                PermissionWorkgroup.id == int(wg_key)
+                if wg_key.isdigit()
+                else PermissionWorkgroup.slug == wg_key
+            )
+            member_subq = (
+                select(PermissionWorkgroupMember.user_id)
+                .join(PermissionWorkgroup, PermissionWorkgroup.id == PermissionWorkgroupMember.workgroup_id)
+                .where(
+                    PermissionWorkgroupMember.is_active == True,
+                    PermissionWorkgroupMember.business_id.is_(None),
+                    PermissionWorkgroup.is_active == True,
+                    wg_cond,
+                )
+            )
+            stmt = stmt.where(User.id.in_(member_subq))
+        elif r_low == "support_operator":
             stmt = stmt.where(User.app_permissions.contains({"support_operator": True}))
 
     # شمارش کل رکوردها
@@ -273,6 +309,35 @@ def list_users(
 
     stmt = stmt.order_by(order_col.desc() if sort_desc else order_col.asc()).offset(offset).limit(limit)
     users = db.execute(stmt).scalars().all()
+
+    # دریافت یک‌باره گروه‌های کاری سراسری کاربران این صفحه
+    user_ids = [u.id for u in users]
+    user_workgroups_map: Dict[int, List[Dict[str, Any]]] = {uid: [] for uid in user_ids}
+    if user_ids:
+        try:
+            from adapters.db.models.permission_workgroup import PermissionWorkgroup, PermissionWorkgroupMember
+            wg_rows = (
+                db.query(PermissionWorkgroupMember, PermissionWorkgroup)
+                .join(PermissionWorkgroup, PermissionWorkgroup.id == PermissionWorkgroupMember.workgroup_id)
+                .filter(
+                    PermissionWorkgroupMember.user_id.in_(user_ids),
+                    PermissionWorkgroupMember.is_active == True,
+                    PermissionWorkgroupMember.business_id.is_(None),
+                    PermissionWorkgroup.is_active == True,
+                )
+                .order_by(PermissionWorkgroup.id.asc())
+                .all()
+            )
+            for m, wg in wg_rows:
+                user_workgroups_map.setdefault(m.user_id, []).append({
+                    "id": wg.id,
+                    "name": wg.name,
+                    "slug": wg.slug,
+                    "icon": wg.icon,
+                    "color": wg.color,
+                })
+        except Exception:
+            pass
 
     items = []
     now = datetime.utcnow()
@@ -316,6 +381,8 @@ def list_users(
             "referral_code": u.referral_code,
             "app_permissions": u.app_permissions or {},
             "is_general_manager": is_gm,
+            "is_superadmin": is_gm,
+            "workgroups": user_workgroups_map.get(u.id, []),
             "owned_businesses_count": owned_count,
             "active_sessions_count": active_sessions,
             "created_at": u.created_at.isoformat() if u.created_at else None,

@@ -79,6 +79,48 @@ function formatIranMobile(mobile?: string | null): string {
   return cleaned;
 }
 
+function getUserRoleBadges(
+  u: AdminUserItem
+): { label: string; className: string; style?: React.CSSProperties }[] {
+  const perms = u.app_permissions ?? {};
+  const isSuper = Boolean(
+    u.is_superadmin ||
+      u.is_general_manager ||
+      perms.superadmin ||
+      perms.general_manager ||
+      perms["مدیر کل"]
+  );
+  const badges: { label: string; className: string; style?: React.CSSProperties }[] = [];
+  if (isSuper) {
+    badges.push({
+      label: "سوپرادمین",
+      className: "bg-primary/10 text-primary border border-primary/20",
+    });
+  }
+  const wgs = Array.isArray(u.workgroups) ? u.workgroups : [];
+  for (const wg of wgs) {
+    const label = [wg.icon, wg.name].filter(Boolean).join(" ").trim();
+    if (!label) continue;
+    const color = wg.color || "#0F4C81";
+    badges.push({
+      label,
+      className: "border",
+      style: {
+        color,
+        borderColor: `${color}40`,
+        backgroundColor: `${color}14`,
+      },
+    });
+  }
+  if (badges.length === 0) {
+    badges.push({
+      label: "کاربر عادی",
+      className: "bg-muted text-muted-foreground border border-transparent",
+    });
+  }
+  return badges;
+}
+
 export default function SystemUsersPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>("users");
@@ -777,7 +819,18 @@ export default function SystemUsersPage() {
                 >
                   <option value="">همه نقش‌ها</option>
                   <option value="superadmin">سوپرادمین</option>
-                  <option value="support_operator">پشتیبان</option>
+                  {workgroups
+                    .filter((wg) => wg && wg.business_id == null && wg.is_active !== false)
+                    .map((wg) => {
+                      const wgId = String(wg.id ?? "");
+                      const label = [wg.icon, wg.name].filter(Boolean).join(" ").trim();
+                      return (
+                        <option key={wgId} value={`wg:${wgId}`}>
+                          {label || `گروه #${wgId}`}
+                        </option>
+                      );
+                    })}
+                  <option value="normal">کاربر عادی</option>
                 </select>
                 {(search || statusFilter || roleFilter) && (
                   <button
@@ -998,11 +1051,17 @@ export default function SystemUsersPage() {
                               </td>
                               <td className="px-4 py-3 font-medium">
                                 {displayName}
-                                {u.is_superadmin && (
-                                  <span className="mr-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
-                                    سوپرادمین
-                                  </span>
-                                )}
+                                <span className="inline-flex flex-wrap items-center gap-1 mr-2">
+                                  {getUserRoleBadges(u).map((badge) => (
+                                    <span
+                                      key={badge.label}
+                                      style={badge.style}
+                                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${badge.className}`}
+                                    >
+                                      {badge.label}
+                                    </span>
+                                  ))}
+                                </span>
                               </td>
                               <td className="px-4 py-3 text-muted-foreground">
                                 <span dir="ltr" className="inline-flex items-center gap-1.5 font-mono">

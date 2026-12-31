@@ -10,11 +10,13 @@ export interface AdminUserItem {
   is_active?: boolean;
   is_suspended?: boolean;
   is_superadmin?: boolean;
+  is_general_manager?: boolean;
+  app_permissions?: Record<string, boolean>;
   active?: boolean;
   suspended?: boolean;
   created_at?: string;
   last_login_at?: string;
-  workgroups?: { id?: number; name?: string; slug?: string }[];
+  workgroups?: { id?: number; name?: string; slug?: string; icon?: string; color?: string }[];
 }
 
 export interface AdminUsersListResponse {
@@ -259,6 +261,20 @@ export const adminUsersApi = {
     >("/api/v1/admin/general-manager/workgroups?include_members=true", { cacheTtlMs: 30_000 });
     if (Array.isArray(res)) return res;
     return res?.items ?? [];
+  },
+
+  syncUserWorkgroups(userId: number, workgroupIds: number[]) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/users/${userId}/workgroups`,
+      {
+        invalidatePrefixes: ["/api/v1/admin"],
+        method: "POST",
+        body: JSON.stringify({
+          business_id: null,
+          assignments: workgroupIds.map((id) => ({ workgroup_id: id })),
+        }),
+      }
+    );
   },
 
   createWorkgroup(payload: { name: string; slug: string; description?: string }) {
