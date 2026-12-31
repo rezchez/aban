@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { QrCode, Search, Star, Copy, Archive, Loader2 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useBusiness } from "@/components/business/BusinessContext";
@@ -72,11 +73,35 @@ export default function BusinessBarcodeLabelsPage() {
       isLoading={loading}
     >
       <div className="space-y-6">
-        {error && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700">
-            {error}
-          </div>
-        )}
+        {error &&
+          (error.includes("Barcode label studio add-on") ||
+          error.includes("BARCODE_LABEL_PLUGIN_NOT_ACTIVE") ||
+          error.includes("طراحی و مدیریت برچسب بارکد") ? (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-4 text-sm text-amber-900 dark:text-amber-200 space-y-2.5">
+              <p className="font-semibold">
+                افزونه «طراحی و مدیریت برچسب بارکد» برای این کسب‌وکار فعال نیست.
+              </p>
+              <p className="text-xs leading-6 text-amber-800 dark:text-amber-300">
+                مسیر فعال‌سازی: وارد بخش{" "}
+                <span className="font-semibold">بازار افزونه‌ها</span> شوید،
+                افزونه{" "}
+                <span className="font-semibold">
+                  طراحی و مدیریت برچسب بارکد
+                </span>{" "}
+                را انتخاب و برای این کسب‌وکار فعال کنید.
+              </p>
+              <Link
+                href={`/business/${businessId}/plugin-marketplace`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors"
+              >
+                رفتن به صفحه فعال‌سازی (بازار افزونه‌ها)
+              </Link>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-700">
+              {error}
+            </div>
+          ))}
 
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

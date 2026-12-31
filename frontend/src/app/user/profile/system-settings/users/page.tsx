@@ -170,6 +170,17 @@ export default function SystemUsersPage() {
   // Workgroups tab state
   const [workgroups, setWorkgroups] = useState<Record<string, unknown>[]>([]);
   const [newWgName, setNewWgName] = useState("");
+  const [editingWgId, setEditingWgId] = useState<number | null>(null);
+  const [editingWgName, setEditingWgName] = useState("");
+  const [savingWgId, setSavingWgId] = useState<number | null>(null);
+  const [deletingWgId, setDeletingWgId] = useState<number | null>(null);
+  const [expandedWgId, setExpandedWgId] = useState<number | null>(null);
+  const [expandedWgMembers, setExpandedWgMembers] = useState<Record<string, unknown>[]>([]);
+  const [loadingWgMembers, setLoadingWgMembers] = useState(false);
+  const [addMemberUserId, setAddMemberUserId] = useState("");
+  const [addingMemberWg, setAddingMemberWg] = useState(false);
+  const [transferTargetByMember, setTransferTargetByMember] = useState<Record<number, string>>({});
+  const [busyMemberId, setBusyMemberId] = useState<number | null>(null);
   const [newWgSlug, setNewWgSlug] = useState("");
   const [creatingWg, setCreatingWg] = useState(false);
 
@@ -654,6 +665,25 @@ export default function SystemUsersPage() {
       setError(err instanceof Error ? err.message : "خطا در ایجاد گروه کاری");
     } finally {
       setCreatingWg(false);
+    }
+  }
+
+  async function loadWorkgroupMembers(workgroupId: number) {
+    setLoadingWgMembers(true);
+    try {
+      const detail = await adminUsersApi.getWorkgroup(workgroupId);
+      const list = Array.isArray(detail?.members)
+        ? (detail.members as Record<string, unknown>[])
+        : [];
+      setExpandedWgMembers(list);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "خطا در دریافت اعضای گروه کاری",
+        "error"
+      );
+      setExpandedWgMembers([]);
+    } finally {
+      setLoadingWgMembers(false);
     }
   }
 
@@ -1279,45 +1309,378 @@ export default function SystemUsersPage() {
                   workgroups.map((wg, idx) => {
                     const id = Number(wg.id);
                     const members = Array.isArray(wg.members) ? wg.members.length : 0;
+                    const currentName = String(wg.name ?? "");
+                    const isEditing = Number.isFinite(id) && editingWgId === id;
+                    const isSaving = savingWgId === id;
+                    const isDeleting = deletingWgId === id;
+
+                    const saveRename = async () => {
+                      const trimmed = editingWgName.trim();
+                      if (!trimmed) {
+                        showToast("نام گروه کاری نمی‌تواند خالی باشد.", "error");
+                        return;
+                      }
+                      if (trimmed === currentName.trim()) {
+                        setEditingWgId(null);
+                        return;
+                      }
+                      setSavingWgId(id);
+                      try {
+                        await adminUsersApi.updateWorkgroup(id, { name: trimmed });
+                        showToast("نام گروه کاری ویرایش شد.");
+                        setEditingWgId(null);
+                        await loadWorkgroups();
+                      } catch (err) {
+                        showToast(
+                          err instanceof Error ? err.message : "خطا در ویرایش نام گروه کاری",
+                          "error"
+                        );
+                      } finally {
+                        setSavingWgId(null);
+                      }
+                    };
+
+                    const isExpanded = Number.isFinite(id) && expandedWgId === id;
+                    const memberUserIds = new Set(
+                      expandedWgMembers.map((m) => Number(m.user_id))
+                    );
+                    const availableUsers = isExpanded
+                      ? users.filter((u) => !memberUserIds.has(u.id))
+                      : [];
+                    const otherWorkgroups = workgroups.filter(
+                      (other) => Number(other.id) !== id && Number.isFinite(Number(other.id))
+                    );
+
                     return (
-                      <div
-                        key={String(wg.id ?? idx)}
-                        className="flex items-center justify-between gap-3 px-5 py-3.5 text-xs"
-                      >
-                        <div>
-                          <p className="font-semibold">
-                            {String(wg.icon ?? "")} {String(wg.name ?? "-")}
-                          </p>
-                          <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                            {String(wg.slug ?? "")} • {members} عضو
-                          </p>
+                      <div key={String(wg.id ?? idx)} className="text-xs">
+                        <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+                          <div className="min-w-0 flex-1">
+                            {isEditing ? (
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  value={editingWgName}
+                                  onChange={(e) => setEditingWgName(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      void saveRename();
+                                    } else if (e.key === "Escape") {
+                                      setEditingWgId(null);
+                                    }
+                                  }}
+                                  disabled={isSaving}
+                                  className="w-full max-w-xs rounded-lg border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-primary"
+                                  placeholder="نام جدید گروه کاری"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={() => void saveRename()}
+                                  title="ذخیره"
+                                  className="rounded-lg bg-emerald-600 p-1.5 text-white hover:bg-emerald-700 disabled:opacity-50"
+                                >
+                                  {isSaving ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Check className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={() => setEditingWgId(null)}
+                                  title="انصراف"
+                                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            ) : (
+                              <p className="font-semibold">
+                                {String(wg.icon ?? "")} {currentName || "-"}
+                              </p>
+                            )}
+                            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                              {String(wg.slug ?? "")} • {members} عضو
+                            </p>
+                          </div>
+                          {Number.isFinite(id) && (
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isExpanded) {
+                                    setExpandedWgId(null);
+                                    setExpandedWgMembers([]);
+                                    setAddMemberUserId("");
+                                  } else {
+                                    setExpandedWgId(id);
+                                    setAddMemberUserId("");
+                                    setTransferTargetByMember({});
+                                    void loadWorkgroupMembers(id);
+                                  }
+                                }}
+                                title="مشاهده و مدیریت اعضا"
+                                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                                  isExpanded
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-muted/70 text-foreground hover:bg-muted"
+                                }`}
+                              >
+                                <Users className="h-3.5 w-3.5" />
+                                اعضا
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingWgId(id);
+                                  setEditingWgName(currentName);
+                                }}
+                                title="ویرایش نام"
+                                className="rounded-lg p-1.5 hover:bg-muted"
+                              >
+                                <Edit3 className="h-3.5 w-3.5 text-amber-600" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    await adminUsersApi.cloneWorkgroup(id);
+                                    showToast("گروه کاری کلون شد.");
+                                    await loadWorkgroups();
+                                  } catch (err) {
+                                    showToast(
+                                      err instanceof Error ? err.message : "خطا در کلون کردن گروه کاری",
+                                      "error"
+                                    );
+                                  }
+                                }}
+                                title="کلون"
+                                className="rounded-lg p-1.5 hover:bg-muted"
+                              >
+                                <Copy className="h-3.5 w-3.5 text-sky-600" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={async () => {
+                                  const ok = window.confirm(
+                                    `آیا از حذف گروه کاری «${currentName || wg.slug}» مطمئن هستید؟`
+                                  );
+                                  if (!ok) return;
+                                  setDeletingWgId(id);
+                                  try {
+                                    await adminUsersApi.deleteWorkgroup(id);
+                                    showToast("گروه کاری حذف شد.");
+                                    if (editingWgId === id) setEditingWgId(null);
+                                    if (expandedWgId === id) setExpandedWgId(null);
+                                    await loadWorkgroups();
+                                  } catch (err) {
+                                    showToast(
+                                      err instanceof Error ? err.message : "خطا در حذف گروه کاری",
+                                      "error"
+                                    );
+                                  } finally {
+                                    setDeletingWgId(null);
+                                  }
+                                }}
+                                title="حذف"
+                                className="rounded-lg p-1.5 hover:bg-rose-500/10 disabled:opacity-50"
+                              >
+                                {isDeleting ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-rose-600" />
+                                ) : (
+                                  <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                                )}
+                              </button>
+                            </div>
+                          )}
                         </div>
-                        {Number.isFinite(id) && (
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await adminUsersApi.cloneWorkgroup(id);
-                                showToast("گروه کاری کلون شد.");
-                                loadWorkgroups();
-                              }}
-                              title="کلون"
-                              className="rounded-lg p-1.5 hover:bg-muted"
-                            >
-                              <Copy className="h-3.5 w-3.5 text-sky-600" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await adminUsersApi.deleteWorkgroup(id);
-                                showToast("گروه کاری حذف شد.");
-                                loadWorkgroups();
-                              }}
-                              title="حذف"
-                              className="rounded-lg p-1.5 hover:bg-rose-500/10"
-                            >
-                              <Trash2 className="h-3.5 w-3.5 text-rose-600" />
-                            </button>
+
+                        {isExpanded && (
+                          <div className="border-t bg-muted/20 px-5 py-3.5 space-y-3">
+                            {/* افزودن کاربر جدید به این گروه */}
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                              <select
+                                value={addMemberUserId}
+                                onChange={(e) => setAddMemberUserId(e.target.value)}
+                                className="flex-1 rounded-lg border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-primary"
+                              >
+                                <option value="">انتخاب کاربر برای افزودن به این گروه...</option>
+                                {availableUsers.map((u) => (
+                                  <option key={u.id} value={String(u.id)}>
+                                    {(u.full_name || `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || `کاربر #${u.id}`)}
+                                    {u.mobile ? ` — ${u.mobile}` : ""}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                disabled={!addMemberUserId || addingMemberWg}
+                                onClick={async () => {
+                                  const uid = Number.parseInt(addMemberUserId, 10);
+                                  if (!Number.isFinite(uid)) return;
+                                  setAddingMemberWg(true);
+                                  try {
+                                    await adminUsersApi.syncUserWorkgroups(uid, [id]);
+                                    showToast("کاربر فقط به این گروه کاری اختصاص داده شد و دسترسی‌های قبلی گروه‌های دیگر لغو گردید.");
+                                    setAddMemberUserId("");
+                                    await Promise.all([loadWorkgroupMembers(id), loadWorkgroups()]);
+                                  } catch (err) {
+                                    showToast(
+                                      err instanceof Error ? err.message : "خطا در افزودن کاربر به گروه",
+                                      "error"
+                                    );
+                                  } finally {
+                                    setAddingMemberWg(false);
+                                  }
+                                }}
+                                className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                              >
+                                {addingMemberWg ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Plus className="h-3.5 w-3.5" />
+                                )}
+                                افزودن کاربر
+                              </button>
+                            </div>
+
+                            {/* لیست اعضای فعلی */}
+                            {loadingWgMembers ? (
+                              <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                در حال دریافت اعضا...
+                              </div>
+                            ) : expandedWgMembers.length === 0 ? (
+                              <p className="py-3 text-center text-muted-foreground">
+                                هنوز کاربری در این گروه عضو نیست.
+                              </p>
+                            ) : (
+                              <div className="divide-y rounded-lg border bg-background">
+                                {expandedWgMembers.map((m) => {
+                                  const membershipId = Number(m.id);
+                                  const memberUserId = Number(m.user_id);
+                                  const userInfo = (m.user as Record<string, unknown> | undefined) ?? {};
+                                  const displayName =
+                                    String(userInfo.full_name ?? "").trim() || `کاربر #${memberUserId}`;
+                                  const subInfo =
+                                    String(userInfo.mobile ?? userInfo.email ?? "").trim();
+                                  const targetWgId = transferTargetByMember[membershipId] ?? "";
+                                  const isBusy = busyMemberId === membershipId;
+
+                                  return (
+                                    <div
+                                      key={membershipId}
+                                      className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                      <div className="min-w-0">
+                                        <p className="font-medium truncate">{displayName}</p>
+                                        {subInfo && (
+                                          <p className="text-[11px] text-muted-foreground truncate">
+                                            {subInfo}
+                                          </p>
+                                        )}
+                                      </div>
+                                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                        {otherWorkgroups.length > 0 && (
+                                          <>
+                                            <select
+                                              value={targetWgId}
+                                              disabled={isBusy}
+                                              onChange={(e) =>
+                                                setTransferTargetByMember((prev) => ({
+                                                  ...prev,
+                                                  [membershipId]: e.target.value,
+                                                }))
+                                              }
+                                              className="rounded-lg border bg-background px-2 py-1 text-[11px] outline-none focus:border-primary"
+                                            >
+                                              <option value="">انتقال به...</option>
+                                              {otherWorkgroups.map((target) => (
+                                                <option
+                                                  key={String(target.id)}
+                                                  value={String(target.id)}
+                                                >
+                                                  {String(target.name ?? target.slug)}
+                                                </option>
+                                              ))}
+                                            </select>
+                                            <button
+                                              type="button"
+                                              disabled={!targetWgId || isBusy}
+                                              onClick={async () => {
+                                                const destId = Number.parseInt(targetWgId, 10);
+                                                if (!Number.isFinite(destId)) return;
+                                                setBusyMemberId(membershipId);
+                                                try {
+                                                  await adminUsersApi.syncUserWorkgroups(memberUserId, [destId]);
+                                                  showToast("کاربر به گروه جدید منتقل شد و فقط دسترسی‌های این گروه را خواهد داشت.");
+                                                  await Promise.all([
+                                                    loadWorkgroupMembers(id),
+                                                    loadWorkgroups(),
+                                                  ]);
+                                                } catch (err) {
+                                                  showToast(
+                                                    err instanceof Error
+                                                      ? err.message
+                                                      : "خطا در انتقال کاربر",
+                                                    "error"
+                                                  );
+                                                } finally {
+                                                  setBusyMemberId(null);
+                                                }
+                                              }}
+                                              className="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-sky-700 disabled:opacity-50"
+                                            >
+                                              انتقال
+                                            </button>
+                                          </>
+                                        )}
+                                        <button
+                                          type="button"
+                                          disabled={isBusy}
+                                          onClick={async () => {
+                                            const ok = window.confirm(
+                                              `آیا از حذف «${displayName}» از این گروه کاری مطمئن هستید؟`
+                                            );
+                                            if (!ok) return;
+                                            setBusyMemberId(membershipId);
+                                            try {
+                                              await adminUsersApi.removeWorkgroupMember(membershipId);
+                                              showToast("کاربر از گروه کاری حذف شد.");
+                                              await Promise.all([
+                                                loadWorkgroupMembers(id),
+                                                loadWorkgroups(),
+                                              ]);
+                                            } catch (err) {
+                                              showToast(
+                                                err instanceof Error
+                                                  ? err.message
+                                                  : "خطا در حذف کاربر از گروه",
+                                                "error"
+                                              );
+                                            } finally {
+                                              setBusyMemberId(null);
+                                            }
+                                          }}
+                                          title="حذف از گروه"
+                                          className="rounded-lg p-1.5 hover:bg-rose-500/10 disabled:opacity-50"
+                                        >
+                                          {isBusy ? (
+                                            <Loader2 className="h-3.5 w-3.5 animate-spin text-rose-600" />
+                                          ) : (
+                                            <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                                          )}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>

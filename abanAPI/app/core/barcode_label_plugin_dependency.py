@@ -77,12 +77,12 @@ def require_barcode_label_plugin_active(business_id_param: str = "business_id"):
 		if not check_barcode_label_plugin_active(db, business_id):
 			raise ApiError(
 				"BARCODE_LABEL_PLUGIN_NOT_ACTIVE",
-				"Barcode label studio add-on is not active for this business.",
+				"افزونه طراحی و مدیریت برچسب بارکد برای این کسب‌وکار فعال نیست. برای فعال‌سازی به بخش بازار افزونه‌ها مراجعه کنید.",
 				http_status=403,
 				details={
 					"plugin_code": PLUGIN_CODE,
 					"required_action": "activate_plugin",
-					"marketplace_url": "/marketplace",
+					"marketplace_url": f"/business/{business_id}/plugin-marketplace",
 				},
 			)
 		return None

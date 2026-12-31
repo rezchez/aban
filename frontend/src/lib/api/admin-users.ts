@@ -284,6 +284,23 @@ export const adminUsersApi = {
     });
   },
 
+  updateWorkgroup(
+    workgroupId: number,
+    payload: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      color?: string;
+      is_active?: boolean;
+    }
+  ) {
+    return settingsRequest(`/api/v1/admin/general-manager/workgroups/${workgroupId}`, {
+      invalidatePrefixes: ["/api/v1/admin"],
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+
   deleteWorkgroup(workgroupId: number) {
     return settingsRequest(`/api/v1/admin/general-manager/workgroups/${workgroupId}`, { invalidatePrefixes: ["/api/v1/admin"],
       method: "DELETE",
@@ -294,6 +311,36 @@ export const adminUsersApi = {
     return settingsRequest(
       `/api/v1/admin/general-manager/workgroups/${workgroupId}/clone`,
       { invalidatePrefixes: ["/api/v1/admin"], method: "POST" }
+    );
+  },
+
+  async getWorkgroup(workgroupId: number): Promise<Record<string, unknown>> {
+    return settingsRequest<Record<string, unknown>>(
+      `/api/v1/admin/general-manager/workgroups/${workgroupId}`
+    );
+  },
+
+  addWorkgroupMember(
+    workgroupId: number,
+    payload: { user_id: number; business_id?: number | null; notes?: string }
+  ) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/workgroups/${workgroupId}/members`,
+      {
+        invalidatePrefixes: ["/api/v1/admin"],
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  removeWorkgroupMember(membershipId: number) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/workgroups/members/${membershipId}`,
+      {
+        invalidatePrefixes: ["/api/v1/admin"],
+        method: "DELETE",
+      }
     );
   },
 
