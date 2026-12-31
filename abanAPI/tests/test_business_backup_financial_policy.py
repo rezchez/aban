@@ -79,3 +79,16 @@ def test_validate_legacy_with_business_row_owner_ok():
         importing_user_id=99,
         backup_business_row={"owner_id": 99},
     )
+
+
+def test_validate_owner_mismatch_allowed_for_superadmin():
+    validate_backup_owner({"owner_id": 1}, importing_user_id=2, is_superadmin=True)
+
+
+def test_validate_legacy_without_owner_allowed_for_superadmin():
+    validate_backup_owner(
+        {"business_id": 1, "schema_version": "v1"},
+        importing_user_id=1,
+        is_superadmin=True,
+    )
+

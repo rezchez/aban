@@ -774,14 +774,14 @@ def get_business_creation_verification_requirement(db: Session) -> str:
 	دریافت تنظیمات کنترل دسترسی ایجاد کسب و کار
 	
 	Returns:
-		str: یکی از مقادیر: "none", "email_only", "mobile_only", "both", "either"
+		str: یکی از مقادیر: "none", "email_only", "mobile_only", "both", "either", "disabled"
 		پیش‌فرض: "none" (اگر هیچ مقداری تنظیم نشده باشد)
 	"""
 	requirement = _get_setting(db, SYSTEM_CONFIG_BUSINESS_CREATION_VERIFICATION_REQUIREMENT)
 	if requirement and requirement.value_string:
 		value = requirement.value_string.strip()
 		if value:
-			valid_values = ["none", "email_only", "mobile_only", "both", "either"]
+			valid_values = ["none", "email_only", "mobile_only", "both", "either", "disabled"]
 			if value in valid_values:
 				return value
 	# اگر هیچ مقداری تنظیم نشده باشد یا مقدار نامعتبر باشد، "none" (بدون محدودیت) برمی‌گرداند
@@ -794,9 +794,9 @@ def set_business_creation_verification_requirement(db: Session, requirement: str
 	
 	Args:
 		db: Database session
-		requirement: یکی از مقادیر: "none", "email_only", "mobile_only", "both", "either"
+		requirement: یکی از مقادیر: "none", "email_only", "mobile_only", "both", "either", "disabled"
 	"""
-	valid_values = ["none", "email_only", "mobile_only", "both", "either"]
+	valid_values = ["none", "email_only", "mobile_only", "both", "either", "disabled"]
 	if requirement not in valid_values:
 		raise ApiError("INVALID_REQUIREMENT", f"مقدار نامعتبر. باید یکی از این موارد باشد: {', '.join(valid_values)}", http_status=400)
 	

@@ -226,7 +226,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
             reqValue = reqValueRaw.toString().trim();
           }
           _businessCreationRequirement = (reqValue != null && reqValue.isNotEmpty && 
-              const ['none', 'email_only', 'mobile_only', 'both', 'either'].contains(reqValue))
+              const ['none', 'email_only', 'mobile_only', 'both', 'either', 'disabled'].contains(reqValue))
               ? reqValue
               : 'none';
           _smsDestinationRateEnabled = data['sms_destination_rate_enabled'] as bool? ?? true;
@@ -558,6 +558,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                             DropdownMenuItem(value: 'mobile_only', child: Text('فقط شماره موبایل تایید شده')),
                             DropdownMenuItem(value: 'both', child: Text('هر دو (ایمیل و موبایل)')),
                             DropdownMenuItem(value: 'either', child: Text('هر کدام (ایمیل یا موبایل)')),
+                            DropdownMenuItem(value: 'disabled', child: Text('ممنوع (فقط سوپر ادمین)')),
                           ],
                           onChanged: (value) => setState(() => _businessCreationRequirement = value!),
                         ),

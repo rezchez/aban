@@ -1113,11 +1113,13 @@ async def restore_backup(
 
                         snapshot_business_id = metadata.get("business_id")
                         backup_business_row = _read_first_business_row_from_zip(zf)
+                        is_superadmin = bool(ctx.is_superadmin())
                         validate_backup_owner(
                             metadata,
                             ctx.get_user_id(),
                             db=db,
                             backup_business_row=backup_business_row,
+                            is_superadmin=is_superadmin,
                         )
                         backup_checksum = compute_backup_checksum(zip_bytes)
                         guard_new_business_import(
@@ -1125,9 +1127,18 @@ async def restore_backup(
                             user_id=ctx.get_user_id(),
                             backup_checksum=backup_checksum,
                             import_mode=mode,
+                            is_superadmin=is_superadmin,
                         )
                         if mode == "replace" and int(business_id) != int(snapshot_business_id):
-                            raise ApiError("BUSINESS_MISMATCH", "Backup belongs to a different business")
+                            if is_superadmin:
+                                logger.warning(
+                                    "Superadmin business mismatch bypassed on replace restore: target_business_id=%s snapshot_business_id=%s user_id=%s",
+                                    business_id,
+                                    snapshot_business_id,
+                                    ctx.get_user_id(),
+                                )
+                            else:
+                                raise ApiError("BUSINESS_MISMATCH", "Backup belongs to a different business")
                         
                         # برای mode new_business، باید یک کسب‌وکار جدید ایجاد کنیم
                         new_business_id = business_id

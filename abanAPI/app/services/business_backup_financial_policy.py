@@ -118,9 +118,11 @@ def validate_backup_owner(
     *,
     db: Optional[Session] = None,
     backup_business_row: Optional[Dict[str, Any]] = None,
+    is_superadmin: bool = False,
 ) -> None:
     """
     فقط مالک کسب‌وکار مبدأ می‌تواند بکاپ را import/restore کند.
+    سوپر ادمین می‌تواند محدودیت مالکیت و بکاپ قدیمی را دور بزند (با ثبت لاگ).
     بکاپ v1 بدون owner_id: از businesses.jsonl یا DB؛ در غیر این صورت رد.
     """
     from app.core.responses import ApiError
@@ -128,6 +130,15 @@ def validate_backup_owner(
     owner_id = resolve_backup_owner_id(
         metadata, db=db, backup_business_row=backup_business_row
     )
+    if is_superadmin:
+        if owner_id is None or int(owner_id) != int(importing_user_id):
+            logger.warning(
+                "Superadmin backup owner check bypassed: importing_user_id=%s source_owner_id=%s business_id=%s",
+                importing_user_id,
+                owner_id,
+                metadata.get("business_id"),
+            )
+        return
     if owner_id is None:
         raise ApiError(
             "BACKUP_LEGACY_NOT_ALLOWED",
@@ -179,6 +190,8 @@ def guard_new_business_import(
     user_id: int,
     backup_checksum: str,
     import_mode: str,
+    is_superadmin: bool = False,
+    confirm_duplicate: bool = False,
 ) -> None:
     """قفل + بررسی تکرار قبل از ایجاد کسب‌وکار جدید."""
     if import_mode not in ("new_business", "legacy_api"):
@@ -189,6 +202,8 @@ def guard_new_business_import(
         user_id=user_id,
         backup_checksum=backup_checksum,
         import_mode=import_mode,
+        is_superadmin=is_superadmin,
+        confirm_duplicate=confirm_duplicate,
     )
 
 
@@ -198,6 +213,8 @@ def assert_backup_import_allowed(
     user_id: int,
     backup_checksum: str,
     import_mode: str,
+    is_superadmin: bool = False,
+    confirm_duplicate: bool = False,
 ) -> None:
     """قبل از ایجاد کسب‌وکار جدید: همان فایل نباید قبلاً import شده باشد."""
     from adapters.db.models.business_backup_import_log import BusinessBackupImportLog
@@ -214,13 +231,24 @@ def assert_backup_import_allowed(
         .first()
     )
     if existing:
+        if is_superadmin and confirm_duplicate:
+            logger.warning(
+                "Superadmin duplicate backup import confirmed: user_id=%s import_mode=%s previous_target_business_id=%s",
+                user_id,
+                import_mode,
+                existing.target_business_id,
+            )
+            return
         from app.core.responses import ApiError
 
+        details: Dict[str, Any] = {"previous_target_business_id": existing.target_business_id}
+        if is_superadmin:
+            details["can_confirm"] = True
         raise ApiError(
             "BACKUP_ALREADY_IMPORTED",
             "این فایل پشتیبان قبلاً برای ایجاد کسب‌وکار جدید استفاده شده است.",
             http_status=409,
-            details={"previous_target_business_id": existing.target_business_id},
+            details=details,
         )
 
 

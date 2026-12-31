@@ -201,6 +201,13 @@ def check_business_creation_permission(db: Session, user_id: int) -> tuple[bool,
     if not user:
         return False, "کاربر یافت نشد"
     
+    # ممنوع برای همه به جز سوپر ادمین
+    if requirement == "disabled":
+        from app.services.messenger_operator.crm_web_chat_access import is_superadmin_user
+        if is_superadmin_user(user):
+            return True, None
+        return False, "ایجاد کسب و کار جدید در حال حاضر ممنوع است و فقط توسط سوپر ادمین مجاز می‌باشد."
+    
     email_verified = getattr(user, "email_verified", False)
     mobile_verified = getattr(user, "mobile_verified", False)
     

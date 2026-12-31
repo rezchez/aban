@@ -298,11 +298,13 @@ async def import_business_from_backup(
                         validate_backup_owner,
                     )
 
+                    is_superadmin = bool(ctx.is_superadmin())
                     validate_backup_owner(
                         metadata,
                         ctx.get_user_id(),
                         db=db,
                         backup_business_row=original_business,
+                        is_superadmin=is_superadmin,
                     )
                     backup_checksum = compute_backup_checksum(file_bytes)
                     guard_new_business_import(
@@ -310,6 +312,7 @@ async def import_business_from_backup(
                         user_id=ctx.get_user_id(),
                         backup_checksum=backup_checksum,
                         import_mode="new_business",
+                        is_superadmin=is_superadmin,
                     )
 
                     jm.update(job_id, 30, "Creating new business")
