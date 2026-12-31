@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -143,6 +143,14 @@ export function ReportPageTemplate({
     }
   };
 
+  const extractRowsRef = useRef(extractRows);
+  extractRowsRef.current = extractRows;
+
+  const extraParamsKey = useMemo(
+    () => (extraQueryParams ? JSON.stringify(extraQueryParams) : ""),
+    [extraQueryParams]
+  );
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -155,8 +163,11 @@ export function ReportPageTemplate({
       const apiTo = showDateFilter ? toApiDate(toDate) : null;
       if (apiFrom) params.set("from_date", apiFrom);
       if (apiTo) params.set("to_date", apiTo);
-      if (extraQueryParams) {
-        for (const [k, v] of Object.entries(extraQueryParams)) {
+      const parsedExtra = extraParamsKey
+        ? (JSON.parse(extraParamsKey) as Record<string, unknown>)
+        : undefined;
+      if (parsedExtra) {
+        for (const [k, v] of Object.entries(parsedExtra)) {
           if (v !== undefined && v !== "") params.set(k, String(v));
         }
       }
@@ -165,8 +176,8 @@ export function ReportPageTemplate({
       if (selectedFiscalYearId) payload.fiscal_year_id = selectedFiscalYearId;
       if (apiFrom) payload.from_date = apiFrom;
       if (apiTo) payload.to_date = apiTo;
-      if (extraQueryParams) {
-        for (const [k, v] of Object.entries(extraQueryParams)) {
+      if (parsedExtra) {
+        for (const [k, v] of Object.entries(parsedExtra)) {
           if (v !== undefined && v !== "") payload[k] = v;
         }
       }
@@ -190,14 +201,14 @@ export function ReportPageTemplate({
         res = await apiRequest<unknown>(`${resolvedUrl}${qs ? `?${qs}` : ""}`);
       }
       setRawData(res);
-      setRows(extractRows(res));
+      setRows(extractRowsRef.current(res));
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در دریافت اطلاعات گزارش");
       setRows([]);
     } finally {
       setLoading(false);
     }
-  }, [selectedFiscalYearId, businessId, endpoint, extraQueryParams, extractRows, fromDate, method, showDateFilter, toDate]);
+  }, [selectedFiscalYearId, businessId, endpoint, extraParamsKey, fromDate, method, showDateFilter, toDate]);
 
   useEffect(() => {
     void loadData();
@@ -205,15 +216,18 @@ export function ReportPageTemplate({
 
   useEffect(() => {
     if (!showDateFilter) return;
-    const params = new URLSearchParams(searchParams.toString());
+    const currentQs = searchParams.toString();
+    const params = new URLSearchParams(currentQs);
     if (fromDate) params.set("from_date", fromDate);
     else params.delete("from_date");
     if (toDate) params.set("to_date", toDate);
     else params.delete("to_date");
-    const qs = params.toString();
-    router.replace(qs ? `?${qs}` : "?", { scroll: false });
+    const nextQs = params.toString();
+    if (nextQs === currentQs) return;
+    const target = nextQs ? `?${nextQs}` : window.location.pathname;
+    router.replace(target, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromDate, toDate, showDateFilter, searchParams.toString, router.replace]);
+  }, [fromDate, toDate, showDateFilter]);
 
   const effectiveColumns: ReportColumnDef[] = useMemo(() => {
     if (customColumns && customColumns.length > 0) return customColumns;
