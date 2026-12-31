@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="account-review"
       title="مرور حساب‌ها"
       description="بررسی گردش و مانده حساب‌های کل، معین و تفصیلی"
-      endpoint="/api/v1/businesses/{businessId}/reports/account-review"
+      endpoint="/api/v1/businesses/{businessId}/reports/accounts-review"
     />
   );
 }
