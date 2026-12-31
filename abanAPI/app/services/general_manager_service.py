@@ -711,15 +711,13 @@ def change_user_id_by_gm(
     if user_id == 1 or is_target_gm:
         warning_msg = "هشدار: این کاربر مدیر کل / کاربر #1 است. تغییر شناسه تمام نشست‌های فعال او را باطل می‌کند."
 
-    # پیدا کردن تمام ستون‌های وابسته (Foreign Key) به users.id به‌صورت پویا
+    # پیدا کردن تمام ستون‌های وابسته (Foreign Key) به users.id به‌صورت پویا (شامل self-FK روی users)
     bind = db.get_bind()
     dialect = bind.dialect.name if bind is not None else ""
     fk_refs: List[Tuple[str, str]] = []
     try:
         inspector = inspect(bind)
         for table_name in inspector.get_table_names():
-            if table_name == "users":
-                continue
             for fk in inspector.get_foreign_keys(table_name):
                 if fk.get("referred_table") == "users" and fk.get("referred_columns") == ["id"]:
                     for col in fk.get("constrained_columns", []):
@@ -727,11 +725,8 @@ def change_user_id_by_gm(
                         if pair not in fk_refs:
                             fk_refs.append(pair)
     except Exception:
-        # fallback برای متادیتا در صورت نبود پشتیبانی inspector
-        from adapters.db.models.base import Base
+        from adapters.db.session import Base
         for table in Base.metadata.tables.values():
-            if table.name == "users":
-                continue
             for col in table.columns:
                 for fk in col.foreign_keys:
                     if fk.column.table.name == "users" and fk.column.name == "id":
@@ -769,19 +764,42 @@ def change_user_id_by_gm(
     if revoked_sessions:
         db.flush()
 
+    import secrets as _secrets
+
     try:
-        if dialect == "sqlite":
-            db.execute(text("PRAGMA foreign_keys = OFF"))
-        elif dialect == "postgresql":
-            db.execute(text("SET CONSTRAINTS ALL DEFERRED"))
+        # الگوریتم ایمن و کاملاً سازگار با PostgreSQL بدون نیاز به DEFERRABLE یا ON UPDATE CASCADE:
+        # ۱) خواندن تمام ستون‌های رکورد فعلی
+        users_table = User.__table__
+        old_row = db.execute(
+            select(users_table).where(users_table.c.id == user_id)
+        ).mappings().first()
+        if not old_row:
+            raise ApiError("USER_NOT_FOUND", "کاربر مورد نظر یافت نشد", http_status=404)
 
-        # بروزرسانی primary key کاربر
-        db.execute(
-            text('UPDATE "users" SET "id" = :new_id, "updated_at" = :now WHERE "id" = :old_id'),
-            {"new_id": new_id, "old_id": user_id, "now": datetime.utcnow()},
-        )
+        row_data = dict(old_row)
+        row_data["id"] = new_id
+        row_data["updated_at"] = datetime.utcnow()
+        if row_data.get("referred_by_user_id") == user_id:
+            row_data["referred_by_user_id"] = new_id
 
-        # بروزرسانی تمام کلیدهای خارجی وابسته
+        # ۲) آزادسازی موقت ستون‌های UNIQUE روی رکورد قدیمی
+        nonce = _secrets.token_hex(3)
+        tmp_updates: Dict[str, Any] = {}
+        if row_data.get("email") is not None:
+            tmp_updates["email"] = f"_e_{user_id}_{nonce}@tmp.local"
+        if row_data.get("mobile") is not None:
+            tmp_updates["mobile"] = f"_m_{user_id}_{nonce}"[:32]
+        if row_data.get("referral_code") is not None:
+            tmp_updates["referral_code"] = f"_r_{user_id}_{nonce}"[:32]
+        if tmp_updates:
+            db.execute(
+                users_table.update().where(users_table.c.id == user_id).values(**tmp_updates)
+            )
+
+        # ۳) درج رکورد جدید با id = new_id و مقادیر اصلی
+        db.execute(users_table.insert().values(**row_data))
+
+        # ۴) انتقال تمام کلیدهای خارجی (شامل self-FK روی users) به new_id
         for item in affected_tables:
             t_name = item["table"]
             c_name = item["column"]
@@ -790,7 +808,10 @@ def change_user_id_by_gm(
                 {"new_id": new_id, "old_id": user_id},
             )
 
-        # به‌روزرسانی sequence در PostgreSQL
+        # ۵) حذف رکورد قدیمی (تمام ارجاعات به new_id منتقل شده‌اند)
+        db.execute(users_table.delete().where(users_table.c.id == user_id))
+
+        # ۶) به‌روزرسانی sequence در PostgreSQL
         if dialect == "postgresql":
             db.execute(
                 text(
@@ -802,24 +823,16 @@ def change_user_id_by_gm(
 
         db.commit()
         db.expire_all()
+    except ApiError:
+        db.rollback()
+        raise
     except Exception as exc:
         db.rollback()
-        if dialect == "sqlite":
-            try:
-                db.execute(text("PRAGMA foreign_keys = ON"))
-            except Exception:
-                pass
         raise ApiError(
             "USER_ID_CHANGE_FAILED",
             f"خطا در تغییر شناسه کاربر: {exc}",
             http_status=500,
         )
-    finally:
-        if dialect == "sqlite":
-            try:
-                db.execute(text("PRAGMA foreign_keys = ON"))
-            except Exception:
-                pass
 
     # ثبت در لاگ ممیزی (از شناسه جدید ادمین اگر خودش را تغییر داده باشد استفاده کن)
     actor_id = new_id if admin_id == user_id else admin_id
