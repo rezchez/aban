@@ -59,6 +59,10 @@ export interface AccountOption {
   id: number;
   code: string;
   name: string;
+  parentId?: number | null;
+  depth?: number;
+  path?: string;
+  hasChildren?: boolean;
 }
 
 export interface JournalRowForm {

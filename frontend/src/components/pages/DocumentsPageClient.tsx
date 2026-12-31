@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DataTable, type DataTableColumn } from "@/components/common/DataTable";
+import { JalaliDatePicker } from "@/components/common/JalaliDatePicker";
+import { AccountTreePicker } from "@/components/common/AccountTreePicker";
 const DocumentOrganizationModal = dynamic(
   () =>
     import("@/components/documents/DocumentOrganizationModal").then(
@@ -203,17 +205,35 @@ export default function DocumentsPage() {
     )
       .then((res) => {
         const flat: AccountOption[] = [];
-        const walk = (nodes: Array<{ id: number; code?: string; name?: string; children?: unknown[] }>) => {
+        const walk = (
+          nodes: Array<{ id: number; code?: string; name?: string; children?: unknown[] }>,
+          parentId: number | null,
+          depth: number,
+          parentPath: string
+        ) => {
           for (const n of nodes) {
+            const kids = Array.isArray(n.children)
+              ? (n.children as Array<{ id: number; code?: string; name?: string; children?: unknown[] }>)
+              : [];
+            const code = n.code || "";
+            const path = code ? `${parentPath}/${code}` : parentPath;
             if (n.id && n.name) {
-              flat.push({ id: n.id, code: n.code || "", name: n.name });
+              flat.push({
+                id: n.id,
+                code,
+                name: n.name,
+                parentId,
+                depth,
+                path: path ? `${path}/` : undefined,
+                hasChildren: kids.length > 0,
+              });
             }
-            if (Array.isArray(n.children)) {
-              walk(n.children as Array<{ id: number; code?: string; name?: string; children?: unknown[] }>);
+            if (kids.length > 0) {
+              walk(kids, n.id, depth + 1, path);
             }
           }
         };
-        if (Array.isArray(res?.items)) walk(res.items);
+        if (Array.isArray(res?.items)) walk(res.items, null, 0, "");
         setAccounts(flat);
       })
       .catch(() => {
@@ -546,6 +566,24 @@ export default function DocumentsPage() {
     } finally {
       setDetailLoading(false);
     }
+  };
+
+  const sanitizeNumericInput = (val: string): string => {
+    const cleaned = val
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[^\d.]/g, "");
+    const parts = cleaned.split(".");
+    if (parts.length <= 1) return cleaned;
+    return `${parts[0]}.${parts.slice(1).join("")}`;
+  };
+
+  const formatNumericDisplay = (val: string): string => {
+    const cleaned = sanitizeNumericInput(val);
+    if (!cleaned) return "";
+    const [intPart, decPart] = cleaned.split(".");
+    const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
   };
 
   const formTotals = useMemo(() => {
@@ -1199,13 +1237,10 @@ export default function DocumentsPage() {
                       <label className="mb-1 block text-xs font-medium text-slate-700">
                         تاریخ سند <span className="text-[10px] font-normal text-slate-400">(شمسی؛ مثال ۱۴۰۵/۰۱/۱۷)</span>
                       </label>
-                      <input
-                        type="text"
+                      <JalaliDatePicker
                         value={formDate}
-                        onChange={(e) => setFormDate(e.target.value)}
+                        onChange={setFormDate}
                         placeholder="1405/01/01"
-                        dir="ltr"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500"
                       />
                     </div>
                     <div className="flex items-end pb-2">
@@ -1333,56 +1368,56 @@ export default function DocumentsPage() {
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                           <div className="sm:col-span-4">
                             <label className="mb-1 block text-[11px] text-slate-500">حساب</label>
-                            <select
+                            <AccountTreePicker
+                              accounts={accounts}
                               value={row.account_id}
-                              onChange={(e) =>
+                              onChange={(nextAccountId) =>
                                 setFormRows((prev) =>
                                   prev.map((r) =>
-                                    r.key === row.key ? { ...r, account_id: e.target.value } : r
+                                    r.key === row.key
+                                      ? { ...r, account_id: nextAccountId }
+                                      : r
                                   )
                                 )
                               }
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
-                            >
-                              <option value="">انتخاب حساب...</option>
-                              {accounts.map((acc) => (
-                                <option key={acc.id} value={acc.id}>
-                                  {acc.code ? `${acc.code} – ` : ""}
-                                  {acc.name}
-                                </option>
-                              ))}
-                            </select>
+                            />
                           </div>
                           <div className="sm:col-span-2">
                             <label className="mb-1 block text-[11px] text-slate-500">بدهکار</label>
                             <input
                               type="text"
-                              value={row.debit}
-                              onChange={(e) =>
+                              inputMode="decimal"
+                              dir="ltr"
+                              value={formatNumericDisplay(row.debit)}
+                              onChange={(e) => {
+                                const cleaned = sanitizeNumericInput(e.target.value);
                                 setFormRows((prev) =>
                                   prev.map((r) =>
-                                    r.key === row.key ? { ...r, debit: e.target.value } : r
+                                    r.key === row.key ? { ...r, debit: cleaned } : r
                                   )
-                                )
-                              }
+                                );
+                              }}
                               placeholder="0"
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-left text-xs tabular-nums outline-none focus:border-blue-500"
                             />
                           </div>
                           <div className="sm:col-span-2">
                             <label className="mb-1 block text-[11px] text-slate-500">بستانکار</label>
                             <input
                               type="text"
-                              value={row.credit}
-                              onChange={(e) =>
+                              inputMode="decimal"
+                              dir="ltr"
+                              value={formatNumericDisplay(row.credit)}
+                              onChange={(e) => {
+                                const cleaned = sanitizeNumericInput(e.target.value);
                                 setFormRows((prev) =>
                                   prev.map((r) =>
-                                    r.key === row.key ? { ...r, credit: e.target.value } : r
+                                    r.key === row.key ? { ...r, credit: cleaned } : r
                                   )
-                                )
-                              }
+                                );
+                              }}
                               placeholder="0"
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-left text-xs tabular-nums outline-none focus:border-blue-500"
                             />
                           </div>
                           <div className="sm:col-span-4">
