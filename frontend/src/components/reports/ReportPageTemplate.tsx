@@ -182,23 +182,25 @@ export function ReportPageTemplate({
         }
       }
       const qs = params.toString();
+      const headers = { "X-Business-ID": String(businessId) };
       let res: unknown;
       if (method === "POST") {
         try {
           res = await apiRequest<unknown>(resolvedUrl, {
             method: "POST",
+            headers,
             body: JSON.stringify(payload),
           });
         } catch (postErr) {
           const msg = postErr instanceof Error ? postErr.message : "";
           if (msg.includes("405") || msg.includes("Method Not Allowed")) {
-            res = await apiRequest<unknown>(`${resolvedUrl}${qs ? `?${qs}` : ""}`);
+            res = await apiRequest<unknown>(`${resolvedUrl}${qs ? `?${qs}` : ""}`, { headers });
           } else {
             throw postErr;
           }
         }
       } else {
-        res = await apiRequest<unknown>(`${resolvedUrl}${qs ? `?${qs}` : ""}`);
+        res = await apiRequest<unknown>(`${resolvedUrl}${qs ? `?${qs}` : ""}`, { headers });
       }
       setRawData(res);
       setRows(extractRowsRef.current(res));
