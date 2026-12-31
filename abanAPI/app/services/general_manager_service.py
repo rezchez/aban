@@ -189,10 +189,14 @@ def list_users(
     query: Optional[str] = None,
     is_active: Optional[bool] = None,
     role: Optional[str] = None,
+    sort_by: Optional[str] = "id",
+    sort_desc: bool = True,
+    created_from: Optional[str] = None,
+    created_to: Optional[str] = None,
     page: int = 1,
     limit: int = 20,
 ) -> Dict[str, Any]:
-    """دریافت لیست کاربران با امکان جستجو، فیلتر وضعیت و نقش و صفحه‌بندی"""
+    """دریافت لیست کاربران با امکان جستجو، فیلتر وضعیت و نقش، بازه تاریخ، مرتب‌سازی و صفحه‌بندی"""
     page = max(1, page)
     limit = max(1, min(limit, 100))
     offset = (page - 1) * limit
@@ -200,18 +204,44 @@ def list_users(
     stmt = select(User)
 
     if query:
-        like_expr = f"%{query.strip()}%"
-        stmt = stmt.where(
-            or_(
-                User.first_name.ilike(like_expr),
-                User.last_name.ilike(like_expr),
-                User.email.ilike(like_expr),
-                User.mobile.ilike(like_expr),
-            )
-        )
+        raw_q = query.strip()
+        p_digits = "۰۱۲۳۴۵۶۷۸۹"
+        a_digits = "٠١٢٣٤٥٦٧٨٩"
+        norm_q = raw_q
+        for i in range(10):
+            norm_q = norm_q.replace(p_digits[i], str(i)).replace(a_digits[i], str(i))
+        like_expr = f"%{norm_q}%"
+        search_conds = [
+            User.first_name.ilike(f"%{raw_q}%"),
+            User.last_name.ilike(f"%{raw_q}%"),
+            User.email.ilike(like_expr),
+            User.mobile.ilike(like_expr),
+        ]
+        # Support searching Iranian mobile with 09... or +989...
+        digits_only = "".join(ch for ch in norm_q if ch.isdigit())
+        if len(digits_only) >= 4:
+            search_conds.append(User.mobile.ilike(f"%{digits_only[-9:]}%"))
+        if norm_q.lstrip("#").isdigit():
+            search_conds.append(User.id == int(norm_q.lstrip("#")))
+        stmt = stmt.where(or_(*search_conds))
 
     if is_active is not None:
         stmt = stmt.where(User.is_active == is_active)
+
+    if created_from:
+        try:
+            dt_from = datetime.fromisoformat(created_from.strip())
+            stmt = stmt.where(User.created_at >= dt_from)
+        except Exception:
+            pass
+    if created_to:
+        try:
+            dt_to = datetime.fromisoformat(created_to.strip())
+            if len(created_to.strip()) == 10:
+                dt_to = dt_to + timedelta(days=1)
+            stmt = stmt.where(User.created_at < dt_to)
+        except Exception:
+            pass
 
     if role:
         r = role.strip().lower()
@@ -230,8 +260,18 @@ def list_users(
     count_stmt = select(func.count()).select_from(stmt.subquery())
     total = db.scalar(count_stmt) or 0
 
-    # واکشی رکوردها
-    stmt = stmt.order_by(User.id.desc()).offset(offset).limit(limit)
+    # مرتب‌سازی سمت سرور
+    sort_key = (sort_by or "id").strip().lower()
+    if sort_key == "name":
+        order_col = User.first_name
+    elif sort_key == "created_at":
+        order_col = User.created_at
+    elif sort_key == "last_activity_at":
+        order_col = User.last_activity_at
+    else:
+        order_col = User.id
+
+    stmt = stmt.order_by(order_col.desc() if sort_desc else order_col.asc()).offset(offset).limit(limit)
     users = db.execute(stmt).scalars().all()
 
     items = []
@@ -436,6 +476,11 @@ def create_user_by_gm(
     password = data.get("password")
     first_name = data.get("first_name")
     last_name = data.get("last_name")
+    full_name = data.get("full_name")
+    if full_name is not None and not first_name and not last_name:
+        parts = str(full_name).strip().split(None, 1)
+        first_name = parts[0] if parts else None
+        last_name = parts[1] if len(parts) > 1 else None
     is_active = data.get("is_active", True)
     is_gm = data.get("is_general_manager", False)
     app_permissions = dict(data.get("app_permissions") or {})
@@ -526,6 +571,15 @@ def update_user_by_gm(
         "bale_chat_id": user.bale_chat_id,
     }
 
+    if "full_name" in data and "first_name" not in data and "last_name" not in data:
+        fn = (data["full_name"] or "").strip() if data["full_name"] is not None else ""
+        if fn:
+            parts = fn.split(None, 1)
+            user.first_name = parts[0]
+            user.last_name = parts[1] if len(parts) > 1 else None
+        else:
+            user.first_name = None
+            user.last_name = None
     if "first_name" in data:
         val = (data["first_name"] or "").strip() if data["first_name"] is not None else None
         user.first_name = val or None
@@ -617,6 +671,193 @@ def update_user_by_gm(
 
     _invalidate_users_cache()
     return get_user_detail(db, user.id)
+
+
+def change_user_id_by_gm(
+    db: Session,
+    admin_id: int,
+    user_id: int,
+    new_id: int,
+    reason: Optional[str] = None,
+    dry_run: bool = False,
+    request: Optional[Request] = None,
+) -> Dict[str, Any]:
+    """تغییر امن شناسه عددی کاربر (Primary Key) همراه با به‌روزرسانی تمام کلیدهای خارجی وابسته."""
+    from sqlalchemy import inspect, text
+
+    if new_id <= 0:
+        raise ApiError("INVALID_INPUT", "شناسه جدید باید عدد صحیح مثبت و بزرگ‌تر از صفر باشد", http_status=400)
+    if new_id == user_id:
+        raise ApiError("INVALID_INPUT", "شناسه جدید با شناسه فعلی یکسان است", http_status=400)
+
+    user = db.get(User, user_id)
+    if not user:
+        raise ApiError("USER_NOT_FOUND", "کاربر مورد نظر یافت نشد", http_status=404)
+
+    conflict = db.get(User, new_id)
+    if conflict:
+        raise ApiError(
+            "USER_ID_EXISTS",
+            f"شناسه #{new_id} قبلاً برای کاربر دیگری ثبت شده است",
+            http_status=409,
+        )
+
+    is_target_gm = bool(
+        (user.app_permissions or {}).get("superadmin")
+        or (user.app_permissions or {}).get("general_manager")
+        or (user.app_permissions or {}).get("مدیر کل")
+    )
+    warning_msg = None
+    if user_id == 1 or is_target_gm:
+        warning_msg = "هشدار: این کاربر مدیر کل / کاربر #1 است. تغییر شناسه تمام نشست‌های فعال او را باطل می‌کند."
+
+    # پیدا کردن تمام ستون‌های وابسته (Foreign Key) به users.id به‌صورت پویا
+    bind = db.get_bind()
+    dialect = bind.dialect.name if bind is not None else ""
+    fk_refs: List[Tuple[str, str]] = []
+    try:
+        inspector = inspect(bind)
+        for table_name in inspector.get_table_names():
+            if table_name == "users":
+                continue
+            for fk in inspector.get_foreign_keys(table_name):
+                if fk.get("referred_table") == "users" and fk.get("referred_columns") == ["id"]:
+                    for col in fk.get("constrained_columns", []):
+                        pair = (table_name, col)
+                        if pair not in fk_refs:
+                            fk_refs.append(pair)
+    except Exception:
+        # fallback برای متادیتا در صورت نبود پشتیبانی inspector
+        from adapters.db.models.base import Base
+        for table in Base.metadata.tables.values():
+            if table.name == "users":
+                continue
+            for col in table.columns:
+                for fk in col.foreign_keys:
+                    if fk.column.table.name == "users" and fk.column.name == "id":
+                        pair = (table.name, col.name)
+                        if pair not in fk_refs:
+                            fk_refs.append(pair)
+
+    affected_tables: List[Dict[str, Any]] = []
+    total_affected = 0
+    for table_name, col_name in fk_refs:
+        try:
+            cnt = db.execute(
+                text(f'SELECT COUNT(*) FROM "{table_name}" WHERE "{col_name}" = :old_id'),
+                {"old_id": user_id},
+            ).scalar() or 0
+            if cnt > 0:
+                affected_tables.append({"table": table_name, "column": col_name, "count": int(cnt)})
+                total_affected += int(cnt)
+        except Exception:
+            continue
+
+    if dry_run:
+        return {
+            "dry_run": True,
+            "old_id": user_id,
+            "new_id": new_id,
+            "user_name": f"{user.first_name or ''} {user.last_name or ''}".strip() or "بدون نام",
+            "total_dependent_records": total_affected,
+            "affected_tables": affected_tables,
+            "warning": warning_msg,
+        }
+
+    # ابطال نشست‌های فعال قبل از تغییر شناسه و flush فوری روی دیتابیس
+    revoked_sessions = _revoke_all_user_api_keys(db, user_id)
+    if revoked_sessions:
+        db.flush()
+
+    try:
+        if dialect == "sqlite":
+            db.execute(text("PRAGMA foreign_keys = OFF"))
+        elif dialect == "postgresql":
+            db.execute(text("SET CONSTRAINTS ALL DEFERRED"))
+
+        # بروزرسانی primary key کاربر
+        db.execute(
+            text('UPDATE "users" SET "id" = :new_id, "updated_at" = :now WHERE "id" = :old_id'),
+            {"new_id": new_id, "old_id": user_id, "now": datetime.utcnow()},
+        )
+
+        # بروزرسانی تمام کلیدهای خارجی وابسته
+        for item in affected_tables:
+            t_name = item["table"]
+            c_name = item["column"]
+            db.execute(
+                text(f'UPDATE "{t_name}" SET "{c_name}" = :new_id WHERE "{c_name}" = :old_id'),
+                {"new_id": new_id, "old_id": user_id},
+            )
+
+        # به‌روزرسانی sequence در PostgreSQL
+        if dialect == "postgresql":
+            db.execute(
+                text(
+                    "SELECT setval(pg_get_serial_sequence('users', 'id'), "
+                    "GREATEST((SELECT COALESCE(MAX(id), 1) FROM users), :new_id), true)"
+                ),
+                {"new_id": new_id},
+            )
+
+        db.commit()
+        db.expire_all()
+    except Exception as exc:
+        db.rollback()
+        if dialect == "sqlite":
+            try:
+                db.execute(text("PRAGMA foreign_keys = ON"))
+            except Exception:
+                pass
+        raise ApiError(
+            "USER_ID_CHANGE_FAILED",
+            f"خطا در تغییر شناسه کاربر: {exc}",
+            http_status=500,
+        )
+    finally:
+        if dialect == "sqlite":
+            try:
+                db.execute(text("PRAGMA foreign_keys = ON"))
+            except Exception:
+                pass
+
+    # ثبت در لاگ ممیزی (از شناسه جدید ادمین اگر خودش را تغییر داده باشد استفاده کن)
+    actor_id = new_id if admin_id == user_id else admin_id
+    log_activity(
+        db=db,
+        user_id=actor_id,
+        category="admin",
+        action="change_user_id",
+        description=f"تغییر شناسه عددی کاربر از #{user_id} به #{new_id} توسط مدیر کل",
+        entity_type="user",
+        entity_id=new_id,
+        before_data={"id": user_id},
+        after_data={
+            "id": new_id,
+            "reason": (reason or "").strip() or None,
+            "revoked_sessions": revoked_sessions,
+            "total_dependent_records": total_affected,
+        },
+        request=request,
+    )
+
+    _invalidate_users_cache()
+    try:
+        cache = get_cache()
+        cache.delete(f"user:{user_id}")
+        cache.delete(f"user:{new_id}")
+    except Exception:
+        pass
+
+    return {
+        "old_id": user_id,
+        "new_id": new_id,
+        "revoked_sessions": revoked_sessions,
+        "total_dependent_records": total_affected,
+        "affected_tables": affected_tables,
+        "warning": warning_msg,
+        "message": f"شناسه کاربر با موفقیت از #{user_id} به #{new_id} تغییر یافت. تمام نشست‌های فعال کاربر باطل شدند.",
+    }
 
 
 def suspend_user(

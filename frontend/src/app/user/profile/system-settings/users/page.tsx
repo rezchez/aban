@@ -37,6 +37,7 @@ import {
   RotateCcw,
   ChevronRight,
   ChevronLeft,
+  Download,
 } from "lucide-react";
 import { ProfileShell } from "@/components/profile/ProfileShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,6 +51,34 @@ import {
 
 type TabKey = "users" | "workgroups" | "roles" | "audit";
 
+function toEnglishDigits(input: string): string {
+  const persian = "۰۱۲۳۴۵۶۷۸۹";
+  const arabic = "٠١٢٣٤٥٦٧٨٩";
+  let out = input;
+  for (let i = 0; i < 10; i++) {
+    out = out.replaceAll(persian[i], String(i)).replaceAll(arabic[i], String(i));
+  }
+  return out;
+}
+
+function formatIranMobile(mobile?: string | null): string {
+  if (!mobile) return "";
+  const cleaned = toEnglishDigits(mobile).replace(/[\s\-()]/g, "");
+  if (cleaned.startsWith("+98") && cleaned.length === 13) {
+    return "0" + cleaned.slice(3);
+  }
+  if (cleaned.startsWith("0098") && cleaned.length === 14) {
+    return "0" + cleaned.slice(4);
+  }
+  if (cleaned.startsWith("98") && cleaned.length === 12) {
+    return "0" + cleaned.slice(2);
+  }
+  if (cleaned.length === 10 && cleaned.startsWith("9")) {
+    return "0" + cleaned;
+  }
+  return cleaned;
+}
+
 export default function SystemUsersPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>("users");
@@ -58,8 +87,43 @@ export default function SystemUsersPage() {
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"" | "active" | "suspended">("");
+  const [roleFilter, setRoleFilter] = useState<string>("");
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [onlineCount, setOnlineCount] = useState<number | null>(null);
+
+  // Sync initial filters from URL query string
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const q = sp.get("q");
+    const st = sp.get("status");
+    const rl = sp.get("role");
+    const pg = Number(sp.get("page"));
+    const lm = Number(sp.get("limit"));
+    if (q) setSearch(q);
+    if (st === "active" || st === "suspended") setStatusFilter(st);
+    if (rl) setRoleFilter(rl);
+    if (Number.isInteger(pg) && pg > 0) setPage(pg);
+    if ([10, 20, 25, 50, 100].includes(lm)) setPageSize(lm);
+  }, []);
+
+  // Persist filters in URL query string
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams();
+    if (search.trim()) sp.set("q", search.trim());
+    if (statusFilter) sp.set("status", statusFilter);
+    if (roleFilter) sp.set("role", roleFilter);
+    if (page > 1) sp.set("page", String(page));
+    if (pageSize !== 20) sp.set("limit", String(pageSize));
+    const qs = sp.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [search, statusFilter, roleFilter, page, pageSize]);
 
   // Workgroups tab state
   const [workgroups, setWorkgroups] = useState<Record<string, unknown>[]>([]);
@@ -106,6 +170,18 @@ export default function SystemUsersPage() {
   const [formSuperAdmin, setFormSuperAdmin] = useState(false);
   const [savingUser, setSavingUser] = useState(false);
 
+  // Change user ID state (inside edit modal)
+  const [formNewUserId, setFormNewUserId] = useState("");
+  const [formIdReason, setFormIdReason] = useState("");
+  const [idDryRunResult, setIdDryRunResult] = useState<{
+    old_id: number;
+    new_id: number;
+    total_dependent_records: number;
+    affected_tables: { table: string; column: string; count: number }[];
+    warning?: string | null;
+  } | null>(null);
+  const [checkingIdDryRun, setCheckingIdDryRun] = useState(false);
+
   const [detailUser, setDetailUser] = useState<Record<string, unknown> | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
@@ -114,23 +190,150 @@ export default function SystemUsersPage() {
     setTimeout(() => setToast(null), 2800);
   }
 
+  function handleCopyText(text: string, label = "مقدار") {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(() => {
+      showToast(`${label} کپی شد.`);
+    }).catch(() => {});
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setUserEditorOpen(false);
+        setPasswordModalUser(null);
+        setDetailUser(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const loadUsers = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const [res, online] = await Promise.all([
-        adminUsersApi.listUsers({ page, limit: 20, q: search }),
+        adminUsersApi.listUsers({
+          page,
+          limit: pageSize,
+          q: toEnglishDigits(search),
+          is_active:
+            statusFilter === "active"
+              ? true
+              : statusFilter === "suspended"
+              ? false
+              : undefined,
+          role: roleFilter || undefined,
+        }),
         adminUsersApi.getOnlineCount(5),
       ]);
       setUsers(res.items);
       setTotal(res.total);
       setOnlineCount(online);
+      setSelectedIds([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در دریافت لیست کاربران");
     } finally {
       setLoading(false);
     }
-  }, [page, search]);
+  }, [page, pageSize, search, statusFilter, roleFilter]);
+
+  function handleClearFilters() {
+    setSearch("");
+    setStatusFilter("");
+    setRoleFilter("");
+    setPage(1);
+  }
+
+  function toggleSelectUser(userId: number) {
+    setSelectedIds((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    );
+  }
+
+  function toggleSelectAll() {
+    if (selectedIds.length === users.length && users.length > 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(users.map((u) => u.id));
+    }
+  }
+
+  async function handleBulkAction(action: "activate" | "suspend") {
+    if (selectedIds.length === 0) return;
+    setBulkBusy(true);
+    setError(null);
+    let ok = 0;
+    const failed: number[] = [];
+    for (const id of selectedIds) {
+      try {
+        if (action === "activate") {
+          await adminUsersApi.activateUser(id);
+        } else {
+          await adminUsersApi.suspendUser(id, "تعلیق گروهی توسط مدیر سیستم");
+        }
+        ok++;
+      } catch {
+        failed.push(id);
+      }
+    }
+    setBulkBusy(false);
+    setSelectedIds([]);
+    if (failed.length === 0) {
+      showToast(
+        `${ok} کاربر با موفقیت ${action === "activate" ? "فعال" : "تعلیق"} شدند.`
+      );
+    } else {
+      setError(
+        `${ok} کاربر موفق و ${failed.length} کاربر ناموفق بودند (${failed.map((x) => `#${x}`).join(", ")}).`
+      );
+    }
+    await loadUsers();
+  }
+
+  function handleExportCsv() {
+    const source =
+      selectedIds.length > 0
+        ? users.filter((u) => selectedIds.includes(u.id))
+        : users;
+    if (source.length === 0) {
+      showToast("کاربری برای خروجی وجود ندارد.");
+      return;
+    }
+    const headers = ["شناسه", "نام کامل", "ایمیل", "موبایل", "وضعیت", "سوپرادمین"];
+    const rows = source.map((u) => {
+      const suspended =
+        u.is_suspended || u.suspended || u.is_active === false || u.active === false;
+      const fullName =
+        u.full_name || `${u.first_name || ""} ${u.last_name || ""}`.trim() || "-";
+      return [
+        String(u.id),
+        fullName,
+        u.email || "",
+        formatIranMobile(u.mobile) || "",
+        suspended ? "معلق" : "فعال",
+        u.is_superadmin ? "بله" : "خیر",
+      ]
+        .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+        .join(",");
+    });
+    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `users-export-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`خروجی CSV برای ${source.length} کاربر آماده شد.`);
+  }
+
+  function handleJumpToAnalyzer(userId: number) {
+    setAnalyzerUserId(String(userId));
+    setActiveTab("roles");
+    showToast(`کاربر #${userId} برای آنالیز دسترسی انتخاب شد.`);
+  }
 
   const loadWorkgroups = useCallback(async () => {
     try {
@@ -185,6 +388,9 @@ export default function SystemUsersPage() {
     setFormMobile("");
     setFormPassword("");
     setFormSuperAdmin(false);
+    setFormNewUserId("");
+    setFormIdReason("");
+    setIdDryRunResult(null);
     setUserEditorOpen(true);
   }
 
@@ -194,8 +400,11 @@ export default function SystemUsersPage() {
       u.full_name || `${u.first_name || ""} ${u.last_name || ""}`.trim()
     );
     setFormEmail(u.email || "");
-    setFormMobile(u.mobile || "");
+    setFormMobile(formatIranMobile(u.mobile));
     setFormPassword("");
+    setFormNewUserId(String(u.id));
+    setFormIdReason("");
+    setIdDryRunResult(null);
     const perms = (u as unknown as { app_permissions?: Record<string, unknown>; is_general_manager?: boolean });
     setFormSuperAdmin(
       Boolean(
@@ -209,28 +418,76 @@ export default function SystemUsersPage() {
     setUserEditorOpen(true);
   }
 
+  async function handlePreviewUserIdChange() {
+    if (!editingUser) return;
+    const parsedNewId = Number(toEnglishDigits(formNewUserId).trim());
+    if (!Number.isInteger(parsedNewId) || parsedNewId <= 0) {
+      setError("شناسه جدید باید عدد صحیح مثبت و بزرگ‌تر از صفر باشد.");
+      return;
+    }
+    if (parsedNewId === editingUser.id) {
+      setIdDryRunResult(null);
+      showToast("شناسه جدید با شناسه فعلی یکسان است.");
+      return;
+    }
+    setCheckingIdDryRun(true);
+    setError(null);
+    try {
+      const res = await adminUsersApi.changeUserId(editingUser.id, {
+        new_id: parsedNewId,
+        reason: formIdReason.trim() || undefined,
+        dry_run: true,
+      });
+      setIdDryRunResult(res);
+    } catch (err) {
+      setIdDryRunResult(null);
+      setError(err instanceof Error ? err.message : "خطا در پیش‌بررسی تغییر شناسه");
+    } finally {
+      setCheckingIdDryRun(false);
+    }
+  }
+
   async function handleSaveUser(e: React.FormEvent) {
     e.preventDefault();
     setSavingUser(true);
     setError(null);
     try {
       if (editingUser) {
+        const cleanedMobile = toEnglishDigits(formMobile).trim();
         await adminUsersApi.updateUser(editingUser.id, {
           full_name: formFullName.trim() || undefined,
           email: formEmail.trim() || undefined,
-          mobile: formMobile.trim() || undefined,
+          mobile: cleanedMobile || undefined,
           is_superadmin: formSuperAdmin,
         });
         await adminUsersApi.updatePermissions(editingUser.id, {
           is_general_manager: formSuperAdmin,
           permissions: { superadmin: formSuperAdmin },
         });
-        showToast("اطلاعات کاربر بروزرسانی شد.");
+
+        const parsedNewId = Number(toEnglishDigits(formNewUserId).trim());
+        if (
+          formNewUserId.trim() !== "" &&
+          Number.isInteger(parsedNewId) &&
+          parsedNewId > 0 &&
+          parsedNewId !== editingUser.id
+        ) {
+          await adminUsersApi.changeUserId(editingUser.id, {
+            new_id: parsedNewId,
+            reason: formIdReason.trim() || undefined,
+            dry_run: false,
+          });
+          showToast(
+            `اطلاعات کاربر ذخیره شد و شناسه از #${editingUser.id} به #${parsedNewId} تغییر یافت.`
+          );
+        } else {
+          showToast("اطلاعات کاربر بروزرسانی شد.");
+        }
       } else {
         await adminUsersApi.createUser({
           full_name: formFullName.trim() || undefined,
           email: formEmail.trim() || undefined,
-          mobile: formMobile.trim() || undefined,
+          mobile: toEnglishDigits(formMobile).trim() || undefined,
           password: formPassword,
           is_superadmin: formSuperAdmin,
         });
@@ -377,7 +634,7 @@ export default function SystemUsersPage() {
 
   return (
     <ProfileShell
-      title="مدیریت جامع کاربران"
+      title="کاربران و دسترسی‌ها"
       onRefresh={() => {
         if (activeTab === "users") loadUsers();
         if (activeTab === "workgroups") loadWorkgroups();
@@ -388,8 +645,11 @@ export default function SystemUsersPage() {
       headerActions={
         <div className="flex items-center gap-2">
           {onlineCount !== null && (
-            <span className="rounded-xl bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600">
-              آنلاین (۵ دقیقه اخیر): {onlineCount}
+            <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="hidden sm:inline">آنلاین (۵ دقیقه اخیر):</span>
+              <span className="sm:hidden">آنلاین:</span>
+              <span>{onlineCount}</span>
             </span>
           )}
           <button
@@ -457,46 +717,248 @@ export default function SystemUsersPage() {
         {/* تب ۱: کاربران */}
         {activeTab === "users" && (
           <Card>
-            <CardHeader className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <CardTitle className="text-sm font-semibold">
-                  لیست کاربران ({total})
-                </CardTitle>
+            <CardHeader className="flex flex-col gap-3 border-b px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <CardTitle className="text-sm font-semibold">
+                    لیست کاربران ({total})
+                  </CardTitle>
+                  <button
+                    type="button"
+                    onClick={openCreateUser}
+                    className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    کاربر جدید
+                  </button>
+                </div>
                 <button
                   type="button"
-                  onClick={openCreateUser}
-                  className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90"
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-1.5 rounded-xl border bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  کاربر جدید
+                  <Download className="h-3.5 w-3.5" />
+                  <span>خروجی CSV</span>
                 </button>
               </div>
-              <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={search}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => {
+                      setPage(1);
+                      setSearch(e.target.value);
+                    }}
+                    placeholder="جستجو نام، شناسه، ایمیل یا موبایل..."
+                    className="w-full rounded-xl border bg-background py-2 pr-9 pl-3 text-xs outline-none focus:border-primary"
+                  />
+                </div>
+                <select
+                  value={statusFilter}
                   onChange={(e) => {
                     setPage(1);
-                    setSearch(e.target.value);
+                    setStatusFilter(e.target.value as "" | "active" | "suspended");
                   }}
-                  placeholder="جستجو نام، ایمیل یا موبایل..."
-                  className="w-full rounded-xl border bg-background py-2 pr-9 pl-3 text-xs outline-none focus:border-primary"
-                />
+                  className="rounded-xl border bg-background px-3 py-2 text-xs outline-none focus:border-primary"
+                >
+                  <option value="">همه وضعیت‌ها</option>
+                  <option value="active">فعال</option>
+                  <option value="suspended">معلق</option>
+                </select>
+                <select
+                  value={roleFilter}
+                  onChange={(e) => {
+                    setPage(1);
+                    setRoleFilter(e.target.value);
+                  }}
+                  className="rounded-xl border bg-background px-3 py-2 text-xs outline-none focus:border-primary"
+                >
+                  <option value="">همه نقش‌ها</option>
+                  <option value="superadmin">سوپرادمین</option>
+                  <option value="support_operator">پشتیبان</option>
+                </select>
+                {(search || statusFilter || roleFilter) && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="rounded-xl border px-3 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    پاک کردن فیلتر
+                  </button>
+                )}
               </div>
+              {selectedIds.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-xs">
+                  <span className="font-medium text-primary">
+                    {selectedIds.length} کاربر انتخاب شده
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={bulkBusy}
+                      onClick={() => handleBulkAction("activate")}
+                      className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-50"
+                    >
+                      فعال‌سازی گروهی
+                    </button>
+                    <button
+                      type="button"
+                      disabled={bulkBusy}
+                      onClick={() => handleBulkAction("suspend")}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-50"
+                    >
+                      تعلیق گروهی
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIds([])}
+                      className="rounded-lg border bg-background px-2.5 py-1 text-[11px] hover:bg-muted"
+                    >
+                      لغو انتخاب
+                    </button>
+                  </div>
+                </div>
+              )}
             </CardHeader>
             <CardContent className="p-0">
               {loading ? (
-                <div className="flex justify-center py-14">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                <div className="divide-y">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <div key={idx} className="flex items-center justify-between gap-4 px-4 py-3.5">
+                      <div className="h-4 w-16 animate-pulse rounded bg-muted" />
+                      <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+                      <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+                      <div className="h-5 w-14 animate-pulse rounded-md bg-muted" />
+                    </div>
+                  ))}
                 </div>
               ) : users.length === 0 ? (
-                <p className="py-12 text-center text-xs text-muted-foreground">
-                  کاربری یافت نشد.
-                </p>
+                <div className="flex flex-col items-center gap-3 py-12 text-center">
+                  <p className="text-xs text-muted-foreground">کاربری با این شرایط یافت نشد.</p>
+                  {(search || statusFilter || roleFilter) && (
+                    <button
+                      type="button"
+                      onClick={handleClearFilters}
+                      className="rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                    >
+                      پاک کردن فیلترها
+                    </button>
+                  )}
+                </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto overscroll-x-contain">
+                  {/* نمایش کارتی در موبایل */}
+                  <div className="divide-y md:hidden">
+                    {users.map((u) => {
+                      const suspended =
+                        u.is_suspended ||
+                        u.suspended ||
+                        u.is_active === false ||
+                        u.active === false;
+                      const displayName =
+                        u.full_name ||
+                        `${u.first_name || ""} ${u.last_name || ""}`.trim() ||
+                        "-";
+                      const contactText = u.email || formatIranMobile(u.mobile) || "-";
+                      return (
+                        <div key={`m-${u.id}`} className="space-y-2.5 p-4">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-mono text-xs font-semibold text-muted-foreground">
+                                  #{u.id}
+                                </span>
+                                <span className="truncate text-sm font-semibold">
+                                  {displayName}
+                                </span>
+                                {u.is_superadmin && (
+                                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
+                                    سوپرادمین
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <span dir="ltr" className="truncate font-mono">
+                                  {contactText}
+                                </span>
+                                {contactText !== "-" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyText(contactText, "اطلاعات تماس")}
+                                    className="rounded p-0.5 hover:bg-muted"
+                                    title="کپی"
+                                  >
+                                    <Copy className="h-3 w-3" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <span
+                              className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-medium ${
+                                suspended
+                                  ? "bg-rose-500/10 text-rose-600"
+                                  : "bg-emerald-500/10 text-emerald-600"
+                              }`}
+                            >
+                              {suspended ? "معلق" : "فعال"}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-end gap-1 border-t pt-2">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDetail(u.id)}
+                              title="مشاهده جزئیات"
+                              className="rounded-lg p-1.5 hover:bg-muted"
+                            >
+                              <Eye className="h-4 w-4 text-primary" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditUser(u)}
+                              title="ویرایش نام، تماس و شناسه"
+                              className="inline-flex items-center gap-1 rounded-lg bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-600 hover:bg-sky-500/20"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                              <span>ویرایش</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSuspend(u)}
+                              title={suspended ? "فعال‌سازی" : "تعلیق"}
+                              className="rounded-lg p-1.5 hover:bg-muted"
+                            >
+                              {suspended ? (
+                                <UserCheck className="h-4 w-4 text-emerald-600" />
+                              ) : (
+                                <UserX className="h-4 w-4 text-amber-600" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPasswordModalUser(u)}
+                              title="تغییر رمز عبور"
+                              className="rounded-lg p-1.5 hover:bg-muted"
+                            >
+                              <KeyRound className="h-4 w-4 text-indigo-600" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u)}
+                              title="حذف کاربر"
+                              className="rounded-lg p-1.5 hover:bg-rose-500/10"
+                            >
+                              <Trash2 className="h-4 w-4 text-rose-600" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* نمایش جدولی در دسکتاپ */}
+                  <div className="hidden overflow-x-auto overscroll-x-contain md:block">
                     <table className="w-full text-right text-xs">
                       <thead className="bg-muted/40 text-muted-foreground">
                         <tr>
@@ -518,9 +980,22 @@ export default function SystemUsersPage() {
                             u.full_name ||
                             `${u.first_name || ""} ${u.last_name || ""}`.trim() ||
                             "-";
+                          const contactText = u.email || formatIranMobile(u.mobile) || "-";
                           return (
                             <tr key={u.id} className="hover:bg-muted/20">
-                              <td className="px-4 py-3 font-mono">#{u.id}</td>
+                              <td className="px-4 py-3 font-mono">
+                                <span className="inline-flex items-center gap-1">
+                                  #{u.id}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyText(String(u.id), "شناسه")}
+                                    className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                    title="کپی شناسه"
+                                  >
+                                    <Copy className="h-3 w-3" />
+                                  </button>
+                                </span>
+                              </td>
                               <td className="px-4 py-3 font-medium">
                                 {displayName}
                                 {u.is_superadmin && (
@@ -530,7 +1005,19 @@ export default function SystemUsersPage() {
                                 )}
                               </td>
                               <td className="px-4 py-3 text-muted-foreground">
-                                {u.email || u.mobile || "-"}
+                                <span dir="ltr" className="inline-flex items-center gap-1.5 font-mono">
+                                  {contactText}
+                                  {contactText !== "-" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyText(contactText, "اطلاعات تماس")}
+                                      className="rounded p-0.5 hover:bg-muted hover:text-foreground"
+                                      title="کپی"
+                                    >
+                                      <Copy className="h-3 w-3" />
+                                    </button>
+                                  )}
+                                </span>
                               </td>
                               <td className="px-4 py-3">
                                 <span
@@ -583,6 +1070,14 @@ export default function SystemUsersPage() {
                                   </button>
                                   <button
                                     type="button"
+                                    onClick={() => handleJumpToAnalyzer(u.id)}
+                                    title="آنالیز دسترسی این کاربر"
+                                    className="rounded-lg p-1.5 hover:bg-muted"
+                                  >
+                                    <FileSearch className="h-3.5 w-3.5 text-teal-600" />
+                                  </button>
+                                  <button
+                                    type="button"
                                     onClick={() => handleImpersonate(u)}
                                     title="ورود به عنوان این کاربر"
                                     className="rounded-lg p-1.5 hover:bg-muted"
@@ -615,10 +1110,27 @@ export default function SystemUsersPage() {
                   </div>
 
                   {/* Pagination */}
-                  <div className="flex items-center justify-between border-t px-4 py-3 text-xs">
-                    <span className="text-muted-foreground">
-                      صفحه {page} از {totalPages}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-xs">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <span>
+                        صفحه {page} از {totalPages}
+                      </span>
+                      <select
+                        value={pageSize}
+                        onChange={(e) => {
+                          setPage(1);
+                          setPageSize(Number(e.target.value));
+                        }}
+                        className="rounded-lg border bg-background px-2 py-1 text-[11px] outline-none focus:border-primary"
+                        aria-label="تعداد ردیف در صفحه"
+                      >
+                        <option value={10}>۱۰ ردیف</option>
+                        <option value={20}>۲۰ ردیف</option>
+                        <option value={25}>۲۵ ردیف</option>
+                        <option value={50}>۵۰ ردیف</option>
+                        <option value={100}>۱۰۰ ردیف</option>
+                      </select>
+                    </div>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
@@ -1035,16 +1547,92 @@ export default function SystemUsersPage() {
                     className="w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
+                {editingUser && (
+                  <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                        شناسه عددی کاربر (مخصوص سوپرادمین)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handlePreviewUserIdChange}
+                        disabled={checkingIdDryRun}
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-background px-2 py-1 text-[11px] font-medium hover:bg-muted disabled:opacity-50"
+                      >
+                        {checkingIdDryRun && <Loader2 className="h-3 w-3 animate-spin" />}
+                        پیش‌بررسی
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      inputMode="numeric"
+                      value={formNewUserId}
+                      onChange={(e) => {
+                        setFormNewUserId(toEnglishDigits(e.target.value));
+                        setIdDryRunResult(null);
+                      }}
+                      placeholder={String(editingUser.id)}
+                      className="w-full rounded-xl border bg-background px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+                    />
+                    {toEnglishDigits(formNewUserId).trim() !== String(editingUser.id) &&
+                      toEnglishDigits(formNewUserId).trim() !== "" && (
+                        <>
+                          <input
+                            type="text"
+                            value={formIdReason}
+                            onChange={(e) => setFormIdReason(e.target.value)}
+                            placeholder="علت تغییر شناسه (اختیاری - ثبت در لاگ ممیزی)"
+                            className="w-full rounded-xl border bg-background px-3 py-1.5 text-xs outline-none focus:border-primary"
+                          />
+                          <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                            قبل: #{editingUser.id} ← بعد: #{toEnglishDigits(formNewUserId).trim()} (تمام نشست‌های فعال کاربر باطل می‌شوند)
+                          </p>
+                        </>
+                      )}
+                    {idDryRunResult && (
+                      <div className="space-y-1 rounded-lg border bg-background p-2 text-[11px]">
+                        <p className="font-medium">
+                          پیش‌بررسی: #{idDryRunResult.old_id} ← #{idDryRunResult.new_id} ({idDryRunResult.total_dependent_records} رکورد وابسته)
+                        </p>
+                        {idDryRunResult.warning && (
+                          <p className="text-rose-600">{idDryRunResult.warning}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {!editingUser && (
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">رمز عبور</label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-medium">رمز عبور</label>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const chars =
+                              "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+                            let pwd = "";
+                            for (let i = 0; i < 12; i++) {
+                              pwd += chars[Math.floor(Math.random() * chars.length)];
+                            }
+                            setFormPassword(pwd);
+                            handleCopyText(pwd, "رمز عبور تصادفی");
+                          }}
+                          className="rounded-lg border bg-background px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-muted"
+                        >
+                          تولید رمز قوی + کپی
+                        </button>
+                      </div>
+                    </div>
                     <input
-                      type="password"
+                      type="text"
+                      dir="ltr"
                       required
                       minLength={6}
                       value={formPassword}
                       onChange={(e) => setFormPassword(e.target.value)}
-                      className="w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                      className="w-full rounded-xl border bg-background px-3 py-2 font-mono text-sm outline-none focus:border-primary"
                     />
                   </div>
                 )}

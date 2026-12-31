@@ -30,6 +30,7 @@ router = APIRouter(
 # ==============================================================================
 
 class CreateUserSchema(BaseModel):
+    full_name: Optional[str] = Field(None, description="نام کامل")
     first_name: Optional[str] = Field(None, description="نام")
     last_name: Optional[str] = Field(None, description="نام خانوادگی")
     mobile: Optional[str] = Field(None, description="شماره موبایل")
@@ -45,6 +46,7 @@ class CreateUserSchema(BaseModel):
 
 
 class UpdateUserSchema(BaseModel):
+    full_name: Optional[str] = Field(None, description="نام کامل")
     first_name: Optional[str] = Field(None, description="نام")
     last_name: Optional[str] = Field(None, description="نام خانوادگی")
     mobile: Optional[str] = Field(None, description="شماره موبایل")
@@ -57,6 +59,12 @@ class UpdateUserSchema(BaseModel):
     bale_chat_id: Optional[int] = Field(None, description="شناسه بله")
     password: Optional[str] = Field(None, description="تغییر اختیاری رمز عبور")
     revoke_existing_sessions: bool = Field(True, description="ابطال نشست‌های قبلی هنگام تغییر رمز")
+
+
+class ChangeUserIdSchema(BaseModel):
+    new_id: int = Field(..., gt=0, description="شناسه عددی جدید کاربر (باید بزرگ‌تر از صفر و غیرتکراری باشد)")
+    reason: Optional[str] = Field(None, max_length=500, description="علت اختیاری تغییر شناسه")
+    dry_run: bool = Field(False, description="پیش‌بررسی تعداد رکوردهای وابسته بدون اعمال تغییر")
 
 
 class SuspendUserSchema(BaseModel):
@@ -317,6 +325,10 @@ def list_users(
     q: Optional[str] = Query(None, description="جستجو در نام، ایمیل یا موبایل"),
     is_active: Optional[bool] = Query(None, description="فیلتر وضعیت فعال یا مسدود"),
     role: Optional[str] = Query(None, description="فیلتر نقش مانند general_manager یا support_operator"),
+    sort_by: Optional[str] = Query("id", description="مرتب‌سازی بر اساس: id, name, created_at, last_activity_at"),
+    sort_desc: bool = Query(True, description="ترتیب نزولی"),
+    created_from: Optional[str] = Query(None, description="تاریخ شروع ثبت‌نام (YYYY-MM-DD)"),
+    created_to: Optional[str] = Query(None, description="تاریخ پایان ثبت‌نام (YYYY-MM-DD)"),
     page: int = Query(1, ge=1, description="شماره صفحه"),
     limit: int = Query(20, ge=1, le=100, description="تعداد در هر صفحه"),
     current_user: AuthContext = Depends(get_current_user),
@@ -328,6 +340,10 @@ def list_users(
         query=q,
         is_active=is_active,
         role=role,
+        sort_by=sort_by,
+        sort_desc=sort_desc,
+        created_from=created_from,
+        created_to=created_to,
         page=page,
         limit=limit,
     )
@@ -384,6 +400,29 @@ def update_user(
         request=request,
     )
     return success_response(data=res, message="اطلاعات کاربر با موفقیت ویرایش شد")
+
+
+@router.post("/users/{user_id}/change-id", summary="تغییر امن شناسه عددی کاربر (مخصوص مدیر کل)")
+@require_superadmin()
+def change_user_id(
+    user_id: int = Path(..., gt=0, description="شناسه فعلی کاربر"),
+    body: ChangeUserIdSchema = Body(...),
+    request: Request = None,
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """تغییر مستقیم شناسه عددی کاربر همراه با پیش‌بررسی (dry_run)، به‌روزرسانی کلیدهای خارجی، ابطال نشست‌ها و ثبت در لاگ ممیزی"""
+    res = gm_service.change_user_id_by_gm(
+        db=db,
+        admin_id=current_user.user.id,
+        user_id=user_id,
+        new_id=body.new_id,
+        reason=body.reason,
+        dry_run=body.dry_run,
+        request=request,
+    )
+    msg = "پیش‌بررسی تغییر شناسه انجام شد" if body.dry_run else res.get("message", "شناسه کاربر با موفقیت تغییر یافت")
+    return success_response(data=res, message=msg)
 
 
 @router.post("/users/{user_id}/suspend", summary="مسدودسازی کاربر و اخراج فوری از سامانه")

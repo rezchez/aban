@@ -49,11 +49,23 @@ export const adminUsersApi = {
     page?: number;
     limit?: number;
     q?: string;
+    is_active?: boolean;
+    role?: string;
+    sort_by?: string;
+    sort_desc?: boolean;
+    created_from?: string;
+    created_to?: string;
   }): Promise<AdminUsersListResponse> {
     const query = new URLSearchParams();
     if (params.page) query.set("page", String(params.page));
     if (params.limit) query.set("limit", String(params.limit));
     if (params.q?.trim()) query.set("q", params.q.trim());
+    if (typeof params.is_active === "boolean") query.set("is_active", String(params.is_active));
+    if (params.role?.trim()) query.set("role", params.role.trim());
+    if (params.sort_by?.trim()) query.set("sort_by", params.sort_by.trim());
+    if (typeof params.sort_desc === "boolean") query.set("sort_desc", String(params.sort_desc));
+    if (params.created_from?.trim()) query.set("created_from", params.created_from.trim());
+    if (params.created_to?.trim()) query.set("created_to", params.created_to.trim());
 
     const res = await settingsRequest<
       AdminUserItem[] | { items?: AdminUserItem[]; total?: number; page?: number; limit?: number }
@@ -117,6 +129,27 @@ export const adminUsersApi = {
     );
   },
 
+  changeUserId(
+    userId: number,
+    payload: { new_id: number; reason?: string; dry_run?: boolean }
+  ) {
+    return settingsRequest<{
+      dry_run?: boolean;
+      old_id: number;
+      new_id: number;
+      user_name?: string;
+      total_dependent_records: number;
+      affected_tables: { table: string; column: string; count: number }[];
+      revoked_sessions?: number;
+      warning?: string | null;
+      message?: string;
+    }>(`/api/v1/admin/general-manager/users/${userId}/change-id`, {
+      invalidatePrefixes: ["/api/v1/admin"],
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   async getOnlineCount(windowMinutes = 5): Promise<number | null> {
     try {
       const res = await settingsRequest<{ recently_active_count?: number }>(
@@ -174,6 +207,16 @@ export const adminUsersApi = {
     return settingsRequest(
       `/api/v1/admin/general-manager/users/${userId}/terminate-sessions`,
       { invalidatePrefixes: ["/api/v1/admin"],
+        method: "POST",
+      }
+    );
+  },
+
+  revokeUserSession(userId: number, keyId: number) {
+    return settingsRequest(
+      `/api/v1/admin/general-manager/users/${userId}/sessions/${keyId}/revoke`,
+      {
+        invalidatePrefixes: ["/api/v1/admin"],
         method: "POST",
       }
     );
