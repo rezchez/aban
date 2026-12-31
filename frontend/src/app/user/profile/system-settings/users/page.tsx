@@ -238,7 +238,7 @@ export default function SystemUsersPage() {
   const [detailUser, setDetailUser] = useState<Record<string, unknown> | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  function showToast(msg: string) {
+  function showToast(msg: string, _type?: "success" | "error" | "info") {
     setToast(msg);
     setTimeout(() => setToast(null), 2800);
   }
