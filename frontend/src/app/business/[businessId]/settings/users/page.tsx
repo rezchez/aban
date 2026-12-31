@@ -73,7 +73,7 @@ const PERM_GROUPS: PermGroup[] = [
   { key: "sms", label: "پیامک", actions: [["history", "تاریخچه پیامک"], ["templates", "مدیریت قالب‌ها"]] },
   { key: "marketplace", label: "بازار افزونه‌ها", actions: [["view", "مشاهده"], ["buy", "خرید افزونه"], ["invoices", "مشاهده فاکتورها"]] },
   { key: "reports", label: "گزارش‌ها", actions: [["view", "مشاهده"], ["export", "خروجی"]] },
-  { key: "hscript", label: "گزارش‌ساز اسکریپتی", actions: [["view", "مشاهده"], ["write", "ویرایش و ساخت"], ["publish", "انتشار"], ["export", "خروجی"], ["schedule", "زمان‌بندی"]] },
+  { key: "hscript", label: "گزارش‌ساز پیشرفته", actions: [["view", "مشاهده"], ["write", "ویرایش و ساخت"], ["publish", "انتشار"], ["export", "خروجی"], ["schedule", "زمان‌بندی"]] },
   { key: "fiscal_years", label: "سال‌های مالی", actions: [["view", "مشاهده"], ["edit", "ویرایش سال جاری"], ["close", "بستن سال"], ["rollback", "بازگشت سال (خطرناک)"]] },
   { key: "warranty", label: "گارانتی و خدمات", actions: [["read", "مشاهده"], ["write", "افزودن/ویرایش"], ["delete", "حذف"], ["manage", "مدیریت"]] },
   { key: "barcode_labels", label: "برچسب بارکد", actions: [["view", "مشاهده"], ["design", "طراحی"], ["print", "چاپ"]] },

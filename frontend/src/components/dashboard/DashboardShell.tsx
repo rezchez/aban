@@ -281,7 +281,7 @@ const BUSINESS_NAV_ITEMS: BusinessNavEntry[] = [
           {
             type: "simple",
             key: "hscript",
-            label: "گزارش پارامتریک",
+            label: "گزارش ساز پیشرفته",
             icon: Code,
             tail: "hscript",
             section: "reports",

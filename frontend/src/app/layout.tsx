@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Vazirmatn } from "next/font/google";
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import { PersianDigitsEnforcer } from "@/components/common/PersianDigitsEnforcer";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -25,6 +26,7 @@ export default async function RootLayout({
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body className="font-sans min-h-screen bg-background text-foreground">
+        <PersianDigitsEnforcer />
         <AuthGuard>{children}</AuthGuard>
       </body>
     </html>

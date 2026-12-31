@@ -43,7 +43,7 @@ const MENU_LABELS: Record<string, string> = {
   reports: "گزارش‌ها",
   "reports/kardex": "کاردکس کالا",
   "group:moadian": "سامانه مودیان",
-  hscript: "اسکریپت‌نویسی",
+  hscript: "گزارش‌ساز پیشرفته",
   payroll: "حقوق و دستمزد",
   "group:crm": "مدیریت مشتریان (CRM)",
   "group:ai": "هوش مصنوعی",
