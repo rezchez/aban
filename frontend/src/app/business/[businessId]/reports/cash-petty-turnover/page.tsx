@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="cash-petty-turnover"
       title="گردش صندوق و تنخواه"
       description="گزارش تراکنش‌های صندوق‌ها و تنخواه‌گردان‌ها"
-      endpoint="/api/v1/businesses/{businessId}/reports/cash-petty-turnover"
+      endpoint="/api/v1/cash-registers/businesses/{businessId}/reports/cash-petty-turnover"
     />
   );
 }

@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="bank-accounts-turnover"
       title="گردش حساب‌های بانکی"
       description="ریز واریزها، برداشت‌ها و مانده حساب‌های بانکی"
-      endpoint="/api/v1/businesses/{businessId}/reports/bank-accounts-turnover"
+      endpoint="/api/v1/bank-accounts/businesses/{businessId}/reports/bank-accounts-turnover"
     />
   );
 }
