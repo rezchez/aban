@@ -148,6 +148,8 @@ export default function BusinessesPage() {
   const router = useRouter();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const requestIdRef = useRef(0);
+  const skipRef = useRef(0);
+  const businessesLengthRef = useRef(0);
 
   const [businesses, setBusinesses] = useState<UserBusinessItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -207,9 +209,10 @@ export default function BusinessesPage() {
       const reqId = ++requestIdRef.current;
 
       if (reset) {
+        skipRef.current = 0;
         setSkip(0);
         setHasMore(false);
-        if (soft && (businesses.length > 0 || query.length > 0)) {
+        if (soft && (businessesLengthRef.current > 0 || query.length > 0)) {
           setSoftRefreshing(true);
           setLoading(false);
         } else {
@@ -222,7 +225,7 @@ export default function BusinessesPage() {
       setError(null);
 
       try {
-        const currentSkip = reset ? 0 : skip;
+        const currentSkip = reset ? 0 : skipRef.current;
         const sortParams =
           mode === "name"
             ? { sort_by: "name", sort_desc: false }
@@ -246,12 +249,18 @@ export default function BusinessesPage() {
         const activeId = getSelectedBusinessId();
 
         if (reset) {
-          setBusinesses(orderForDisplay(filtered, mode, used, activeId));
+          const ordered = orderForDisplay(filtered, mode, used, activeId);
+          businessesLengthRef.current = ordered.length;
+          skipRef.current = filtered.length;
+          setBusinesses(ordered);
           setSkip(filtered.length);
         } else {
-          setBusinesses((prev) =>
-            orderForDisplay([...prev, ...filtered], mode, used, activeId)
-          );
+          skipRef.current += filtered.length;
+          setBusinesses((prev) => {
+            const ordered = orderForDisplay([...prev, ...filtered], mode, used, activeId);
+            businessesLengthRef.current = ordered.length;
+            return ordered;
+          });
           setSkip((prev) => prev + filtered.length);
         }
 
@@ -275,8 +284,7 @@ export default function BusinessesPage() {
         }
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [searchQuery, sortMode, skip, orderForDisplay, businesses.length]
+    [searchQuery, sortMode, orderForDisplay]
   );
 
   useEffect(() => {
@@ -286,7 +294,7 @@ export default function BusinessesPage() {
     }
     fetchBusinesses({ reset: true, soft: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router, fetchBusinesses]);
+  }, [router]);
 
   // Debounced search (320ms, matching Flutter)
   useEffect(() => {
@@ -296,13 +304,13 @@ export default function BusinessesPage() {
       setSearchQuery(next);
       fetchBusinesses({
         reset: true,
-        soft: businesses.length > 0 || next.length > 0,
+        soft: businessesLengthRef.current > 0 || next.length > 0,
         query: next,
       });
     }, 320);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput, fetchBusinesses, searchQuery, businesses.length]);
+  }, [searchInput, searchQuery]);
 
   // Keyboard shortcut: "/" focuses search
   useEffect(() => {
