@@ -114,6 +114,7 @@ export default function DocumentsPage() {
   const [formSaving, setFormSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [rowSearch, setRowSearch] = useState("");
+  const [expandedTafsilKeys, setExpandedTafsilKeys] = useState<Set<string>>(() => new Set());
 
   // Accounts list for journal rows
   const [accounts, setAccounts] = useState<AccountOption[]>([]);
@@ -1192,10 +1193,10 @@ export default function DocumentsPage() {
 
       {/* Create / Edit Document Modal */}
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h3 className="text-base font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-2 backdrop-blur-xs sm:p-4">
+          <div className="flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl sm:max-h-[90dvh]">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-6 sm:py-4">
+              <h3 className="text-sm font-bold text-slate-900 sm:text-base">
                 {formMode === "create"
                   ? "ایجاد سند حسابداری جدید"
                   : `ویرایش سند حسابداری ${formCode || editingDocId}`}
@@ -1209,8 +1210,8 @@ export default function DocumentsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveForm} className="flex flex-1 flex-col overflow-hidden">
-              <div className="flex-1 space-y-5 overflow-y-auto p-6">
+            <form onSubmit={handleSaveForm} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-3 sm:p-6">
                 {formError && (
                   <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                     {formError}
@@ -1486,123 +1487,151 @@ export default function DocumentsPage() {
                             petty_cash_id: "",
                             check_id: "",
                           };
+                          const showFloatingTafsil =
+                            Boolean(row.tafsil2_id) ||
+                            Boolean(row.tafsil3_id) ||
+                            expandedTafsilKeys.has(row.key);
                           return (
-                            <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-                              <div className="sm:col-span-3">
-                                <label className="mb-1 block text-[11px] text-slate-500">نوع تفضیل ۱</label>
-                                <select
-                                  value={tafsil1Type}
-                                  onChange={(e) => {
-                                    const nextType = e.target.value;
-                                    setFormRows((prev) =>
-                                      prev.map((r) =>
-                                        r.key === row.key
-                                          ? {
-                                              ...r,
-                                              ...clearTafsil1,
-                                              ...(nextType === "person" ? { person_id: "" } : {}),
-                                            }
-                                          : r
-                                      )
-                                    );
-                                    if (nextType) {
-                                      // set placeholder selection via first item? No, keep empty until user selects
-                                    }
-                                  }}
-                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
-                                >
-                                  <option value="">بدون تفضیل ۱</option>
-                                  <option value="person">شخص</option>
-                                  <option value="product">کالا</option>
-                                  <option value="bank_account">حساب بانکی</option>
-                                  <option value="cash_register">صندوق</option>
-                                  <option value="petty_cash">تنخواه</option>
-                                  <option value="check">چک</option>
-                                </select>
-                              </div>
-                              <div className="sm:col-span-3">
-                                <label className="mb-1 block text-[11px] text-slate-500">انتخاب تفضیل ۱</label>
-                                <select
-                                  disabled={!tafsil1Type}
-                                  value={tafsil1Value}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setFormRows((prev) =>
-                                      prev.map((r) => {
-                                        if (r.key !== row.key) return r;
-                                        if (tafsil1Type === "person") return { ...r, ...clearTafsil1, person_id: val };
-                                        if (tafsil1Type === "product") return { ...r, ...clearTafsil1, product_id: val };
-                                        if (tafsil1Type === "bank_account") return { ...r, ...clearTafsil1, bank_account_id: val };
-                                        if (tafsil1Type === "cash_register") return { ...r, ...clearTafsil1, cash_register_id: val };
-                                        if (tafsil1Type === "petty_cash") return { ...r, ...clearTafsil1, petty_cash_id: val };
-                                        if (tafsil1Type === "check") return { ...r, ...clearTafsil1, check_id: val };
-                                        return { ...r, ...clearTafsil1 };
-                                      })
-                                    );
-                                  }}
-                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none disabled:bg-slate-100 disabled:text-slate-400"
-                                >
-                                  <option value="">{tafsil1Type ? "انتخاب کنید..." : "ابتدا نوع تفضیل ۱ را انتخاب کنید"}</option>
-                                  {tafsil1Options.map((opt) => (
-                                    <option key={opt.id} value={opt.id}>
-                                      {opt.name}
+                            <div className="mt-2.5 space-y-2.5">
+                              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                                <div className="sm:col-span-4">
+                                  <label className="mb-1 block text-[11px] text-slate-500">نوع تفصیل ۱</label>
+                                  <select
+                                    value={tafsil1Type}
+                                    onChange={(e) => {
+                                      const nextType = e.target.value;
+                                      setFormRows((prev) =>
+                                        prev.map((r) =>
+                                          r.key === row.key
+                                            ? {
+                                                ...r,
+                                                ...clearTafsil1,
+                                                ...(nextType === "person" ? { person_id: "" } : {}),
+                                              }
+                                            : r
+                                        )
+                                      );
+                                    }}
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-blue-500"
+                                  >
+                                    <option value="">بدون تفصیل ۱</option>
+                                    <option value="person">شخص</option>
+                                    <option value="product">کالا</option>
+                                    <option value="bank_account">حساب بانکی</option>
+                                    <option value="cash_register">صندوق</option>
+                                    <option value="petty_cash">تنخواه</option>
+                                    <option value="check">چک</option>
+                                  </select>
+                                </div>
+                                <div className="sm:col-span-8">
+                                  <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+                                    <label className="block text-[11px] text-slate-500">انتخاب تفصیل ۱</label>
+                                    {row.tafsir_label && !tafsil1Value && (
+                                      <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                                        تفصیل قبلی: {row.tafsir_label}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <select
+                                    disabled={!tafsil1Type}
+                                    value={tafsil1Value}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setFormRows((prev) =>
+                                        prev.map((r) => {
+                                          if (r.key !== row.key) return r;
+                                          if (tafsil1Type === "person") return { ...r, ...clearTafsil1, person_id: val };
+                                          if (tafsil1Type === "product") return { ...r, ...clearTafsil1, product_id: val };
+                                          if (tafsil1Type === "bank_account") return { ...r, ...clearTafsil1, bank_account_id: val };
+                                          if (tafsil1Type === "cash_register") return { ...r, ...clearTafsil1, cash_register_id: val };
+                                          if (tafsil1Type === "petty_cash") return { ...r, ...clearTafsil1, petty_cash_id: val };
+                                          if (tafsil1Type === "check") return { ...r, ...clearTafsil1, check_id: val };
+                                          return { ...r, ...clearTafsil1 };
+                                        })
+                                      );
+                                    }}
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
+                                  >
+                                    <option value="">
+                                      {tafsil1Type
+                                        ? "انتخاب کنید..."
+                                        : "ابتدا نوع تفصیل ۱ را انتخاب کنید"}
                                     </option>
-                                  ))}
-                                </select>
+                                    {tafsil1Options.map((opt) => (
+                                      <option key={opt.id} value={opt.id}>
+                                        {opt.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
                               </div>
-                              <div className="sm:col-span-3">
-                                <label className="mb-1 block text-[11px] text-slate-500">تفضیل شناور ۲</label>
-                                <select
-                                  value={row.tafsil2_id}
-                                  onChange={(e) =>
-                                    setFormRows((prev) =>
-                                      prev.map((r) =>
-                                        r.key === row.key ? { ...r, tafsil2_id: e.target.value } : r
-                                      )
-                                    )
+
+                              {showFloatingTafsil ? (
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                                  <div className="sm:col-span-6">
+                                    <label className="mb-1 block text-[11px] text-slate-500">تفصیل شناور ۲</label>
+                                    <select
+                                      value={row.tafsil2_id}
+                                      onChange={(e) =>
+                                        setFormRows((prev) =>
+                                          prev.map((r) =>
+                                            r.key === row.key ? { ...r, tafsil2_id: e.target.value } : r
+                                          )
+                                        )
+                                      }
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-blue-500"
+                                    >
+                                      <option value="">بدون تفصیل ۲</option>
+                                      {tafsil2Options.map((t) => (
+                                        <option key={t.id} value={t.id}>
+                                          {t.code ? `${t.code} – ` : ""}
+                                          {t.name}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div className="sm:col-span-6">
+                                    <label className="mb-1 block text-[11px] text-slate-500">تفصیل شناور ۳</label>
+                                    <select
+                                      value={row.tafsil3_id}
+                                      onChange={(e) =>
+                                        setFormRows((prev) =>
+                                          prev.map((r) =>
+                                            r.key === row.key ? { ...r, tafsil3_id: e.target.value } : r
+                                          )
+                                        )
+                                      }
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-blue-500"
+                                    >
+                                      <option value="">بدون تفصیل ۳</option>
+                                      {tafsil3Options.map((t) => (
+                                        <option key={t.id} value={t.id}>
+                                          {t.code ? `${t.code} – ` : ""}
+                                          {t.name}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedTafsilKeys((prev) => {
+                                      const next = new Set(prev);
+                                      next.add(row.key);
+                                      return next;
+                                    })
                                   }
-                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
                                 >
-                                  <option value="">بدون تفضیل ۲</option>
-                                  {tafsil2Options.map((t) => (
-                                    <option key={t.id} value={t.id}>
-                                      {t.code ? `${t.code} – ` : ""}
-                                      {t.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-                              <div className="sm:col-span-3">
-                                <label className="mb-1 block text-[11px] text-slate-500">تفضیل شناور ۳</label>
-                                <select
-                                  value={row.tafsil3_id}
-                                  onChange={(e) =>
-                                    setFormRows((prev) =>
-                                      prev.map((r) =>
-                                        r.key === row.key ? { ...r, tafsil3_id: e.target.value } : r
-                                      )
-                                    )
-                                  }
-                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none"
-                                >
-                                  <option value="">بدون تفضیل ۳</option>
-                                  {tafsil3Options.map((t) => (
-                                    <option key={t.id} value={t.id}>
-                                      {t.code ? `${t.code} – ` : ""}
-                                      {t.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
+                                  <Plus className="h-3 w-3" />
+                                  افزودن تفصیل شناور (۲ و ۳)
+                                </button>
+                              )}
                             </div>
                           );
                         })()}
-                        {row.tafsir_label ? (
-                          <div className="mt-2 text-[11px] text-slate-500">
-                            تفضیل قبلی:{" "}
-                            <span className="font-medium text-slate-700">{row.tafsir_label}</span>
-                          </div>
-                        ) : null}
                       </div>
                     ))}
                   </div>
@@ -1640,7 +1669,7 @@ export default function DocumentsPage() {
               </div>
 
               {/* Sticky Footer */}
-              <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3">
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 sm:px-6 sm:py-3">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
