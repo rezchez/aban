@@ -1181,7 +1181,9 @@ def delete_user(
     force: bool = False,
     request: Optional[Request] = None,
 ) -> Dict[str, Any]:
-    """حذف کاربر توسط مدیر کل با بررسی عدم وجود کسب‌وکارهای متصل"""
+    """حذف امن کاربر توسط مدیر کل با مدیریت کامل کلیدهای خارجی (FK) و حفظ تاریخچه."""
+    from sqlalchemy import inspect, text
+
     if admin_id == user_id:
         raise ApiError("FORBIDDEN", "مدیر کل نمی‌تواند حساب خود را حذف کند", http_status=400)
 
@@ -1189,7 +1191,7 @@ def delete_user(
     if not user:
         raise ApiError("USER_NOT_FOUND", "کاربر مورد نظر یافت نشد", http_status=404)
 
-    # بررسی مالکیت کسب‌وکارها
+    # بررسی مالکیت کسب‌وکارهای فعال
     owned_count = db.scalar(
         select(func.count(Business.id)).where(Business.owner_id == user.id, Business.deleted_at.is_(None))
     ) or 0
@@ -1201,17 +1203,136 @@ def delete_user(
             http_status=400,
         )
 
-    # ابطال توکن‌ها
-    terminate_user_sessions(db, admin_id, user_id, request=request)
-
-    # حذف دسترسی‌های عضویت در کسب‌وکارها
-    db.execute(
-        BusinessPermission.__table__.delete().where(BusinessPermission.user_id == user_id)
-    )
-
     user_info = f"{user.id} ({user.mobile or user.email})"
-    db.delete(user)
-    db.commit()
+
+    # جداول احراز هویت/تنظیمات شخصی/عضویت که با حذف کاربر قابل پاک‌سازی هستند
+    safe_delete_tables = {
+        "api_keys",
+        "business_permissions",
+        "permission_workgroup_members",
+        "user_passkeys",
+        "webauthn_challenges",
+        "otp_login_sessions",
+        "password_resets",
+        "email_verification_tokens",
+        "mobile_verification_tokens",
+        "user_ui_preferences",
+        "business_user_menu_preferences",
+        "business_user_quick_links",
+        "profile_user_dashboard_layouts",
+        "data_table_user_column_settings",
+        "bale_link_tokens",
+        "messenger_operator_sessions",
+    }
+
+    # ابطال توکن‌ها و پاک‌سازی کش نشست‌ها
+    _revoke_all_user_api_keys(db, user_id)
+    db.flush()
+
+    bind = db.get_bind()
+    inspector = inspect(bind)
+    blocking_refs: List[str] = []
+    nullified_tables: List[Dict[str, Any]] = []
+    deleted_tables: List[Dict[str, Any]] = []
+
+    fk_refs: List[Tuple[str, str]] = []
+    try:
+        for table_name in inspector.get_table_names():
+            for fk in inspector.get_foreign_keys(table_name):
+                if fk.get("referred_table") == "users" and fk.get("referred_columns") == ["id"]:
+                    for col in fk.get("constrained_columns", []):
+                        pair = (table_name, col)
+                        if pair not in fk_refs:
+                            fk_refs.append(pair)
+    except Exception:
+        from adapters.db.session import Base
+        for table in Base.metadata.tables.values():
+            for col in table.columns:
+                for fk in col.foreign_keys:
+                    if fk.column.table.name == "users" and fk.column.name == "id":
+                        pair = (table.name, col.name)
+                        if pair not in fk_refs:
+                            fk_refs.append(pair)
+
+    # نگاشت nullability ستون‌ها برای حفظ تاریخچه
+    col_nullable_map: Dict[Tuple[str, str], bool] = {}
+    for table_name, col_name in fk_refs:
+        try:
+            for col_meta in inspector.get_columns(table_name):
+                if col_meta.get("name") == col_name:
+                    col_nullable_map[(table_name, col_name)] = bool(col_meta.get("nullable", False))
+                    break
+        except Exception:
+            col_nullable_map[(table_name, col_name)] = False
+
+    # بررسی اولیه ارجاعات غیرقابل حذف پیش از هر تغییر مخرب
+    for table_name, col_name in fk_refs:
+        try:
+            cnt = db.execute(
+                text(f'SELECT COUNT(*) FROM "{table_name}" WHERE "{col_name}" = :uid'),
+                {"uid": user_id},
+            ).scalar() or 0
+        except Exception:
+            continue
+        if cnt <= 0:
+            continue
+        is_nullable = col_nullable_map.get((table_name, col_name), False)
+        if table_name not in safe_delete_tables and not is_nullable and not force:
+            blocking_refs.append(f"{table_name}.{col_name} ({int(cnt)})")
+
+    if blocking_refs:
+        db.rollback()
+        raise ApiError(
+            "USER_HAS_DEPENDENCIES",
+            "این کاربر در بخش‌های دیگر سامانه سابقه دارد و حذف کامل آن ممکن نیست. لطفاً به‌جای حذف، حساب را معلق کنید. وابستگی‌ها: "
+            + "، ".join(blocking_refs),
+            http_status=409,
+        )
+
+    try:
+        for table_name, col_name in fk_refs:
+            try:
+                cnt = db.execute(
+                    text(f'SELECT COUNT(*) FROM "{table_name}" WHERE "{col_name}" = :uid'),
+                    {"uid": user_id},
+                ).scalar() or 0
+            except Exception:
+                continue
+            if cnt <= 0:
+                continue
+            is_nullable = col_nullable_map.get((table_name, col_name), False)
+            if table_name in safe_delete_tables:
+                db.execute(
+                    text(f'DELETE FROM "{table_name}" WHERE "{col_name}" = :uid'),
+                    {"uid": user_id},
+                )
+                deleted_tables.append({"table": table_name, "column": col_name, "count": int(cnt)})
+            elif is_nullable:
+                db.execute(
+                    text(f'UPDATE "{table_name}" SET "{col_name}" = NULL WHERE "{col_name}" = :uid'),
+                    {"uid": user_id},
+                )
+                nullified_tables.append({"table": table_name, "column": col_name, "count": int(cnt)})
+            elif force:
+                db.execute(
+                    text(f'DELETE FROM "{table_name}" WHERE "{col_name}" = :uid'),
+                    {"uid": user_id},
+                )
+                deleted_tables.append({"table": table_name, "column": col_name, "count": int(cnt)})
+
+        db.execute(User.__table__.delete().where(User.__table__.c.id == user_id))
+        db.commit()
+        db.expire_all()
+    except ApiError:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise ApiError(
+            "USER_DELETE_FAILED",
+            f"خطا در حذف کاربر به دلیل وابستگی‌های دیتابیس: {exc}",
+            http_status=409,
+        )
 
     log_activity(
         db=db,
@@ -1221,12 +1342,19 @@ def delete_user(
         description=f"حذف کامل کاربر {user_info} توسط مدیر کل",
         entity_type="user",
         entity_id=user_id,
+        after_data={"deleted_refs": deleted_tables, "nullified_refs": nullified_tables},
         request=request,
     )
 
     _invalidate_users_cache()
+    try:
+        get_cache().delete(f"user:{user_id}")
+    except Exception:
+        pass
     return {
         "deleted_user_id": user_id,
+        "deleted_refs": deleted_tables,
+        "nullified_refs": nullified_tables,
         "message": "کاربر با موفقیت به طور کامل حذف شد.",
     }
 
