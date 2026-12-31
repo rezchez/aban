@@ -58,11 +58,17 @@ function buildRequestKey(
   return `${fiscalYearId ?? "none"}::${path}`;
 }
 
+function extractBusinessIdFromPath(path?: string): string | null {
+  if (!path) return null;
+  const match = path.match(/\/businesses\/(\d+)(?:\/|$|\?)/);
+  return match ? match[1] : null;
+}
+
 function buildRequestHeaders(
   fetchOptions: RequestInit,
-  options: { fiscalYearId?: number | null; skipAuth?: boolean }
+  options: { fiscalYearId?: number | null; skipAuth?: boolean; path?: string }
 ): { headers: Record<string, string>; effectiveFiscalYearId: number | null } {
-  const { fiscalYearId, skipAuth } = options;
+  const { fiscalYearId, skipAuth, path } = options;
   const token = skipAuth ? null : getAuthToken();
   const csrfToken =
     !skipAuth && isMutatingMethod(fetchOptions.method) ? getCsrfToken() : null;
@@ -71,6 +77,12 @@ function buildRequestHeaders(
 
   const effectiveFiscalYearId =
     fiscalYearId === undefined ? getSelectedFiscalYearId() : fiscalYearId;
+  const existingHeaders = (fetchOptions.headers as Record<string, string>) || {};
+  const hasBusinessIdHeader =
+    "X-Business-ID" in existingHeaders || "x-business-id" in existingHeaders;
+  const pathBusinessId = !hasBusinessIdHeader
+    ? extractBusinessIdFromPath(path)
+    : null;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `ApiKey ${token}` } : {}),
@@ -78,7 +90,8 @@ function buildRequestHeaders(
     ...(effectiveFiscalYearId != null && effectiveFiscalYearId > 0
       ? { "X-Fiscal-Year-ID": String(effectiveFiscalYearId) }
       : {}),
-    ...((fetchOptions.headers as Record<string, string>) || {}),
+    ...(pathBusinessId ? { "X-Business-ID": pathBusinessId } : {}),
+    ...existingHeaders,
   };
 
   return { headers, effectiveFiscalYearId };
@@ -223,6 +236,7 @@ export async function apiRequest<T>(
   const { headers, effectiveFiscalYearId } = buildRequestHeaders(fetchOptions, {
     fiscalYearId,
     skipAuth,
+    path,
   });
 
   if (isMutatingMethod(method) && !skipCacheInvalidation) {
@@ -338,6 +352,7 @@ export async function apiFetchBlobResponse(
   const { headers } = buildRequestHeaders(fetchOptions, {
     fiscalYearId,
     skipAuth,
+    path,
   });
 
   const { signal, cleanup, didTimeout } = createTimeoutController(
