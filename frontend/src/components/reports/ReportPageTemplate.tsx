@@ -44,6 +44,7 @@ interface ReportPageTemplateProps {
   columns?: ReportColumnDef[];
   showDateFilter?: boolean;
   extraQueryParams?: Record<string, unknown>;
+  filterSlot?: React.ReactNode;
   extractRows?: (data: unknown) => Record<string, unknown>[];
   extractSummary?: (data: unknown) => ReportSummaryCard[];
 }
@@ -87,6 +88,7 @@ export function ReportPageTemplate({
   columns: customColumns,
   showDateFilter = true,
   extraQueryParams,
+  filterSlot,
   extractRows = defaultExtractRows,
   extractSummary,
 }: ReportPageTemplateProps) {
@@ -413,6 +415,7 @@ export function ReportPageTemplate({
               متعادل‌سازی ستون‌ها
             </button>
           </div>
+          {filterSlot ? <div className="mt-3 border-t border-slate-100 pt-3">{filterSlot}</div> : null}
         </div>
 
         {error && (
