@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="item-movements"
       title="گردش کالاها"
       description="خلاصه ورودی‌ها، خروجی‌ها و انتقال‌های کالا"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/item-movements"
+      endpoint="/api/v1/products/businesses/{businessId}/reports/item-movements"
     />
   );
 }

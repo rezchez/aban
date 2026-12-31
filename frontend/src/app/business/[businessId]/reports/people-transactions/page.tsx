@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="people-transactions"
       title="تراکنش‌های اشخاص"
       description="ریز دریافت‌ها، پرداخت‌ها و گردش مالی اشخاص"
-      endpoint="/api/v1/businesses/{businessId}/reports/people-transactions"
+      endpoint="/api/v1/persons/businesses/{businessId}/reports/people-transactions"
     />
   );
 }

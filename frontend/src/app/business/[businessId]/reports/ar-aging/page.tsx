@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="ar-aging"
       title="سنی مطالبات (AR Aging)"
       description="تحلیل سررسید مطالبات مشتریان بر اساس بازه زمانی"
-      endpoint="/api/v1/businesses/{businessId}/reports/ar-aging"
+      endpoint="/api/v1/persons/businesses/{businessId}/reports/ar-aging"
     />
   );
 }

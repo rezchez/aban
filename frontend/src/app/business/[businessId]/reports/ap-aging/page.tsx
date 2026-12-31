@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="ap-aging"
       title="سنی بدهی‌ها (AP Aging)"
       description="تحلیل سررسید بدهی‌های تأمین‌کنندگان بر اساس بازه زمانی"
-      endpoint="/api/v1/businesses/{businessId}/reports/ap-aging"
+      endpoint="/api/v1/persons/businesses/{businessId}/reports/ap-aging"
     />
   );
 }

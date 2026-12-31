@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="creditors"
       title="بستانکاران"
       description="لیست اشخاص و طرف‌حساب‌های بستانکار"
-      endpoint="/api/v1/businesses/{businessId}/reports/creditors"
+      endpoint="/api/v1/persons/businesses/{businessId}/reports/creditors"
     />
   );
 }

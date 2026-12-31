@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="inventory-kardex"
       title="کاردکس کالا"
       description="گردش ورودی و خروجی و مانده تعدادی و ریالی کالا"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/inventory-kardex"
+      endpoint="/api/v1/products/businesses/{businessId}/reports/inventory-kardex"
     />
   );
 }

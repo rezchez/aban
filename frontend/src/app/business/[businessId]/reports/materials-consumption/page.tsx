@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="materials-consumption"
       title="مصرف مواد اولیه"
       description="گزارش مقدار و ارزش مواد مصرف‌شده در تولید"
-      endpoint="/api/v1/businesses/{businessId}/warehouse-reports/materials-consumption"
+      endpoint="/api/v1/businesses/{businessId}/reports/materials-consumption"
     />
   );
 }

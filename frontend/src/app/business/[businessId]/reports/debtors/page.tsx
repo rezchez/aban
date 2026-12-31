@@ -7,7 +7,7 @@ export default function Page() {
       reportKey="debtors"
       title="بدهکاران"
       description="لیست اشخاص و طرف‌حساب‌های بدهکار"
-      endpoint="/api/v1/businesses/{businessId}/reports/debtors"
+      endpoint="/api/v1/persons/businesses/{businessId}/reports/debtors"
     />
   );
 }
