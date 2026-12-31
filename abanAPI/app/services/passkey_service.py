@@ -413,7 +413,27 @@ def _consume_challenge(
 # Public API Service Functions
 # ==============================================================================
 
+_PASSKEY_TABLES_READY = False
+
+
+def _ensure_passkey_tables(db: Session) -> None:
+	"""ایجاد خودکار و ایمن جداول Passkey در صورت اجرا نشدن مهاجرت Alembic."""
+	global _PASSKEY_TABLES_READY
+	if _PASSKEY_TABLES_READY:
+		return
+	try:
+		bind = db.get_bind()
+		if bind is not None:
+			UserPasskey.__table__.create(bind=bind, checkfirst=True)
+			WebAuthnChallenge.__table__.create(bind=bind, checkfirst=True)
+			_PASSKEY_TABLES_READY = True
+	except Exception:
+		# اگر در محیط read-only یا concurrent DDL بود، ادامه بده تا کوئری اصلی خطای دقیق دهد
+		pass
+
+
 def list_user_passkeys(db: Session, user_id: int) -> List[Dict[str, Any]]:
+	_ensure_passkey_tables(db)
 	rows = (
 		db.query(UserPasskey)
 		.filter(UserPasskey.user_id == user_id)
@@ -429,6 +449,7 @@ def create_registration_options(
 	request: Request,
 	ip_address: Optional[str] = None,
 ) -> Dict[str, Any]:
+	_ensure_passkey_tables(db)
 	rp_id, rp_name, expected_origin = resolve_rp_context(request)
 	challenge_bytes = secrets.token_bytes(32)
 	challenge_b64 = b64url_encode(challenge_bytes)
@@ -589,6 +610,7 @@ def create_login_options(
 	identifier: Optional[str] = None,
 	ip_address: Optional[str] = None,
 ) -> Dict[str, Any]:
+	_ensure_passkey_tables(db)
 	rp_id, _, expected_origin = resolve_rp_context(request)
 
 	target_user_id: Optional[int] = None
