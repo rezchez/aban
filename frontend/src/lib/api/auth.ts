@@ -179,4 +179,90 @@ export const authApi = {
       (res) => res.items
     );
   },
+
+  // Passkey / WebAuthn
+  getPasskeyLoginOptions(identifier?: string) {
+    return apiRequest<{
+      challenge_id: string;
+      publicKey: import("@/lib/webauthn").ServerRequestOptions;
+    }>("/api/v1/auth/passkey/login/options", {
+      method: "POST",
+      skipAuth: true,
+      skipCacheInvalidation: true,
+      body: JSON.stringify({ identifier: identifier?.trim() || undefined }),
+    });
+  },
+
+  verifyPasskeyLogin(payload: {
+    challenge_id: string;
+    credential: Record<string, unknown>;
+    device_id?: string;
+  }) {
+    return apiRequest<LoginResponse>("/api/v1/auth/passkey/login/verify", {
+      invalidatePrefixes: ["/api/v1/auth"],
+      method: "POST",
+      skipAuth: true,
+      headers: { "X-Auth-Mode": "cookie" },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  listPasskeys() {
+    return apiRequest<{ items: PasskeyItem[] }>("/api/v1/auth/passkey/list", {
+      method: "GET",
+    });
+  },
+
+  getPasskeyRegisterOptions() {
+    return apiRequest<{
+      challenge_id: string;
+      publicKey: import("@/lib/webauthn").ServerCreationOptions;
+    }>("/api/v1/auth/passkey/register/options", {
+      method: "POST",
+      skipCacheInvalidation: true,
+    });
+  },
+
+  verifyPasskeyRegister(payload: {
+    challenge_id: string;
+    credential: Record<string, unknown>;
+    device_name?: string;
+  }) {
+    return apiRequest<PasskeyItem>("/api/v1/auth/passkey/register/verify", {
+      invalidatePrefixes: ["/api/v1/auth/passkey"],
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  renamePasskey(passkeyId: number, device_name: string) {
+    return apiRequest<PasskeyItem>(`/api/v1/auth/passkey/${passkeyId}`, {
+      invalidatePrefixes: ["/api/v1/auth/passkey"],
+      method: "PATCH",
+      body: JSON.stringify({ device_name }),
+    });
+  },
+
+  deletePasskey(passkeyId: number) {
+    return apiRequest<{ deleted: boolean; id: number }>(
+      `/api/v1/auth/passkey/${passkeyId}`,
+      {
+        invalidatePrefixes: ["/api/v1/auth/passkey"],
+        method: "DELETE",
+      }
+    );
+  },
 };
+
+export interface PasskeyItem {
+  id: number;
+  credential_id: string;
+  device_name: string;
+  transports: string[];
+  backup_eligible: boolean;
+  backup_state: boolean;
+  cose_alg: number;
+  created_at?: string | null;
+  last_used_at?: string | null;
+}
+

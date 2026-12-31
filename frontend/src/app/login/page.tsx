@@ -12,11 +12,17 @@ import {
   Cloud,
   Lock,
   Headphones,
+  Fingerprint,
 } from "lucide-react";
 import { AbanLogo } from "@/components/ui/AbanLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authApi, type CaptchaData, type PublicAuthConfig } from "@/lib/api/auth";
 import { clearLegacyTokenStorage } from "@/lib/auth";
+import {
+  getPasskeyErrorMessage,
+  isPasskeySupported,
+  startPasskeyAuthentication,
+} from "@/lib/webauthn";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,7 +40,32 @@ export default function LoginPage() {
   const [otpSessionId, setOtpSessionId] = useState<string | undefined>(undefined);
 
   const [loading, setLoading] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const [passkeySupported, setPasskeySupported] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPasskeySupported(isPasskeySupported());
+  }, []);
+
+  async function handlePasskeyLogin() {
+    setError(null);
+    setPasskeyLoading(true);
+    try {
+      const optionsRes = await authApi.getPasskeyLoginOptions(identifier.trim() || undefined);
+      const credential = await startPasskeyAuthentication(optionsRes.publicKey);
+      await authApi.verifyPasskeyLogin({
+        challenge_id: optionsRes.challenge_id,
+        credential,
+      });
+      clearLegacyTokenStorage();
+      router.push("/user/profile/dashboard");
+    } catch (err) {
+      setError(getPasskeyErrorMessage(err));
+    } finally {
+      setPasskeyLoading(false);
+    }
+  }
 
   const loadCaptcha = useCallback(async () => {
     setCaptchaLoading(true);
@@ -454,6 +485,30 @@ export default function LoginPage() {
                   </button>
                 )}
               </form>
+            )}
+
+            {passkeySupported && (
+              <div className="space-y-3 pt-1">
+                <div className="relative flex items-center justify-center">
+                  <div className="w-full border-t" />
+                  <span className="absolute bg-card px-2.5 text-[11px] text-muted-foreground">
+                    یا ورود سریع بدون رمز
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={passkeyLoading || loading}
+                  onClick={handlePasskeyLogin}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+                >
+                  {passkeyLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Fingerprint className="h-4 w-4" />
+                  )}
+                  ورود با Passkey (اثر انگشت / چهره)
+                </button>
+              </div>
             )}
           </CardContent>
         </Card>

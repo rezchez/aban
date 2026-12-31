@@ -2263,3 +2263,157 @@ def verify_login_otp(
 	except Exception as e:
 		raise ApiError("LOGIN_FAILED", f"خطا در ورود: {str(e)}", http_status=500)
 
+
+# ==============================================================================
+# Passkey / WebAuthn Endpoints
+# ==============================================================================
+
+from pydantic import BaseModel as _PasskeyBaseModel, Field as _PasskeyField
+from typing import Any as _PasskeyAny, Optional as _PasskeyOptional
+from app.services import passkey_service as _passkey_service
+
+
+class _PasskeyLoginOptionsRequest(_PasskeyBaseModel):
+	identifier: _PasskeyOptional[str] = _PasskeyField(None, description="شماره موبایل یا ایمیل (اختیاری برای ورود بدون نام کاربری)")
+
+
+class _PasskeyLoginVerifyRequest(_PasskeyBaseModel):
+	challenge_id: str = _PasskeyField(..., min_length=4)
+	credential: dict[str, _PasskeyAny]
+	device_id: _PasskeyOptional[str] = None
+
+
+class _PasskeyRegisterVerifyRequest(_PasskeyBaseModel):
+	challenge_id: str = _PasskeyField(..., min_length=4)
+	credential: dict[str, _PasskeyAny]
+	device_name: _PasskeyOptional[str] = _PasskeyField(None, max_length=128)
+
+
+class _PasskeyRenameRequest(_PasskeyBaseModel):
+	device_name: str = _PasskeyField(..., min_length=1, max_length=128)
+
+
+@router.post("/passkey/login/options", summary="دریافت چالش ورود با Passkey (WebAuthn)")
+def passkey_login_options(
+	request: Request,
+	payload: _PasskeyLoginOptionsRequest,
+	db: Session = Depends(get_db),
+) -> dict:
+	enforce_auth_rate_limit(
+		request,
+		db,
+		kind="login_short",
+		error_message="تعداد تلاش‌های ورود بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+	)
+	data = _passkey_service.create_login_options(
+		db=db,
+		request=request,
+		identifier=payload.identifier,
+		ip_address=get_client_ip(request),
+	)
+	return success_response(data, request)
+
+
+@router.post("/passkey/login/verify", summary="تأیید ورود با Passkey (WebAuthn)")
+def passkey_login_verify(
+	request: Request,
+	response: Response,
+	payload: _PasskeyLoginVerifyRequest,
+	db: Session = Depends(get_db),
+) -> dict:
+	enforce_auth_rate_limit(
+		request,
+		db,
+		kind="login_short",
+		error_message="تعداد تلاش‌های ورود بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+	)
+	api_key, expires_at, user_dict = _passkey_service.verify_login_and_issue_session(
+		db=db,
+		challenge_id=payload.challenge_id,
+		credential=payload.credential,
+		device_id=payload.device_id,
+		user_agent=request.headers.get("User-Agent"),
+		ip=get_client_ip(request),
+	)
+	_set_auth_cookies(response, request, api_key)
+	response_data = {"expires_at": expires_at, "user": user_dict}
+	if not _prefers_cookie_only_auth(request):
+		response_data["api_key"] = api_key
+	formatted_data = format_datetime_fields(response_data, request)
+	return success_response(formatted_data, request, message="LOGIN_SUCCESS")
+
+
+@router.get("/passkey/list", summary="لیست Passkeyهای ثبت‌شده کاربر جاری")
+def passkey_list(
+	request: Request,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+) -> dict:
+	items = _passkey_service.list_user_passkeys(db=db, user_id=ctx.user.id)
+	return success_response({"items": items}, request)
+
+
+@router.post("/passkey/register/options", summary="دریافت چالش ثبت Passkey جدید برای کاربر جاری")
+def passkey_register_options(
+	request: Request,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+) -> dict:
+	data = _passkey_service.create_registration_options(
+		db=db,
+		user=ctx.user,
+		request=request,
+		ip_address=get_client_ip(request),
+	)
+	return success_response(data, request)
+
+
+@router.post("/passkey/register/verify", summary="تأیید و ذخیره Passkey جدید کاربر جاری")
+def passkey_register_verify(
+	request: Request,
+	payload: _PasskeyRegisterVerifyRequest,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+) -> dict:
+	item = _passkey_service.verify_and_store_registration(
+		db=db,
+		user=ctx.user,
+		challenge_id=payload.challenge_id,
+		credential=payload.credential,
+		device_name=payload.device_name,
+	)
+	return success_response(item, request, message="Passkey با موفقیت ثبت شد.")
+
+
+@router.patch("/passkey/{passkey_id}", summary="تغییر نام Passkey")
+def passkey_rename(
+	passkey_id: int,
+	request: Request,
+	payload: _PasskeyRenameRequest,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+) -> dict:
+	item = _passkey_service.rename_user_passkey(
+		db=db,
+		user_id=ctx.user.id,
+		passkey_id=passkey_id,
+		device_name=payload.device_name,
+	)
+	return success_response(item, request, message="نام Passkey بروزرسانی شد.")
+
+
+@router.delete("/passkey/{passkey_id}", summary="حذف Passkey")
+def passkey_delete(
+	passkey_id: int,
+	request: Request,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+) -> dict:
+	_passkey_service.delete_user_passkey(
+		db=db,
+		user_id=ctx.user.id,
+		passkey_id=passkey_id,
+	)
+	return success_response({"deleted": True, "id": passkey_id}, request, message="Passkey حذف شد.")
+
+

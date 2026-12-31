@@ -54,6 +54,12 @@ class Settings(BaseSettings):
 	# اگر خالی باشد، در endpoint بازنشانی از header Origin (درخواست مرورگر) استفاده می‌شود
 	app_public_url: str = ""
 
+	# WebAuthn / Passkey
+	# اگر webauthn_rp_id خالی باشد، از Origin/Host درخواست استخراج می‌شود
+	webauthn_rp_id: str | None = None
+	webauthn_rp_name: str = "آبان"
+	webauthn_allowed_origins: list[str] = []
+
 	# CORS — پذیرش هر Origin (API باز برای کلاینت‌های وب/موبایل/ابزارها)
 	# نکته: با allow_origins=["*"] در Starlette باید allow_credentials=False بماند (در app/main.py).
 	cors_allowed_origins: list[str] = ["*"]
