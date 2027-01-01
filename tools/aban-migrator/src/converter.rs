@@ -6,7 +6,7 @@ use crate::model::{
     ProgressUpdate, SqlConfig,
 };
 use anyhow::{bail, Context, Result};
-use chrono::{Datelike, Utc};
+use chrono::{Datelike, NaiveDate, Utc};
 use rust_decimal::Decimal;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -261,6 +261,50 @@ fn jalali_to_gregorian(jy: i32, jm: i32, jd: i32) -> (i32, i32, i32) {
     (gy, gm, gd)
 }
 
+/// Exact Gregorian-to-Jalali conversion (Kazimierz M. Borkowski / JDF algorithm).
+fn gregorian_to_jalali(gy: i32, gm: i32, gd: i32) -> (i32, i32, i32) {
+    let g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let gy2 = if gm > 2 { gy + 1 } else { gy };
+    let mut days = 355666
+        + (365 * gy)
+        + ((gy2 + 3) / 4)
+        - ((gy2 + 99) / 100)
+        + ((gy2 + 399) / 400)
+        + gd
+        + g_d_m[(gm - 1) as usize];
+    let mut jy = -1595 + (33 * (days / 12053));
+    days %= 12053;
+    jy += 4 * (days / 1461);
+    days %= 1461;
+    if days > 365 {
+        jy += (days - 1) / 365;
+        days = (days - 1) % 365;
+    }
+    let (jm, jd) = if days < 186 {
+        (1 + days / 31, 1 + (days % 31))
+    } else {
+        (7 + (days - 186) / 30, 1 + ((days - 186) % 30))
+    };
+    (jy, jm, jd)
+}
+
+/// Exact Gregorian ISO start/end dates for a Jalali (solar) fiscal year.
+fn solar_year_bounds(jy: i32) -> (String, String) {
+    let (sy, sm, sd) = jalali_to_gregorian(jy, 1, 1);
+    let (ny, nm, nd) = jalali_to_gregorian(jy + 1, 1, 1);
+    let end_date = NaiveDate::from_ymd_opt(ny, nm as u32, nd as u32)
+        .and_then(|d| d.pred_opt())
+        .map(|d| d.format("%Y-%m-%d").to_string())
+        .unwrap_or_else(|| format!("{ny:04}-03-20"));
+    (format!("{sy:04}-{sm:02}-{sd:02}"), end_date)
+}
+
+fn parse_iso_date(s: &str) -> Option<(i32, i32, i32)> {
+    let date_part = s.get(..10)?;
+    let d = NaiveDate::parse_from_str(date_part, "%Y-%m-%d").ok()?;
+    Some((d.year(), d.month() as i32, d.day() as i32))
+}
+
 fn infer_account_type(code: &str, name: &str) -> &'static str {
     let lower = name.to_lowercase();
     if lower.contains("درآمد") || lower.contains("فروش") || code.starts_with('4') {
@@ -277,29 +321,31 @@ fn infer_account_type(code: &str, name: &str) -> &'static str {
 }
 
 fn add_default_business_and_fy(bundle: &mut AbnBundle, name: &str, stats: &mut ConversionStats) -> Result<()> {
-    let now = Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S").to_string();
+    let now_dt = Utc::now().naive_utc();
+    let now = now_dt.format("%Y-%m-%dT%H:%M:%S").to_string();
     bundle.push_row(
         "businesses",
         &json!({
             "id": 1,
             "name": name,
-            "business_type": "شرکت",
-            "business_field": "بازرگانی",
+            "business_type": "COMPANY",
+            "business_field": "TRADING",
             "owner_id": 1,
             "default_currency_id": 1,
             "created_at": now,
             "updated_at": now,
         }),
     )?;
-    let year = Utc::now().year();
+    let (jy, _, _) = gregorian_to_jalali(now_dt.year(), now_dt.month() as i32, now_dt.day() as i32);
+    let (start_date, end_date) = solar_year_bounds(jy);
     bundle.push_row(
         "fiscal_years",
         &json!({
             "id": 1,
             "business_id": 1,
-            "title": format!("سال مالی منتقل‌شده ({year})"),
-            "start_date": format!("{year:04}-01-01"),
-            "end_date": format!("{year:04}-12-31"),
+            "title": format!("سال مالی {jy}"),
+            "start_date": start_date,
+            "end_date": end_date,
             "is_last": true,
             "inventory_valuation_method": "FIFO",
             "created_at": now,
@@ -307,6 +353,75 @@ fn add_default_business_and_fy(bundle: &mut AbnBundle, name: &str, stats: &mut C
         }),
     )?;
     stats.fiscal_years = 1;
+    Ok(())
+}
+
+/// Rebuild `fiscal_years` from every distinct Jalali (solar) year present in `documents`
+/// and reassign each document's `fiscal_year_id` to its exact matching fiscal year.
+/// Falls back to keeping the default fiscal year when there are no documents.
+fn finalize_fiscal_years_from_documents(
+    bundle: &mut AbnBundle,
+    stats: &mut ConversionStats,
+) -> Result<()> {
+    let mut doc_years: Vec<Option<i32>> = Vec::new();
+    let mut unique_years: std::collections::BTreeSet<i32> = std::collections::BTreeSet::new();
+
+    if let Some(docs) = bundle.tables.get("documents") {
+        doc_years.reserve(docs.len());
+        for doc in docs {
+            let jy = doc
+                .get("document_date")
+                .and_then(|v| v.as_str())
+                .and_then(parse_iso_date)
+                .map(|(gy, gm, gd)| gregorian_to_jalali(gy, gm, gd).0);
+            if let Some(y) = jy {
+                unique_years.insert(y);
+            }
+            doc_years.push(jy);
+        }
+    }
+
+    if unique_years.is_empty() {
+        return Ok(());
+    }
+
+    let now = Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S").to_string();
+    let sorted_years: Vec<i32> = unique_years.into_iter().collect();
+    let last_year = *sorted_years.last().unwrap();
+    let mut year_to_fy_id: HashMap<i32, i64> = HashMap::new();
+    let mut fy_rows: Vec<Value> = Vec::with_capacity(sorted_years.len());
+
+    for (idx, jy) in sorted_years.iter().enumerate() {
+        let fy_id = (idx + 1) as i64;
+        year_to_fy_id.insert(*jy, fy_id);
+        let (start_date, end_date) = solar_year_bounds(*jy);
+        fy_rows.push(json!({
+            "id": fy_id,
+            "business_id": 1,
+            "title": format!("سال مالی {jy}"),
+            "start_date": start_date,
+            "end_date": end_date,
+            "is_last": *jy == last_year,
+            "inventory_valuation_method": "FIFO",
+            "created_at": now,
+            "updated_at": now,
+        }));
+    }
+
+    let default_fy_id = *year_to_fy_id.get(&last_year).unwrap_or(&1);
+    if let Some(docs) = bundle.tables.get_mut("documents") {
+        for (doc, jy_opt) in docs.iter_mut().zip(doc_years.into_iter()) {
+            let fy_id = jy_opt
+                .and_then(|y| year_to_fy_id.get(&y).copied())
+                .unwrap_or(default_fy_id);
+            if let Some(obj) = doc.as_object_mut() {
+                obj.insert("fiscal_year_id".to_string(), json!(fy_id));
+            }
+        }
+    }
+
+    stats.fiscal_years = fy_rows.len();
+    bundle.tables.insert("fiscal_years".to_string(), fy_rows);
     Ok(())
 }
 
@@ -933,6 +1048,8 @@ pub fn convert_backup_blocking(
 
         extract_res?;
 
+        finalize_fiscal_years_from_documents(&mut bundle, &mut stats)?;
+
         on_progress(ProgressUpdate {
             percent: 95,
             message: "در حال ساخت و اعتبارسنجی نهایی فایل .abn...".to_string(),
@@ -1510,6 +1627,8 @@ pub fn convert_direct_blocking(
         _ => unreachable!(),
     }
 
+    finalize_fiscal_years_from_documents(&mut bundle, &mut stats)?;
+
     on_progress(ProgressUpdate {
         percent: 94,
         message: "در حال ساخت و اعتبارسنجی نهایی فایل .abn...".to_string(),
@@ -1542,6 +1661,59 @@ mod tests {
         assert_eq!(jalali_to_gregorian(1405, 10, 9), (2026, 12, 30));
         // 1403/01/01 == 2024-03-20 (leap cycle check)
         assert_eq!(jalali_to_gregorian(1403, 1, 1), (2024, 3, 20));
+    }
+
+    #[test]
+    fn gregorian_to_jalali_round_trips_40_years() {
+        assert_eq!(gregorian_to_jalali(2026, 3, 21), (1405, 1, 1));
+        assert_eq!(gregorian_to_jalali(2026, 12, 30), (1405, 10, 9));
+        assert_eq!(gregorian_to_jalali(2022, 7, 23), (1401, 5, 1));
+        assert_eq!(gregorian_to_jalali(2023, 8, 5), (1402, 5, 14));
+        let mut d = NaiveDate::from_ymd_opt(2000, 1, 1).unwrap();
+        let end = NaiveDate::from_ymd_opt(2040, 12, 31).unwrap();
+        while d <= end {
+            let (jy, jm, jd) = gregorian_to_jalali(d.year(), d.month() as i32, d.day() as i32);
+            let (gy, gm, gd) = jalali_to_gregorian(jy, jm, jd);
+            assert_eq!((gy, gm, gd), (d.year(), d.month() as i32, d.day() as i32));
+            d = d.succ_opt().unwrap();
+        }
+    }
+
+    #[test]
+    fn solar_year_bounds_are_exact() {
+        assert_eq!(solar_year_bounds(1401), ("2022-03-21".into(), "2023-03-20".into()));
+        assert_eq!(solar_year_bounds(1402), ("2023-03-21".into(), "2024-03-19".into()));
+        assert_eq!(solar_year_bounds(1403), ("2024-03-20".into(), "2025-03-20".into()));
+        assert_eq!(solar_year_bounds(1405), ("2026-03-21".into(), "2027-03-20".into()));
+    }
+
+    #[test]
+    fn builds_multiple_fiscal_years_from_documents() {
+        let mut bundle = AbnBundle::new("holoo", "TestDB");
+        let mut stats = ConversionStats::default();
+        add_default_business_and_fy(&mut bundle, "TestDB", &mut stats).unwrap();
+        bundle
+            .push_row("documents", &json!({"id": 1, "document_date": "2022-07-23", "fiscal_year_id": 1}))
+            .unwrap();
+        bundle
+            .push_row("documents", &json!({"id": 2, "document_date": "2023-08-05", "fiscal_year_id": 1}))
+            .unwrap();
+        bundle
+            .push_row("documents", &json!({"id": 3, "document_date": "2024-03-20", "fiscal_year_id": 1}))
+            .unwrap();
+        finalize_fiscal_years_from_documents(&mut bundle, &mut stats).unwrap();
+        assert_eq!(stats.fiscal_years, 3);
+        let fys = bundle.tables.get("fiscal_years").unwrap();
+        assert_eq!(fys[0]["title"], "سال مالی 1401");
+        assert_eq!(fys[0]["is_last"], false);
+        assert_eq!(fys[1]["title"], "سال مالی 1402");
+        assert_eq!(fys[1]["is_last"], false);
+        assert_eq!(fys[2]["title"], "سال مالی 1403");
+        assert_eq!(fys[2]["is_last"], true);
+        let docs = bundle.tables.get("documents").unwrap();
+        assert_eq!(docs[0]["fiscal_year_id"], 1);
+        assert_eq!(docs[1]["fiscal_year_id"], 2);
+        assert_eq!(docs[2]["fiscal_year_id"], 3);
     }
 
     #[test]

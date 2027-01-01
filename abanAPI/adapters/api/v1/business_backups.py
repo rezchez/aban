@@ -186,6 +186,498 @@ def _read_first_business_row_from_zip(zf: zipfile.ZipFile) -> Dict[str, Any] | N
     return None
 
 
+def _resolve_pg_enum_label(conn, enum_type_name: str, candidates: List[str]) -> Optional[str]:
+    """Resolve an enum label that actually exists in PostgreSQL pg_enum."""
+    conn.execute(text("SAVEPOINT sp_aban_enum_lookup"))
+    try:
+        existing = {
+            r[0]
+            for r in conn.execute(
+                text(
+                    "SELECT e.enumlabel FROM pg_enum e "
+                    "JOIN pg_type t ON t.oid = e.enumtypid "
+                    "WHERE t.typname = :tname"
+                ),
+                {"tname": enum_type_name},
+            ).all()
+        }
+        conn.execute(text("RELEASE SAVEPOINT sp_aban_enum_lookup"))
+        if not existing:
+            return candidates[0] if candidates else None
+        for cand in candidates:
+            if cand in existing:
+                return cand
+    except Exception:
+        conn.execute(text("ROLLBACK TO SAVEPOINT sp_aban_enum_lookup"))
+    return candidates[0] if candidates else None
+
+
+def _update_business_row_from_backup(
+    conn,
+    tables_info: Dict[str, Dict[str, Any]],
+    row: Dict[str, Any],
+    target_business_id: int,
+) -> None:
+    """Safely update target business row from backup JSON without overwriting omitted NOT NULL cols or failing on Persian enum values."""
+    excluded = {"id", "created_at", "updated_at", "owner_id"}
+    params: Dict[str, Any] = {"id": target_business_id}
+    cols: List[str] = []
+
+    for c in tables_info["businesses"]["columns"]:
+        if c in excluded or c not in row:
+            continue
+        val = row.get(c)
+        if c == "business_type":
+            if val is None:
+                continue
+            bt = _normalize_business_type(val)
+            val = _resolve_pg_enum_label(conn, "businesstype", [bt.name, bt.value, "COMPANY"])
+        elif c == "business_field":
+            if val is None:
+                continue
+            bf = _normalize_business_field(val)
+            cands = [bf.name, bf.value]
+            if bf.name == "COMMERCIAL":
+                cands.insert(0, "TRADING")
+            elif bf.name == "TRADING":
+                cands.append("COMMERCIAL")
+            val = _resolve_pg_enum_label(conn, "businessfield", cands)
+        elif c == "name":
+            if val is None or (isinstance(val, str) and not val.strip()):
+                continue
+        elif c == "default_currency_id":
+            if val is None:
+                continue
+            exists = conn.execute(
+                text("SELECT 1 FROM currencies WHERE id = :cid LIMIT 1"),
+                {"cid": val},
+            ).first()
+            if not exists:
+                continue
+        params[c] = val
+        cols.append(c)
+
+    if not cols:
+        return
+    assignments = ", ".join([f"{c} = :{c}" for c in cols])
+    conn.execute(text(f"UPDATE businesses SET {assignments} WHERE id = :id"), params)
+
+
+def _resolve_valid_currency_id(conn, target_business_id: int, preferred_id: Any) -> int:
+    """Resolve a currency_id that exists in currencies table."""
+    if preferred_id is not None:
+        try:
+            cid = int(preferred_id)
+            if conn.execute(
+                text("SELECT 1 FROM currencies WHERE id = :cid LIMIT 1"),
+                {"cid": cid},
+            ).first():
+                return cid
+        except (TypeError, ValueError):
+            pass
+    row = conn.execute(
+        text("SELECT default_currency_id FROM businesses WHERE id = :bid LIMIT 1"),
+        {"bid": target_business_id},
+    ).first()
+    if row and row[0] is not None:
+        try:
+            cid = int(row[0])
+            if conn.execute(
+                text("SELECT 1 FROM currencies WHERE id = :cid LIMIT 1"),
+                {"cid": cid},
+            ).first():
+                return cid
+        except (TypeError, ValueError):
+            pass
+    fallback = conn.execute(
+        text("SELECT id FROM currencies ORDER BY id ASC LIMIT 1")
+    ).scalar()
+    if fallback is not None:
+        return int(fallback)
+    raise ApiError("NO_CURRENCY", "هیچ ارزی در سیستم ثبت نشده است.")
+
+
+def _resolve_valid_user_id(conn, target_business_id: int, preferred_id: Any) -> int:
+    """Resolve a user_id that exists in users table."""
+    if preferred_id is not None:
+        try:
+            uid = int(preferred_id)
+            if conn.execute(
+                text("SELECT 1 FROM users WHERE id = :uid LIMIT 1"),
+                {"uid": uid},
+            ).first():
+                return uid
+        except (TypeError, ValueError):
+            pass
+    row = conn.execute(
+        text("SELECT owner_id FROM businesses WHERE id = :bid LIMIT 1"),
+        {"bid": target_business_id},
+    ).first()
+    if row and row[0] is not None:
+        return int(row[0])
+    fallback = conn.execute(
+        text("SELECT id FROM users ORDER BY id ASC LIMIT 1")
+    ).scalar()
+    if fallback is not None:
+        return int(fallback)
+    raise ApiError("NO_USER", "کاربر معتبری برای ثبت اسناد یافت نشد.")
+
+
+def _restore_migrated_abn_bundle(
+    conn,
+    zf: zipfile.ZipFile,
+    *,
+    metadata: Dict[str, Any],
+    tables_info: Dict[str, Dict[str, Any]],
+    schema_inspector,
+    target_business_id: int,
+    acting_user_id: int,
+    json_cols_cache: Dict[str, set[str]],
+    column_meta_cache: Dict[str, Dict[str, Any]],
+) -> Dict[str, Dict[str, int]]:
+    """
+    Restore an .abn archive produced by aban-migrator with full PK/FK remapping.
+
+    - Assigns fresh PostgreSQL primary keys (never collides with or mutates other businesses).
+    - Remaps fiscal_year_id, account_id, person_id, product_id, bank_account_id, document_id.
+    - Restores document_lines (which has no business_id column and is skipped by _discover_scoped_tables).
+    - Resolves valid currency_id and created_by_user_id foreign keys.
+    """
+    table_stats: Dict[str, Dict[str, int]] = {}
+    default_currency_id = _resolve_valid_currency_id(conn, target_business_id, None)
+    valid_user_id = _resolve_valid_user_id(conn, target_business_id, acting_user_id)
+    currency_cache: Dict[int, int] = {}
+
+    def _map_currency(raw_cid: Any) -> int:
+        if raw_cid is None:
+            return default_currency_id
+        try:
+            key = int(raw_cid)
+        except (TypeError, ValueError):
+            return default_currency_id
+        if key not in currency_cache:
+            currency_cache[key] = _resolve_valid_currency_id(conn, target_business_id, key)
+        return currency_cache[key]
+
+    def _prepare_table(table: str, omit_pk: bool = True):
+        if table in tables_info:
+            col_list = tables_info[table]["columns"]
+        else:
+            try:
+                cols = schema_inspector.get_columns(table)
+            except Exception:
+                return None, None
+            col_list = [c["name"] for c in cols]
+        if not col_list:
+            return None, None
+        preview_rows = iter_jsonl_rows(zf, table)
+        backup_cols = backup_columns_for_table(table, metadata, preview_rows)
+        if table not in column_meta_cache:
+            column_meta_cache[table] = load_table_column_meta(schema_inspector, table, conn)
+        pk_omit = ["id"] if omit_pk and "id" in col_list else []
+        plan = build_table_restore_plan(
+            table, col_list, backup_cols, pk_omit, column_meta_cache[table]
+        )
+        log_restore_plan_warnings(plan)
+        return plan, plan.insert_columns
+
+    def _read_table_rows(table: str) -> List[Dict[str, Any]]:
+        try:
+            with zf.open(f"tables/{table}.jsonl", "r") as f:
+                return [json.loads(raw.decode("utf-8")) for raw in f if raw and raw.strip()]
+        except KeyError:
+            return []
+
+    def _make_insert_sql(table: str, insert_col_list: List[str], returning_id: bool = False):
+        placeholders = ", ".join([f":{c}" for c in insert_col_list])
+        columns_sql = ", ".join([f'"{c}"' for c in insert_col_list])
+        suffix = " RETURNING id" if returning_id else ""
+        return text(f'INSERT INTO "{table}" ({columns_sql}) VALUES ({placeholders}){suffix}')
+
+    def _has_table_entry(table: str) -> bool:
+        try:
+            zf.getinfo(f"tables/{table}.jsonl")
+            return True
+        except KeyError:
+            return False
+
+    def _make_unique_code(raw_code: Any, seen: set[str], fallback_seed: Any) -> Optional[str]:
+        if raw_code is None:
+            return None
+        base = str(raw_code).strip()
+        if not base:
+            return None
+        if base not in seen:
+            seen.add(base)
+            return base
+        cand = f"{base}-{fallback_seed}"
+        suffix = 2
+        while cand in seen:
+            cand = f"{base}-{fallback_seed}-{suffix}"
+            suffix += 1
+        seen.add(cand)
+        logger.warning("Migrated .abn duplicate code %r renamed to %r", base, cand)
+        return cand
+
+    fy_id_map: Dict[int, int] = {}
+    default_fy_id: Optional[int] = None
+    account_id_map: Dict[int, int] = {}
+    person_id_map: Dict[int, int] = {}
+    product_id_map: Dict[int, int] = {}
+    bank_id_map: Dict[int, int] = {}
+    doc_id_map: Dict[int, int] = {}
+
+    handled_tables = {"businesses"}
+
+    # 1. fiscal_years
+    if _has_table_entry("fiscal_years"):
+        handled_tables.add("fiscal_years")
+        plan, insert_cols = _prepare_table("fiscal_years")
+        if plan and insert_cols:
+            sql = _make_insert_sql("fiscal_years", insert_cols, returning_id=True)
+            inserted = 0
+            for rec in _read_table_rows("fiscal_years"):
+                old_id = rec.get("id")
+                rec["business_id"] = target_business_id
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "fiscal_years", insert_cols, rec, json_cols_cache
+                )
+                new_id = int(conn.execute(sql, params).scalar_one())
+                if old_id is not None:
+                    fy_id_map[int(old_id)] = new_id
+                if default_fy_id is None:
+                    default_fy_id = new_id
+                inserted += 1
+            table_stats["fiscal_years"] = {"inserted": inserted, "skipped": 0}
+
+    # 2. accounts (two-pass so parent_id is remapped cleanly)
+    if _has_table_entry("accounts"):
+        handled_tables.add("accounts")
+        plan, insert_cols = _prepare_table("accounts")
+        if plan and insert_cols:
+            sql = _make_insert_sql("accounts", insert_cols, returning_id=True)
+            pending_parents: List[tuple[int, int]] = []
+            seen_account_codes: set[str] = set()
+            inserted = 0
+            for idx, rec in enumerate(_read_table_rows("accounts"), start=1):
+                old_id = rec.get("id")
+                old_parent = rec.get("parent_id")
+                rec["business_id"] = target_business_id
+                rec["parent_id"] = None
+                if "code" in rec:
+                    rec["code"] = _make_unique_code(rec.get("code"), seen_account_codes, old_id or idx)
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "accounts", insert_cols, rec, json_cols_cache
+                )
+                new_id = int(conn.execute(sql, params).scalar_one())
+                if old_id is not None:
+                    account_id_map[int(old_id)] = new_id
+                if old_parent is not None:
+                    try:
+                        pending_parents.append((new_id, int(old_parent)))
+                    except (TypeError, ValueError):
+                        pass
+                inserted += 1
+            for new_id, old_parent in pending_parents:
+                mapped_parent = account_id_map.get(old_parent)
+                if mapped_parent is not None and mapped_parent != new_id:
+                    conn.execute(
+                        text("UPDATE accounts SET parent_id = :pid WHERE id = :nid"),
+                        {"pid": mapped_parent, "nid": new_id},
+                    )
+            table_stats["accounts"] = {"inserted": inserted, "skipped": 0}
+
+    # 3. bank_accounts
+    if _has_table_entry("bank_accounts"):
+        handled_tables.add("bank_accounts")
+        plan, insert_cols = _prepare_table("bank_accounts")
+        if plan and insert_cols:
+            sql = _make_insert_sql("bank_accounts", insert_cols, returning_id=True)
+            seen_bank_codes: set[str] = set()
+            inserted = 0
+            for idx, rec in enumerate(_read_table_rows("bank_accounts"), start=1):
+                old_id = rec.get("id")
+                rec["business_id"] = target_business_id
+                rec["currency_id"] = _map_currency(rec.get("currency_id"))
+                if "code" in rec and rec.get("code") is not None:
+                    rec["code"] = _make_unique_code(rec.get("code"), seen_bank_codes, old_id or idx)
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "bank_accounts", insert_cols, rec, json_cols_cache
+                )
+                new_id = int(conn.execute(sql, params).scalar_one())
+                if old_id is not None:
+                    bank_id_map[int(old_id)] = new_id
+                inserted += 1
+            table_stats["bank_accounts"] = {"inserted": inserted, "skipped": 0}
+
+    # 4. persons
+    if _has_table_entry("persons"):
+        handled_tables.add("persons")
+        plan, insert_cols = _prepare_table("persons")
+        if plan and insert_cols:
+            sql = _make_insert_sql("persons", insert_cols, returning_id=True)
+            seen_person_codes: set[str] = set()
+            inserted = 0
+            for idx, rec in enumerate(_read_table_rows("persons"), start=1):
+                old_id = rec.get("id")
+                rec["business_id"] = target_business_id
+                if "code" in rec and rec.get("code") is not None:
+                    rec["code"] = _make_unique_code(rec.get("code"), seen_person_codes, old_id or idx)
+                if isinstance(rec.get("person_types"), (list, dict)):
+                    rec["person_types"] = json.dumps(rec["person_types"], ensure_ascii=False)
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "persons", insert_cols, rec, json_cols_cache
+                )
+                new_id = int(conn.execute(sql, params).scalar_one())
+                if old_id is not None:
+                    person_id_map[int(old_id)] = new_id
+                inserted += 1
+            table_stats["persons"] = {"inserted": inserted, "skipped": 0}
+
+    # 5. products
+    if _has_table_entry("products"):
+        handled_tables.add("products")
+        plan, insert_cols = _prepare_table("products")
+        if plan and insert_cols:
+            sql = _make_insert_sql("products", insert_cols, returning_id=True)
+            seen_product_codes: set[str] = set()
+            inserted = 0
+            for idx, rec in enumerate(_read_table_rows("products"), start=1):
+                old_id = rec.get("id")
+                rec["business_id"] = target_business_id
+                if "code" in rec:
+                    rec["code"] = _make_unique_code(rec.get("code"), seen_product_codes, old_id or idx)
+                if "currency_id" in rec and rec["currency_id"] is not None:
+                    rec["currency_id"] = _map_currency(rec.get("currency_id"))
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "products", insert_cols, rec, json_cols_cache
+                )
+                new_id = int(conn.execute(sql, params).scalar_one())
+                if old_id is not None:
+                    product_id_map[int(old_id)] = new_id
+                inserted += 1
+            table_stats["products"] = {"inserted": inserted, "skipped": 0}
+
+    # 6. documents
+    if _has_table_entry("documents"):
+        handled_tables.add("documents")
+        plan, insert_cols = _prepare_table("documents")
+        if plan and insert_cols:
+            if default_fy_id is None:
+                existing_fy = conn.execute(
+                    text("SELECT id FROM fiscal_years WHERE business_id = :bid ORDER BY is_last DESC, id DESC LIMIT 1"),
+                    {"bid": target_business_id},
+                ).scalar()
+                if existing_fy is not None:
+                    default_fy_id = int(existing_fy)
+            sql = _make_insert_sql("documents", insert_cols, returning_id=True)
+            seen_doc_codes_by_fy: Dict[int, set[str]] = {}
+            inserted = 0
+            skipped = 0
+            for idx, rec in enumerate(_read_table_rows("documents"), start=1):
+                old_id = rec.get("id")
+                old_fy = rec.get("fiscal_year_id")
+                mapped_fy = fy_id_map.get(int(old_fy)) if old_fy is not None else default_fy_id
+                if mapped_fy is None:
+                    mapped_fy = default_fy_id
+                if mapped_fy is None:
+                    skipped += 1
+                    continue
+                rec["business_id"] = target_business_id
+                rec["fiscal_year_id"] = mapped_fy
+                if "code" in rec:
+                    fy_seen = seen_doc_codes_by_fy.setdefault(mapped_fy, set())
+                    rec["code"] = _make_unique_code(rec.get("code"), fy_seen, old_id or idx)
+                rec["currency_id"] = _map_currency(rec.get("currency_id"))
+                rec["created_by_user_id"] = valid_user_id
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "documents", insert_cols, rec, json_cols_cache
+                )
+                new_id = int(conn.execute(sql, params).scalar_one())
+                if old_id is not None:
+                    doc_id_map[int(old_id)] = new_id
+                inserted += 1
+            table_stats["documents"] = {"inserted": inserted, "skipped": skipped}
+
+    # 7. document_lines (batch insert; no business_id column!)
+    if _has_table_entry("document_lines"):
+        handled_tables.add("document_lines")
+        plan, insert_cols = _prepare_table("document_lines")
+        if plan and insert_cols:
+            sql = _make_insert_sql("document_lines", insert_cols, returning_id=False)
+            batch: List[Dict[str, Any]] = []
+            inserted = 0
+            skipped = 0
+            for rec in _read_table_rows("document_lines"):
+                old_doc = rec.get("document_id")
+                mapped_doc = doc_id_map.get(int(old_doc)) if old_doc is not None else None
+                if mapped_doc is None:
+                    skipped += 1
+                    continue
+                rec["document_id"] = mapped_doc
+                if rec.get("account_id") is not None:
+                    rec["account_id"] = account_id_map.get(int(rec["account_id"]))
+                if rec.get("person_id") is not None:
+                    rec["person_id"] = person_id_map.get(int(rec["person_id"]))
+                if rec.get("product_id") is not None:
+                    rec["product_id"] = product_id_map.get(int(rec["product_id"]))
+                if rec.get("bank_account_id") is not None:
+                    rec["bank_account_id"] = bank_id_map.get(int(rec["bank_account_id"]))
+                rec.pop("id", None)
+                rec = plan.enrich_row(rec)
+                params = _build_insert_params_for_restore(
+                    schema_inspector, "document_lines", insert_cols, rec, json_cols_cache
+                )
+                batch.append(params)
+                if len(batch) >= 500:
+                    conn.execute(sql, batch)
+                    inserted += len(batch)
+                    batch.clear()
+            if batch:
+                conn.execute(sql, batch)
+                inserted += len(batch)
+            table_stats["document_lines"] = {"inserted": inserted, "skipped": skipped}
+
+    # 8. Any remaining scoped tables present in the archive
+    for table_name in sorted(tables_info.keys()):
+        if table_name in handled_tables or is_backup_excluded_table(table_name):
+            continue
+        if not _has_table_entry(table_name):
+            continue
+        table_stats[table_name] = _insert_table_from_backup_zip(
+            conn,
+            zf,
+            table=table_name,
+            metadata=metadata,
+            tables_info=tables_info,
+            schema_inspector=schema_inspector,
+            new_business_id=target_business_id,
+            mode="new_business",
+            json_cols_cache=json_cols_cache,
+            column_meta_cache=column_meta_cache,
+        )
+
+    logger.info(
+        "Migrated .abn restore completed for business_id=%s stats=%s",
+        target_business_id,
+        table_stats,
+    )
+    return table_stats
+
+
+
 def _try_set_session_replication_role_replica(conn) -> bool:
     """
     تلاش برای SET session_replication_role=replica (غیرفعال موقت بررسی FK در PG).
@@ -1207,11 +1699,22 @@ async def restore_backup(
                         schema_inspector = inspect(db.get_bind())
                         json_cols_cache: Dict[str, set[str]] = {}
 
+                        is_migrated_abn = isinstance(metadata.get("migrated_from"), dict)
+
                         try:
                             # فقط برای mode replace باید داده‌های قبلی را پاک کنیم
                             if mode == "replace":
                                 jm.update(job_id, 40, "Cleaning current data")
-                                for table in target_tables:
+                                if is_migrated_abn:
+                                    conn.execute(
+                                        text(
+                                            "DELETE FROM document_lines "
+                                            "WHERE document_id IN (SELECT id FROM documents WHERE business_id = :bid)"
+                                        ),
+                                        {"bid": new_business_id},
+                                    )
+                                delete_order = list(reversed(target_tables)) if is_migrated_abn else target_tables
+                                for table in delete_order:
                                     cols = tables_info[table]["columns"]
                                     if "business_id" in cols:
                                         conn.execute(text(f"DELETE FROM {table} WHERE business_id = :bid"), {"bid": new_business_id})
@@ -1229,13 +1732,15 @@ async def restore_backup(
                                                 if not raw:
                                                     continue
                                                 rows.append(json.loads(raw.decode("utf-8")))
-                                        row = next((r for r in rows if int(r.get("id")) == int(snapshot_business_id)), None)
+                                        row = (
+                                            next((r for r in rows if int(r.get("id")) == int(snapshot_business_id)), None)
+                                            if snapshot_business_id is not None
+                                            else (rows[0] if rows else None)
+                                        )
                                         if row:
-                                            cols = [c for c in tables_info["businesses"]["columns"] if c not in ("id", "created_at", "updated_at", "owner_id")]
-                                            assignments = ", ".join([f"{c} = :{c}" for c in cols])
-                                            params = {c: row.get(c) for c in cols}
-                                            params["id"] = new_business_id
-                                            conn.execute(text(f"UPDATE businesses SET {assignments} WHERE id = :id"), params)
+                                            _update_business_row_from_backup(
+                                                conn, tables_info, row, new_business_id
+                                            )
                                     except KeyError:
                                         pass
                             else:
@@ -1244,36 +1749,49 @@ async def restore_backup(
                             # Insert data for other tables
                             jm.update(job_id, 70, "Restoring data")
                             column_meta_cache: Dict[str, Dict[str, Any]] = {}
-                            for _t in target_tables:
-                                if _t not in column_meta_cache:
-                                    column_meta_cache[_t] = load_table_column_meta(
-                                        schema_inspector, _t, conn
-                                    )
-                            analyze_schema_diff(
-                                metadata, tables_info, target_tables, column_meta_cache
-                            )
+                            if is_migrated_abn:
+                                _restore_migrated_abn_bundle(
+                                    conn,
+                                    zf,
+                                    metadata=metadata,
+                                    tables_info=tables_info,
+                                    schema_inspector=schema_inspector,
+                                    target_business_id=new_business_id,
+                                    acting_user_id=ctx.get_user_id(),
+                                    json_cols_cache=json_cols_cache,
+                                    column_meta_cache=column_meta_cache,
+                                )
+                            else:
+                                for _t in target_tables:
+                                    if _t not in column_meta_cache:
+                                        column_meta_cache[_t] = load_table_column_meta(
+                                            schema_inspector, _t, conn
+                                        )
+                                analyze_schema_diff(
+                                    metadata, tables_info, target_tables, column_meta_cache
+                                )
 
-                            for table in target_tables:
-                                try:
-                                    zf.getinfo(f"tables/{table}.jsonl")
-                                except KeyError:
-                                    continue
-                                try:
-                                    _insert_table_from_backup_zip(
-                                        conn,
-                                        zf,
-                                        table=table,
-                                        metadata=metadata,
-                                        tables_info=tables_info,
-                                        schema_inspector=schema_inspector,
-                                        new_business_id=new_business_id,
-                                        mode=mode,
-                                        json_cols_cache=json_cols_cache,
-                                        column_meta_cache=column_meta_cache,
-                                    )
-                                except Exception as e:
-                                    logger.error("Error restoring table %s: %s", table, e)
-                                    raise
+                                for table in target_tables:
+                                    try:
+                                        zf.getinfo(f"tables/{table}.jsonl")
+                                    except KeyError:
+                                        continue
+                                    try:
+                                        _insert_table_from_backup_zip(
+                                            conn,
+                                            zf,
+                                            table=table,
+                                            metadata=metadata,
+                                            tables_info=tables_info,
+                                            schema_inspector=schema_inspector,
+                                            new_business_id=new_business_id,
+                                            mode=mode,
+                                            json_cols_cache=json_cols_cache,
+                                            column_meta_cache=column_meta_cache,
+                                        )
+                                    except Exception as e:
+                                        logger.error("Error restoring table %s: %s", table, e)
+                                        raise
 
                             _reset_session_replication_role(conn, replica_role_ok)
 
@@ -1386,11 +1904,22 @@ def restore_backup_zip_bytes(
         schema_inspector = inspect(db.get_bind())
         json_cols_cache: dict[str, set[str]] = {}
 
+        is_migrated_abn = isinstance(metadata.get("migrated_from"), dict)
+
         try:
             if mode == "replace":
                 if jm and job_id:
                     jm.update(job_id, 50, "پاکسازی داده‌های قبلی کسب‌وکار")
-                for table in target_tables:
+                if is_migrated_abn:
+                    conn.execute(
+                        text(
+                            "DELETE FROM document_lines "
+                            "WHERE document_id IN (SELECT id FROM documents WHERE business_id = :bid)"
+                        ),
+                        {"bid": target_business_id},
+                    )
+                delete_order = list(reversed(target_tables)) if is_migrated_abn else target_tables
+                for table in delete_order:
                     cols = tables_info[table]["columns"]
                     if "business_id" in cols:
                         conn.execute(text(f'DELETE FROM "{table}" WHERE business_id = :bid'), {"bid": target_business_id})
@@ -1399,40 +1928,42 @@ def restore_backup_zip_bytes(
                     jm.update(job_id, 50, "آماده‌سازی برای ادغام داده‌ها بدون حذف اطلاعات قبلی")
 
             # Check and resolve any ID conflicts with other businesses in the same database
-            for table in target_tables:
-                if table not in tables_info or "id" not in tables_info[table]["columns"] or "business_id" not in tables_info[table]["columns"]:
-                    continue
-                try:
-                    zf.getinfo(f"tables/{table}.jsonl")
-                except KeyError:
-                    continue
-                b_ids = []
-                with zf.open(f"tables/{table}.jsonl", "r") as fp:
-                    for line in fp:
-                        try:
-                            r = json.loads(line)
-                            if "id" in r and r["id"] is not None:
-                                b_ids.append(int(r["id"]))
-                        except Exception:
-                            pass
-                if not b_ids:
-                    continue
-                conflicts = conn.execute(
-                    text(f'SELECT id FROM "{table}" WHERE id = ANY(:ids) AND business_id != :bid'),
-                    {"ids": b_ids, "bid": target_business_id}
-                ).scalars().all()
-                if conflicts:
-                    logger.warning("Resolving %d conflicting IDs in table %s with other businesses", len(conflicts), table)
-                    max_id = conn.execute(text(f'SELECT COALESCE(MAX(id), 0) FROM "{table}"')).scalar() or 0
-                    base_id = max(max_id, max(b_ids)) + 10000
-                    for c_idx, old_id in enumerate(conflicts):
-                        new_id = base_id + c_idx + 1
-                        if table == "documents":
-                            conn.execute(text("UPDATE document_lines SET document_id = :nid WHERE document_id = :oid"), {"nid": new_id, "oid": old_id})
-                            conn.execute(text("UPDATE invoice_item_lines SET document_id = :nid WHERE document_id = :oid"), {"nid": new_id, "oid": old_id})
-                            conn.execute(text("UPDATE checks SET last_action_document_id = :nid WHERE last_action_document_id = :oid"), {"nid": new_id, "oid": old_id})
-                            conn.execute(text("UPDATE goods_expense_income_documents SET accounting_document_id = :nid WHERE accounting_document_id = :oid"), {"nid": new_id, "oid": old_id})
-                        conn.execute(text(f'UPDATE "{table}" SET id = :nid WHERE id = :oid'), {"nid": new_id, "oid": old_id})
+            # (not needed for migrated .abn bundles, which assign fresh PKs via _restore_migrated_abn_bundle)
+            if not is_migrated_abn:
+                for table in target_tables:
+                    if table not in tables_info or "id" not in tables_info[table]["columns"] or "business_id" not in tables_info[table]["columns"]:
+                        continue
+                    try:
+                        zf.getinfo(f"tables/{table}.jsonl")
+                    except KeyError:
+                        continue
+                    b_ids = []
+                    with zf.open(f"tables/{table}.jsonl", "r") as fp:
+                        for line in fp:
+                            try:
+                                r = json.loads(line)
+                                if "id" in r and r["id"] is not None:
+                                    b_ids.append(int(r["id"]))
+                            except Exception:
+                                pass
+                    if not b_ids:
+                        continue
+                    conflicts = conn.execute(
+                        text(f'SELECT id FROM "{table}" WHERE id = ANY(:ids) AND business_id != :bid'),
+                        {"ids": b_ids, "bid": target_business_id}
+                    ).scalars().all()
+                    if conflicts:
+                        logger.warning("Resolving %d conflicting IDs in table %s with other businesses", len(conflicts), table)
+                        max_id = conn.execute(text(f'SELECT COALESCE(MAX(id), 0) FROM "{table}"')).scalar() or 0
+                        base_id = max(max_id, max(b_ids)) + 10000
+                        for c_idx, old_id in enumerate(conflicts):
+                            new_id = base_id + c_idx + 1
+                            if table == "documents":
+                                conn.execute(text("UPDATE document_lines SET document_id = :nid WHERE document_id = :oid"), {"nid": new_id, "oid": old_id})
+                                conn.execute(text("UPDATE invoice_item_lines SET document_id = :nid WHERE document_id = :oid"), {"nid": new_id, "oid": old_id})
+                                conn.execute(text("UPDATE checks SET last_action_document_id = :nid WHERE last_action_document_id = :oid"), {"nid": new_id, "oid": old_id})
+                                conn.execute(text("UPDATE goods_expense_income_documents SET accounting_document_id = :nid WHERE accounting_document_id = :oid"), {"nid": new_id, "oid": old_id})
+                            conn.execute(text(f'UPDATE "{table}" SET id = :nid WHERE id = :oid'), {"nid": new_id, "oid": old_id})
 
             if jm and job_id:
                 jm.update(job_id, 65, "در حال به‌روزرسانی اطلاعات کسب‌وکار")
@@ -1444,48 +1975,63 @@ def restore_backup_zip_bytes(
                             if not raw:
                                 continue
                             rows.append(json.loads(raw.decode("utf-8")))
-                    row = next((r for r in rows if int(r.get("id")) == int(snapshot_business_id)), None) if snapshot_business_id else (rows[0] if rows else None)
+                    row = (
+                        next((r for r in rows if int(r.get("id")) == int(snapshot_business_id)), None)
+                        if snapshot_business_id is not None
+                        else (rows[0] if rows else None)
+                    )
                     if row:
-                        cols = [c for c in tables_info["businesses"]["columns"] if c not in ("id", "created_at", "updated_at", "owner_id")]
-                        assignments = ", ".join([f"{c} = :{c}" for c in cols])
-                        params = {c: row.get(c) for c in cols}
-                        params["id"] = target_business_id
-                        conn.execute(text(f"UPDATE businesses SET {assignments} WHERE id = :id"), params)
+                        _update_business_row_from_backup(
+                            conn, tables_info, row, target_business_id
+                        )
                 except KeyError:
                     pass
 
             if jm and job_id:
                 jm.update(job_id, 75, "در حال درج اطلاعات جداول و اسناد حسابداری")
             column_meta_cache: dict[str, dict[str, Any]] = {}
-            for _t in target_tables:
-                if _t not in column_meta_cache:
-                    column_meta_cache[_t] = load_table_column_meta(schema_inspector, _t, conn)
-            analyze_schema_diff(metadata, tables_info, target_tables, column_meta_cache)
+            if is_migrated_abn:
+                table_stats = _restore_migrated_abn_bundle(
+                    conn,
+                    zf,
+                    metadata=metadata,
+                    tables_info=tables_info,
+                    schema_inspector=schema_inspector,
+                    target_business_id=target_business_id,
+                    acting_user_id=user_id,
+                    json_cols_cache=json_cols_cache,
+                    column_meta_cache=column_meta_cache,
+                )
+            else:
+                for _t in target_tables:
+                    if _t not in column_meta_cache:
+                        column_meta_cache[_t] = load_table_column_meta(schema_inspector, _t, conn)
+                analyze_schema_diff(metadata, tables_info, target_tables, column_meta_cache)
 
-            table_stats: dict[str, dict[str, int]] = {}
-            for table in target_tables:
-                try:
-                    zf.getinfo(f"tables/{table}.jsonl")
-                except KeyError:
-                    continue
-                try:
-                    res_counts = _insert_table_from_backup_zip(
-                        conn,
-                        zf,
-                        table=table,
-                        metadata=metadata,
-                        tables_info=tables_info,
-                        schema_inspector=schema_inspector,
-                        new_business_id=target_business_id,
-                        mode=mode,
-                        json_cols_cache=json_cols_cache,
-                        column_meta_cache=column_meta_cache,
-                    )
-                    if res_counts:
-                        table_stats[table] = res_counts
-                except Exception as e:
-                    logger.error("Error restoring table %s: %s", table, e)
-                    raise
+                table_stats = {}
+                for table in target_tables:
+                    try:
+                        zf.getinfo(f"tables/{table}.jsonl")
+                    except KeyError:
+                        continue
+                    try:
+                        res_counts = _insert_table_from_backup_zip(
+                            conn,
+                            zf,
+                            table=table,
+                            metadata=metadata,
+                            tables_info=tables_info,
+                            schema_inspector=schema_inspector,
+                            new_business_id=target_business_id,
+                            mode=mode,
+                            json_cols_cache=json_cols_cache,
+                            column_meta_cache=column_meta_cache,
+                        )
+                        if res_counts:
+                            table_stats[table] = res_counts
+                    except Exception as e:
+                        logger.error("Error restoring table %s: %s", table, e)
+                        raise
 
             _reset_session_replication_role(conn, replica_role_ok)
             if jm and job_id:
