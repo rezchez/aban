@@ -436,10 +436,47 @@ def _restore_migrated_abn_bundle(
         handled_tables.add("fiscal_years")
         plan, insert_cols = _prepare_table("fiscal_years")
         if plan and insert_cols:
+            existing_fy_by_title: Dict[str, int] = {}
+            existing_fy_by_dates: Dict[tuple[str, str], int] = {}
+            if skip_existing:
+                for row in conn.execute(
+                    text("SELECT id, title, start_date, end_date FROM fiscal_years WHERE business_id = :bid"),
+                    {"bid": target_business_id},
+                ).mappings():
+                    rid = int(row["id"])
+                    if row.get("title"):
+                        existing_fy_by_title[str(row["title"]).strip()] = rid
+                    sd = str(row.get("start_date") or "").strip()[:10]
+                    ed = str(row.get("end_date") or "").strip()[:10]
+                    if sd and ed:
+                        existing_fy_by_dates[(sd, ed)] = rid
             sql = _make_insert_sql("fiscal_years", insert_cols, returning_id=True)
             inserted = 0
+            skipped = 0
             for rec in _read_table_rows("fiscal_years"):
                 old_id = rec.get("id")
+                if fiscal_year_id is not None and old_id is not None:
+                    try:
+                        if int(old_id) != int(fiscal_year_id):
+                            skipped += 1
+                            continue
+                    except (TypeError, ValueError):
+                        pass
+                title_key = str(rec.get("title") or "").strip()
+                sd_key = str(rec.get("start_date") or "").strip()[:10]
+                ed_key = str(rec.get("end_date") or "").strip()[:10]
+                existing_id = None
+                if skip_existing:
+                    existing_id = existing_fy_by_dates.get((sd_key, ed_key)) if (sd_key and ed_key) else None
+                    if existing_id is None and title_key:
+                        existing_id = existing_fy_by_title.get(title_key)
+                if existing_id is not None:
+                    if old_id is not None:
+                        fy_id_map[int(old_id)] = existing_id
+                    if default_fy_id is None:
+                        default_fy_id = existing_id
+                    skipped += 1
+                    continue
                 rec["business_id"] = target_business_id
                 rec.pop("id", None)
                 rec = plan.enrich_row(rec)
@@ -449,23 +486,51 @@ def _restore_migrated_abn_bundle(
                 new_id = int(conn.execute(sql, params).scalar_one())
                 if old_id is not None:
                     fy_id_map[int(old_id)] = new_id
+                if title_key:
+                    existing_fy_by_title[title_key] = new_id
+                if sd_key and ed_key:
+                    existing_fy_by_dates[(sd_key, ed_key)] = new_id
                 if default_fy_id is None:
                     default_fy_id = new_id
                 inserted += 1
-            table_stats["fiscal_years"] = {"inserted": inserted, "skipped": 0}
+            table_stats["fiscal_years"] = {"inserted": inserted, "skipped": skipped}
+
+    def _load_existing_code_map(table: str) -> Dict[str, int]:
+        if not skip_existing:
+            return {}
+        out: Dict[str, int] = {}
+        try:
+            for row in conn.execute(
+                text(f'SELECT id, code FROM "{table}" WHERE business_id = :bid AND code IS NOT NULL'),
+                {"bid": target_business_id},
+            ).mappings():
+                c = str(row["code"]).strip()
+                if c:
+                    out[c] = int(row["id"])
+        except Exception:
+            pass
+        return out
 
     # 2. accounts (two-pass so parent_id is remapped cleanly)
     if _has_table_entry("accounts"):
         handled_tables.add("accounts")
         plan, insert_cols = _prepare_table("accounts")
         if plan and insert_cols:
+            existing_acc_by_code = _load_existing_code_map("accounts")
             sql = _make_insert_sql("accounts", insert_cols, returning_id=True)
             pending_parents: List[tuple[int, int]] = []
-            seen_account_codes: set[str] = set()
+            seen_account_codes: set[str] = set(existing_acc_by_code.keys())
             inserted = 0
+            skipped = 0
             for idx, rec in enumerate(_read_table_rows("accounts"), start=1):
                 old_id = rec.get("id")
                 old_parent = rec.get("parent_id")
+                raw_code = str(rec.get("code") or "").strip()
+                if skip_existing and raw_code and raw_code in existing_acc_by_code:
+                    if old_id is not None:
+                        account_id_map[int(old_id)] = existing_acc_by_code[raw_code]
+                    skipped += 1
+                    continue
                 rec["business_id"] = target_business_id
                 rec["parent_id"] = None
                 if "code" in rec:
@@ -478,6 +543,8 @@ def _restore_migrated_abn_bundle(
                 new_id = int(conn.execute(sql, params).scalar_one())
                 if old_id is not None:
                     account_id_map[int(old_id)] = new_id
+                if rec.get("code"):
+                    existing_acc_by_code[str(rec["code"]).strip()] = new_id
                 if old_parent is not None:
                     try:
                         pending_parents.append((new_id, int(old_parent)))
@@ -491,18 +558,26 @@ def _restore_migrated_abn_bundle(
                         text("UPDATE accounts SET parent_id = :pid WHERE id = :nid"),
                         {"pid": mapped_parent, "nid": new_id},
                     )
-            table_stats["accounts"] = {"inserted": inserted, "skipped": 0}
+            table_stats["accounts"] = {"inserted": inserted, "skipped": skipped}
 
     # 3. bank_accounts
     if _has_table_entry("bank_accounts"):
         handled_tables.add("bank_accounts")
         plan, insert_cols = _prepare_table("bank_accounts")
         if plan and insert_cols:
+            existing_bank_by_code = _load_existing_code_map("bank_accounts")
             sql = _make_insert_sql("bank_accounts", insert_cols, returning_id=True)
-            seen_bank_codes: set[str] = set()
+            seen_bank_codes: set[str] = set(existing_bank_by_code.keys())
             inserted = 0
+            skipped = 0
             for idx, rec in enumerate(_read_table_rows("bank_accounts"), start=1):
                 old_id = rec.get("id")
+                raw_code = str(rec.get("code") or "").strip()
+                if skip_existing and raw_code and raw_code in existing_bank_by_code:
+                    if old_id is not None:
+                        bank_id_map[int(old_id)] = existing_bank_by_code[raw_code]
+                    skipped += 1
+                    continue
                 rec["business_id"] = target_business_id
                 rec["currency_id"] = _map_currency(rec.get("currency_id"))
                 if "code" in rec and rec.get("code") is not None:
@@ -515,19 +590,29 @@ def _restore_migrated_abn_bundle(
                 new_id = int(conn.execute(sql, params).scalar_one())
                 if old_id is not None:
                     bank_id_map[int(old_id)] = new_id
+                if rec.get("code"):
+                    existing_bank_by_code[str(rec["code"]).strip()] = new_id
                 inserted += 1
-            table_stats["bank_accounts"] = {"inserted": inserted, "skipped": 0}
+            table_stats["bank_accounts"] = {"inserted": inserted, "skipped": skipped}
 
     # 4. persons
     if _has_table_entry("persons"):
         handled_tables.add("persons")
         plan, insert_cols = _prepare_table("persons")
         if plan and insert_cols:
+            existing_person_by_code = _load_existing_code_map("persons")
             sql = _make_insert_sql("persons", insert_cols, returning_id=True)
-            seen_person_codes: set[str] = set()
+            seen_person_codes: set[str] = set(existing_person_by_code.keys())
             inserted = 0
+            skipped = 0
             for idx, rec in enumerate(_read_table_rows("persons"), start=1):
                 old_id = rec.get("id")
+                raw_code = str(rec.get("code") or "").strip()
+                if skip_existing and raw_code and raw_code in existing_person_by_code:
+                    if old_id is not None:
+                        person_id_map[int(old_id)] = existing_person_by_code[raw_code]
+                    skipped += 1
+                    continue
                 rec["business_id"] = target_business_id
                 if "code" in rec and rec.get("code") is not None:
                     rec["code"] = _make_unique_code(rec.get("code"), seen_person_codes, old_id or idx)
@@ -541,19 +626,29 @@ def _restore_migrated_abn_bundle(
                 new_id = int(conn.execute(sql, params).scalar_one())
                 if old_id is not None:
                     person_id_map[int(old_id)] = new_id
+                if rec.get("code"):
+                    existing_person_by_code[str(rec["code"]).strip()] = new_id
                 inserted += 1
-            table_stats["persons"] = {"inserted": inserted, "skipped": 0}
+            table_stats["persons"] = {"inserted": inserted, "skipped": skipped}
 
     # 5. products
     if _has_table_entry("products"):
         handled_tables.add("products")
         plan, insert_cols = _prepare_table("products")
         if plan and insert_cols:
+            existing_product_by_code = _load_existing_code_map("products")
             sql = _make_insert_sql("products", insert_cols, returning_id=True)
-            seen_product_codes: set[str] = set()
+            seen_product_codes: set[str] = set(existing_product_by_code.keys())
             inserted = 0
+            skipped = 0
             for idx, rec in enumerate(_read_table_rows("products"), start=1):
                 old_id = rec.get("id")
+                raw_code = str(rec.get("code") or "").strip()
+                if skip_existing and raw_code and raw_code in existing_product_by_code:
+                    if old_id is not None:
+                        product_id_map[int(old_id)] = existing_product_by_code[raw_code]
+                    skipped += 1
+                    continue
                 rec["business_id"] = target_business_id
                 if "code" in rec:
                     rec["code"] = _make_unique_code(rec.get("code"), seen_product_codes, old_id or idx)
@@ -567,8 +662,10 @@ def _restore_migrated_abn_bundle(
                 new_id = int(conn.execute(sql, params).scalar_one())
                 if old_id is not None:
                     product_id_map[int(old_id)] = new_id
+                if rec.get("code"):
+                    existing_product_by_code[str(rec["code"]).strip()] = new_id
                 inserted += 1
-            table_stats["products"] = {"inserted": inserted, "skipped": 0}
+            table_stats["products"] = {"inserted": inserted, "skipped": skipped}
 
     # 6. documents
     if _has_table_entry("documents"):
@@ -582,17 +679,39 @@ def _restore_migrated_abn_bundle(
                 ).scalar()
                 if existing_fy is not None:
                     default_fy_id = int(existing_fy)
+            existing_doc_keys: set[tuple[int, str]] = set()
+            if skip_existing:
+                for row in conn.execute(
+                    text("SELECT fiscal_year_id, code FROM documents WHERE business_id = :bid AND code IS NOT NULL"),
+                    {"bid": target_business_id},
+                ).mappings():
+                    if row.get("fiscal_year_id") is not None and row.get("code") is not None:
+                        existing_doc_keys.add((int(row["fiscal_year_id"]), str(row["code"]).strip()))
             sql = _make_insert_sql("documents", insert_cols, returning_id=True)
             seen_doc_codes_by_fy: Dict[int, set[str]] = {}
+            for fy_k, code_k in existing_doc_keys:
+                seen_doc_codes_by_fy.setdefault(fy_k, set()).add(code_k)
             inserted = 0
             skipped = 0
             for idx, rec in enumerate(_read_table_rows("documents"), start=1):
                 old_id = rec.get("id")
                 old_fy = rec.get("fiscal_year_id")
+                if fiscal_year_id is not None and old_fy is not None:
+                    try:
+                        if int(old_fy) != int(fiscal_year_id):
+                            skipped += 1
+                            continue
+                    except (TypeError, ValueError):
+                        pass
                 mapped_fy = fy_id_map.get(int(old_fy)) if old_fy is not None else default_fy_id
                 if mapped_fy is None:
                     mapped_fy = default_fy_id
                 if mapped_fy is None:
+                    skipped += 1
+                    continue
+                raw_code = str(rec.get("code") or "").strip()
+                if skip_existing and raw_code and (mapped_fy, raw_code) in existing_doc_keys:
+                    # Do NOT map old_id so its document_lines are skipped too.
                     skipped += 1
                     continue
                 rec["business_id"] = target_business_id
@@ -612,6 +731,8 @@ def _restore_migrated_abn_bundle(
                 new_id = int(conn.execute(sql, params).scalar_one())
                 if old_id is not None:
                     doc_id_map[int(old_id)] = new_id
+                if rec.get("code"):
+                    existing_doc_keys.add((mapped_fy, str(rec["code"]).strip()))
                 inserted += 1
             table_stats["documents"] = {"inserted": inserted, "skipped": skipped}
 
