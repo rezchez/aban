@@ -3,7 +3,8 @@ use crate::converter::{
 };
 use crate::inspector::inspect_backup;
 use crate::model::{
-    format_file_size, BackupPreview, ConversionResult, ProgressUpdate, SqlConfig,
+    build_unique_output_path, format_file_size, BackupPreview, ConversionResult, ProgressUpdate,
+    SqlConfig,
 };
 use crate::rtl::fa;
 use eframe::egui::{self, Color32, RichText, Rounding, Stroke, Vec2};
@@ -153,18 +154,12 @@ impl MigratorApp {
         self.result = None;
         match inspect_backup(&path) {
             Ok(prev) => {
-                let default_name = format!(
-                    "{}_aban.abn",
-                    prev.database_name
-                        .as_deref()
-                        .unwrap_or(prev.software.slug())
-                );
                 let out_dir = path
                     .parent()
                     .map(|p| p.to_path_buf())
                     .or_else(dirs::download_dir)
                     .unwrap_or_else(|| PathBuf::from("."));
-                self.output_path = Some(out_dir.join(default_name));
+                self.output_path = Some(build_unique_output_path(&prev, &out_dir));
                 self.preview = Some(prev);
             }
             Err(err) => {
