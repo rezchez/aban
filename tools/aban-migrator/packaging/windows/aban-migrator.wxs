@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product
+    Id="*"
+    Name="Aban Migrator"
+    Language="1033"
+    Codepage="65001"
+    Version="1.0.0"
+    Manufacturer="Aban Accounting"
+    UpgradeCode="4B7E2C1A-9F53-4D8B-A6C4-8E2D1F09B345">
+
+    <Package
+      InstallerVersion="405"
+      Compressed="yes"
+      InstallScope="perMachine"
+      Description="Aban Migrator - Convert Hamoon and Holoo backups to Aban (.abn)" />
+
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of Aban Migrator is already installed." />
+
+    <Media Id="1" Cabinet="aban.cab" EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="../../assets/icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPHELPLINK" Value="https://aban.zarfolio.ir" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Aban Migrator" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="Aban Migrator" />
+      </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="D82A94C1-35B7-4E6A-92F0-7C1D4A8E5B21" Win64="yes">
+        <File
+          Id="AbanMigratorExe"
+          Name="aban-migrator.exe"
+          DiskId="1"
+          Source="../../target/x86_64-pc-windows-gnu/release/aban-migrator.exe"
+          KeyPath="yes" />
+      </Component>
+      <Component Id="AppIconFile" Guid="91C5E3B2-7A4D-4F18-B6D9-2E8A0C4F7132" Win64="yes">
+        <File
+          Id="IconIco"
+          Name="icon.ico"
+          DiskId="1"
+          Source="../../assets/icon.ico"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="F37B6D4E-12A8-4C95-8E3B-6D0F9A1C2843" Win64="yes">
+        <Shortcut
+          Id="ApplicationStartMenuShortcut"
+          Name="Aban Migrator"
+          Description="Convert Hamoon and Holoo backups to Aban (.abn)"
+          Target="[INSTALLFOLDER]aban-migrator.exe"
+          Icon="AppIcon.ico"
+          WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanUpShortCut" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\AbanAccounting\AbanMigrator"
+          Name="installed"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="A64E1F9C-58D2-4B73-9C1E-0F7B3D5A8294" Win64="yes">
+        <Shortcut
+          Id="ApplicationDesktopShortcut"
+          Name="Aban Migrator"
+          Description="Convert Hamoon and Holoo backups to Aban (.abn)"
+          Target="[INSTALLFOLDER]aban-migrator.exe"
+          Icon="AppIcon.ico"
+          WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\AbanAccounting\AbanMigrator"
+          Name="desktop_shortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="ProductFeature" Title="Aban Migrator" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="AppIconFile" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+  </Product>
+</Wix>
