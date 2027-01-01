@@ -595,6 +595,8 @@ def _restore_migrated_abn_bundle(
                     continue
                 rec["business_id"] = target_business_id
                 rec["fiscal_year_id"] = mapped_fy
+                raw_dtype = rec.get("document_type")
+                rec["document_type"] = str(raw_dtype).strip().lower() if raw_dtype and str(raw_dtype).strip() else "manual"
                 if "code" in rec:
                     fy_seen = seen_doc_codes_by_fy.setdefault(mapped_fy, set())
                     rec["code"] = _make_unique_code(rec.get("code"), fy_seen, old_id or idx)

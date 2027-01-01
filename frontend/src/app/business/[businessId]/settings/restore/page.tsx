@@ -59,6 +59,7 @@ function BusinessRestoreContent() {
   const [error, setError] = useState<string | null>(null);
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
+  const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [jobRunning, setJobRunning] = useState(false);
@@ -167,6 +168,7 @@ function BusinessRestoreContent() {
                 ? "کسب‌وکار جدید از روی فایل بکاپ با موفقیت ایجاد شد."
                 : "داده‌های کسب‌وکار جاری با موفقیت از روی بکاپ جایگزین شدند."
             );
+            setSuccessModalOpen(true);
           } else if (isJobFailedState(state)) {
             stopPolling();
             setJobRunning(false);
@@ -628,6 +630,28 @@ function BusinessRestoreContent() {
           <AlertDialogFooter>
             <AlertDialogAction onClick={() => setErrorModalOpen(false)}>
               متوجه شدم
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={successModalOpen && Boolean(success)} onOpenChange={setSuccessModalOpen}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-emerald-700">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              <span>مهاجرت و بازیابی با موفقیت انجام شد</span>
+            </AlertDialogTitle>
+            <AlertDialogDescription>{success}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction
+              onClick={() => {
+                setSuccessModalOpen(false);
+                window.location.reload();
+              }}
+            >
+              تایید و بروزرسانی صفحه
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

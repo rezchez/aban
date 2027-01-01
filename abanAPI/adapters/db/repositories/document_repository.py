@@ -249,7 +249,7 @@ class DocumentRepository:
             """تبدیل document_type به نام چندزبانه"""
             if not doc_type:
                 return ""
-            doc_type = doc_type.strip()
+            doc_type = doc_type.strip().lower()
             mapping = {
                 "invoice_sales": "فروش",
                 "invoice_sales_return": "برگشت از فروش",
@@ -266,7 +266,8 @@ class DocumentRepository:
                 "receipt": "دریافت",
                 "payment": "پرداخت",
                 "transfer": "انتقال",
-                "manual": "سند دستی",
+                "manual": "دستی",
+                "manual_document": "دستی",
                 "received_loan_facility": "تسهیلات دریافتی",
                 "invoice": "فاکتور",
                 "check": "چک",

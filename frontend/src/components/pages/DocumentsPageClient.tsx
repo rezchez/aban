@@ -439,7 +439,7 @@ export default function DocumentsPage() {
 
   const openEditModal = useCallback(
     async (doc: AccountingDocument): Promise<boolean> => {
-      if (doc.document_type && doc.document_type !== "manual") {
+      if (doc.document_type && doc.document_type.trim().toLowerCase() !== "manual") {
         setError(
           "فقط اسناد حسابداری دستی قابل ویرایش هستند؛ اسناد خودکار را باید از منبع اصلی (فاکتور، خزانه‌داری یا انبار) ویرایش کنید."
         );
@@ -462,7 +462,7 @@ export default function DocumentsPage() {
           { method: "GET" }
         );
         // بازبینی نوع سند از پاسخ جزئیات (ممکن است در ردیف لیست موجود نباشد)
-        if (res.document_type && res.document_type !== "manual") {
+        if (res.document_type && res.document_type.trim().toLowerCase() !== "manual") {
           setFormOpen(false);
           setDetailDoc({ ...doc, ...res });
           setDetailLines(res.lines ?? res.items ?? []);
@@ -1092,13 +1092,24 @@ export default function DocumentsPage() {
               {
                 key: "document_type",
                 header: "نوع",
-                sortValue: (doc) => doc.document_type_name || doc.document_type || "سند دستی",
+                sortValue: (doc) => {
+                  const raw = (doc.document_type || "").trim().toLowerCase();
+                  if (!raw || raw === "manual" || raw === "manual_document") return "دستی";
+                  return doc.document_type_name || doc.document_type || "دستی";
+                },
                 className: compactMode ? "py-1.5" : "py-2.5",
-                render: (doc) => (
-                  <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                    {doc.document_type_name || doc.document_type || "سند دستی"}
-                  </span>
-                ),
+                render: (doc) => {
+                  const raw = (doc.document_type || "").trim().toLowerCase();
+                  const label =
+                    !raw || raw === "manual" || raw === "manual_document"
+                      ? "دستی"
+                      : doc.document_type_name || doc.document_type || "دستی";
+                  return (
+                    <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                      {label}
+                    </span>
+                  );
+                },
               },
               {
                 key: "document_date",

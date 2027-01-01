@@ -221,7 +221,7 @@ def delete_document(db: Session, document_id: int, *, commit: bool = True, force
     _assert_not_received_loan_facility_document(document, action="delete")
     
     # بررسی نوع سند - فقط اسناد manual قابل حذف هستند مگر force=True
-    if document.document_type != "manual" and not force:
+    if (document.document_type or "").strip().lower() != "manual" and not force:
         raise ApiError(
             "CANNOT_DELETE_AUTO_DOCUMENT",
             "Cannot delete automatically generated documents. Please delete from the original source.",
@@ -312,7 +312,7 @@ def delete_multiple_documents(db: Session, document_ids: List[int]) -> Dict[str,
                 continue
             
             # بررسی نوع سند
-            if document.document_type != "manual":
+            if (document.document_type or "").strip().lower() != "manual":
                 skipped_auto.append({
                     "id": doc_id,
                     "type": document.document_type,
@@ -698,7 +698,7 @@ def update_manual_document(
     _assert_not_received_loan_facility_document(document, action="edit")
 
     # بررسی اینکه فقط اسناد manual قابل ویرایش هستند
-    if document.document_type != "manual":
+    if (document.document_type or "").strip().lower() != "manual":
         raise ApiError(
             "CANNOT_EDIT_AUTO_DOCUMENT",
             "Cannot edit automatically generated documents. Please edit from the original source.",
