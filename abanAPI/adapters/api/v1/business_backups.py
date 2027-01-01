@@ -334,6 +334,8 @@ def _restore_migrated_abn_bundle(
     acting_user_id: int,
     json_cols_cache: Dict[str, set[str]],
     column_meta_cache: Dict[str, Dict[str, Any]],
+    fiscal_year_id: Optional[int] = None,
+    skip_existing: bool = False,
 ) -> Dict[str, Dict[str, int]]:
     """
     Restore an .abn archive produced by aban-migrator with full PK/FK remapping.
@@ -1477,6 +1479,87 @@ async def delete_backup(
     return success_response({"deleted": True}, request=request)
 
 
+@router.post("/preview", dependencies=[Depends(require_business_backup_restore_dep)])
+async def preview_backup(
+    request: Request,
+    business_id: int,
+    file: UploadFile | None = File(default=None),
+    backup_id: str | None = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    """پیش‌نمایش نام کسب‌وکار، سال‌های مالی و تعداد رکوردهای فایل بکاپ قبل از بازیابی/ادغام."""
+    import io
+    import json
+    import zipfile
+
+    current_biz = db.get(Business, int(business_id))
+    current_business_name = getattr(current_biz, "name", "") if current_biz else ""
+
+    zip_bytes: bytes | None = None
+    if file is not None:
+        zip_bytes = await file.read()
+    elif backup_id:
+        assert_backup_file_belongs_to_business(db, backup_id, business_id)
+        fobj = db.get(FileStorage, backup_id)
+        if not fobj:
+            raise ApiError("NOT_FOUND", "فایل بکاپ یافت نشد.", http_status=404)
+        zip_bytes = _read_backup_bytes_from_storage(fobj)
+    else:
+        raise ApiError("INVALID_INPUT", "file or backup_id is required")
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes), mode="r") as zf:
+            try:
+                metadata = json.loads(zf.read("metadata.json").decode("utf-8"))
+            except KeyError:
+                raise ApiError("INVALID_BACKUP", "metadata.json not found in backup")
+
+            biz_row = _read_first_business_row_from_zip(zf)
+            backup_business_name = str(biz_row.get("name") or "").strip() if isinstance(biz_row, dict) else ""
+
+            fiscal_years: list[dict[str, Any]] = []
+            try:
+                with zf.open("tables/fiscal_years.jsonl", "r") as fp:
+                    for raw in fp:
+                        if not raw or not raw.strip():
+                            continue
+                        row = json.loads(raw.decode("utf-8"))
+                        if isinstance(row, dict):
+                            fiscal_years.append({
+                                "id": row.get("id"),
+                                "title": row.get("title") or f"سال مالی {row.get('id')}",
+                                "start_date": row.get("start_date"),
+                                "end_date": row.get("end_date"),
+                            })
+            except KeyError:
+                pass
+
+            counts: dict[str, int] = {}
+            for tbl in ("accounts", "persons", "products", "bank_accounts", "documents", "document_lines"):
+                try:
+                    with zf.open(f"tables/{tbl}.jsonl", "r") as fp:
+                        counts[tbl] = sum(1 for raw in fp if raw and raw.strip())
+                except KeyError:
+                    counts[tbl] = 0
+
+            return success_response(
+                {
+                    "current_business_name": current_business_name,
+                    "backup_business_name": backup_business_name,
+                    "migrated_from": metadata.get("migrated_from"),
+                    "schema_version": metadata.get("schema_version"),
+                    "fiscal_years": fiscal_years,
+                    "counts": counts,
+                },
+                request=request,
+            )
+    except ApiError:
+        raise
+    except Exception as exc:
+        raise ApiError("INVALID_BACKUP", f"خطا در خواندن فایل بکاپ: {exc}")
+
+
 @router.post("/restore", dependencies=[Depends(require_business_backup_restore_dep)])
 async def restore_backup(
     request: Request,
@@ -1499,6 +1582,9 @@ async def restore_backup(
     # پردازش درخواست: می‌تواند JSON یا form-data باشد
     backup_id: str | None = None
     mode: str = "new_business"
+    business_name_choice: str = "keep"
+    fiscal_year_id: int | None = None
+    skip_existing: bool = True
     
     # بررسی نوع محتوا
     content_type = request.headers.get("content-type", "").lower()
@@ -1510,6 +1596,9 @@ async def restore_backup(
             body = RestoreBackupRequest(**body_data)
             backup_id = body.backup_id
             mode = body.mode
+            business_name_choice = body.business_name_choice or "keep"
+            fiscal_year_id = body.fiscal_year_id
+            skip_existing = body.skip_existing
         except Exception as e:
             raise ApiError("INVALID_INPUT", f"Invalid JSON body: {str(e)}")
     elif "multipart/form-data" in content_type:
@@ -1521,6 +1610,18 @@ async def restore_backup(
         mode_str = form_data.get("mode")
         if mode_str:
             mode = str(mode_str)
+        bnc_str = form_data.get("business_name_choice")
+        if bnc_str:
+            business_name_choice = str(bnc_str)
+        fy_str = form_data.get("fiscal_year_id")
+        if fy_str and str(fy_str).strip():
+            try:
+                fiscal_year_id = int(str(fy_str).strip())
+            except ValueError:
+                pass
+        se_str = form_data.get("skip_existing")
+        if se_str is not None:
+            skip_existing = str(se_str).lower() not in ("false", "0", "no")
     else:
         # تلاش برای پارس کردن به عنوان JSON
         try:
@@ -1528,6 +1629,9 @@ async def restore_backup(
             body = RestoreBackupRequest(**body_data)
             backup_id = body.backup_id
             mode = body.mode
+            business_name_choice = body.business_name_choice or "keep"
+            fiscal_year_id = body.fiscal_year_id
+            skip_existing = body.skip_existing
         except Exception:
             # اگر JSON نبود، از form-data استفاده می‌کنیم
             try:
@@ -1538,13 +1642,25 @@ async def restore_backup(
                 mode_str = form_data.get("mode")
                 if mode_str:
                     mode = str(mode_str)
+                bnc_str = form_data.get("business_name_choice")
+                if bnc_str:
+                    business_name_choice = str(bnc_str)
+                fy_str = form_data.get("fiscal_year_id")
+                if fy_str and str(fy_str).strip():
+                    try:
+                        fiscal_year_id = int(str(fy_str).strip())
+                    except ValueError:
+                        pass
+                se_str = form_data.get("skip_existing")
+                if se_str is not None:
+                    skip_existing = str(se_str).lower() not in ("false", "0", "no")
             except Exception:
                 pass
     
     if not (backup_id or file):
         raise ApiError("INVALID_INPUT", "backup_id or file is required")
-    if mode not in ("replace", "new_business"):
-        raise ApiError("INVALID_INPUT", "mode must be one of: replace, new_business")
+    if mode not in ("replace", "merge", "new_business"):
+        raise ApiError("INVALID_INPUT", "mode must be one of: replace, merge, new_business")
 
     if backup_id:
         assert_backup_file_belongs_to_business(db, backup_id, business_id)
@@ -1762,6 +1878,8 @@ async def restore_backup(
                                     acting_user_id=ctx.get_user_id(),
                                     json_cols_cache=json_cols_cache,
                                     column_meta_cache=column_meta_cache,
+                                    fiscal_year_id=fiscal_year_id,
+                                    skip_existing=(mode == "merge" or skip_existing),
                                 )
                             else:
                                 for _t in target_tables:

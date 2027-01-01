@@ -132,16 +132,52 @@ export const businessBackupApi = {
     return Boolean(data?.deleted);
   },
 
+  async previewFromFile(
+    businessId: number,
+    file: File
+  ): Promise<{
+    current_business_name: string;
+    backup_business_name: string;
+    migrated_from?: { software?: string; database?: string; tool?: string } | null;
+    schema_version?: string;
+    fiscal_years: Array<{
+      id: number;
+      title: string;
+      start_date?: string | null;
+      end_date?: string | null;
+    }>;
+    counts: Record<string, number>;
+  }> {
+    const form = new FormData();
+    form.append("file", file, file.name || "backup.abn");
+    return apiRequest(`/api/v1/businesses/${businessId}/backups/preview`, {
+      method: "POST",
+      body: form,
+      timeoutMs: BACKUP_RESTORE_TIMEOUT_MS,
+    });
+  },
+
   async startRestoreFromBackupIdAsync(
     businessId: number,
     backupId: string,
-    mode: RestoreMode = "new_business"
+    mode: RestoreMode = "new_business",
+    options?: {
+      businessNameChoice?: "keep" | "backup";
+      fiscalYearId?: number | null;
+      skipExisting?: boolean;
+    }
   ): Promise<string> {
     const data = await apiRequest<{ job_id?: string }>(
       `/api/v1/businesses/${businessId}/backups/restore?async_mode=true`,
       { invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
         method: "POST",
-        body: JSON.stringify({ backup_id: backupId, mode }),
+        body: JSON.stringify({
+          backup_id: backupId,
+          mode,
+          business_name_choice: options?.businessNameChoice ?? "keep",
+          fiscal_year_id: options?.fiscalYearId ?? null,
+          skip_existing: options?.skipExisting ?? true,
+        }),
         timeoutMs: BACKUP_RESTORE_TIMEOUT_MS,
       }
     );
@@ -151,10 +187,20 @@ export const businessBackupApi = {
   async startRestoreFromFileAsync(
     businessId: number,
     file: File,
-    mode: RestoreMode = "new_business"
+    mode: RestoreMode = "new_business",
+    options?: {
+      businessNameChoice?: "keep" | "backup";
+      fiscalYearId?: number | null;
+      skipExisting?: boolean;
+    }
   ): Promise<string> {
     const form = new FormData();
     form.append("mode", mode);
+    form.append("business_name_choice", options?.businessNameChoice ?? "keep");
+    form.append("skip_existing", String(options?.skipExisting ?? true));
+    if (options?.fiscalYearId != null) {
+      form.append("fiscal_year_id", String(options.fiscalYearId));
+    }
     form.append("file", file, file.name || "backup.abn");
     const data = await apiRequest<{ job_id?: string }>(
       `/api/v1/businesses/${businessId}/backups/restore?async_mode=true`,

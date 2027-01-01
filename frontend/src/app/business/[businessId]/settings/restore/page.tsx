@@ -52,6 +52,15 @@ function BusinessRestoreContent() {
   const [items, setItems] = useState<BusinessBackupItem[]>([]);
   const [selectedBackupId, setSelectedBackupId] = useState<string>(initialBackupId ?? "");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [backupPreview, setBackupPreview] = useState<{
+    current_business_name: string;
+    backup_business_name: string;
+    fiscal_years: Array<{ id: number; title: string; start_date?: string | null; end_date?: string | null }>;
+    counts: Record<string, number>;
+  } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [businessNameChoice, setBusinessNameChoice] = useState<"keep" | "backup">("keep");
+  const [selectedFiscalYearId, setSelectedFiscalYearId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -203,17 +212,24 @@ function BusinessRestoreContent() {
     setRestoring(true);
     try {
       let newJobId = "";
+      const restoreOpts = {
+        businessNameChoice,
+        fiscalYearId: selectedFiscalYearId,
+        skipExisting: true,
+      };
       if (source === "file" && selectedFile) {
         newJobId = await businessBackupApi.startRestoreFromFileAsync(
           businessId,
           selectedFile,
-          mode
+          mode,
+          restoreOpts
         );
       } else if (source === "stored" && selectedBackupId) {
         newJobId = await businessBackupApi.startRestoreFromBackupIdAsync(
           businessId,
           selectedBackupId,
-          mode
+          mode,
+          restoreOpts
         );
       }
       if (!newJobId) {
