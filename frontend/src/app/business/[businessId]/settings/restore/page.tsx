@@ -490,73 +490,69 @@ function BusinessRestoreContent() {
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   {EXTERNAL_SOFTWARE_OPTIONS.map((sw) => {
                     const selected = externalSoftware === sw.id;
+                    const hasInstaller = sw.id === "hamoon" || sw.id === "holoo";
                     return (
-                      <button
+                      <div
                         key={sw.id}
-                        type="button"
-                        disabled={!sw.available}
-                        onClick={() => {
-                          setExternalSoftware(sw.id);
-                          setSelectedFile(null);
-                          setHamoonPreview(null);
-                          setError(null);
-                        }}
-                        className={`flex items-center justify-between gap-2 rounded-xl border p-3.5 text-right transition ${
+                        className={`flex flex-col justify-between gap-3 rounded-xl border p-3.5 text-right transition ${
                           !sw.available
-                            ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
+                            ? "border-slate-200 bg-slate-50 text-slate-400"
                             : selected
                             ? "border-emerald-600 bg-emerald-50/70 text-emerald-900"
                             : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <Database className="h-5 w-5 shrink-0" />
-                          <div>
-                            <div className="text-xs font-semibold">{sw.name}</div>
-                            <div className="text-[11px] opacity-75">{sw.description}</div>
+                        <button
+                          type="button"
+                          disabled={!sw.available}
+                          onClick={() => {
+                            setExternalSoftware(sw.id);
+                            setSelectedFile(null);
+                            setHamoonPreview(null);
+                            setError(null);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 text-right ${
+                            !sw.available ? "cursor-not-allowed" : "cursor-pointer"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <Database className="h-5 w-5 shrink-0" />
+                            <div>
+                              <div className="text-xs font-semibold">{sw.name}</div>
+                              <div className="text-[11px] opacity-75">{sw.description}</div>
+                            </div>
                           </div>
-                        </div>
-                        {!sw.available && (
-                          <span className="shrink-0 rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                            به‌زودی
-                          </span>
+                          {!sw.available && (
+                            <span className="shrink-0 rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                              به‌زودی
+                            </span>
+                          )}
+                        </button>
+
+                        {hasInstaller && (
+                          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-200/70 pt-2.5">
+                            <a
+                              href="/next/installers/aban-migrator-1.0.0-x64.msi"
+                              download="aban-migrator-1.0.0-x64.msi"
+                              className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-600 bg-emerald-700 px-2.5 py-1.5 text-[10px] font-medium text-white transition hover:bg-emerald-800 whitespace-nowrap"
+                            >
+                              <Download className="h-3 w-3 shrink-0" />
+                              ویندوز (.msi)
+                            </a>
+                            <a
+                              href="/next/installers/aban-migrator_1.0.0_amd64.deb"
+                              download="aban-migrator_1.0.0_amd64.deb"
+                              className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-600 bg-white px-2.5 py-1.5 text-[10px] font-medium text-emerald-800 transition hover:bg-emerald-50 whitespace-nowrap"
+                            >
+                              <Download className="h-3 w-3 shrink-0" />
+                              دبیان (.deb)
+                            </a>
+                          </div>
                         )}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
-
-                {(externalSoftware === "hamoon" || externalSoftware === "holoo") && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 text-xs">
-                    <div className="text-slate-700">
-                      <span className="font-semibold text-emerald-900">
-                        ابزار تبدیل بکاپ{" "}
-                        {externalSoftware === "holoo" ? "هلو" : "هامون"} به فرمت .abn
-                      </span>
-                      <span className="mr-1.5 text-[11px] text-slate-500">
-                        (اجرا روی سیستم شخصی بدون نیاز به نصب SQL Server روی سرور)
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <a
-                        href="/next/installers/aban-migrator-1.0.0-x64.msi"
-                        download="aban-migrator-1.0.0-x64.msi"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-emerald-800"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        دانلود برای ویندوز ۶۴ بیتی (.msi)
-                      </a>
-                      <a
-                        href="/next/installers/aban-migrator_1.0.0_amd64.deb"
-                        download="aban-migrator_1.0.0_amd64.deb"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-white px-3 py-1.5 text-[11px] font-medium text-emerald-800 transition hover:bg-emerald-50"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        دانلود برای دبیان (.deb)
-                      </a>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {(externalSoftware === "hamoon" || externalSoftware === "holoo") && (
