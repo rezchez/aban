@@ -58,8 +58,52 @@ class BackupService {
     return (res.data?['data'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
   }
 
-  Future<String> startRestoreAsync(int businessId, String backupId, {String mode = 'replace'}) async {
-    final body = {'backup_id': backupId, 'mode': mode};
+  Future<Map<String, dynamic>> previewBackup(
+    int businessId, {
+    String? backupId,
+    String? filePath,
+    Uint8List? fileBytes,
+    String? filename,
+  }) async {
+    if (fileBytes != null || filePath != null) {
+      MultipartFile file;
+      if (fileBytes != null) {
+        file = MultipartFile.fromBytes(
+          fileBytes,
+          filename: filename ?? 'backup.abn',
+        );
+      } else {
+        file = await MultipartFile.fromFile(filePath!, filename: filename);
+      }
+      final form = FormData.fromMap({'file': file});
+      final res = await _apiClient.post<Map<String, dynamic>>(
+        '/businesses/$businessId/backups/preview',
+        data: form,
+        options: Options(contentType: 'multipart/form-data', headers: {'Content-Type': 'multipart/form-data'}),
+      );
+      return (res.data?['data'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+    }
+    if (backupId != null && backupId.isNotEmpty) {
+      final res = await _apiClient.post<Map<String, dynamic>>(
+        '/businesses/$businessId/backups/preview',
+        query: {'backup_id': backupId},
+      );
+      return (res.data?['data'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+    }
+    throw Exception('Either backupId, filePath, or fileBytes must be provided');
+  }
+
+  Future<String> startRestoreAsync(
+    int businessId,
+    String backupId, {
+    String mode = 'replace',
+    bool? skipExisting,
+  }) async {
+    final body = <String, dynamic>{
+      'backup_id': backupId,
+      'mode': mode,
+      if (skipExisting != null) 'skip_existing': skipExisting,
+    };
     final res = await _apiClient.post<Map<String, dynamic>>('/businesses/$businessId/backups/restore', data: body, query: {'async_mode': true});
     final data = (res.data?['data'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
     return (data['job_id'] as String?) ?? '';
@@ -71,6 +115,7 @@ class BackupService {
     Uint8List? fileBytes,
     String? filename,
     String mode = 'replace',
+    bool? skipExisting,
   }) async {
     MultipartFile file;
     
@@ -90,6 +135,7 @@ class BackupService {
     final form = FormData.fromMap({
       'mode': mode,
       'file': file,
+      if (skipExisting != null) 'skip_existing': skipExisting ? 'true' : 'false',
     });
     final res = await _apiClient.post<Map<String, dynamic>>(
       '/businesses/$businessId/backups/restore',

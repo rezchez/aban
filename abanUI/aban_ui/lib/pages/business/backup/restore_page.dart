@@ -76,15 +76,62 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
   Future<void> _restore() async {
     final t = AppLocalizations.of(context);
     
-    // نمایش دیالوگ تایید
-    final confirmed = await _showConfirmDialog();
-    if (confirmed != true) {
-      return;
-    }
-    
     if (!_canSubmit) {
       _showSnackBar(t.error);
       return;
+    }
+
+    bool? skipExisting;
+    if (_mode == 'replace') {
+      setState(() {
+        _restoring = true;
+      });
+      Map<String, dynamic> preview;
+      try {
+        if (_source == _RestoreSource.file && (_selectedFilePath != null || _selectedFileBytes != null)) {
+          preview = await _service.previewBackup(
+            widget.businessId,
+            filePath: _selectedFilePath,
+            fileBytes: _selectedFileBytes,
+            filename: _selectedFileName,
+          );
+        } else if (_selectedBackupId != null) {
+          preview = await _service.previewBackup(
+            widget.businessId,
+            backupId: _selectedBackupId,
+          );
+        } else {
+          throw Exception(t.error);
+        }
+      } on DioException catch (e) {
+        if (mounted) {
+          setState(() => _restoring = false);
+          _showSnackBar(_extractErrorMessage(e));
+        }
+        return;
+      } catch (e) {
+        if (mounted) {
+          setState(() => _restoring = false);
+          _showSnackBar(_getUserFriendlyError('$e'));
+        }
+        return;
+      } finally {
+        if (mounted) {
+          setState(() => _restoring = false);
+        }
+      }
+      if (!mounted) return;
+      final decision = await _showReplacePreviewModal(preview);
+      if (decision == null) {
+        return;
+      }
+      skipExisting = decision;
+    } else {
+      // نمایش دیالوگ تایید برای کسب‌وکار جدید
+      final confirmed = await _showConfirmDialog();
+      if (confirmed != true) {
+        return;
+      }
     }
     
     setState(() {
@@ -99,6 +146,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
           fileBytes: _selectedFileBytes,
           filename: _selectedFileName,
           mode: _mode,
+          skipExisting: skipExisting,
         );
         _startJob(jobId, t.inProgress);
       } else if (_selectedBackupId != null) {
@@ -106,6 +154,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
           widget.businessId,
           _selectedBackupId!,
           mode: _mode,
+          skipExisting: skipExisting,
         );
         _startJob(jobId, t.inProgress);
       } else {
@@ -171,6 +220,267 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
             child: Text(t.restore),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<bool?> _showReplacePreviewModal(Map<String, dynamic> preview) async {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final backupBusinessName = (preview['backup_business_name'] as String?) ?? '';
+    final fiscalYearsRaw = (preview['fiscal_years'] as List?) ?? const [];
+    final comparisonRaw = (preview['comparison'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final countsRaw = (preview['counts'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+    const tableLabels = <String, String>{
+      'accounts': 'حساب‌ها',
+      'persons': 'اشخاص / طرف حساب‌ها',
+      'products': 'کالاها و خدمات',
+      'bank_accounts': 'حساب‌های بانکی',
+      'documents': 'اسناد حسابداری',
+      'document_lines': 'ردیف‌های اسناد',
+    };
+
+    int totalExisting = 0;
+    for (final entry in comparisonRaw.entries) {
+      final info = (entry.value as Map?)?.cast<String, dynamic>();
+      if (info != null) {
+        totalExisting += (info['existing_count'] as num?)?.toInt() ?? 0;
+      }
+    }
+
+    bool skipExisting = true;
+    bool confirmedReplaceDuplicates = false;
+
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (context, setModalState) => AlertDialog(
+          icon: Icon(
+            totalExisting > 0 ? Icons.warning_amber_rounded : Icons.fact_check_outlined,
+            color: totalExisting > 0 ? colorScheme.error : colorScheme.primary,
+            size: 44,
+          ),
+          title: const Text('بررسی و تایید ادغام بکاپ'),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520, maxHeight: 520),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (backupBusinessName.isNotEmpty) ...[
+                    Text(
+                      'کسب‌وکار در فایل بکاپ: $backupBusinessName',
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  // نکته ایمنی سال مالی
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.shield_outlined, size: 18, color: colorScheme.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'سال‌های مالی دست‌نخورده باقی می‌مانند و با داده‌های موجود ادغام می‌شوند. هیچ رکوردی حذف نخواهد شد.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (fiscalYearsRaw.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      'سال‌های مالی موجود در فایل:',
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    ...fiscalYearsRaw.map((fy) {
+                      final m = (fy as Map?)?.cast<String, dynamic>() ?? const {};
+                      final title = (m['title'] as String?) ?? '';
+                      final exists = m['exists'] == true;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            Icon(
+                              exists ? Icons.merge_type : Icons.add_circle_outline,
+                              size: 16,
+                              color: exists ? colorScheme.tertiary : colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '$title (${exists ? 'از قبل موجود - ادغام می‌شود' : 'جدید'})',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                  const SizedBox(height: 12),
+                  Text(
+                    'خلاصه اطلاعات فایل بکاپ:',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  ...tableLabels.entries.map((entry) {
+                    final key = entry.key;
+                    final label = entry.value;
+                    final info = (comparisonRaw[key] as Map?)?.cast<String, dynamic>();
+                    final total = (info?['total'] as num?)?.toInt() ??
+                        (countsRaw[key] as num?)?.toInt() ??
+                        0;
+                    final existingCount = (info?['existing_count'] as num?)?.toInt() ?? 0;
+                    final newCount = (info?['new_count'] as num?)?.toInt() ?? (total - existingCount);
+                    final existingItems = ((info?['existing_items'] as List?) ?? const [])
+                        .map((e) => e.toString())
+                        .toList();
+                    final truncated = info?['existing_items_truncated'] == true;
+
+                    if (total == 0) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      elevation: 0,
+                      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                      child: existingItems.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                                  ),
+                                  Text(
+                                    'کل: $total | جدید: $newCount',
+                                    style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.primary),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ExpansionTile(
+                              tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                              childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                              title: Text(
+                                label,
+                                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                'کل: $total | جدید: $newCount | تکراری (از قبل موجود): $existingCount',
+                                style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.error),
+                              ),
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    'موارد تکراری / از قبل موجود:',
+                                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                ...existingItems.map(
+                                  (item) => Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 2),
+                                      child: Text('• $item', style: theme.textTheme.bodySmall),
+                                    ),
+                                  ),
+                                ),
+                                if (truncated)
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Text(
+                                        '... و سایر موارد تکراری',
+                                        style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                    );
+                  }),
+                  if (totalExisting > 0) ...[
+                    const Divider(height: 20),
+                    Text(
+                      'نحوه برخورد با موارد تکراری ($totalExisting مورد):',
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: true,
+                      groupValue: skipExisting,
+                      onChanged: (v) => setModalState(() {
+                        skipExisting = v ?? true;
+                        if (skipExisting) confirmedReplaceDuplicates = false;
+                      }),
+                      title: const Text('رد کردن موارد تکراری (پیشنهادی - فقط جدیدها اضافه شوند)'),
+                    ),
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: false,
+                      groupValue: skipExisting,
+                      onChanged: (v) => setModalState(() {
+                        skipExisting = v ?? false;
+                      }),
+                      title: Text(
+                        'جایگزینی موارد تکراری با داده‌های بکاپ',
+                        style: TextStyle(color: colorScheme.error),
+                      ),
+                    ),
+                    if (!skipExisting)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        value: confirmedReplaceDuplicates,
+                        onChanged: (v) => setModalState(() {
+                          confirmedReplaceDuplicates = v ?? false;
+                        }),
+                        title: const Text('تایید می‌کنم موارد تکراری که در بالا لیست شده‌اند جایگزین شوند'),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx, null),
+              child: Text(t.dialogClose),
+            ),
+            FilledButton(
+              onPressed: (!skipExisting && totalExisting > 0 && !confirmedReplaceDuplicates)
+                  ? null
+                  : () => Navigator.pop(dialogCtx, skipExisting),
+              style: !skipExisting
+                  ? FilledButton.styleFrom(backgroundColor: colorScheme.error)
+                  : null,
+              child: const Text('تایید و بازیابی'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -567,7 +877,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
                       try {
                         final res = await FilePicker.platform.pickFiles(
                           type: FileType.custom,
-                          allowedExtensions: const ['hbx', 'zip'],
+                          allowedExtensions: const ['abn', 'hbx', 'zip'],
                           withData: true,
                         );
                         if (res != null && res.files.isNotEmpty) {

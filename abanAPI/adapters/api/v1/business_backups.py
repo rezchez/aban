@@ -75,6 +75,8 @@ router = APIRouter(prefix="/businesses/{business_id}/backups", tags=["پشتیب
 class RestoreBackupRequest(BaseModel):
     backup_id: str | None = Field(default=None, description="شناسه بکاپ برای بازیابی")
     mode: str = Field(default="new_business", description="حالت بازیابی: replace یا new_business")
+    fiscal_year_id: int | None = Field(default=None, description="شناسه سال مالی برای ادغام")
+    skip_existing: bool = Field(default=True, description="رد کردن رکوردهای تکراری")
 
 
 class CreateBackupBody(BaseModel):
@@ -1640,6 +1642,26 @@ async def preview_backup(
             backup_business_name = str(biz_row.get("name") or "").strip() if isinstance(biz_row, dict) else ""
 
             fiscal_years: list[dict[str, Any]] = []
+            existing_fy_by_key: dict[tuple[str, str], int] = {}
+            existing_fy_by_title: dict[str, int] = {}
+            try:
+                fy_rows = db.execute(
+                    text("SELECT id, title, start_date, end_date FROM fiscal_years WHERE business_id = :bid"),
+                    {"bid": int(business_id)},
+                ).mappings().all()
+                for r in fy_rows:
+                    fid = int(r["id"])
+                    t = str(r.get("title") or "").strip()
+                    sd = str(r.get("start_date") or "").strip()[:10]
+                    ed = str(r.get("end_date") or "").strip()[:10]
+                    if t:
+                        existing_fy_by_title[t] = fid
+                    if sd and ed:
+                        existing_fy_by_key[(sd, ed)] = fid
+            except Exception:
+                pass
+
+            backup_fy_to_existing: dict[int, int] = {}
             try:
                 with zf.open("tables/fiscal_years.jsonl", "r") as fp:
                     for raw in fp:
@@ -1647,22 +1669,163 @@ async def preview_backup(
                             continue
                         row = json.loads(raw.decode("utf-8"))
                         if isinstance(row, dict):
+                            old_id = row.get("id")
+                            title = str(row.get("title") or f"سال مالی {old_id}").strip()
+                            sd = str(row.get("start_date") or "").strip()[:10]
+                            ed = str(row.get("end_date") or "").strip()[:10]
+                            matched_id = None
+                            if sd and ed and (sd, ed) in existing_fy_by_key:
+                                matched_id = existing_fy_by_key[(sd, ed)]
+                            elif title and title in existing_fy_by_title:
+                                matched_id = existing_fy_by_title[title]
+                            if matched_id is not None and old_id is not None:
+                                try:
+                                    backup_fy_to_existing[int(old_id)] = matched_id
+                                except (TypeError, ValueError):
+                                    pass
                             fiscal_years.append({
-                                "id": row.get("id"),
-                                "title": row.get("title") or f"سال مالی {row.get('id')}",
+                                "id": old_id,
+                                "title": title,
                                 "start_date": row.get("start_date"),
                                 "end_date": row.get("end_date"),
+                                "exists": matched_id is not None,
+                                "matched_id": matched_id,
                             })
             except KeyError:
                 pass
 
             counts: dict[str, int] = {}
+            comparison: dict[str, dict[str, Any]] = {}
+            MAX_SAMPLE_ITEMS = 50
+
+            # Preload existing keys for comparison
+            existing_accounts: set[str] = set()
+            existing_persons_by_code: set[str] = set()
+            existing_persons_by_name: set[str] = set()
+            existing_products_by_code: set[str] = set()
+            existing_products_by_name: set[str] = set()
+            existing_bank_accounts_by_code: set[str] = set()
+            existing_bank_accounts: set[str] = set()
+            existing_docs: set[tuple[int, str]] = set()
+
+            def _safe_query(sql: str) -> list[Any]:
+                db.execute(text("SAVEPOINT sp_backup_preview_cmp"))
+                try:
+                    rows = db.execute(text(sql), {"bid": int(business_id)}).mappings().all()
+                    db.execute(text("RELEASE SAVEPOINT sp_backup_preview_cmp"))
+                    return rows
+                except Exception:
+                    db.execute(text("ROLLBACK TO SAVEPOINT sp_backup_preview_cmp"))
+                    return []
+
+            for r in _safe_query("SELECT code FROM accounts WHERE business_id = :bid AND code IS NOT NULL"):
+                existing_accounts.add(str(r["code"]).strip())
+
+            for r in _safe_query("SELECT code, first_name, last_name FROM persons WHERE business_id = :bid"):
+                if r.get("code") is not None and str(r.get("code")).strip():
+                    existing_persons_by_code.add(str(r["code"]).strip())
+                full_name = f"{str(r.get('first_name') or '').strip()} {str(r.get('last_name') or '').strip()}".strip()
+                if full_name:
+                    existing_persons_by_name.add(full_name)
+
+            for r in _safe_query("SELECT code, name FROM products WHERE business_id = :bid"):
+                if r.get("code"):
+                    existing_products_by_code.add(str(r["code"]).strip())
+                if r.get("name"):
+                    existing_products_by_name.add(str(r["name"]).strip())
+
+            for r in _safe_query("SELECT code, account_number, name FROM bank_accounts WHERE business_id = :bid"):
+                b_code = str(r.get("code") or "").strip()
+                acc_no = str(r.get("account_number") or "").strip()
+                b_name = str(r.get("name") or "").strip()
+                if b_code:
+                    existing_bank_accounts_by_code.add(b_code)
+                if acc_no:
+                    existing_bank_accounts.add(acc_no)
+                if b_name:
+                    existing_bank_accounts.add(b_name)
+
+            for r in _safe_query("SELECT fiscal_year_id, code FROM documents WHERE business_id = :bid AND code IS NOT NULL"):
+                if r.get("fiscal_year_id") is not None and r.get("code") is not None:
+                    existing_docs.add((int(r["fiscal_year_id"]), str(r["code"]).strip()))
+
             for tbl in ("accounts", "persons", "products", "bank_accounts", "documents", "document_lines"):
+                total = 0
+                existing_count = 0
+                existing_items: list[str] = []
                 try:
                     with zf.open(f"tables/{tbl}.jsonl", "r") as fp:
-                        counts[tbl] = sum(1 for raw in fp if raw and raw.strip())
+                        for raw in fp:
+                            if not raw or not raw.strip():
+                                continue
+                            total += 1
+                            if tbl == "document_lines":
+                                continue
+                            row = json.loads(raw.decode("utf-8"))
+                            if not isinstance(row, dict):
+                                continue
+                            is_dup = False
+                            label = ""
+                            if tbl == "accounts":
+                                code = str(row.get("code") or "").strip()
+                                name = str(row.get("name") or row.get("title") or "").strip()
+                                is_dup = bool(code and code in existing_accounts)
+                                label = f"{code} - {name}" if name else code
+                            elif tbl == "persons":
+                                code = str(row.get("code") or "").strip()
+                                first_n = str(row.get("first_name") or "").strip()
+                                last_n = str(row.get("last_name") or "").strip()
+                                name = str(row.get("name") or row.get("full_name") or f"{first_n} {last_n}").strip()
+                                is_dup = bool(
+                                    (code and code in existing_persons_by_code)
+                                    or (not code and name and name in existing_persons_by_name)
+                                )
+                                label = f"{code} - {name}" if code and name else (name or code)
+                            elif tbl == "products":
+                                code = str(row.get("code") or "").strip()
+                                name = str(row.get("name") or row.get("title") or "").strip()
+                                is_dup = bool(
+                                    (code and code in existing_products_by_code)
+                                    or (not code and name and name in existing_products_by_name)
+                                )
+                                label = f"{code} - {name}" if code and name else (name or code)
+                            elif tbl == "bank_accounts":
+                                b_code = str(row.get("code") or "").strip()
+                                acc_no = str(row.get("account_number") or "").strip()
+                                b_name = str(row.get("name") or row.get("title") or "").strip()
+                                is_dup = bool(
+                                    (b_code and b_code in existing_bank_accounts_by_code)
+                                    or (acc_no and acc_no in existing_bank_accounts)
+                                    or (b_name and b_name in existing_bank_accounts)
+                                )
+                                label = f"{b_name} ({acc_no})" if b_name and acc_no else (b_name or acc_no or b_code)
+                            elif tbl == "documents":
+                                old_fy = row.get("fiscal_year_id")
+                                code = str(row.get("code") or "").strip()
+                                mapped_fy = None
+                                if old_fy is not None:
+                                    try:
+                                        mapped_fy = backup_fy_to_existing.get(int(old_fy))
+                                    except (TypeError, ValueError):
+                                        mapped_fy = None
+                                if mapped_fy is not None and code and (mapped_fy, code) in existing_docs:
+                                    is_dup = True
+                                desc = str(row.get("description") or "").strip()
+                                label = f"سند {code}" + (f" - {desc[:40]}" if desc else "")
+                            if is_dup:
+                                existing_count += 1
+                                if len(existing_items) < MAX_SAMPLE_ITEMS and label:
+                                    existing_items.append(label)
                 except KeyError:
-                    counts[tbl] = 0
+                    pass
+                counts[tbl] = total
+                comparison[tbl] = {
+                    "total": total,
+                    "existing_count": existing_count,
+                    "new_count": max(0, total - existing_count),
+                    "existing_items": existing_items,
+                    "existing_items_truncated": existing_count > MAX_SAMPLE_ITEMS,
+                }
 
             return success_response(
                 {
@@ -1672,6 +1835,7 @@ async def preview_backup(
                     "schema_version": metadata.get("schema_version"),
                     "fiscal_years": fiscal_years,
                     "counts": counts,
+                    "comparison": comparison,
                 },
                 request=request,
             )
@@ -1941,22 +2105,17 @@ async def restore_backup(
                         is_migrated_abn = isinstance(metadata.get("migrated_from"), dict)
 
                         try:
-                            # فقط برای mode replace باید داده‌های قبلی را پاک کنیم
-                            if mode == "replace":
+                            # فقط برای بکاپ‌های غیرایمپورت‌شده (legacy non-abn) در حالت replace داده‌های قبلی پاک می‌شوند.
+                            # برای فایل‌های .abn (is_migrated_abn) هیچ‌گاه داده‌ای یا سال مالی حذف نمی‌شود و ادغام انجام می‌شود.
+                            if mode == "replace" and not is_migrated_abn:
                                 jm.update(job_id, 40, "Cleaning current data")
-                                if is_migrated_abn:
-                                    conn.execute(
-                                        text(
-                                            "DELETE FROM document_lines "
-                                            "WHERE document_id IN (SELECT id FROM documents WHERE business_id = :bid)"
-                                        ),
-                                        {"bid": new_business_id},
-                                    )
-                                delete_order = list(reversed(target_tables)) if is_migrated_abn else target_tables
+                                delete_order = target_tables
                                 for table in delete_order:
                                     cols = tables_info[table]["columns"]
                                     if "business_id" in cols:
                                         conn.execute(text(f"DELETE FROM {table} WHERE business_id = :bid"), {"bid": new_business_id})
+                            elif mode == "replace" and is_migrated_abn:
+                                jm.update(job_id, 40, "Preparing safe merge (preserving fiscal years)")
                             else:
                                 jm.update(job_id, 40, "Preparing to restore data")
 
