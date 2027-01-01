@@ -202,6 +202,34 @@ export const businessBackupApi = {
       }
     );
   },
+
+  async previewHolooBackup(businessId: number, file: File): Promise<HamoonBackupPreview> {
+    const form = new FormData();
+    form.append("file", file, file.name || "AutoHoloo1.zip");
+    return apiRequest<HamoonBackupPreview>(
+      `/api/v1/businesses/${businessId}/backups/external/holoo/preview`,
+      { method: "POST", body: form, timeoutMs: BACKUP_RESTORE_TIMEOUT_MS }
+    );
+  },
+
+  async importHolooBackup(
+    businessId: number,
+    file: File,
+    mode: RestoreMode = "new_business"
+  ): Promise<Record<string, unknown>> {
+    const form = new FormData();
+    form.append("mode", mode);
+    form.append("file", file, file.name || "AutoHoloo1.zip");
+    return apiRequest<Record<string, unknown>>(
+      `/api/v1/businesses/${businessId}/backups/external/holoo/import`,
+      {
+        invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
+        method: "POST",
+        body: form,
+        timeoutMs: BACKUP_RESTORE_TIMEOUT_MS,
+      }
+    );
+  },
 };
 
 export interface HamoonBackupPreview {
@@ -214,6 +242,7 @@ export interface HamoonBackupPreview {
   mdf_path: string | null;
   ldf_path: string | null;
   detected_tables: Array<{ table: string; target: string }>;
+  total_tables_found?: number;
   sql_server_configured: boolean;
   warnings: string[];
 }

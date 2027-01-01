@@ -60,8 +60,8 @@ const EXTERNAL_SOFTWARE_OPTIONS: Array<{
   {
     id: "holoo",
     name: "هلو",
-    description: "به‌زودی",
-    available: false,
+    description: "بکاپ نرم‌افزار مالی هلو (.zip یا .bak)",
+    available: true,
   },
   {
     id: "sepidar",
@@ -222,7 +222,8 @@ function BusinessRestoreContent() {
       ? Boolean(selectedBackupId)
       : source === "file"
       ? Boolean(selectedFile)
-      : externalSoftware === "hamoon" && Boolean(selectedFile));
+      : (externalSoftware === "hamoon" || externalSoftware === "holoo") &&
+        Boolean(selectedFile));
 
   const handleRestore = () => {
     if (businessId == null || !canSubmit) return;
@@ -236,10 +237,17 @@ function BusinessRestoreContent() {
     setConfirmOpen(false);
     setRestoring(true);
     try {
-      if (source === "external" && externalSoftware === "hamoon" && selectedFile) {
-        await businessBackupApi.importHamoonBackup(businessId, selectedFile, mode);
-        setSuccess("بازیابی اطلاعات از فایل بکاپ هامون با موفقیت انجام شد.");
-        return;
+      if (source === "external" && selectedFile) {
+        if (externalSoftware === "hamoon") {
+          await businessBackupApi.importHamoonBackup(businessId, selectedFile, mode);
+          setSuccess("بازیابی اطلاعات از فایل بکاپ هامون با موفقیت انجام شد.");
+          return;
+        }
+        if (externalSoftware === "holoo") {
+          await businessBackupApi.importHolooBackup(businessId, selectedFile, mode);
+          setSuccess("بازیابی اطلاعات از فایل بکاپ هلو با موفقیت انجام شد.");
+          return;
+        }
       }
 
       let newJobId = "";
@@ -490,6 +498,8 @@ function BusinessRestoreContent() {
                         onClick={() => {
                           setExternalSoftware(sw.id);
                           setSelectedFile(null);
+                          setHamoonPreview(null);
+                          setError(null);
                         }}
                         className={`flex items-center justify-between gap-2 rounded-xl border p-3.5 text-right transition ${
                           !sw.available
@@ -517,26 +527,32 @@ function BusinessRestoreContent() {
                 </div>
               </div>
 
-              {externalSoftware === "hamoon" && (
+              {(externalSoftware === "hamoon" || externalSoftware === "holoo") && (
                 <div>
                   <label className="mb-2 block text-xs font-medium text-slate-700">
-                    آپلود فایل بکاپ هامون
+                    {externalSoftware === "holoo"
+                      ? "آپلود فایل بکاپ هلو"
+                      : "آپلود فایل بکاپ هامون"}
                   </label>
                   <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition hover:border-emerald-500 hover:bg-emerald-50/30">
                     <Upload className="h-7 w-7 text-slate-400" />
                     <span className="text-xs font-medium text-slate-700">
                       {selectedFile
                         ? selectedFile.name
+                        : externalSoftware === "holoo"
+                        ? "برای انتخاب فایل بکاپ هلو کلیک کنید"
                         : "برای انتخاب فایل بکاپ هامون کلیک کنید"}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       {selectedFile
                         ? formatBackupSize(selectedFile.size)
+                        : externalSoftware === "holoo"
+                        ? "فرمت‌های مجاز: .zip / .Zip (مثل AutoHoloo1_*.Zip) و .bak"
                         : "فرمت‌های مجاز: .bak (SQL Server) و .zip"}
                     </span>
                     <input
                       type="file"
-                      accept=".bak,.zip,application/zip,application/octet-stream"
+                      accept=".bak,.zip,.Zip,application/zip,application/octet-stream"
                       className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0] ?? null;
@@ -545,14 +561,17 @@ function BusinessRestoreContent() {
                         setError(null);
                         if (file && businessId != null) {
                           setHamoonPreviewLoading(true);
-                          void businessBackupApi
-                            .previewHamoonBackup(businessId, file)
+                          const req =
+                            externalSoftware === "holoo"
+                              ? businessBackupApi.previewHolooBackup(businessId, file)
+                              : businessBackupApi.previewHamoonBackup(businessId, file);
+                          void req
                             .then((res) => setHamoonPreview(res))
                             .catch((err) => {
                               setError(
                                 err instanceof Error
                                   ? err.message
-                                  : "خطا در بررسی ساختار فایل بکاپ هامون"
+                                  : "خطا در بررسی ساختار فایل بکاپ"
                               );
                             })
                             .finally(() => setHamoonPreviewLoading(false));
@@ -564,7 +583,9 @@ function BusinessRestoreContent() {
                   {hamoonPreviewLoading && (
                     <div className="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      در حال بررسی ساختار فایل بکاپ هامون...
+                      {externalSoftware === "holoo"
+                        ? "در حال بررسی ساختار فایل بکاپ هلو..."
+                        : "در حال بررسی ساختار فایل بکاپ هامون..."}
                     </div>
                   )}
 
@@ -572,7 +593,10 @@ function BusinessRestoreContent() {
                     <div className="mt-3 space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-emerald-900">
-                          پیش‌نمایش بکاپ هامون: {hamoonPreview.database_name || hamoonPreview.bak_filename}
+                          {externalSoftware === "holoo"
+                            ? "پیش‌نمایش بکاپ هلو: "
+                            : "پیش‌نمایش بکاپ هامون: "}
+                          {hamoonPreview.database_name || hamoonPreview.bak_filename}
                         </span>
                         <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] text-slate-600">
                           {hamoonPreview.sql_server_version_hint || "SQL Server"}
@@ -582,7 +606,11 @@ function BusinessRestoreContent() {
                       {hamoonPreview.detected_tables.length > 0 && (
                         <div>
                           <div className="mb-1.5 text-[11px] text-slate-600">
-                            جداول شناسایی‌شده ({hamoonPreview.detected_tables.length}):
+                            جداول شناسایی‌شده ({hamoonPreview.detected_tables.length}
+                            {hamoonPreview.total_tables_found
+                              ? ` از ${hamoonPreview.total_tables_found}`
+                              : ""}
+                            ):
                           </div>
                           <div className="flex flex-wrap gap-1.5">
                             {hamoonPreview.detected_tables.map((t) => (

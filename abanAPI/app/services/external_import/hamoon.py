@@ -86,7 +86,7 @@ def extract_bak_bytes_from_upload(file_bytes: bytes, filename: str) -> Tuple[byt
                     raise ApiError(
                         code="HAMOON_BAK_NOT_FOUND",
                         message="در داخل فایل فشرده (.zip) هیچ فایل .bak مربوط به هامون یافت نشد.",
-                        status_code=400,
+                        http_status=400,
                     )
                 chosen = max(bak_members, key=lambda i: i.file_size)
                 return zf.read(chosen.filename), os.path.basename(chosen.filename)
@@ -94,7 +94,7 @@ def extract_bak_bytes_from_upload(file_bytes: bytes, filename: str) -> Tuple[byt
             raise ApiError(
                 code="HAMOON_INVALID_ZIP",
                 message="فایل فشرده (.zip) نامعتبر یا خراب است.",
-                status_code=400,
+                http_status=400,
             ) from exc
 
     if lower.endswith(".bak"):
@@ -103,7 +103,7 @@ def extract_bak_bytes_from_upload(file_bytes: bytes, filename: str) -> Tuple[byt
     raise ApiError(
         code="HAMOON_UNSUPPORTED_EXTENSION",
         message="فرمت فایل باید .bak یا .zip (حاوی فایل .bak) باشد.",
-        status_code=400,
+        http_status=400,
     )
 
 
@@ -119,7 +119,7 @@ def preview_hamoon_backup(file_bytes: bytes, filename: str) -> HamoonBackupPrevi
         raise ApiError(
             code="HAMOON_INVALID_BAK",
             message="حجم فایل .bak معتبر نیست.",
-            status_code=400,
+            http_status=400,
         )
 
     strings = _extract_utf16_ascii_strings(bak_bytes, min_len=4)

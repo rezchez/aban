@@ -1548,11 +1548,52 @@ async def import_hamoon_external_backup(
                 "اما برای استخراج ردیف‌ها و درج دقیق اسناد در آبان، متغیر محیطی HAMOON_MSSQL_CONN_STR "
                 "(اتصال به SQL Server) باید روی سرور تنظیم شود."
             ),
-            status_code=503,
+            http_status=503,
         )
     raise ApiError(
         code="HAMOON_IMPORT_NOT_YET_IMPLEMENTED",
         message="اتصال SQL Server شناسایی شد؛ مرحله درج ردیف‌ها از SQL Server در حال تکمیل است.",
-        status_code=501,
+        http_status=501,
     )
+
+
+@router.post("/external/holoo/preview", dependencies=[Depends(require_business_backup_restore_dep)])
+async def preview_holoo_external_backup(
+    business_id: int,
+    file: UploadFile = File(...),
+):
+    from app.services.external_import import preview_holoo_backup
+
+    content = await file.read()
+    preview = preview_holoo_backup(content, file.filename or "AutoHoloo1.zip")
+    return preview.to_dict()
+
+
+@router.post("/external/holoo/import", dependencies=[Depends(require_business_backup_restore_dep)])
+async def import_holoo_external_backup(
+    business_id: int,
+    file: UploadFile = File(...),
+    mode: str = Form("new_business"),
+):
+    from app.services.external_import import is_holoo_sql_server_configured, preview_holoo_backup
+
+    content = await file.read()
+    preview = preview_holoo_backup(content, file.filename or "AutoHoloo1.zip")
+    if not is_holoo_sql_server_configured():
+        raise ApiError(
+            code="HOLOO_MSSQL_NOT_CONFIGURED",
+            message=(
+                "فایل بکاپ هلو معتبر است "
+                f"(دیتابیس: {preview.database_name or 'نامشخص'}، {len(preview.detected_tables)} جدول کلیدی از {preview.total_tables_found} جدول شناسایی شد)، "
+                "اما برای استخراج ردیف‌ها و درج دقیق اسناد در آبان، متغیر محیطی HOLOO_MSSQL_CONN_STR "
+                "یا HAMOON_MSSQL_CONN_STR (اتصال به SQL Server) باید روی سرور تنظیم شود."
+            ),
+            http_status=503,
+        )
+    raise ApiError(
+        code="HOLOO_IMPORT_NOT_YET_IMPLEMENTED",
+        message="اتصال SQL Server شناسایی شد؛ مرحله درج ردیف‌های هلو از SQL Server در حال تکمیل است.",
+        http_status=501,
+    )
+
 
