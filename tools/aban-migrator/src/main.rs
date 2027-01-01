@@ -4,10 +4,11 @@ mod abn_writer;
 mod converter;
 mod gui;
 mod inspector;
+mod mdf_reader;
 mod model;
 mod rtl;
 
-use crate::converter::{convert_backup_blocking, test_connection_blocking};
+use crate::converter::{convert_backup_blocking, convert_direct_blocking, test_connection_blocking};
 use crate::inspector::inspect_backup;
 use crate::model::SqlConfig;
 use std::path::PathBuf;
@@ -15,14 +16,15 @@ use std::process::ExitCode;
 
 fn print_help() {
     println!(
-        "aban-migrator {} — Convert Hamoon & Holoo SQL Server backups to Aban (.abn)\n\n\
+        "aban-migrator {} — Convert Hamoon & Holoo SQL Server backups to Aban (.abn) WITHOUT SQL Server\n\n\
 USAGE:\n  \
-  aban-migrator                         Launch minimal GUI\n  \
-  aban-migrator --inspect <file>        Inspect backup header (no SQL Server required)\n  \
-  aban-migrator --convert <file> --out <out.abn> [--host 127.0.0.1] [--port 1433] [--user sa] [--pass <pwd>] [--server-dir <dir>]\n  \
+  aban-migrator                                        Launch minimal Persian GUI\n  \
+  aban-migrator --inspect <file>                       Inspect backup & real row counts (no SQL Server)\n  \
+  aban-migrator --convert <file> --out <out.abn>       Convert directly to .abn (no SQL Server required!)\n  \
+  aban-migrator --convert <file> --out <out.abn> --use-mssql [--host ...] [--port 1433] [--user sa] [--pass <pwd>]\n  \
   aban-migrator --test-conn [--host 127.0.0.1] [--port 1433] [--user sa] [--pass <pwd>]\n  \
-  aban-migrator --version               Print version\n  \
-  aban-migrator --help                  Print this help",
+  aban-migrator --version                              Print version\n  \
+  aban-migrator --help                                 Print this help",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -134,7 +136,6 @@ fn main() -> ExitCode {
                 eprintln!("Missing --out <path.abn>");
                 return ExitCode::FAILURE;
             };
-            let cfg = parse_sql_cfg(&args[2..]);
             let preview = match inspect_backup(PathBuf::from(input_str).as_path()) {
                 Ok(p) => p,
                 Err(e) => {
@@ -142,9 +143,18 @@ fn main() -> ExitCode {
                     return ExitCode::FAILURE;
                 }
             };
-            match convert_backup_blocking(&preview, &out_path, &cfg, |upd| {
-                println!("[{:3}%] {}", upd.percent, upd.message);
-            }) {
+            let use_mssql = args.iter().any(|a| a == "--use-mssql");
+            let conv_res = if use_mssql {
+                let cfg = parse_sql_cfg(&args[2..]);
+                convert_backup_blocking(&preview, &out_path, &cfg, |upd| {
+                    println!("[{:3}%] {}", upd.percent, upd.message);
+                })
+            } else {
+                convert_direct_blocking(&preview, &out_path, |upd| {
+                    println!("[{:3}%] {}", upd.percent, upd.message);
+                })
+            };
+            match conv_res {
                 Ok(res) => {
                     println!(
                         "{}",

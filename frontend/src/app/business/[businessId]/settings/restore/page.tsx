@@ -533,16 +533,16 @@ function BusinessRestoreContent() {
                         {hasInstaller && (
                           <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-200/70 pt-2.5">
                             <a
-                              href="/next/installers/aban-migrator-1.0.0-x64.msi"
-                              download="aban-migrator-1.0.0-x64.msi"
+                              href="/next/installers/aban-migrator-1.1.0-x64.msi"
+                              download="aban-migrator-1.1.0-x64.msi"
                               className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-600 bg-emerald-700 px-2.5 py-1.5 text-[10px] font-medium text-white transition hover:bg-emerald-800 whitespace-nowrap"
                             >
                               <Download className="h-3 w-3 shrink-0" />
                               ویندوز (.msi)
                             </a>
                             <a
-                              href="/next/installers/aban-migrator_1.0.0_amd64.deb"
-                              download="aban-migrator_1.0.0_amd64.deb"
+                              href="/next/installers/aban-migrator_1.1.0_amd64.deb"
+                              download="aban-migrator_1.1.0_amd64.deb"
                               className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-600 bg-white px-2.5 py-1.5 text-[10px] font-medium text-emerald-800 transition hover:bg-emerald-50 whitespace-nowrap"
                             >
                               <Download className="h-3 w-3 shrink-0" />

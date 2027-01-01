@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 TARGET="x86_64-pc-windows-gnu"
-VERSION="1.0.0"
+VERSION="1.1.0"
 EXE_PATH="${PROJECT_DIR}/target/${TARGET}/release/aban-migrator.exe"
 OUT_MSI="${PROJECT_DIR}/dist/aban-migrator-${VERSION}-x64.msi"
 
@@ -14,5 +14,5 @@ if [[ ! -f "${EXE_PATH}" ]]; then
 fi
 
 mkdir -p "${PROJECT_DIR}/dist"
-(cd "${SCRIPT_DIR}" && wixl -v -a x64 -o "${OUT_MSI}" aban-migrator.wxs)
+(cd "${SCRIPT_DIR}" && wixl -v -a x64 --ext ui -o "${OUT_MSI}" aban-migrator.wxs)
 echo "Built Windows 64-bit MSI installer: ${OUT_MSI}"

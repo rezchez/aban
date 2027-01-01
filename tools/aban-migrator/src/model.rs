@@ -54,6 +54,8 @@ pub struct BackupPreview {
     pub ldf_path: Option<String>,
     pub detected_tables: Vec<DetectedTable>,
     pub total_tables_found: usize,
+    /// Non-empty user tables and exact row counts parsed directly from MDF pages (zero SQL Server).
+    pub real_table_counts: Vec<(String, usize)>,
     pub warnings: Vec<String>,
 }
 

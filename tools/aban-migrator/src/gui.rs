@@ -1,4 +1,6 @@
-use crate::converter::{convert_backup_blocking, test_connection_blocking};
+use crate::converter::{
+    convert_backup_blocking, convert_direct_blocking, test_connection_blocking,
+};
 use crate::inspector::inspect_backup;
 use crate::model::{
     format_file_size, BackupPreview, ConversionResult, ProgressUpdate, SqlConfig,
@@ -107,6 +109,7 @@ struct MigratorApp {
     output_path: Option<PathBuf>,
     sql_cfg: SqlConfig,
     port_text: String,
+    use_mssql_override: bool,
     show_sql_settings: bool,
 
     is_testing_conn: bool,
@@ -129,6 +132,7 @@ impl Default for MigratorApp {
             output_path: None,
             sql_cfg: SqlConfig::default(),
             port_text: "1433".to_string(),
+            use_mssql_override: false,
             show_sql_settings: false,
             is_testing_conn: false,
             conn_status: None,
@@ -202,6 +206,7 @@ impl MigratorApp {
         self.sql_cfg.port = self.port_text.trim().parse::<u16>().unwrap_or(1433);
         let cfg = self.sql_cfg.clone();
 
+        let use_mssql = self.use_mssql_override;
         let (tx, rx) = mpsc::channel();
         self.rx = Some(rx);
         self.is_converting = true;
@@ -213,9 +218,15 @@ impl MigratorApp {
 
         thread::spawn(move || {
             let tx_prog = tx.clone();
-            let res = convert_backup_blocking(&prev, &out_path, &cfg, move |upd| {
-                let _ = tx_prog.send(WorkerEvent::Progress(upd));
-            })
+            let res = if use_mssql {
+                convert_backup_blocking(&prev, &out_path, &cfg, move |upd| {
+                    let _ = tx_prog.send(WorkerEvent::Progress(upd));
+                })
+            } else {
+                convert_direct_blocking(&prev, &out_path, move |upd| {
+                    let _ = tx_prog.send(WorkerEvent::Progress(upd));
+                })
+            }
             .map_err(|e| format!("{e:#}"));
             let _ = tx.send(WorkerEvent::Done(res));
         });
@@ -349,7 +360,7 @@ impl eframe::App for MigratorApp {
                     ui.add_space(2.0);
                     rtl_label(
                         ui,
-                        "تبدیل ساده و دقیق فایل بکاپ هامون و هلو به فرمت .abn آبان",
+                        "تبدیل مستقیم فایل بکاپ هامون و هلو به .abn (بدون نیاز به SQL Server)",
                         12.5,
                         SLATE_600,
                         false,
@@ -419,6 +430,24 @@ impl eframe::App for MigratorApp {
                             );
                             rtl_label(ui, &ver_line, 11.5, SLATE_600, false);
 
+                            if !prev.real_table_counts.is_empty() {
+                                ui.add_space(4.0);
+                                let summary = prev
+                                    .real_table_counts
+                                    .iter()
+                                    .take(6)
+                                    .map(|(t, c)| format!("{t}: {c}"))
+                                    .collect::<Vec<_>>()
+                                    .join("  |  ");
+                                rtl_label(
+                                    ui,
+                                    &format!("رکوردهای آماده استخراج (بدون SQL Server): {summary}"),
+                                    11.0,
+                                    EMERALD,
+                                    false,
+                                );
+                            }
+
                             if !prev.warnings.is_empty() {
                                 ui.add_space(6.0);
                                 card_frame(AMBER_BG, AMBER_BORDER).show(ui, |ui| {
@@ -481,9 +510,9 @@ impl eframe::App for MigratorApp {
                                 .button(
                                     RichText::new(format!(
                                         "{arrow}  {}",
-                                        fa("تنظیمات اتصال به SQL Server (محلی / داکر)")
+                                        fa("پیشرفته: اتصال به SQL Server (اختیاری - به‌صورت پیش‌فرض نیازی نیست)")
                                     ))
-                                    .size(12.5),
+                                    .size(12.0),
                                 )
                                 .clicked()
                             {
@@ -492,7 +521,12 @@ impl eframe::App for MigratorApp {
                         });
 
                         if self.show_sql_settings {
-                            ui.add_space(8.0);
+                            ui.add_space(6.0);
+                            ui.checkbox(
+                                &mut self.use_mssql_override,
+                                fa("استفاده از SQL Server به‌جای خواندن مستقیم فایل بکاپ"),
+                            );
+                            ui.add_space(6.0);
                             egui::Grid::new("sql_grid")
                                 .num_columns(2)
                                 .spacing([12.0, 8.0])

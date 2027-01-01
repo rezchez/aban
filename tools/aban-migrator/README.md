@@ -1,22 +1,18 @@
-# Aban Migrator (`aban-migrator`)
+# Aban Migrator (`aban-migrator` v1.1.0)
 
-Minimal Persian desktop app & CLI tool written in **Rust** for inspecting and converting **Hamoon** and **Holoo** SQL Server backups (`.bak`, `.zip`, `.Zip`, `AutoHoloo*`) into Aban's exact `v1.2` `.abn` backup format — keeping Aban's main server free of SQL Server.
+Minimal Persian desktop app & CLI tool written in **Rust** for inspecting and converting **Hamoon** and **Holoo** SQL Server backups (`.bak`, `.zip`, `.Zip`, `AutoHoloo*`) directly into Aban's exact `v1.2` `.abn` backup format — **with ZERO SQL Server, Docker, or ODBC installation required**.
 
 ## Features
+- **100% Standalone (Zero SQL Server)**: pure-Rust MTF/MDF 8KB page reader (`src/mdf_reader.rs`) using SQL Server `sysrscols` physical column offsets and Windows-1256 Persian decoding
+- **Verified double-entry balance**: checks every document debit/credit sum automatically
 - **Persian RTL GUI** (`eframe`/`egui` + embedded `DejaVuSans.ttf` + pure-Rust Persian contextual shaping)
-- **Zero-SQL inspection**: immediately detects Hamoon / Holoo / Sepidar, database name, SQL Server version hint, `.mdf`/`.ldf` paths, and table mappings
-- **Exact SQL Server conversion** via `tiberius` (pure Rust TDS driver):
-  - `RESTORE FILELISTONLY` + temporary `RESTORE DATABASE WITH MOVE`
-  - Extracts Accounts, Persons, Bank Accounts, Warehouses, Products, and Journal Documents/Lines
-  - Normalizes Arabic `ي`/`ك` → Persian `ی`/`ک` and converts Jalali dates to ISO Gregorian dates
-  - Always cleans up the temporary database and temp `.bak` file
-  - Verifies `.abn` ZIP archive integrity and every JSONL line before finishing
+- **Live preview**: shows detected software, database name, and exact real row counts before converting
 - **Synced Progress Bar & ETA** (0–100%)
-- **CLI Mode**: `--inspect`, `--convert`, `--test-conn`, `--version`, `--help`
+- **CLI Mode**: `--inspect`, `--convert`, `--version`, `--help` (and optional `--use-mssql` fallback for compressed/encrypted backups)
 
-## Installers (64-bit only)
-- **Windows 64-bit**: `dist/aban-migrator-1.0.0-x64.msi`
-- **Debian / Ubuntu (amd64)**: `dist/aban-migrator_1.0.0_amd64.deb`
+## Installers (64-bit only, v1.1.0)
+- **Windows 64-bit**: `aban-migrator-1.1.0-x64.msi` (interactive destination folder picker, desktop shortcut icon, launch confirmation checkbox on Finish)
+- **Debian / Ubuntu (amd64)**: `aban-migrator_1.1.0_amd64.deb`
 
 ## Building
 ```bash

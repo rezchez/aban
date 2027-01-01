@@ -1,5 +1,6 @@
 use crate::abn_writer::AbnBundle;
-use crate::inspector::extract_to_temp_bak;
+use crate::inspector::{extract_payload, extract_to_temp_bak};
+use crate::mdf_reader::parse_bak_payload;
 use crate::model::{
     normalize_persian, BackupPreview, BackupSoftware, ConversionResult, ConversionStats,
     ProgressUpdate, SqlConfig,
@@ -953,6 +954,579 @@ pub fn convert_backup_blocking(
                 .unwrap_or_else(|| preview.inner_filename.clone()),
             stats,
         })
+    })
+}
+
+/// Pure-Rust zero-SQL-Server conversion directly from an uncompressed `.bak` / `.zip` archive.
+pub fn convert_direct_blocking(
+    preview: &BackupPreview,
+    output_path: &Path,
+    on_progress: impl Fn(ProgressUpdate) + Send + Sync,
+) -> Result<ConversionResult> {
+    if !preview.software.is_supported_for_convert() {
+        bail!(
+            "تبدیل خودکار برای نرم‌افزار «{}» هنوز پشتیبانی نمی‌شود.",
+            preview.software.display_fa()
+        );
+    }
+
+    on_progress(ProgressUpdate {
+        percent: 10,
+        message: "در حال خواندن فایل بکاپ بدون نیاز به SQL Server...".to_string(),
+    });
+    let (payload, _inner) = extract_payload(&preview.source_path)?;
+
+    on_progress(ProgressUpdate {
+        percent: 25,
+        message: "در حال تحلیل صفحات باینری دیتابیس (MDF)...".to_string(),
+    });
+    let mdf = parse_bak_payload(&payload)?;
+
+    let db_display = preview
+        .database_name
+        .clone()
+        .unwrap_or_else(|| preview.inner_filename.clone());
+    let mut bundle = AbnBundle::new(preview.software.slug(), &db_display);
+    let mut stats = ConversionStats::default();
+    let now = Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S").to_string();
+
+    add_default_business_and_fy(&mut bundle, &db_display, &mut stats)?;
+
+    match preview.software {
+        BackupSoftware::Hamoon => {
+            on_progress(ProgressUpdate {
+                percent: 42,
+                message: "در حال استخراج سرفصل‌های حسابداری هامون...".to_string(),
+            });
+            let mut acc_code_to_id: HashMap<String, i64> = HashMap::new();
+            let mut seen_acc_codes: HashSet<String> = HashSet::new();
+            let mut next_acc_id: i64 = 1;
+
+            for tbl in ["AccCodeBase", "AccCodeIndex", "AccCodeHazene", "AccCodeEatabar"] {
+                for row in mdf.rows(tbl) {
+                    let Some(code) = row.get_str(&["AccCode", "IndexCode", "HazeneCode", "EatabarCode", "Code"]) else {
+                        continue;
+                    };
+                    if !seen_acc_codes.insert(code.clone()) {
+                        continue;
+                    }
+                    let name = row
+                        .get_str(&["AccName", "Name", "Title"])
+                        .unwrap_or_else(|| format!("حساب {code}"));
+                    let id = next_acc_id;
+                    next_acc_id += 1;
+                    acc_code_to_id.insert(code.clone(), id);
+                    bundle.push_row(
+                        "accounts",
+                        &json!({
+                            "id": id,
+                            "business_id": 1,
+                            "code": code,
+                            "name": name,
+                            "account_type": infer_account_type(&code, &name),
+                            "parent_id": Value::Null,
+                            "created_at": now,
+                            "updated_at": now,
+                        }),
+                    )?;
+                }
+            }
+            stats.accounts = bundle.row_count("accounts");
+
+            on_progress(ProgressUpdate {
+                percent: 55,
+                message: "در حال استخراج اشخاص و بانک‌های هامون...".to_string(),
+            });
+            let mut cust_code_to_id: HashMap<String, i64> = HashMap::new();
+            let mut seen_person_codes: HashSet<i64> = HashSet::new();
+            let mut next_person_id: i64 = 1;
+            for row in mdf.rows("Custtomer") {
+                let raw_code = row.get_str(&["CustCode", "Code", "ID"]);
+                let alias = row
+                    .get_str(&["CustName", "Name", "FullName"])
+                    .unwrap_or_else(|| format!("شخص {}", raw_code.as_deref().unwrap_or("")));
+                let numeric_code = raw_code
+                    .as_deref()
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .filter(|c| seen_person_codes.insert(*c));
+                let id = next_person_id;
+                next_person_id += 1;
+                if let Some(rc) = raw_code {
+                    cust_code_to_id.insert(rc, id);
+                }
+                bundle.push_row(
+                    "persons",
+                    &json!({
+                        "id": id,
+                        "business_id": 1,
+                        "code": numeric_code,
+                        "alias_name": alias,
+                        "person_types": "[\"مشتری\"]",
+                        "legal_entity_type": "natural",
+                        "national_id": row.get_str(&["KarNo", "MelliCode", "NationalCode"]),
+                        "phone": row.get_str(&["Tell", "Tel", "Phone"]),
+                        "mobile": row.get_str(&["Mobile", "Mob"]),
+                        "address": row.get_str(&["Address", "Addr"]),
+                        "postal_code": row.get_str(&["PostCode", "PostalCode"]),
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+            }
+            stats.persons = bundle.row_count("persons");
+
+            let mut next_bank_id: i64 = 1;
+            for tbl in ["bankinfo", "BankData"] {
+                for row in mdf.rows(tbl) {
+                    let name = row
+                        .get_str(&["BankSection", "BankName", "AcountName", "Name"])
+                        .unwrap_or_else(|| format!("حساب بانکی {next_bank_id}"));
+                    let code = row
+                        .get_str(&["BankNo", "BankCode", "Code"])
+                        .unwrap_or_else(|| format!("BNK-{next_bank_id}"));
+                    bundle.push_row(
+                        "bank_accounts",
+                        &json!({
+                            "id": next_bank_id,
+                            "business_id": 1,
+                            "code": code,
+                            "name": name,
+                            "branch": row.get_str(&["BankSection", "Branch"]),
+                            "account_number": row.get_str(&["AcountNo", "AccountNo"]),
+                            "owner_name": row.get_str(&["AcountName"]),
+                            "currency_id": 1,
+                            "is_active": true,
+                            "is_default": next_bank_id == 1,
+                            "created_at": now,
+                            "updated_at": now,
+                        }),
+                    )?;
+                    next_bank_id += 1;
+                }
+            }
+            stats.bank_accounts = bundle.row_count("bank_accounts");
+
+            on_progress(ProgressUpdate {
+                percent: 70,
+                message: "در حال استخراج اسناد حسابداری هامون...".to_string(),
+            });
+            let mut sanad_to_doc_id: HashMap<String, i64> = HashMap::new();
+            let mut seen_doc_codes: HashSet<String> = HashSet::new();
+            let mut next_doc_id: i64 = 1;
+
+            for row in mdf.rows("SanadHeader") {
+                let raw_no = row
+                    .get_str(&["SanadNo", "Code"])
+                    .unwrap_or_else(|| next_doc_id.to_string());
+                let doc_code = if seen_doc_codes.insert(raw_no.clone()) {
+                    raw_no.clone()
+                } else {
+                    let alt = format!("{raw_no}-{next_doc_id}");
+                    seen_doc_codes.insert(alt.clone());
+                    alt
+                };
+                let date_str = normalize_doc_date(row.get_str(&["SanadDate", "Date"]).as_deref());
+                let desc = row.get_str(&["shar", "sharRoz", "RoozBook", "EDesc"]);
+                let doc_id = next_doc_id;
+                next_doc_id += 1;
+                sanad_to_doc_id.entry(raw_no).or_insert(doc_id);
+                bundle.push_row(
+                    "documents",
+                    &json!({
+                        "id": doc_id,
+                        "code": doc_code,
+                        "business_id": 1,
+                        "fiscal_year_id": 1,
+                        "currency_id": 1,
+                        "created_by_user_id": 1,
+                        "registered_at": format!("{date_str}T00:00:00+00:00"),
+                        "document_date": date_str,
+                        "document_type": "MANUAL",
+                        "is_proforma": false,
+                        "description": desc,
+                        "created_at": format!("{now}+00:00"),
+                        "updated_at": format!("{now}+00:00"),
+                    }),
+                )?;
+            }
+
+            let detail_rows = mdf.rows("SanadDeital");
+            let total_details = detail_rows.len().max(1);
+            let mut next_line_id: i64 = 1;
+            let mut doc_totals: BTreeMap<i64, (Decimal, Decimal)> = BTreeMap::new();
+
+            for (idx, row) in detail_rows.iter().enumerate() {
+                if idx % 200 == 0 {
+                    let pct = 70 + ((idx * 18) / total_details) as u8;
+                    on_progress(ProgressUpdate {
+                        percent: pct.min(88),
+                        message: format!("در حال پردازش ردیف‌های اسناد ({idx} از {total_details})..."),
+                    });
+                }
+                let sanad_no = row.get_str(&["SanadNo"]).unwrap_or_default();
+                let Some(&doc_id) = sanad_to_doc_id.get(&sanad_no) else {
+                    continue;
+                };
+                let debit = row.get_decimal(&["Debit", "Bed"]);
+                let credit = row.get_decimal(&["Credit", "Bes"]);
+                let entry = doc_totals.entry(doc_id).or_insert((Decimal::ZERO, Decimal::ZERO));
+                entry.0 += debit;
+                entry.1 += credit;
+
+                let full_code = row.get_str(&["AccCode", "Code"]).unwrap_or_default();
+                let acc_id = acc_code_to_id.get(&full_code).copied().or_else(|| {
+                    if full_code.len() >= 10 {
+                        acc_code_to_id.get(&full_code[..10]).copied()
+                    } else {
+                        None
+                    }
+                });
+                let person_id = row
+                    .get_str(&["CustCode"])
+                    .and_then(|c| cust_code_to_id.get(&c).copied());
+                let d0 = row.get_str(&["Discription"]).unwrap_or_default();
+                let d1 = row.get_str(&["EDesc1"]).unwrap_or_default();
+                let d2 = row.get_str(&["Edesc2", "EDesc2"]).unwrap_or_default();
+                let desc = format!("{d0} {d1} {d2}").trim().to_string();
+
+                bundle.push_row(
+                    "document_lines",
+                    &json!({
+                        "id": next_line_id,
+                        "document_id": doc_id,
+                        "account_id": acc_id,
+                        "person_id": person_id,
+                        "quantity": "0",
+                        "debit": debit.round_dp(2).to_string(),
+                        "credit": credit.round_dp(2).to_string(),
+                        "description": if desc.is_empty() { Value::Null } else { Value::String(desc) },
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+                next_line_id += 1;
+            }
+            let unbalanced = doc_totals
+                .values()
+                .filter(|(d, c)| (*d - *c).abs() > Decimal::new(1, 2))
+                .count();
+            if unbalanced > 0 {
+                stats.warnings.push(format!(
+                    "{unbalanced} سند حسابداری در مبدأ تراز نیستند؛ لطفاً پس از بازیابی در آبان بررسی شوند."
+                ));
+            }
+            stats.documents = bundle.row_count("documents");
+            stats.document_lines = bundle.row_count("document_lines");
+        }
+        BackupSoftware::Holoo => {
+            on_progress(ProgressUpdate {
+                percent: 42,
+                message: "در حال استخراج سرفصل‌های حسابداری هلو (SARFASL)...".to_string(),
+            });
+            let mut sarfasl_to_id: HashMap<String, i64> = HashMap::new();
+            let mut seen_acc: HashSet<String> = HashSet::new();
+            let mut next_acc_id: i64 = 1;
+
+            for tbl in ["SARFASL", "ACOUND_C"] {
+                for row in mdf.rows(tbl) {
+                    if row.get_bool(&["Delete"]) {
+                        continue;
+                    }
+                    let Some(code) = row.get_str(&["Sarfasl_Code", "Col_Code", "C_Code", "Code"]) else {
+                        continue;
+                    };
+                    if !seen_acc.insert(code.clone()) {
+                        continue;
+                    }
+                    let name = row
+                        .get_str(&["Sarfasl_Name", "Name", "Col_Name", "Title"])
+                        .unwrap_or_else(|| format!("حساب {code}"));
+                    let id = next_acc_id;
+                    next_acc_id += 1;
+                    sarfasl_to_id.insert(code.clone(), id);
+                    bundle.push_row(
+                        "accounts",
+                        &json!({
+                            "id": id,
+                            "business_id": 1,
+                            "code": code,
+                            "name": name,
+                            "account_type": infer_account_type(&code, &name),
+                            "parent_id": Value::Null,
+                            "created_at": now,
+                            "updated_at": now,
+                        }),
+                    )?;
+                }
+            }
+            stats.accounts = bundle.row_count("accounts");
+
+            on_progress(ProgressUpdate {
+                percent: 52,
+                message: "در حال استخراج اشخاص، بانک‌ها و کالاهای هلو...".to_string(),
+            });
+            let mut next_bank_id: i64 = 1;
+            for row in mdf.rows("ACOUND_N") {
+                let name = row
+                    .get_str(&["MyNameAcound", "TaitleBank", "Bank", "Name"])
+                    .unwrap_or_else(|| format!("حساب بانکی {next_bank_id}"));
+                let code = row
+                    .get_str(&["Id", "C_Code", "Code"])
+                    .unwrap_or_else(|| format!("BNK-{next_bank_id}"));
+                bundle.push_row(
+                    "bank_accounts",
+                    &json!({
+                        "id": next_bank_id,
+                        "business_id": 1,
+                        "code": code,
+                        "name": name,
+                        "branch": row.get_str(&["Branch_Name", "Shobe"]),
+                        "account_number": row.get_str(&["Account_N", "N_Hesab"]),
+                        "sheba_number": row.get_str(&["Sheba_Num", "Shaba"]),
+                        "card_number": row.get_str(&["Kart_Num", "Kart"]),
+                        "currency_id": 1,
+                        "is_active": true,
+                        "is_default": next_bank_id == 1,
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+                next_bank_id += 1;
+            }
+            stats.bank_accounts = bundle.row_count("bank_accounts");
+
+            let mut next_wh_id: i64 = 1;
+            let mut seen_wh = HashSet::new();
+            for row in mdf.rows("TYPE_ANB") {
+                let code = row
+                    .get_str(&["Type_Anbar_C"])
+                    .unwrap_or_else(|| format!("WH-{next_wh_id}"));
+                if !seen_wh.insert(code.clone()) {
+                    continue;
+                }
+                let name = row
+                    .get_str(&["Type_Anbar_N"])
+                    .unwrap_or_else(|| format!("انبار {code}"));
+                bundle.push_row(
+                    "warehouses",
+                    &json!({
+                        "id": next_wh_id,
+                        "business_id": 1,
+                        "code": code,
+                        "name": name,
+                        "is_default": next_wh_id == 1,
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+                next_wh_id += 1;
+            }
+            stats.warehouses = bundle.row_count("warehouses");
+
+            let mut next_person_id: i64 = 1;
+            let mut seen_pc = HashSet::new();
+            for row in mdf.rows("CUSTOMER") {
+                if row.get_bool(&["Delete"]) {
+                    continue;
+                }
+                let raw_code = row.get_str(&["C_Code", "Code"]);
+                let numeric_code = raw_code
+                    .as_deref()
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .filter(|c| seen_pc.insert(*c));
+                let alias = row
+                    .get_str(&["C_Name", "C_AliasName", "CoName", "Name"])
+                    .unwrap_or_else(|| format!("شخص {next_person_id}"));
+                bundle.push_row(
+                    "persons",
+                    &json!({
+                        "id": next_person_id,
+                        "business_id": 1,
+                        "code": numeric_code,
+                        "alias_name": alias,
+                        "person_types": "[\"مشتری\"]",
+                        "legal_entity_type": "natural",
+                        "national_id": row.get_str(&["National_Code", "NationalCode"]),
+                        "economic_id": row.get_str(&["Economic_Code", "EcoCode"]),
+                        "phone": row.get_str(&["C_Tel", "Tel"]),
+                        "mobile": row.get_str(&["C_Mobile", "Mobile"]),
+                        "address": row.get_str(&["C_Address", "Address"]),
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+                next_person_id += 1;
+            }
+            stats.persons = bundle.row_count("persons");
+
+            let mut next_prod_id: i64 = 1;
+            let mut seen_art = HashSet::new();
+            for row in mdf.rows("ARTICLE") {
+                if row.get_bool(&["Delete"]) {
+                    continue;
+                }
+                let code = row
+                    .get_str(&["A_Code", "Code"])
+                    .unwrap_or_else(|| format!("ART-{next_prod_id}"));
+                if !seen_art.insert(code.clone()) {
+                    continue;
+                }
+                let name = row
+                    .get_str(&["A_Name", "Name"])
+                    .unwrap_or_else(|| format!("کالا {code}"));
+                bundle.push_row(
+                    "products",
+                    &json!({
+                        "id": next_prod_id,
+                        "business_id": 1,
+                        "item_type": "کالا",
+                        "code": code,
+                        "name": name,
+                        "base_sales_price": row.get_decimal(&["Sel_Price", "Price"]).round_dp(2).to_string(),
+                        "base_purchase_price": row.get_decimal(&["Buy_Price"]).round_dp(2).to_string(),
+                        "track_inventory": true,
+                        "is_sales_taxable": row.get_bool(&["Include_Tax"]),
+                        "is_purchase_taxable": false,
+                        "inventory_mode": "bulk",
+                        "track_serial": false,
+                        "track_barcode": false,
+                        "auto_update_base_from_fx": false,
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+                next_prod_id += 1;
+            }
+            stats.products = bundle.row_count("products");
+
+            on_progress(ProgressUpdate {
+                percent: 66,
+                message: "در حال استخراج اسناد حسابداری هلو (SANAD / SND_LIST)...".to_string(),
+            });
+            let mut sanad_to_doc_id: HashMap<String, i64> = HashMap::new();
+            let mut seen_dc = HashSet::new();
+            let mut next_doc_id: i64 = 1;
+            for row in mdf.rows("SANAD") {
+                if row.get_bool(&["Delete"]) {
+                    continue;
+                }
+                let raw_no = row
+                    .get_str(&["Sanad_Code"])
+                    .unwrap_or_else(|| next_doc_id.to_string());
+                let doc_code = if seen_dc.insert(raw_no.clone()) {
+                    raw_no.clone()
+                } else {
+                    let alt = format!("{raw_no}-{next_doc_id}");
+                    seen_dc.insert(alt.clone());
+                    alt
+                };
+                let date_str = normalize_doc_date(row.get_str(&["Sanad_Date"]).as_deref());
+                let desc = row.get_str(&["Comment"]);
+                let doc_id = next_doc_id;
+                next_doc_id += 1;
+                sanad_to_doc_id.entry(raw_no).or_insert(doc_id);
+                bundle.push_row(
+                    "documents",
+                    &json!({
+                        "id": doc_id,
+                        "code": doc_code,
+                        "business_id": 1,
+                        "fiscal_year_id": 1,
+                        "currency_id": 1,
+                        "created_by_user_id": 1,
+                        "registered_at": format!("{date_str}T00:00:00+00:00"),
+                        "document_date": date_str,
+                        "document_type": "MANUAL",
+                        "is_proforma": false,
+                        "description": desc,
+                        "created_at": format!("{now}+00:00"),
+                        "updated_at": format!("{now}+00:00"),
+                    }),
+                )?;
+            }
+
+            let snd_rows = mdf.rows("SND_LIST");
+            let total_snd = snd_rows.len().max(1);
+            let mut next_line_id: i64 = 1;
+            let mut doc_totals: BTreeMap<i64, (Decimal, Decimal)> = BTreeMap::new();
+
+            for (idx, row) in snd_rows.iter().enumerate() {
+                if idx % 300 == 0 {
+                    let pct = 66 + ((idx * 24) / total_snd) as u8;
+                    on_progress(ProgressUpdate {
+                        percent: pct.min(90),
+                        message: format!("در حال پردازش ردیف‌های اسناد هلو ({idx} از {total_snd})..."),
+                    });
+                }
+                let sanad_no = row.get_str(&["Sanad_Code"]).unwrap_or_default();
+                let Some(&doc_id) = sanad_to_doc_id.get(&sanad_no) else {
+                    continue;
+                };
+                let debit = row.get_decimal(&["Bed"]);
+                let credit = row.get_decimal(&["Bes"]);
+                let entry = doc_totals.entry(doc_id).or_insert((Decimal::ZERO, Decimal::ZERO));
+                entry.0 += debit;
+                entry.1 += credit;
+
+                let col = row.get_str(&["Col_Code"]).unwrap_or_default();
+                let moien = row.get_str(&["Moien_Code"]).unwrap_or_default();
+                let tafz = row.get_str(&["Tafzili_Code"]).unwrap_or_default();
+                let full_code = format!("{col}{moien}{tafz}");
+                let acc_id = sarfasl_to_id
+                    .get(&full_code)
+                    .or_else(|| sarfasl_to_id.get(&format!("{col}{moien}")))
+                    .or_else(|| sarfasl_to_id.get(&col))
+                    .copied();
+
+                bundle.push_row(
+                    "document_lines",
+                    &json!({
+                        "id": next_line_id,
+                        "document_id": doc_id,
+                        "account_id": acc_id,
+                        "person_id": Value::Null,
+                        "quantity": "0",
+                        "debit": debit.round_dp(2).to_string(),
+                        "credit": credit.round_dp(2).to_string(),
+                        "description": row.get_str(&["Comment_Line"]),
+                        "created_at": now,
+                        "updated_at": now,
+                    }),
+                )?;
+                next_line_id += 1;
+            }
+            let unbalanced = doc_totals
+                .values()
+                .filter(|(d, c)| (*d - *c).abs() > Decimal::new(1, 2))
+                .count();
+            if unbalanced > 0 {
+                stats.warnings.push(format!(
+                    "{unbalanced} سند حسابداری در مبدأ تراز نیستند؛ لطفاً پس از بازیابی در آبان بررسی شوند."
+                ));
+            }
+            stats.documents = bundle.row_count("documents");
+            stats.document_lines = bundle.row_count("document_lines");
+        }
+        _ => unreachable!(),
+    }
+
+    on_progress(ProgressUpdate {
+        percent: 94,
+        message: "در حال ساخت و اعتبارسنجی نهایی فایل .abn...".to_string(),
+    });
+    let output_size = bundle.write_and_verify(output_path)?;
+
+    on_progress(ProgressUpdate {
+        percent: 100,
+        message: "فایل .abn با موفقیت و بدون نیاز به SQL Server ساخته شد!".to_string(),
+    });
+
+    Ok(ConversionResult {
+        output_path: output_path.to_path_buf(),
+        output_size,
+        software: preview.software,
+        database_name: db_display,
+        stats,
     })
 }
 

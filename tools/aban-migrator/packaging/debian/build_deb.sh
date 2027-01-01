@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 PKG_NAME="aban-migrator"
-VERSION="1.0.0"
+VERSION="1.1.0"
 ARCH="amd64"
 BUILD_ROOT="${PROJECT_DIR}/target/deb-build/${PKG_NAME}_${VERSION}_${ARCH}"
 OUT_DEB="${PROJECT_DIR}/dist/${PKG_NAME}_${VERSION}_${ARCH}.deb"

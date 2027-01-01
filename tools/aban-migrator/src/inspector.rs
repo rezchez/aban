@@ -31,6 +31,14 @@ const HAMOON_TABLES: &[(&str, &str)] = &[
 ];
 
 const HOLOO_TABLES: &[(&str, &str)] = &[
+    ("SARFASL", "سرفصل‌های حسابداری (کل/معین/تفصیلی)"),
+    ("SANAD", "سربرگ اسناد حسابداری"),
+    ("SND_LIST", "ردیف‌های اسناد حسابداری"),
+    ("Cash", "صندوق‌ها و تنخواه‌ها"),
+    ("TYPE_ANB", "انبارها"),
+    ("FACTURE", "فاکتورهای خرید و فروش"),
+    ("FACTART", "اقلام فاکتورها"),
+    ("MONEY", "ارزها"),
     ("ACOUND_C", "سرفصل‌های حسابداری (کل/معین)"),
     ("ACOUND_N", "حساب‌های بانکی و تفصیلی"),
     ("CUSTOMER", "اشخاص و مشتریان"),
@@ -296,6 +304,20 @@ pub fn inspect_backup(path: &Path) -> Result<BackupPreview> {
         BackupSoftware::Hamoon | BackupSoftware::Holoo => {}
     }
 
+    // Try pure-Rust MDF page scan to get exact non-empty table row counts with zero SQL Server.
+    let real_table_counts: Vec<(String, usize)> = if is_mtf_sql_backup {
+        match crate::mdf_reader::parse_bak_payload(&payload) {
+            Ok(db) => {
+                let mut pairs: Vec<(String, usize)> = db.table_counts.into_iter().collect();
+                pairs.sort_by(|a, b| b.1.cmp(&a.1));
+                pairs
+            }
+            Err(_) => Vec::new(),
+        }
+    } else {
+        Vec::new()
+    };
+
     Ok(BackupPreview {
         software,
         source_path: path.to_path_buf(),
@@ -309,6 +331,7 @@ pub fn inspect_backup(path: &Path) -> Result<BackupPreview> {
         ldf_path,
         detected_tables,
         total_tables_found: pks.len(),
+        real_table_counts,
         warnings,
     })
 }
