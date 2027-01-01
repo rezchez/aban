@@ -243,11 +243,23 @@ def get_detailed_tafsil_report(
     if dt_to:
         q = q.filter(Document.document_date <= dt_to)
 
-    # فیلتر حساب‌ها (۰ یا خالی = همه حساب‌ها)
+    # فیلتر حساب‌ها (۰ یا خالی = همه حساب‌ها؛ در صورت انتخاب حساب کل/معین، زیرحساب‌ها نیز شامل می‌شوند)
+    selected_acc_cond = None
     if account_ids:
         valid_aids = [int(aid) for aid in account_ids if aid is not None and int(aid) > 0]
         if valid_aids:
-            q = q.filter(DocumentLine.account_id.in_(valid_aids))
+            acc_code_rows = (
+                db.query(Account.code)
+                .filter(Account.business_id == business_id, Account.id.in_(valid_aids))
+                .all()
+            )
+            conds = [DocumentLine.account_id.in_(valid_aids)]
+            for (ac_code,) in acc_code_rows:
+                ac_str = str(ac_code or "").strip()
+                if ac_str and ac_str != "0":
+                    conds.append(cast(Account.code, String).like(f"{ac_str}%"))
+            selected_acc_cond = or_(*conds)
+            q = q.filter(selected_acc_cond)
     if account_code:
         c = str(account_code).strip().translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
         if c not in ("0", ""):
@@ -545,10 +557,8 @@ def get_detailed_tafsil_report(
         .outerjoin(Account, Account.id == DocumentLine.account_id)
         .filter(Document.business_id == business_id)
     )
-    if account_ids:
-        valid_aids = [int(aid) for aid in account_ids if aid is not None and int(aid) > 0]
-        if valid_aids:
-            fy_q = fy_q.filter(DocumentLine.account_id.in_(valid_aids))
+    if selected_acc_cond is not None:
+        fy_q = fy_q.filter(selected_acc_cond)
     if account_code:
         c = str(account_code).strip()
         if c not in ("0", "۰", ""):
