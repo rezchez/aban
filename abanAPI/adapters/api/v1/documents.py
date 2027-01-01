@@ -1429,20 +1429,37 @@ async def update_manual_document_endpoint(
     if business_id and not ctx.can_access_business(business_id):
         raise ApiError("FORBIDDEN", "Access denied", http_status=403)
 
-    # الزام: ویرایش سند دستی فقط در سال مالی جاری مجاز است
+    # الزام: ویرایش سند دستی در سال مالی انتخاب‌شده کاربر (یا سال مالی جاری) مجاز است
     from adapters.db.models.fiscal_year import FiscalYear
-    active_fy = db.query(FiscalYear).filter(
-        FiscalYear.business_id == business_id,
-        FiscalYear.is_last == True  # noqa: E712
-    ).first()
-    if not active_fy:
-        raise ApiError(
-            "FISCAL_YEAR_REQUIRED",
-            "سال مالی جاری برای این کسب‌وکار یافت نشد.",
-            http_status=400,
-        )
+    selected_fy_header = request.headers.get("X-Fiscal-Year-Id")
+    allowed_fy_id: int | None = None
+    if selected_fy_header:
+        try:
+            cand_id = int(str(selected_fy_header).strip())
+            cand_fy = db.query(FiscalYear).filter(
+                FiscalYear.id == cand_id,
+                FiscalYear.business_id == business_id,
+            ).first()
+            if cand_fy:
+                allowed_fy_id = int(cand_fy.id)
+        except (TypeError, ValueError):
+            pass
+
+    if allowed_fy_id is None:
+        active_fy = db.query(FiscalYear).filter(
+            FiscalYear.business_id == business_id,
+            FiscalYear.is_last == True  # noqa: E712
+        ).first()
+        if not active_fy:
+            raise ApiError(
+                "FISCAL_YEAR_REQUIRED",
+                "سال مالی جاری برای این کسب‌وکار یافت نشد.",
+                http_status=400,
+            )
+        allowed_fy_id = int(active_fy.id)
+
     doc_fy_id = doc.get("fiscal_year_id")
-    if doc_fy_id is not None and int(doc_fy_id) != int(active_fy.id):
+    if doc_fy_id is not None and int(doc_fy_id) != allowed_fy_id:
         raise ApiError(
             "FISCAL_YEAR_NOT_CURRENT",
             "ویرایش سند فقط در سال مالی جاری مجاز است.",

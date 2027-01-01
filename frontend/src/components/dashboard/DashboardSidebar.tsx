@@ -211,7 +211,10 @@ export const DashboardSidebar = memo(function DashboardSidebar({
               <AbanLogo className="h-11 w-11 shrink-0 p-1 shadow-xs ring-1 ring-border/40" />
               <div>
                 <p className="text-sm font-medium text-foreground">آبان</p>
-                <p className="max-w-[132px] truncate text-xs text-muted-foreground">
+                <p
+                  className="max-w-[132px] truncate text-xs text-muted-foreground"
+                  suppressHydrationWarning
+                >
                   {businessName}
                 </p>
               </div>
