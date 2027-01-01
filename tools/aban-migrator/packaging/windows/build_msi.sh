@@ -15,4 +15,5 @@ fi
 
 mkdir -p "${PROJECT_DIR}/dist"
 (cd "${SCRIPT_DIR}" && wixl -v -a x64 --ext ui -o "${OUT_MSI}" aban-migrator.wxs)
-echo "Built Windows 64-bit MSI installer: ${OUT_MSI}"
+python3 "${SCRIPT_DIR}/patch_msi_ui.py" "${OUT_MSI}"
+echo "Built and validated Windows 64-bit MSI installer: ${OUT_MSI}"
