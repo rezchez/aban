@@ -1515,3 +1515,44 @@ def restore_backup_zip_bytes(
             db.rollback()
             _reset_session_replication_role(conn, replica_role_ok)
             raise
+
+
+@router.post("/external/hamoon/preview", dependencies=[Depends(require_business_backup_restore_dep)])
+async def preview_hamoon_external_backup(
+    business_id: int,
+    file: UploadFile = File(...),
+):
+    from app.services.external_import import preview_hamoon_backup
+
+    content = await file.read()
+    preview = preview_hamoon_backup(content, file.filename or "hamoon.bak")
+    return preview.to_dict()
+
+
+@router.post("/external/hamoon/import", dependencies=[Depends(require_business_backup_restore_dep)])
+async def import_hamoon_external_backup(
+    business_id: int,
+    file: UploadFile = File(...),
+    mode: str = Form("new_business"),
+):
+    from app.services.external_import import is_sql_server_configured, preview_hamoon_backup
+
+    content = await file.read()
+    preview = preview_hamoon_backup(content, file.filename or "hamoon.bak")
+    if not is_sql_server_configured():
+        raise ApiError(
+            code="HAMOON_MSSQL_NOT_CONFIGURED",
+            message=(
+                "فایل بکاپ هامون معتبر است "
+                f"(دیتابیس: {preview.database_name or 'نامشخص'}، {len(preview.detected_tables)} جدول شناسایی شد)، "
+                "اما برای استخراج ردیف‌ها و درج دقیق اسناد در آبان، متغیر محیطی HAMOON_MSSQL_CONN_STR "
+                "(اتصال به SQL Server) باید روی سرور تنظیم شود."
+            ),
+            status_code=503,
+        )
+    raise ApiError(
+        code="HAMOON_IMPORT_NOT_YET_IMPLEMENTED",
+        message="اتصال SQL Server شناسایی شد؛ مرحله درج ردیف‌ها از SQL Server در حال تکمیل است.",
+        status_code=501,
+    )
+

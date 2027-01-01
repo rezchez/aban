@@ -174,4 +174,46 @@ export const businessBackupApi = {
     );
     return (res as { job?: BackupJobStatus })?.job ?? (res as BackupJobStatus);
   },
+
+  async previewHamoonBackup(businessId: number, file: File): Promise<HamoonBackupPreview> {
+    const form = new FormData();
+    form.append("file", file, file.name || "hamoon.bak");
+    return apiRequest<HamoonBackupPreview>(
+      `/api/v1/businesses/${businessId}/backups/external/hamoon/preview`,
+      { method: "POST", body: form, timeoutMs: BACKUP_RESTORE_TIMEOUT_MS }
+    );
+  },
+
+  async importHamoonBackup(
+    businessId: number,
+    file: File,
+    mode: RestoreMode = "new_business"
+  ): Promise<Record<string, unknown>> {
+    const form = new FormData();
+    form.append("mode", mode);
+    form.append("file", file, file.name || "hamoon.bak");
+    return apiRequest<Record<string, unknown>>(
+      `/api/v1/businesses/${businessId}/backups/external/hamoon/import`,
+      {
+        invalidatePrefixes: [`/api/v1/businesses/${businessId}`],
+        method: "POST",
+        body: form,
+        timeoutMs: BACKUP_RESTORE_TIMEOUT_MS,
+      }
+    );
+  },
 };
+
+export interface HamoonBackupPreview {
+  software: string;
+  source_filename: string;
+  bak_filename: string;
+  file_size: number;
+  database_name: string | null;
+  sql_server_version_hint: string | null;
+  mdf_path: string | null;
+  ldf_path: string | null;
+  detected_tables: Array<{ table: string; target: string }>;
+  sql_server_configured: boolean;
+  warnings: string[];
+}

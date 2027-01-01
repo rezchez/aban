@@ -7,7 +7,10 @@ import {
   AlertCircle,
   AlertTriangle,
   Archive,
+  ArrowLeftRight,
   CheckCircle2,
+  Clock,
+  Database,
   History,
   Loader2,
   RefreshCw,
@@ -35,10 +38,38 @@ import {
   isJobSuccessState,
   normalizeJobState,
   type BusinessBackupItem,
+  type HamoonBackupPreview,
   type RestoreMode,
 } from "@/lib/api/business-backup";
 
-type RestoreSource = "stored" | "file";
+type RestoreSource = "stored" | "file" | "external";
+type ExternalSoftware = "hamoon" | "holoo" | "sepidar";
+
+const EXTERNAL_SOFTWARE_OPTIONS: Array<{
+  id: ExternalSoftware;
+  name: string;
+  description: string;
+  available: boolean;
+}> = [
+  {
+    id: "hamoon",
+    name: "هامون",
+    description: "بکاپ نرم‌افزار مالی هامون (.bak یا .zip)",
+    available: true,
+  },
+  {
+    id: "holoo",
+    name: "هلو",
+    description: "به‌زودی",
+    available: false,
+  },
+  {
+    id: "sepidar",
+    name: "سپیدار",
+    description: "به‌زودی",
+    available: false,
+  },
+];
 
 function BusinessRestoreContent() {
   const { businessId } = useBusiness();
@@ -46,10 +77,13 @@ function BusinessRestoreContent() {
   const initialBackupId = searchParams.get("backupId");
 
   const [source, setSource] = useState<RestoreSource>("stored");
+  const [externalSoftware, setExternalSoftware] = useState<ExternalSoftware>("hamoon");
   const [mode, setMode] = useState<RestoreMode>("new_business");
   const [items, setItems] = useState<BusinessBackupItem[]>([]);
   const [selectedBackupId, setSelectedBackupId] = useState<string>(initialBackupId ?? "");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [hamoonPreview, setHamoonPreview] = useState<HamoonBackupPreview | null>(null);
+  const [hamoonPreviewLoading, setHamoonPreviewLoading] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -61,9 +95,36 @@ function BusinessRestoreContent() {
 
   const [jobRunning, setJobRunning] = useState(false);
   const [jobProgress, setJobProgress] = useState(0);
+  const [jobStartedAt, setJobStartedAt] = useState<number | null>(null);
   const [jobMessage, setJobMessage] = useState<string | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const clampedProgress = Math.max(0, Math.min(100, Math.round(jobProgress)));
+
+  const formatRemainingTime = (): string | null => {
+    if (!jobRunning) return null;
+    if (clampedProgress <= 0 || !jobStartedAt) {
+      return "در حال محاسبه زمان باقی‌مانده...";
+    }
+    if (clampedProgress >= 100) {
+      return "در حال نهایی‌سازی...";
+    }
+    const elapsedSeconds = Math.max(1, (Date.now() - jobStartedAt) / 1000);
+    const remainingSeconds = Math.max(
+      1,
+      Math.round((elapsedSeconds * (100 - clampedProgress)) / clampedProgress)
+    );
+    if (remainingSeconds < 60) {
+      return `حدود ${remainingSeconds.toLocaleString("fa-IR")} ثانیه باقی مانده`;
+    }
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    if (secs === 0) {
+      return `حدود ${mins.toLocaleString("fa-IR")} دقیقه باقی مانده`;
+    }
+    return `حدود ${mins.toLocaleString("fa-IR")} دقیقه و ${secs.toLocaleString("fa-IR")} ثانیه باقی مانده`;
+  };
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current) {
@@ -113,15 +174,16 @@ function BusinessRestoreContent() {
       stopPolling();
       setJobId(activeJobId);
       setJobRunning(true);
-      setJobProgress(5);
+      setJobProgress(0);
+      setJobStartedAt(Date.now());
       setJobMessage("در حال آماده‌سازی عملیات بازیابی...");
 
       pollTimerRef.current = setInterval(async () => {
         try {
           const status = await businessBackupApi.getJobStatus(activeJobId);
           const state = normalizeJobState(status);
-          if (typeof status.progress === "number") {
-            setJobProgress((prev) => Math.max(prev, Math.min(100, status.progress!)));
+          if (typeof status.progress === "number" && Number.isFinite(status.progress)) {
+            setJobProgress(Math.max(0, Math.min(100, status.progress)));
           }
           if (typeof status.message === "string" && status.message.trim()) {
             setJobMessage(status.message);
@@ -156,7 +218,11 @@ function BusinessRestoreContent() {
   const canSubmit =
     !restoring &&
     !jobRunning &&
-    (source === "stored" ? Boolean(selectedBackupId) : Boolean(selectedFile));
+    (source === "stored"
+      ? Boolean(selectedBackupId)
+      : source === "file"
+      ? Boolean(selectedFile)
+      : externalSoftware === "hamoon" && Boolean(selectedFile));
 
   const handleRestore = () => {
     if (businessId == null || !canSubmit) return;
@@ -170,6 +236,12 @@ function BusinessRestoreContent() {
     setConfirmOpen(false);
     setRestoring(true);
     try {
+      if (source === "external" && externalSoftware === "hamoon" && selectedFile) {
+        await businessBackupApi.importHamoonBackup(businessId, selectedFile, mode);
+        setSuccess("بازیابی اطلاعات از فایل بکاپ هامون با موفقیت انجام شد.");
+        return;
+      }
+
       let newJobId = "";
       if (source === "file" && selectedFile) {
         newJobId = await businessBackupApi.startRestoreFromFileAsync(
@@ -251,7 +323,7 @@ function BusinessRestoreContent() {
             <h2 className="mb-2.5 text-sm font-semibold text-slate-900">
               ۱. منبع نسخه پشتیبان
             </h2>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <button
                 type="button"
                 onClick={() => setSource("stored")}
@@ -284,6 +356,27 @@ function BusinessRestoreContent() {
                   <div className="text-xs font-semibold">آپلود فایل بکاپ</div>
                   <div className="text-[11px] opacity-75">
                     انتخاب فایل با پسوند .abn یا .hbx / .zip از سیستم
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSource("external");
+                  setSelectedFile(null);
+                }}
+                className={`flex items-center gap-3 rounded-xl border p-3.5 text-right transition ${
+                  source === "external"
+                    ? "border-emerald-600 bg-emerald-50/70 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <ArrowLeftRight className="h-5 w-5 shrink-0" />
+                <div>
+                  <div className="text-xs font-semibold">ریستور از سایر نرم‌افزارها</div>
+                  <div className="text-[11px] opacity-75">
+                    انتقال اطلاعات از هامون، هلو و سپیدار
                   </div>
                 </div>
               </button>
@@ -354,7 +447,7 @@ function BusinessRestoreContent() {
                 </div>
               )}
             </div>
-          ) : (
+          ) : source === "file" ? (
             <div>
               <label className="mb-2 block text-xs font-medium text-slate-700">
                 انتخاب فایل از سیستم
@@ -379,6 +472,149 @@ function BusinessRestoreContent() {
                   }}
                 />
               </label>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <label className="mb-2 block text-xs font-medium text-slate-700">
+                  انتخاب نرم‌افزار مبدأ
+                </label>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {EXTERNAL_SOFTWARE_OPTIONS.map((sw) => {
+                    const selected = externalSoftware === sw.id;
+                    return (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        disabled={!sw.available}
+                        onClick={() => {
+                          setExternalSoftware(sw.id);
+                          setSelectedFile(null);
+                        }}
+                        className={`flex items-center justify-between gap-2 rounded-xl border p-3.5 text-right transition ${
+                          !sw.available
+                            ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
+                            : selected
+                            ? "border-emerald-600 bg-emerald-50/70 text-emerald-900"
+                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Database className="h-5 w-5 shrink-0" />
+                          <div>
+                            <div className="text-xs font-semibold">{sw.name}</div>
+                            <div className="text-[11px] opacity-75">{sw.description}</div>
+                          </div>
+                        </div>
+                        {!sw.available && (
+                          <span className="shrink-0 rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                            به‌زودی
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {externalSoftware === "hamoon" && (
+                <div>
+                  <label className="mb-2 block text-xs font-medium text-slate-700">
+                    آپلود فایل بکاپ هامون
+                  </label>
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition hover:border-emerald-500 hover:bg-emerald-50/30">
+                    <Upload className="h-7 w-7 text-slate-400" />
+                    <span className="text-xs font-medium text-slate-700">
+                      {selectedFile
+                        ? selectedFile.name
+                        : "برای انتخاب فایل بکاپ هامون کلیک کنید"}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      {selectedFile
+                        ? formatBackupSize(selectedFile.size)
+                        : "فرمت‌های مجاز: .bak (SQL Server) و .zip"}
+                    </span>
+                    <input
+                      type="file"
+                      accept=".bak,.zip,application/zip,application/octet-stream"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        setSelectedFile(file);
+                        setHamoonPreview(null);
+                        setError(null);
+                        if (file && businessId != null) {
+                          setHamoonPreviewLoading(true);
+                          void businessBackupApi
+                            .previewHamoonBackup(businessId, file)
+                            .then((res) => setHamoonPreview(res))
+                            .catch((err) => {
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "خطا در بررسی ساختار فایل بکاپ هامون"
+                              );
+                            })
+                            .finally(() => setHamoonPreviewLoading(false));
+                        }
+                      }}
+                    />
+                  </label>
+
+                  {hamoonPreviewLoading && (
+                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      در حال بررسی ساختار فایل بکاپ هامون...
+                    </div>
+                  )}
+
+                  {hamoonPreview && (
+                    <div className="mt-3 space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-emerald-900">
+                          پیش‌نمایش بکاپ هامون: {hamoonPreview.database_name || hamoonPreview.bak_filename}
+                        </span>
+                        <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] text-slate-600">
+                          {hamoonPreview.sql_server_version_hint || "SQL Server"}
+                        </span>
+                      </div>
+
+                      {hamoonPreview.detected_tables.length > 0 && (
+                        <div>
+                          <div className="mb-1.5 text-[11px] text-slate-600">
+                            جداول شناسایی‌شده ({hamoonPreview.detected_tables.length}):
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {hamoonPreview.detected_tables.map((t) => (
+                              <span
+                                key={t.table}
+                                title={t.target}
+                                className="rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[10px] text-emerald-900"
+                              >
+                                {t.table} ← {t.target}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {hamoonPreview.warnings.length > 0 && (
+                        <div className="space-y-1">
+                          {hamoonPreview.warnings.map((w, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900"
+                            >
+                              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                              <span>{w}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -442,25 +678,39 @@ function BusinessRestoreContent() {
             )}
           </div>
 
-          {(jobRunning || (jobId && jobProgress === 100)) && (
-            <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3">
-              <div className="mb-1.5 flex items-center justify-between text-xs text-emerald-900">
+          {(jobRunning || (jobId && clampedProgress === 100)) && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+              <div className="mb-2 flex items-center justify-between gap-2 text-xs text-emerald-900">
                 <span className="flex items-center gap-1.5 font-medium">
                   {jobRunning ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin text-emerald-700" />
                   ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700" />
                   )}
                   {jobMessage || "در حال بازیابی..."}
                 </span>
-                <span className="font-mono">{jobProgress}%</span>
+                <span className="font-mono text-sm font-bold text-emerald-800">
+                  {clampedProgress}%
+                </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={clampedProgress}
+                className="h-2.5 w-full overflow-hidden rounded-full bg-emerald-100"
+              >
                 <div
                   className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-                  style={{ width: `${jobProgress}%` }}
+                  style={{ width: `${clampedProgress}%` }}
                 />
               </div>
+              {jobRunning && (
+                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-800/80">
+                  <Clock className="h-3.5 w-3.5 shrink-0" />
+                  <span>{formatRemainingTime()}</span>
+                </div>
+              )}
             </div>
           )}
 
